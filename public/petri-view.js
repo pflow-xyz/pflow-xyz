@@ -5958,6 +5958,14 @@ PetriView = class PetriView extends HTMLElement {
                 Read it at <a href="https://book.pflow.xyz" target="_blank" style="color: #4a90d9;">book.pflow.xyz</a>.
             </p>
 
+            <h3>🤖 Claude</h3>
+            <p>
+                Add pflow to Claude as a connector and talk this model through: Claude
+                explains it, runs it and shows it as outcome, model or math, every
+                view computed from this net. Setup at
+                <a href="/mcp.html" target="_blank" style="color: #4a90d9;">pflow.xyz/mcp.html</a>.
+            </p>
+
             <h3>🖥 Native App</h3>
             <p>
                 <strong>pflow-native</strong> is a desktop editor and simulator for the same
