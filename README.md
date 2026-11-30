@@ -20,9 +20,9 @@ Claude's explanations introduce it when it helps.
 
 **Editor:** [pflow.xyz](https://pflow.xyz) | **Claude connector:** [pflow.xyz/mcp.html](https://pflow.xyz/mcp.html) | **Book:** [book.pflow.xyz](https://book.pflow.xyz)
 
-### Working with Claude: the IDE preview
+### Working with Claude: the IDE
 
-The IDE shell is on main behind a flag: open [pflow.xyz/?shell=1](https://pflow.xyz/?shell=1).
+pflow.xyz opens straight into the IDE shell: [pflow.xyz](https://pflow.xyz/).
 It arranges the editor's results as panels at three levels of detail: **outcome**
 (answers and plots, no Petri-net terms), **model** (the canvas, the notation, an
 outline and checks) and **math** (invariants, reachability, categorical views).

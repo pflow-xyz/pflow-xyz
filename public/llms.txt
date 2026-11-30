@@ -92,7 +92,7 @@ composition passed in the call. It is stateless Streamable HTTP: POST JSON-RPC,
 no event stream. `claude mcp add --transport http pflow https://pflow.xyz/mcp`.
 Only `pflow_save` and the teaching tools need a sign-in. [Setup and every tool](https://pflow.xyz/mcp.html).
 
-- Teaching, on a page the person is watching (the IDE shell, `https://pflow.xyz/?shell=1`,
+- Teaching, on a page the person is watching (the IDE shell, `https://pflow.xyz/`,
   linked with its Link to Claude button; these need a sign-in as the same account):
   pflow_show (put a net on the canvas or open a view: plot, reachability,
   invariants, notation, categorical), pflow_level (outcome, model or math),

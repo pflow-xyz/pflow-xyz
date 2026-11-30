@@ -226,7 +226,7 @@ baked verdicts if it cannot), "baked" (about 40 KB, verdicts fixed, loads nothin
 470 KB, which most chat clients truncate)).
 
 **Teaching, on a page the person is watching:** the IDE shell
-(`https://pflow.xyz/?shell=1`, linked with its Link to Claude button) shows one
+(`https://pflow.xyz/`, linked with its Link to Claude button) shows one
 net at three levels of detail: outcome (answers and plots, no Petri-net terms),
 model (canvas, notation, outline, checks) and math (invariants, reachability,
 categorical views). These tools drive it and need a sign-in as the same account:
