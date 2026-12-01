@@ -1,6 +1,6 @@
 # Composition page: what it loads, what it should cost
 
-**Current numbers: [Re-vendored at d0f4a47](#re-vendored-at-d0f4a47-2026-10-31), [the Laws view on chyp-rs](#the-laws-view-on-chyp-rs-2026-11-01) and the Budget below.**
+**Current numbers: [Re-vendored at 207043a](#re-vendored-at-207043a-2026-12-01), [Re-vendored at d0f4a47](#re-vendored-at-d0f4a47-2026-10-31), [the Laws view on chyp-rs](#the-laws-view-on-chyp-rs-2026-11-01) and the Budget below.**
 The rest of this note is the record of the 2026-10-28 work, measured at the 1a13459 engine.
 
 `public/compose.html` is the page the models-first design would put in front of
@@ -27,7 +27,8 @@ more. The number has moved a lot because the build recipe has not been fixed:
 | 7b2e50d | 209 | 8,353,342 | 1,842,524 |
 | bf82013 (main, game.\*) | 179 | 6,753,686 | 1,255,855 |
 | f3da0ad (1a13459) | 211 | 8,544,501 | 1,891,277 |
-| now (d0f4a47: content.\*, bundle.load) | 232 | 9,990,653 | 2,160,884 |
+| d0f4a47 (content.\*, bundle.load) | 232 | 9,990,653 | 2,160,884 |
+| now (207043a: sealing contract version 2 in `cid.rs`; same 232 commands) | 232 | 9,988,697 | 2,159,236 |
 
 (`git log -p -- pflow-native-wasm.lock`.) Which recipe built which vendoring is
 not recorded; the size follows the build, not the page. The old comment in
@@ -354,6 +355,18 @@ fetch starts at 0.8 s instead of 4.3 s, **first view drawn 14.4 s -> 9.8 s on
 Fast 3G, 4.0 s -> 2.5 s on 4G, warm 6.1 s -> 4.9 s on Fast 3G**. They are in
 `compose.html` now (one wasm request, no duplicate fetch, zero console problems on the
 merged build).
+
+### Re-vendored at 207043a (2026-12-01)
+
+pflow-native d0f4a47 -> 207043a (the sealing contract version 2 in `cid.rs`, CI and
+`wasm-publish`; the same 232 commands). Sizes only, not re-timed; built on the Mac with
+the recipe below (wasm-release, `wasm-bindgen --target web`, no wasm-opt).
+
+| | d0f4a47 | 207043a | |
+|---|---:|---:|---:|
+| raw | 9,990,653 | 9,988,697 | -0.0% |
+| gzip -9 | 2,160,884 | 2,159,236 | -0.1% |
+| brotli q11 (what a browser gets) | 1,426,260 | 1,424,472 | -0.1% |
 
 ### Re-vendored at d0f4a47 (2026-10-31)
 

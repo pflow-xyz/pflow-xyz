@@ -70,18 +70,17 @@ fixtures, the same shape is in `examples/showcase/cafe.jsonld`,
 `parity/fixtures/coffee-shop.jsonld` and `with-rates.jsonld`, and
 `parity/editor-shape/coffee-shop.json` / `cafe-showcase.json`.
 
-pflow-native's `file.cid` (the vendored wasm) still seals version 1, so for
-those nets the page's two engines disagree until it follows:
-`parity/native/js_vs_wasm_test.ts` names that divergence and checks the
-version 1 halves still agree, and fails once the wasm adopts version 2, so the
-exception is removed then.
+pflow-native's `file.cid` follows version 2 since pflow-native 207043a
+(`crates/core/src/cid.rs`; the vendored wasm is built from it), so the page's
+two engines agree on those nets too, and `parity/native/js_vs_wasm_test.ts`
+compares `file.cid` exactly, with no exception for them.
 
 Where it lives: `internal/seal` (`SealVersion`, `SealJSONLD`; `SealJSONLDV1`
 reproduces a version 1 CID; `ChangedByV2(raw)` says whether a document's CID
 moved), `public/seal-cid.mjs` (`SEAL_VERSION`, `computeCid(doc, {version: 1})`,
 `changedByV2`) and go-pflow's `composite.SealNet` (`composite.SealVersion`).
 `parity/fixtures/null-before-value.jsonld` and its twin hold Go and JS to the
-same two CIDs. Not yet followed: pflow-native's `cid.rs` and pflow-rs's
+same two CIDs. Not yet followed: pflow-rs's
 sealers, and the vendored `seal-cid.mjs` in bitwrap-io and modeldao-org (their
 locks still pin version 1's bytes). They agree with version 2 on every document
 except one with a null before a value.

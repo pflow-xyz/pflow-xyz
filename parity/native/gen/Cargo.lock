@@ -330,7 +330,7 @@ dependencies = [
 [[package]]
 name = "pflow-native-core"
 version = "0.8.0"
-source = "git+https://github.com/pflow-xyz/pflow-native?rev=d0f4a477c0e0e2c861363b7b4c53bc9388b82d84#d0f4a477c0e0e2c861363b7b4c53bc9388b82d84"
+source = "git+https://github.com/pflow-xyz/pflow-native?rev=207043a1e65f11ee356c95868f8d47b37d583f0a#207043a1e65f11ee356c95868f8d47b37d583f0a"
 dependencies = [
  "base64",
  "ed25519-dalek",

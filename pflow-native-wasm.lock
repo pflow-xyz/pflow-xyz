@@ -1,7 +1,7 @@
 {
   "_comment": "pflow-native wasm shim vendored by scripts/sync-native-wasm.mjs; checked by public/petri-wasm_test.ts",
   "version": "0.8.0",
-  "commit": "d0f4a477c0e0e2c861363b7b4c53bc9388b82d84",
+  "commit": "207043a1e65f11ee356c95868f8d47b37d583f0a",
   "commands": 232,
   "exposed": [
     "analysis.validate",
@@ -95,18 +95,18 @@
   ],
   "files": {
     "pflow_native_wasm.js": "aebfcaf880a4bc48bfa056504a0a6c2cbbe4a5816535faaba6a1d75128a1af5a",
-    "pflow_native_wasm_bg.wasm": "89bce66bf4eca1c5773a6dadad2fc9ff59c04cd0e89ee06ee576e1760c506ed3",
-    "pflow_native_wasm_bg.wasm.gz": "2dede54d0db404dec42e9903092a150f6a64e67f148a83d32f228e50abfa9898",
-    "pflow_native_wasm_bg.wasm.br": "6e6d96383e5a916e4afcdee21a38f1aa65dd9d1103ba66de221f83ae9526ac64"
+    "pflow_native_wasm_bg.wasm": "6531375ffc15f9e473fd66c753c9ff5c0a68d663d7e8ef6f432bf1a5ccbab134",
+    "pflow_native_wasm_bg.wasm.gz": "6abe956d553a67b1740b317d5ae945df8fd5246dcf668a54896dcdb51463a7d1",
+    "pflow_native_wasm_bg.wasm.br": "7db000d1a37fb364288328df103545eedc126146d980e0123f67c87f91d3f02f"
   },
   "bytes": {
-    "wasm": 9990653,
-    "gzip": 2160884,
-    "brotli": 1426260
+    "wasm": 9988697,
+    "gzip": 2159236,
+    "brotli": 1424472
   },
   "cdn": {
-    "url": "https://cdn.stackdump.com/ipfs/bafyrei89bce66bf4eca1c5773a6dadad2fc9ff/",
+    "url": "https://cdn.stackdump.com/ipfs/bafyrei6531375ffc15f9e473fd66c753c9ff5c/",
     "file": "pflow_native_wasm_bg.wasm",
-    "sha256": "89bce66bf4eca1c5773a6dadad2fc9ff59c04cd0e89ee06ee576e1760c506ed3"
+    "sha256": "6531375ffc15f9e473fd66c753c9ff5c0a68d663d7e8ef6f432bf1a5ccbab134"
   }
 }
