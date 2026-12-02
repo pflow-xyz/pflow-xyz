@@ -1,0 +1,4 @@
+{"@context":"https://pflow.xyz/schema","@type":"PetriNet",
+ "places":{"balance":{"initial":[5]},"limit":{"initial":[3],"capacity":[10]},"amount":{"initial":[0]}},
+ "transitions":{"pay":{"guard":"balance >= amount && amount <= limit"},"refund":{"guard":"  limit > 0 && memo == 'cost $5 for balance'  "},"noop":{"guard":""}},
+ "arcs":[{"source":"balance","target":"pay","weight":[1]},{"source":"pay","target":"amount"},{"source":"amount","target":"refund"},{"source":"refund","target":"balance","weight":2}]}

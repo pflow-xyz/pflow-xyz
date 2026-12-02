@@ -198,8 +198,8 @@ func TestSaveCompositionRequiresStoredParts(t *testing.T) {
 	}
 	maker := compSaveResponse(t, compGet(s, "POST", "/api/save", compFixture(t, "part-maker.jsonld")))
 	taker := compSaveResponse(t, compGet(s, "POST", "/api/save", compFixture(t, "part-taker.jsonld")))
-	// A net's response is exactly what it always was.
-	if len(maker) != 1 || maker["cid"] == nil {
+	// A net's response is what it always was, plus shape_cid (shape.go).
+	if len(maker) != 2 || maker["cid"] == nil || maker["shape_cid"] == nil {
 		t.Fatalf("net save response changed: %v", maker)
 	}
 	_ = taker

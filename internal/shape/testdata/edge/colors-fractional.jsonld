@@ -1,0 +1,4 @@
+{"@context":"https://pflow.xyz/schema","@type":"PetriNet","token":["https://pflow.xyz/tokens/red","https://pflow.xyz/tokens/blue","https://pflow.xyz/tokens/green"],
+ "places":{"a":{"initial":[0.25,null,"3"],"capacity":[null,10,0]},"b":{"initial":"2.50","capacity":null},"c":{"initial":[1e-7,0,0],"capacity":[1e21]},"d":{"initial":[-0.0,-2]}},
+ "transitions":{"t":{"rate":0.5},"u":{}},
+ "arcs":[{"source":"a","target":"t","weight":[0,1,0]},{"source":"t","target":"b","weight":[0.5]},{"source":"c","target":"u","weight":[null,"x",2]},{"source":"u","target":"d","weight":null}]}

@@ -1,0 +1,4 @@
+{"@context":"https://pflow.xyz/schema","@type":"PetriNet",
+ "places":{"p":{"initial":[2]},"q":{},"r":{"capacity":[1]}},
+ "transitions":{"t":{},"u":{}},
+ "arcs":[{"source":"p","target":"t"},{"source":"p","target":"t"},{"source":"q","target":"t","inhibitTransition":true,"weight":[1]},{"source":"t","target":"q"},{"source":"u","target":"r","inhibitTransition":true},{"source":"r","target":"u","weight":[0]},{"source":"p","target":"u","weight":[3]}]}

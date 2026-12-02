@@ -268,6 +268,29 @@ parity/model/fixtures/*.jsonld`, and the flat goldens with
 `deno run --allow-read --allow-write=parity/model/flat parity/model/gen_flat.ts`.
 Both are deliberate, never a side effect of a test.
 
+## Shape identity (`shape_cid`)
+
+`cid` names a document: renaming a place, moving it or listing two arcs in another order
+gives a net a new `cid` (`arcs` is an `@list`, so its order is part of the seal). `shape_cid`
+is a second, additive identity: the CID of the net's canonical **shape**, the structure left
+once names and layout are dropped. Isomorphic nets share it; the sealing contract and every
+`cid` are unchanged.
+
+The definition and the algorithm (colour refinement plus individualisation-refinement) are
+pflow-rs `docs/shape-cid.md`, which cites the Lean layer 8 theorems
+(book-pflow-xyz `Tense/Canonical.lean`). `internal/shape` is the Go port, held to pflow-rs's
+`goldens.json` (`internal/shape/testdata/`, a byte-identical copy). The browser and the
+offline MCP get it from `@pflow-xyz/pflow-wasm` (`shapeCid`).
+
+| Where | What |
+|---|---|
+| `POST /api/save` | a net's answer is `{cid, shape_cid}` |
+| `GET /o/<cid>` | the stored bytes, unchanged, with `X-Shape-CID` |
+| `GET /api/shape?cid=`, `POST /api/shape` | `{shape_cid, shape, shape_version}` (and `cid`), or 422 with why there is none |
+| `/?cid=` share page | the JSON-LD projection has `shape_cid`, mapped to `ns:shapeCID` (ontology.pflow.xyz) |
+
+A composition or a plan has no shape in version 1: the field is left out.
+
 ## Not done
 
 * The composition page does not open a stored Bundle in its views (`bundle.load`/`bundle.export`

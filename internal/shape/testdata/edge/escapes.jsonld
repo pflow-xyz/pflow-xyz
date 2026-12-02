@@ -1,0 +1,4 @@
+{"@context":"https://pflow.xyz/schema","@type":"PetriNet",
+ "places":{"p":{"initial":[1]}},
+ "transitions":{"t":{"guard":"p > 0 && note == \"a\\\"b\\\\c\nd\t\u0001 <>&   é\""}},
+ "arcs":[{"source":"p","target":"t"}]}

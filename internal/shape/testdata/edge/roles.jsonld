@@ -1,0 +1,4 @@
+{"@context":"https://pflow.xyz/schema","@type":"PetriNet",
+ "places":{"turn":{"initial":[1]},"x00":{},"o00":{},"free":{"initial":[1]}},
+ "transitions":{"X":{"role":"x"},"O":{"role":"o"},"reset":{}},
+ "arcs":[{"source":"turn","target":"X"},{"source":"free","target":"X"},{"source":"X","target":"x00"},{"source":"free","target":"O"},{"source":"O","target":"o00"},{"source":"O","target":"turn"},{"source":"x00","target":"reset"},{"source":"o00","target":"reset"},{"source":"reset","target":"free"}]}

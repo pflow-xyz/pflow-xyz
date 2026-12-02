@@ -2126,15 +2126,17 @@ PetriView = class PetriView extends HTMLElement {
 
                 const result = await response.json();
                 const cid = result.cid;
+                // shape_cid: the same for every net with this structure, whatever its names or layout.
+                const shapeCid = result.shape_cid;
 
-                console.log('Save successful! CID:', cid);
+                console.log('Save successful! CID:', cid, shapeCid ? 'shape_cid: ' + shapeCid : '');
 
                 // Update URL with CID instead of data parameter
                 const url = new URL(window.location.origin + window.location.pathname);
                 url.searchParams.set('cid', cid);
                 window.history.pushState({}, '', url.toString());
 
-                this._toast('Saved successfully! CID: ' + cid);
+                this._toast('Saved successfully! CID: ' + cid + (shapeCid ? '\nshape_cid: ' + shapeCid : ''));
             } catch (err) {
                 console.error('Failed to save to server:', err);
                 this._toast('Failed to save to server: ' + (err && err.message ? err.message : String(err)), 'error');

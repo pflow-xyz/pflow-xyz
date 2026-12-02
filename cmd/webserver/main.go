@@ -339,6 +339,10 @@ func (s *Server) handleGetObject(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if c, err := shapeOfStored(cid, data); err == nil {
+		w.Header().Set("X-Shape-CID", c.ShapeCID)
+		w.Header().Set("Access-Control-Expose-Headers", "X-Shape-CID")
+	}
 	w.Header().Set("Content-Type", "application/ld+json")
 	w.Write(data)
 }
@@ -564,9 +568,13 @@ func (s *Server) handleSave(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Return CID
+	// Return CID, and shape_cid beside it (shape.go).
+	answer := map[string]string{"cid": cid}
+	if c, err := shapeOfStored(cid, raw); err == nil {
+		answer["shape_cid"] = c.ShapeCID
+	}
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(map[string]string{"cid": cid})
+	json.NewEncoder(w).Encode(answer)
 }
 
 // Handler for DELETE /o/{cid} - delete object (author only)
@@ -1049,6 +1057,11 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	if r.URL.Path == "/api/svg" {
 		s.handlePostSVG(w, r)
+		return
+	}
+	// shape_cid (shape.go): a net's isomorphism-class identity.
+	if r.URL.Path == "/api/shape" {
+		s.handleShape(w, r)
 		return
 	}
 	// The pflow notation (notation.go): a net as text and back, for the shell's notation panel.
