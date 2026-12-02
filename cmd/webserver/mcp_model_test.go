@@ -702,3 +702,17 @@ func TestMCPNetToolsRefuseTheFlatNet(t *testing.T) {
 		t.Errorf("pflow_cid on a composition: %s", errText)
 	}
 }
+
+// A net with no places gave pflow_simulate an empty series, which read as a
+// result; pflow_ssa already refused it.
+func TestMCPSimulateRefusesANetWithNoPlaces(t *testing.T) {
+	for _, net := range []map[string]any{{}, {"places": map[string]any{}}, {"places": map[string]any{}, "transitions": map[string]any{"t": map[string]any{}}}} {
+		if _, errText := bundleRPC(t, "pflow_simulate", map[string]any{"net": net}); !strings.Contains(errText, "no places to simulate") {
+			t.Errorf("%v: %q", net, errText)
+		}
+	}
+	net := map[string]any{"places": map[string]any{"a": map[string]any{"initial": []any{1}}}}
+	if _, errText := bundleRPC(t, "pflow_simulate", map[string]any{"net": net}); errText != "" {
+		t.Errorf("one place: %s", errText)
+	}
+}

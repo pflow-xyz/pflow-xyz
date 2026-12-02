@@ -301,6 +301,11 @@ func mcpSimulate(_ *Server, _ *http.Request, args map[string]any) (any, error) {
 	if err != nil {
 		return nil, fmt.Errorf("go-pflow cannot read the net: %v", err)
 	}
+	// With no places the ODE has no state, and the answer would be an empty
+	// series that looks like a result; pflow_ssa refuses this net too.
+	if len(net.Places) == 0 {
+		return nil, fmt.Errorf("net.places: the net has no places to simulate")
+	}
 	rates := ratesOf(doc)
 	if over, ok := args["rates"].(map[string]any); ok {
 		for k, v := range over {
