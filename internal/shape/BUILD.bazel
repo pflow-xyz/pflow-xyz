@@ -1,0 +1,21 @@
+load("@io_bazel_rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "shape",
+    srcs = [
+        "encode.go",
+        "graph.go",
+        "net.go",
+        "search.go",
+    ],
+    importpath = "github.com/pflow-xyz/pflow-xyz/internal/shape",
+    visibility = ["//:__subpackages__"],
+)
+
+go_test(
+    name = "shape_test",
+    srcs = ["shape_test.go"],
+    # keep: the pflow-rs goldens and the corpus they were computed over.
+    data = glob(["testdata/**"]),
+    embed = [":shape"],
+)

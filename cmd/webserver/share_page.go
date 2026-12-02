@@ -76,13 +76,19 @@ func (s *Server) decorateIndexForShare(r *http.Request, indexHTML []byte) ([]byt
 	// parse the page can recover the exact net without an extra
 	// round-trip to /o/{cid}.
 	projection := map[string]interface{}{
-		"@context":    "https://schema.org",
+		"@context":    shareContext,
 		"@type":       "CreativeWork",
 		"name":        summary.Title,
 		"description": desc,
 		"url":         summary.ShareURL,
 		"image":       cardPNG,
 		"identifier":  cid,
+	}
+	// shape_cid (shape.go): the net's isomorphism-class identity, mapped to
+	// the ontology's ns:shapeCID by shareContext. Absent for a composition
+	// or plan.
+	if c, err := shapeOfStored(cid, raw); err == nil {
+		projection["shape_cid"] = c.ShapeCID
 	}
 	projJSON, _ := json.Marshal(projection)
 
@@ -108,6 +114,9 @@ func (s *Server) decorateIndexForShare(r *http.Request, indexHTML []byte) ([]byt
 	out = replaceTitleTag(out, title)
 	return out, http.StatusOK
 }
+
+// shareContext is schema.org plus the one term schema.org lacks.
+var shareContext = []any{"https://schema.org", map[string]any{"shape_cid": shapeTerm}}
 
 // stripExistingShareMeta removes <meta property="og:…">, <meta
 // name="twitter:…">, <meta name="description">, and <link

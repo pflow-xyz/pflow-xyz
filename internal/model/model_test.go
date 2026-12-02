@@ -198,6 +198,11 @@ func TestBackportEveryNet(t *testing.T) {
 			if skipDir[d.Name()] || strings.HasPrefix(d.Name(), "bazel-") {
 				return filepath.SkipDir
 			}
+			// pflow-rs's shape corpus: copies of this repo's nets plus edge
+			// cases that are refused on purpose (internal/shape/testdata/README.md).
+			if filepath.ToSlash(path) == root+"/internal/shape/testdata" {
+				return filepath.SkipDir
+			}
 			return nil
 		}
 		if ext := filepath.Ext(path); ext != ".json" && ext != ".jsonld" {
