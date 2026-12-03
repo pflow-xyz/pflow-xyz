@@ -1,0 +1,56 @@
+[
+  {
+    "index": 0,
+    "property": {
+      "kind": "mutual-exclusion",
+      "places": [
+        "critA",
+        "critB"
+      ]
+    },
+    "status": "refuted",
+    "engine": "refuted",
+    "certificate": "witness",
+    "theorem": "prop0",
+    "statement": "a reachable marking violates at most 1 of critA, critB hold a token",
+    "trace": [
+      "enterA",
+      "enterB"
+    ],
+    "marking": {
+      "critA": 1,
+      "critB": 1
+    }
+  },
+  {
+    "index": 1,
+    "property": {
+      "kind": "invariant",
+      "expr": "critA + critB \u003c 2"
+    },
+    "status": "refuted",
+    "engine": "refuted",
+    "certificate": "witness",
+    "theorem": "prop1",
+    "statement": "a reachable marking violates critA + critB \u003c 2",
+    "trace": [
+      "enterA",
+      "enterB"
+    ],
+    "marking": {
+      "critA": 1,
+      "critB": 1
+    }
+  },
+  {
+    "index": 2,
+    "property": {
+      "kind": "deadlock-free"
+    },
+    "status": "proved",
+    "engine": "proved",
+    "certificate": "exhaustive",
+    "theorem": "prop2",
+    "statement": "every reachable marking enables some transition"
+  }
+]

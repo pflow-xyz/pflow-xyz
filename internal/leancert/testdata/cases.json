@@ -1,0 +1,952 @@
+[
+ {
+  "name": "mutex",
+  "net": {
+   "@context": "https://pflow.xyz/schema",
+   "@id": "z4EBG9jDEBvfZbMNz1LJGxtA8E24q9oGdJpi5TKNRhGXDfQoAoV",
+   "@type": "PetriNet",
+   "@version": "1.1",
+   "arcs": [
+    {
+     "@type": "Arrow",
+     "inhibitTransition": false,
+     "source": "idleA",
+     "target": "enterA",
+     "weight": [
+      1
+     ]
+    },
+    {
+     "@type": "Arrow",
+     "inhibitTransition": false,
+     "source": "lock",
+     "target": "enterA",
+     "weight": [
+      1
+     ]
+    },
+    {
+     "@type": "Arrow",
+     "inhibitTransition": false,
+     "source": "enterA",
+     "target": "critA",
+     "weight": [
+      1
+     ]
+    },
+    {
+     "@type": "Arrow",
+     "inhibitTransition": false,
+     "source": "critA",
+     "target": "exitA",
+     "weight": [
+      1
+     ]
+    },
+    {
+     "@type": "Arrow",
+     "inhibitTransition": false,
+     "source": "exitA",
+     "target": "idleA",
+     "weight": [
+      1
+     ]
+    },
+    {
+     "@type": "Arrow",
+     "inhibitTransition": false,
+     "source": "exitA",
+     "target": "lock",
+     "weight": [
+      1
+     ]
+    },
+    {
+     "@type": "Arrow",
+     "inhibitTransition": false,
+     "source": "idleB",
+     "target": "enterB",
+     "weight": [
+      1
+     ]
+    },
+    {
+     "@type": "Arrow",
+     "inhibitTransition": false,
+     "source": "lock",
+     "target": "enterB",
+     "weight": [
+      1
+     ]
+    },
+    {
+     "@type": "Arrow",
+     "inhibitTransition": false,
+     "source": "enterB",
+     "target": "critB",
+     "weight": [
+      1
+     ]
+    },
+    {
+     "@type": "Arrow",
+     "inhibitTransition": false,
+     "source": "critB",
+     "target": "exitB",
+     "weight": [
+      1
+     ]
+    },
+    {
+     "@type": "Arrow",
+     "inhibitTransition": false,
+     "source": "exitB",
+     "target": "idleB",
+     "weight": [
+      1
+     ]
+    },
+    {
+     "@type": "Arrow",
+     "inhibitTransition": false,
+     "source": "exitB",
+     "target": "lock",
+     "weight": [
+      1
+     ]
+    }
+   ],
+   "places": {
+    "idleA": {
+     "@type": "Place",
+     "capacity": [
+      1
+     ],
+     "initial": [
+      1
+     ],
+     "offset": 0,
+     "x": 100,
+     "y": 100,
+     "label": "A idle"
+    },
+    "critA": {
+     "@type": "Place",
+     "capacity": [
+      1
+     ],
+     "initial": [
+      0
+     ],
+     "offset": 0,
+     "x": 100,
+     "y": 300,
+     "label": "A critical"
+    },
+    "lock": {
+     "@type": "Place",
+     "capacity": [
+      1
+     ],
+     "initial": [
+      1
+     ],
+     "offset": 0,
+     "x": 300,
+     "y": 200,
+     "label": "lock free"
+    },
+    "idleB": {
+     "@type": "Place",
+     "capacity": [
+      1
+     ],
+     "initial": [
+      1
+     ],
+     "offset": 0,
+     "x": 500,
+     "y": 100,
+     "label": "B idle"
+    },
+    "critB": {
+     "@type": "Place",
+     "capacity": [
+      1
+     ],
+     "initial": [
+      0
+     ],
+     "offset": 0,
+     "x": 500,
+     "y": 300,
+     "label": "B critical"
+    }
+   },
+   "transitions": {
+    "enterA": {
+     "@type": "Transition",
+     "x": 200,
+     "y": 200,
+     "label": "enter A"
+    },
+    "exitA": {
+     "@type": "Transition",
+     "x": 0,
+     "y": 200,
+     "label": "exit A"
+    },
+    "enterB": {
+     "@type": "Transition",
+     "x": 400,
+     "y": 200,
+     "label": "enter B"
+    },
+    "exitB": {
+     "@type": "Transition",
+     "x": 600,
+     "y": 200,
+     "label": "exit B"
+    }
+   }
+  },
+  "properties": [
+   {
+    "kind": "mutual-exclusion",
+    "places": [
+     "critA",
+     "critB"
+    ]
+   },
+   {
+    "kind": "invariant",
+    "expr": "critA + idleA == 1"
+   },
+   {
+    "kind": "invariant",
+    "expr": "lock + critA + critB >= 1"
+   },
+   {
+    "kind": "conserves"
+   },
+   {
+    "kind": "bounded"
+   },
+   {
+    "kind": "deadlock-free"
+   },
+   {
+    "kind": "unreachable",
+    "target": {
+     "critA": 1,
+     "critB": 1
+    }
+   },
+   {
+    "kind": "reachable",
+    "target": {
+     "critB": 1
+    }
+   },
+   {
+    "kind": "l4-live"
+   }
+  ]
+ },
+ {
+  "name": "mutex-nolock",
+  "net": {
+   "@context": "https://pflow.xyz/schema",
+   "@id": "z4EBG9jD5kRLTUD78XnBYM6NWZ1ke9XZeazivgLxu2pLmYAgZ44",
+   "@type": "PetriNet",
+   "@version": "1.1",
+   "arcs": [
+    {
+     "@type": "Arrow",
+     "inhibitTransition": false,
+     "source": "idleA",
+     "target": "enterA",
+     "weight": [
+      1
+     ]
+    },
+    {
+     "@type": "Arrow",
+     "inhibitTransition": false,
+     "source": "enterA",
+     "target": "critA",
+     "weight": [
+      1
+     ]
+    },
+    {
+     "@type": "Arrow",
+     "inhibitTransition": false,
+     "source": "critA",
+     "target": "exitA",
+     "weight": [
+      1
+     ]
+    },
+    {
+     "@type": "Arrow",
+     "inhibitTransition": false,
+     "source": "exitA",
+     "target": "idleA",
+     "weight": [
+      1
+     ]
+    },
+    {
+     "@type": "Arrow",
+     "inhibitTransition": false,
+     "source": "idleB",
+     "target": "enterB",
+     "weight": [
+      1
+     ]
+    },
+    {
+     "@type": "Arrow",
+     "inhibitTransition": false,
+     "source": "enterB",
+     "target": "critB",
+     "weight": [
+      1
+     ]
+    },
+    {
+     "@type": "Arrow",
+     "inhibitTransition": false,
+     "source": "critB",
+     "target": "exitB",
+     "weight": [
+      1
+     ]
+    },
+    {
+     "@type": "Arrow",
+     "inhibitTransition": false,
+     "source": "exitB",
+     "target": "idleB",
+     "weight": [
+      1
+     ]
+    }
+   ],
+   "places": {
+    "idleA": {
+     "@type": "Place",
+     "capacity": [
+      1
+     ],
+     "initial": [
+      1
+     ],
+     "offset": 0,
+     "x": 100,
+     "y": 100,
+     "label": "A idle"
+    },
+    "critA": {
+     "@type": "Place",
+     "capacity": [
+      1
+     ],
+     "initial": [
+      0
+     ],
+     "offset": 0,
+     "x": 100,
+     "y": 300,
+     "label": "A critical"
+    },
+    "idleB": {
+     "@type": "Place",
+     "capacity": [
+      1
+     ],
+     "initial": [
+      1
+     ],
+     "offset": 0,
+     "x": 500,
+     "y": 100,
+     "label": "B idle"
+    },
+    "critB": {
+     "@type": "Place",
+     "capacity": [
+      1
+     ],
+     "initial": [
+      0
+     ],
+     "offset": 0,
+     "x": 500,
+     "y": 300,
+     "label": "B critical"
+    }
+   },
+   "transitions": {
+    "enterA": {
+     "@type": "Transition",
+     "x": 200,
+     "y": 200,
+     "label": "enter A"
+    },
+    "exitA": {
+     "@type": "Transition",
+     "x": 0,
+     "y": 200,
+     "label": "exit A"
+    },
+    "enterB": {
+     "@type": "Transition",
+     "x": 400,
+     "y": 200,
+     "label": "enter B"
+    },
+    "exitB": {
+     "@type": "Transition",
+     "x": 600,
+     "y": 200,
+     "label": "exit B"
+    }
+   }
+  },
+  "properties": [
+   {
+    "kind": "mutual-exclusion",
+    "places": [
+     "critA",
+     "critB"
+    ]
+   },
+   {
+    "kind": "invariant",
+    "expr": "critA + critB < 2"
+   },
+   {
+    "kind": "deadlock-free"
+   }
+  ]
+ },
+ {
+  "name": "deadlock",
+  "net": {
+   "@context": "https://pflow.xyz/schema",
+   "@type": "PetriNet",
+   "name": "two locks, opposite order",
+   "places": {
+    "idleA": {
+     "initial": [
+      1
+     ],
+     "x": 0,
+     "y": 0
+    },
+    "idleB": {
+     "initial": [
+      1
+     ],
+     "x": 0,
+     "y": 0
+    },
+    "l1": {
+     "initial": [
+      1
+     ],
+     "x": 0,
+     "y": 0
+    },
+    "l2": {
+     "initial": [
+      1
+     ],
+     "x": 0,
+     "y": 0
+    },
+    "hasA1": {
+     "initial": [
+      0
+     ],
+     "x": 0,
+     "y": 0
+    },
+    "hasB2": {
+     "initial": [
+      0
+     ],
+     "x": 0,
+     "y": 0
+    },
+    "critA": {
+     "initial": [
+      0
+     ],
+     "x": 0,
+     "y": 0
+    },
+    "critB": {
+     "initial": [
+      0
+     ],
+     "x": 0,
+     "y": 0
+    }
+   },
+   "transitions": {
+    "a1": {
+     "x": 0,
+     "y": 0
+    },
+    "a2": {
+     "x": 0,
+     "y": 0
+    },
+    "aExit": {
+     "x": 0,
+     "y": 0
+    },
+    "b2": {
+     "x": 0,
+     "y": 0
+    },
+    "b1": {
+     "x": 0,
+     "y": 0
+    },
+    "bExit": {
+     "x": 0,
+     "y": 0
+    }
+   },
+   "arcs": [
+    {
+     "@type": "Arrow",
+     "source": "idleA",
+     "target": "a1",
+     "weight": [
+      1
+     ]
+    },
+    {
+     "@type": "Arrow",
+     "source": "l1",
+     "target": "a1",
+     "weight": [
+      1
+     ]
+    },
+    {
+     "@type": "Arrow",
+     "source": "a1",
+     "target": "hasA1",
+     "weight": [
+      1
+     ]
+    },
+    {
+     "@type": "Arrow",
+     "source": "hasA1",
+     "target": "a2",
+     "weight": [
+      1
+     ]
+    },
+    {
+     "@type": "Arrow",
+     "source": "l2",
+     "target": "a2",
+     "weight": [
+      1
+     ]
+    },
+    {
+     "@type": "Arrow",
+     "source": "a2",
+     "target": "critA",
+     "weight": [
+      1
+     ]
+    },
+    {
+     "@type": "Arrow",
+     "source": "critA",
+     "target": "aExit",
+     "weight": [
+      1
+     ]
+    },
+    {
+     "@type": "Arrow",
+     "source": "aExit",
+     "target": "idleA",
+     "weight": [
+      1
+     ]
+    },
+    {
+     "@type": "Arrow",
+     "source": "aExit",
+     "target": "l1",
+     "weight": [
+      1
+     ]
+    },
+    {
+     "@type": "Arrow",
+     "source": "aExit",
+     "target": "l2",
+     "weight": [
+      1
+     ]
+    },
+    {
+     "@type": "Arrow",
+     "source": "idleB",
+     "target": "b2",
+     "weight": [
+      1
+     ]
+    },
+    {
+     "@type": "Arrow",
+     "source": "l2",
+     "target": "b2",
+     "weight": [
+      1
+     ]
+    },
+    {
+     "@type": "Arrow",
+     "source": "b2",
+     "target": "hasB2",
+     "weight": [
+      1
+     ]
+    },
+    {
+     "@type": "Arrow",
+     "source": "hasB2",
+     "target": "b1",
+     "weight": [
+      1
+     ]
+    },
+    {
+     "@type": "Arrow",
+     "source": "l1",
+     "target": "b1",
+     "weight": [
+      1
+     ]
+    },
+    {
+     "@type": "Arrow",
+     "source": "b1",
+     "target": "critB",
+     "weight": [
+      1
+     ]
+    },
+    {
+     "@type": "Arrow",
+     "source": "critB",
+     "target": "bExit",
+     "weight": [
+      1
+     ]
+    },
+    {
+     "@type": "Arrow",
+     "source": "bExit",
+     "target": "idleB",
+     "weight": [
+      1
+     ]
+    },
+    {
+     "@type": "Arrow",
+     "source": "bExit",
+     "target": "l1",
+     "weight": [
+      1
+     ]
+    },
+    {
+     "@type": "Arrow",
+     "source": "bExit",
+     "target": "l2",
+     "weight": [
+      1
+     ]
+    }
+   ]
+  },
+  "properties": [
+   {
+    "kind": "deadlock-free"
+   },
+   {
+    "kind": "bounded"
+   },
+   {
+    "kind": "mutual-exclusion",
+    "places": [
+     "critA",
+     "critB"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "producer",
+  "net": {
+   "@context": "https://pflow.xyz/schema",
+   "@type": "PetriNet",
+   "name": "unbounded producer",
+   "places": {
+    "ready": {
+     "initial": [
+      1
+     ],
+     "x": 0,
+     "y": 0
+    },
+    "buffer": {
+     "initial": [
+      0
+     ],
+     "x": 0,
+     "y": 0
+    },
+    "done": {
+     "initial": [
+      0
+     ],
+     "x": 0,
+     "y": 0
+    }
+   },
+   "transitions": {
+    "produce": {
+     "x": 0,
+     "y": 0
+    },
+    "consume": {
+     "x": 0,
+     "y": 0
+    }
+   },
+   "arcs": [
+    {
+     "@type": "Arrow",
+     "source": "ready",
+     "target": "produce",
+     "weight": [
+      1
+     ]
+    },
+    {
+     "@type": "Arrow",
+     "source": "produce",
+     "target": "ready",
+     "weight": [
+      1
+     ]
+    },
+    {
+     "@type": "Arrow",
+     "source": "produce",
+     "target": "buffer",
+     "weight": [
+      1
+     ]
+    },
+    {
+     "@type": "Arrow",
+     "source": "buffer",
+     "target": "consume",
+     "weight": [
+      1
+     ]
+    },
+    {
+     "@type": "Arrow",
+     "source": "consume",
+     "target": "done",
+     "weight": [
+      1
+     ]
+    }
+   ]
+  },
+  "properties": [
+   {
+    "kind": "bounded"
+   },
+   {
+    "kind": "invariant",
+    "expr": "ready == 1"
+   },
+   {
+    "kind": "invariant",
+    "expr": "done <= 3"
+   },
+   {
+    "kind": "deadlock-free"
+   }
+  ]
+ },
+ {
+  "name": "weighted",
+  "net": {
+   "@context": "https://pflow.xyz/schema",
+   "@type": "PetriNet",
+   "name": "weighted exchange",
+   "places": {
+    "A": {
+     "initial": [
+      2
+     ],
+     "x": 0,
+     "y": 0
+    },
+    "B": {
+     "initial": [
+      0
+     ],
+     "x": 0,
+     "y": 0
+    }
+   },
+   "transitions": {
+    "split": {
+     "x": 0,
+     "y": 0
+    },
+    "join": {
+     "x": 0,
+     "y": 0
+    }
+   },
+   "arcs": [
+    {
+     "@type": "Arrow",
+     "source": "A",
+     "target": "split",
+     "weight": [
+      1
+     ]
+    },
+    {
+     "@type": "Arrow",
+     "source": "split",
+     "target": "B",
+     "weight": [
+      2
+     ]
+    },
+    {
+     "@type": "Arrow",
+     "source": "B",
+     "target": "join",
+     "weight": [
+      2
+     ]
+    },
+    {
+     "@type": "Arrow",
+     "source": "join",
+     "target": "A",
+     "weight": [
+      1
+     ]
+    }
+   ]
+  },
+  "properties": [
+   {
+    "kind": "invariant",
+    "expr": "2*A + B == 4"
+   },
+   {
+    "kind": "bounded"
+   },
+   {
+    "kind": "conserves"
+   },
+   {
+    "kind": "reachable",
+    "target": {
+     "B": 4
+    }
+   }
+  ]
+ },
+ {
+  "name": "inhibitor",
+  "net": {
+   "@context": "https://pflow.xyz/schema",
+   "@type": "PetriNet",
+   "name": "guarded by an inhibitor",
+   "places": {
+    "a": {
+     "initial": [
+      1
+     ],
+     "x": 0,
+     "y": 0
+    },
+    "b": {
+     "initial": [
+      0
+     ],
+     "x": 0,
+     "y": 0
+    }
+   },
+   "transitions": {
+    "t": {
+     "x": 0,
+     "y": 0
+    }
+   },
+   "arcs": [
+    {
+     "@type": "Arrow",
+     "source": "a",
+     "target": "t",
+     "weight": [
+      1
+     ]
+    },
+    {
+     "@type": "Arrow",
+     "source": "t",
+     "target": "b",
+     "weight": [
+      1
+     ]
+    },
+    {
+     "@type": "Arrow",
+     "source": "b",
+     "target": "t",
+     "weight": [
+      1
+     ],
+     "inhibitTransition": true
+    }
+   ]
+  },
+  "properties": [
+   {
+    "kind": "bounded"
+   }
+  ],
+  "refused": true
+ }
+]

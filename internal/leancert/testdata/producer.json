@@ -1,0 +1,58 @@
+[
+  {
+    "index": 0,
+    "property": {
+      "kind": "bounded"
+    },
+    "status": "unknown",
+    "engine": "refuted",
+    "note": "unboundedness has no finite firing-sequence witness; no Lean"
+  },
+  {
+    "index": 1,
+    "property": {
+      "kind": "invariant",
+      "expr": "ready == 1"
+    },
+    "status": "proved",
+    "engine": "proved",
+    "certificate": "p-invariant",
+    "theorem": "prop1",
+    "statement": "on every reachable marking, ready == 1 (P-invariant ready)"
+  },
+  {
+    "index": 2,
+    "property": {
+      "kind": "invariant",
+      "expr": "done \u003c= 3"
+    },
+    "status": "refuted",
+    "engine": "refuted",
+    "certificate": "witness",
+    "theorem": "prop2",
+    "statement": "a reachable marking violates done \u003c= 3",
+    "trace": [
+      "produce",
+      "consume",
+      "produce",
+      "consume",
+      "produce",
+      "consume",
+      "produce",
+      "consume"
+    ],
+    "marking": {
+      "done": 4,
+      "ready": 1
+    }
+  },
+  {
+    "index": 3,
+    "property": {
+      "kind": "deadlock-free"
+    },
+    "status": "unknown",
+    "engine": "unknown",
+    "note": "the engine did not decide it"
+  }
+]

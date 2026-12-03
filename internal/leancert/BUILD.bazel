@@ -1,0 +1,30 @@
+load("@io_bazel_rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "leancert",
+    srcs = [
+        "caps.go",
+        "check.go",
+        "gen.go",
+        "lean.go",
+        "net.go",
+        "property.go",
+    ],
+    importpath = "github.com/pflow-xyz/pflow-xyz/internal/leancert",
+    visibility = ["//:__subpackages__"],
+    deps = [
+        "@com_github_pflow_xyz_go_pflow//parser",
+        "@com_github_pflow_xyz_go_pflow//petri",
+        "@com_github_pflow_xyz_go_pflow//reachability",
+        "@com_github_pflow_xyz_go_pflow//verify",
+    ],
+)
+
+go_test(
+    name = "leancert_test",
+    srcs = ["leancert_test.go"],
+    # keep: the cases and the golden .lean/.json files they are held to.
+    data = glob(["testdata/**"]),
+    embed = [":leancert"],
+    deps = ["@com_github_pflow_xyz_go_pflow//verify"],
+)

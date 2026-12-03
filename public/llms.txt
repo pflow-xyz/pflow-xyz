@@ -101,6 +101,7 @@ Only `pflow_save` and the teaching tools need a sign-in. [Setup and every tool](
   before showing a view above it; the page refuses and says which level it needs.
 
 - Nets: pflow_edit, pflow_info, pflow_check, pflow_validate, pflow_verify,
+  pflow_lean (the same properties as Lean theorems, checked by the Lean kernel),
   pflow_fire, pflow_reachability, pflow_invariants, pflow_incidence,
   pflow_simulate, pflow_ssa, pflow_sde, pflow_what_if, pflow_rate_scan,
   pflow_optimize, pflow_cid, pflow_get, pflow_export, pflow_links, pflow_save, pflow_skill (a ready-to-save Claude skill:

@@ -1,0 +1,40 @@
+name: Lean
+
+# The pflow_lean golden certificates (internal/leancert/testdata/*.lean),
+# checked by the Lean kernel against the pflow-lean release the codegen
+# targets (leancert.LibraryVersion). Separate from `test`, which gates deploys.
+
+on:
+  push:
+    branches: [main]
+    paths: ["internal/leancert/**", "cmd/webserver/mcp_lean.go", ".github/workflows/lean.yml"]
+  pull_request:
+    paths: ["internal/leancert/**", "cmd/webserver/mcp_lean.go", ".github/workflows/lean.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  lean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+
+      - name: pflow-lean at the pinned release
+        run: |
+          ver=$(sed -n 's/^const LibraryVersion = "\(.*\)"/\1/p' internal/leancert/gen.go)
+          git clone --depth 1 --branch "$ver" https://github.com/pflow-xyz/pflow-lean "$RUNNER_TEMP/pflow-lean"
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+            | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          cd "$RUNNER_TEMP/pflow-lean" && "$HOME/.elan/bin/lake" build PflowLean.Core
+
+      - name: Golden files match the codegen, and the kernel accepts them
+        run: |
+          mkdir -p internal/static && cp -r public internal/static/
+          PFLOW_LEAN_DIR="$RUNNER_TEMP/pflow-lean" go test ./internal/leancert -run 'TestGolden|TestRefusals|TestLeanNames' -v
