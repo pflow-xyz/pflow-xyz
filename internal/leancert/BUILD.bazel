@@ -9,7 +9,10 @@ go_library(
         "lean.go",
         "net.go",
         "property.go",
+        "templates.go",
     ],
+    # keep: the certificate templates.
+    embedsrcs = glob(["templates/*.tmpl"]),
     importpath = "github.com/pflow-xyz/pflow-xyz/internal/leancert",
     visibility = ["//:__subpackages__"],
     deps = [

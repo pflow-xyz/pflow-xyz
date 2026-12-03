@@ -948,5 +948,260 @@
    }
   ],
   "refused": true
+ },
+  {
+  "name": "mutex-mathlib",
+    "mathlib": true,
+  "net": {
+   "@context": "https://pflow.xyz/schema",
+   "@id": "z4EBG9jDEBvfZbMNz1LJGxtA8E24q9oGdJpi5TKNRhGXDfQoAoV",
+   "@type": "PetriNet",
+   "@version": "1.1",
+   "arcs": [
+    {
+     "@type": "Arrow",
+     "inhibitTransition": false,
+     "source": "idleA",
+     "target": "enterA",
+     "weight": [
+      1
+     ]
+    },
+    {
+     "@type": "Arrow",
+     "inhibitTransition": false,
+     "source": "lock",
+     "target": "enterA",
+     "weight": [
+      1
+     ]
+    },
+    {
+     "@type": "Arrow",
+     "inhibitTransition": false,
+     "source": "enterA",
+     "target": "critA",
+     "weight": [
+      1
+     ]
+    },
+    {
+     "@type": "Arrow",
+     "inhibitTransition": false,
+     "source": "critA",
+     "target": "exitA",
+     "weight": [
+      1
+     ]
+    },
+    {
+     "@type": "Arrow",
+     "inhibitTransition": false,
+     "source": "exitA",
+     "target": "idleA",
+     "weight": [
+      1
+     ]
+    },
+    {
+     "@type": "Arrow",
+     "inhibitTransition": false,
+     "source": "exitA",
+     "target": "lock",
+     "weight": [
+      1
+     ]
+    },
+    {
+     "@type": "Arrow",
+     "inhibitTransition": false,
+     "source": "idleB",
+     "target": "enterB",
+     "weight": [
+      1
+     ]
+    },
+    {
+     "@type": "Arrow",
+     "inhibitTransition": false,
+     "source": "lock",
+     "target": "enterB",
+     "weight": [
+      1
+     ]
+    },
+    {
+     "@type": "Arrow",
+     "inhibitTransition": false,
+     "source": "enterB",
+     "target": "critB",
+     "weight": [
+      1
+     ]
+    },
+    {
+     "@type": "Arrow",
+     "inhibitTransition": false,
+     "source": "critB",
+     "target": "exitB",
+     "weight": [
+      1
+     ]
+    },
+    {
+     "@type": "Arrow",
+     "inhibitTransition": false,
+     "source": "exitB",
+     "target": "idleB",
+     "weight": [
+      1
+     ]
+    },
+    {
+     "@type": "Arrow",
+     "inhibitTransition": false,
+     "source": "exitB",
+     "target": "lock",
+     "weight": [
+      1
+     ]
+    }
+   ],
+   "places": {
+    "idleA": {
+     "@type": "Place",
+     "capacity": [
+      1
+     ],
+     "initial": [
+      1
+     ],
+     "offset": 0,
+     "x": 100,
+     "y": 100,
+     "label": "A idle"
+    },
+    "critA": {
+     "@type": "Place",
+     "capacity": [
+      1
+     ],
+     "initial": [
+      0
+     ],
+     "offset": 0,
+     "x": 100,
+     "y": 300,
+     "label": "A critical"
+    },
+    "lock": {
+     "@type": "Place",
+     "capacity": [
+      1
+     ],
+     "initial": [
+      1
+     ],
+     "offset": 0,
+     "x": 300,
+     "y": 200,
+     "label": "lock free"
+    },
+    "idleB": {
+     "@type": "Place",
+     "capacity": [
+      1
+     ],
+     "initial": [
+      1
+     ],
+     "offset": 0,
+     "x": 500,
+     "y": 100,
+     "label": "B idle"
+    },
+    "critB": {
+     "@type": "Place",
+     "capacity": [
+      1
+     ],
+     "initial": [
+      0
+     ],
+     "offset": 0,
+     "x": 500,
+     "y": 300,
+     "label": "B critical"
+    }
+   },
+   "transitions": {
+    "enterA": {
+     "@type": "Transition",
+     "x": 200,
+     "y": 200,
+     "label": "enter A"
+    },
+    "exitA": {
+     "@type": "Transition",
+     "x": 0,
+     "y": 200,
+     "label": "exit A"
+    },
+    "enterB": {
+     "@type": "Transition",
+     "x": 400,
+     "y": 200,
+     "label": "enter B"
+    },
+    "exitB": {
+     "@type": "Transition",
+     "x": 600,
+     "y": 200,
+     "label": "exit B"
+    }
+   }
+  },
+  "properties": [
+   {
+    "kind": "mutual-exclusion",
+    "places": [
+     "critA",
+     "critB"
+    ]
+   },
+   {
+    "kind": "invariant",
+    "expr": "critA + idleA == 1"
+   },
+   {
+    "kind": "invariant",
+    "expr": "lock + critA + critB >= 1"
+   },
+   {
+    "kind": "conserves"
+   },
+   {
+    "kind": "bounded"
+   },
+   {
+    "kind": "deadlock-free"
+   },
+   {
+    "kind": "unreachable",
+    "target": {
+     "critA": 1,
+     "critB": 1
+    }
+   },
+   {
+    "kind": "reachable",
+    "target": {
+     "critB": 1
+    }
+   },
+   {
+    "kind": "l4-live"
+   }
+  ]
  }
 ]

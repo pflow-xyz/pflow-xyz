@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"net/http/httptest"
 	"os"
+	"strings"
 	"testing"
 
 	"github.com/pflow-xyz/pflow-xyz/internal/leancert"
@@ -48,6 +49,25 @@ func TestMCPLean(t *testing.T) {
 	}
 }
 
+func TestMCPLeanMathlib(t *testing.T) {
+	net, props := leanCase(t, "mutex")
+	for _, mathlib := range []bool{false, true} {
+		out, err := mcpLean(nil, httptest.NewRequest("POST", "/mcp", nil), map[string]any{"net": net, "properties": props, "check": false, "mathlib": mathlib})
+		if err != nil {
+			t.Fatal(err)
+		}
+		m := out.(map[string]any)
+		src := m["lean_source"].(string)
+		want, wantImport := leancert.RequiresCore, "import PflowLean.Core\n"
+		if mathlib {
+			want, wantImport = leancert.RequiresVerify, "import PflowLeanVerify\n"
+		}
+		if m["requires"] != want || !strings.Contains(src, wantImport) {
+			t.Errorf("mathlib=%v: requires %v, imports %q missing", mathlib, m["requires"], wantImport)
+		}
+	}
+}
+
 func TestMCPLeanRefusesGuards(t *testing.T) {
 	net := map[string]any{
 		"places":      map[string]any{"a": map[string]any{"initial": []any{1.0}}},
@@ -69,6 +89,7 @@ func TestMCPLeanArgs(t *testing.T) {
 		{"net": net},
 		{"net": net, "properties": []any{}},
 		{"net": net, "properties": []any{map[string]any{"kind": "bounded"}}, "check": "yes"},
+		{"net": net, "properties": []any{map[string]any{"kind": "bounded"}}, "mathlib": 1},
 	} {
 		if _, err := mcpLean(nil, httptest.NewRequest("POST", "/mcp", nil), args); err == nil {
 			t.Errorf("accepted %v", args)

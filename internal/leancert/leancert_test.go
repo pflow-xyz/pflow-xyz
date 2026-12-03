@@ -20,6 +20,7 @@ type testCase struct {
 	Net        map[string]any    `json:"net"`
 	Properties []verify.Property `json:"properties"`
 	Refused    bool              `json:"refused"`
+	Mathlib    bool              `json:"mathlib"` // restate over Mathlib: the file needs the verify package
 }
 
 func loadCases(t *testing.T) []testCase {
@@ -57,7 +58,7 @@ func golden(t *testing.T, path string, got []byte) {
 func TestGolden(t *testing.T) {
 	for _, c := range loadCases(t) {
 		t.Run(c.Name, func(t *testing.T) {
-			res, err := Generate(c.Net, c.Properties, Options{})
+			res, err := Generate(c.Net, c.Properties, Options{Mathlib: c.Mathlib})
 			if c.Refused {
 				var r *Refusal
 				if !errors.As(err, &r) {
@@ -68,9 +69,17 @@ func TestGolden(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			again, _ := Generate(c.Net, c.Properties, Options{})
+			again, _ := Generate(c.Net, c.Properties, Options{Mathlib: c.Mathlib})
 			if again.LeanSource != res.LeanSource {
 				t.Fatal("codegen is not deterministic")
+			}
+			// Core alone unless the file needs the verification package.
+			wantReq := RequiresCore
+			if c.Mathlib {
+				wantReq = RequiresVerify
+			}
+			if res.Requires != wantReq || needsVerify(res.LeanSource) != (wantReq == RequiresVerify) {
+				t.Fatalf("requires %s (imports verify: %v), want %s", res.Requires, needsVerify(res.LeanSource), wantReq)
 			}
 			golden(t, filepath.Join("testdata", c.Name+".lean"), []byte(res.LeanSource))
 			props, _ := json.MarshalIndent(res.Properties, "", "  ")
@@ -79,8 +88,9 @@ func TestGolden(t *testing.T) {
 	}
 }
 
-// TestGoldenChecksInLean runs the kernel on every golden file. It needs a
-// built pflow-lean (PFLOW_LEAN_DIR); CI provides one.
+// TestGoldenChecksInLean runs the kernel on every golden file: Core-only
+// files against a built pflow-lean (PFLOW_LEAN_DIR), the others against its
+// built verification package (PFLOW_LEAN_VERIFY_DIR). CI provides both.
 func TestGoldenChecksInLean(t *testing.T) {
 	ch := CheckerFromEnv()
 	if ch.Dir == "" {
@@ -89,6 +99,10 @@ func TestGoldenChecksInLean(t *testing.T) {
 	ch.Timeout = 3 * time.Minute
 	for _, c := range loadCases(t) {
 		if c.Refused {
+			continue
+		}
+		if c.Mathlib && ch.VerifyDir == "" {
+			t.Logf("%s: skipped, PFLOW_LEAN_VERIFY_DIR unset", c.Name)
 			continue
 		}
 		t.Run(c.Name, func(t *testing.T) {

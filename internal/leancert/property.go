@@ -157,6 +157,7 @@ theorem %s : ∀ m, RReach X.N.MStep X.m0 m → ∃ t, X.N.Enabled t m :=
 `, name, name))
 			r.Status, r.Certificate, r.Theorem = Proved, CertExhaustive, name
 			r.Statement = "every reachable marking enables some transition"
+			g.record(name, "∃ t, X.N.Enabled t m", false)
 			return r
 		case string(verify.Refuted):
 			i := g.space.find(func(m []int) bool { return g.n.dead(m) && sum(m) > 0 })
@@ -172,6 +173,7 @@ theorem %s : ∃ m, RReach X.N.MStep X.m0 m ∧ ∀ t, ¬ X.N.Enabled t m :=
   ⟨w.1, w.2⟩
 `, name, name, g.traceLean(tr), name, name))
 			g.witnessResult(&r, name, i, "a reachable marking enables no transition")
+			g.record(name, "∀ t, ¬ X.N.Enabled t m", true)
 			return r
 		}
 	case verify.KindReachable, verify.KindUnreachable:
@@ -251,6 +253,7 @@ func (g *gen) linearByInvariant(r *PropResult, name string, l linear) bool {
 theorem %s : ∀ m, RReach net.MStep m0 m → net.wsum Ps %s m = %d :=
   fun _ hm => (net.wsum_reach (fun _ _ => true) Ps %s Ts hTs %s_invariant hm).trans (by decide +kernel)
 `, name, comment(l.src), l.k, iv.name, name, iv.name, l.k, iv.name, iv.name))
+			g.record(name, fmt.Sprintf("net.wsum Ps %s m = %d", iv.name, l.k), false)
 		} else {
 			cname := name + "_c"
 			g.emit(g.coeffDef(cname, l.c, "the property's coefficients"))
@@ -259,6 +262,7 @@ theorem %s : ∀ m, RReach net.MStep m0 m → net.wsum Ps %s m ≤ %d :=
   fun _ hm => net.reach_wsum_le (fun _ _ => true) Ps %s %s Ts hTs %s_invariant
     (by decide +kernel) (by decide +kernel) hm
 `, name, comment(l.src), l.k, iv.name, name, cname, l.k, iv.name, cname, iv.name))
+			g.record(name, fmt.Sprintf("net.wsum Ps %s m ≤ %d", cname, l.k), false)
 		}
 		r.Status, r.Certificate, r.Theorem = Proved, CertInvariant, name
 		r.Statement = fmt.Sprintf("on every reachable marking, %s %s %d (P-invariant %s)", g.linearText(l.c), l.rel, l.k, g.linearText(y))
@@ -317,6 +321,7 @@ func (g *gen) boundedByInvariants(r *PropResult, name string) bool {
 	g.emit(fmt.Sprintf("/-- %s (bounded): each place is bounded by a semi-positive P-invariant. -/\n", name) +
 		strings.Join(parts, "\n") + fmt.Sprintf("\ntheorem %s : ∀ m, RReach net.MStep m0 m →\n    %s :=\n  fun m hm => %s\n",
 		name, strings.Join(conj, " ∧ "), anonCtor(args)))
+	g.record(name, strings.Join(conj, " ∧ "), false)
 	r.Status, r.Certificate, r.Theorem = Proved, CertInvariant, name
 	r.Statement = "every place is bounded on every reachable marking (" + strings.Join(conj, ", ") + ")"
 	r.Statement = strings.ReplaceAll(r.Statement, "m .", "")
@@ -357,6 +362,7 @@ def %s_test (m : net.Marking) : Bool := %s
 theorem %s : ∀ m, RReach X.N.MStep X.m0 m → %s_test m = true :=
   X.forall_reach closed (by decide +kernel)
 `, name, comment(what), len(g.space.states), name, test, name, name))
+	g.record(name, name+"_test m = true", false)
 	r.Status, r.Certificate, r.Theorem = Proved, CertExhaustive, name
 	r.Statement = "on every reachable marking: " + what
 	return true
@@ -376,6 +382,7 @@ def %s_witness : X.Witness %s_test := .ofCheck %s (by decide +kernel)
 
 theorem %s : ∃ m, RReach X.N.MStep X.m0 m ∧ %s_test m = true := %s_witness.exists
 `, name, comment(what), name, test, name, name, g.traceLean(tr), name, name, name))
+	g.record(name, name+"_test m = true", true)
 	g.witnessResult(r, name, i, "a reachable marking "+what)
 	r.Status = Refuted
 	return true

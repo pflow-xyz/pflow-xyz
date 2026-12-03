@@ -18,17 +18,33 @@ const (
 	CheckSkipped = "skipped"
 )
 
-// Checker runs the Lean kernel on a generated file against a prebuilt
-// pflow-lean checkout (`lake build PflowLean.Core` done once, ahead of time).
+// Checker runs the Lean kernel on a generated file against prebuilt copies
+// of pflow-lean: one of Core (`lake build PflowLean.Core` in the checkout),
+// and one of the verification package (`lake exe cache get && lake build` in
+// its verify/ directory) for files that need Mathlib. Each is built once,
+// ahead of time; a file is checked in the one its imports name.
 type Checker struct {
-	Dir     string        // the pflow-lean checkout; empty: checking is off
-	Lake    string        // the lake binary (default: PATH, then ~/.elan/bin/lake)
-	Timeout time.Duration // default 50s, inside the MCP call's 60s
+	Dir       string        // the pflow-lean checkout; empty: checking is off
+	VerifyDir string        // the built verify/ package; empty: files that need it are skipped
+	Lake      string        // the lake binary (default: PATH, then ~/.elan/bin/lake)
+	Timeout   time.Duration // default 50s, inside the MCP call's 60s
 }
 
-// CheckerFromEnv reads PFLOW_LEAN_DIR and PFLOW_LEAN_LAKE.
+// CheckerFromEnv reads PFLOW_LEAN_DIR, PFLOW_LEAN_VERIFY_DIR and PFLOW_LEAN_LAKE.
 func CheckerFromEnv() *Checker {
-	return &Checker{Dir: os.Getenv("PFLOW_LEAN_DIR"), Lake: os.Getenv("PFLOW_LEAN_LAKE")}
+	return &Checker{Dir: os.Getenv("PFLOW_LEAN_DIR"), VerifyDir: os.Getenv("PFLOW_LEAN_VERIFY_DIR"),
+		Lake: os.Getenv("PFLOW_LEAN_LAKE")}
+}
+
+// needsVerify reports whether a generated file imports the verification
+// package rather than Core alone.
+func needsVerify(src string) bool {
+	for _, line := range strings.Split(src, "\n") {
+		if strings.HasPrefix(line, "import "+verifyModule) {
+			return true
+		}
+	}
+	return false
 }
 
 // Outcome is what the kernel said.
@@ -53,16 +69,31 @@ func (c *Checker) lake() (string, error) {
 	return "", errors.New("no lake binary (set PFLOW_LEAN_LAKE)")
 }
 
-// Check runs `lake env lean <file>` in the pflow-lean checkout.
+// Check runs `lake env lean <file>` in the prebuilt copy the file needs.
 func (c *Checker) Check(ctx context.Context, src string) Outcome {
-	if c == nil || c.Dir == "" {
-		return Outcome{Checked: CheckSkipped, Output: "no Lean checker on this server (PFLOW_LEAN_DIR unset)"}
-	}
 	if src == "" {
 		return Outcome{Checked: CheckSkipped, Output: "nothing to check: no property has a Lean certificate"}
 	}
-	if _, err := os.Stat(filepath.Join(c.Dir, ".lake", "build", "lib", "lean", "PflowLean", "Core.olean")); err != nil {
-		return Outcome{Checked: CheckSkipped, Output: "pflow-lean is not built at PFLOW_LEAN_DIR (run lake build PflowLean.Core there)"}
+	dir, built, unset, unbuilt := "", "", "", ""
+	if c != nil {
+		dir = c.Dir
+	}
+	built = filepath.Join(dir, ".lake", "build", "lib", "lean", "PflowLean", "Core.olean")
+	unset = "no Lean checker on this server (PFLOW_LEAN_DIR unset)"
+	unbuilt = "pflow-lean is not built at PFLOW_LEAN_DIR (run lake build PflowLean.Core there)"
+	if needsVerify(src) {
+		if c != nil {
+			dir = c.VerifyDir
+		}
+		built = filepath.Join(dir, ".lake", "build", "lib", "lean", "PflowLeanVerify.olean")
+		unset = "the file needs pflow-lean's verification package (Mathlib), and this server has none (PFLOW_LEAN_VERIFY_DIR unset)"
+		unbuilt = "the verification package is not built at PFLOW_LEAN_VERIFY_DIR (run lake exe cache get && lake build there)"
+	}
+	if dir == "" {
+		return Outcome{Checked: CheckSkipped, Output: unset}
+	}
+	if _, err := os.Stat(built); err != nil {
+		return Outcome{Checked: CheckSkipped, Output: unbuilt}
 	}
 	lake, err := c.lake()
 	if err != nil {
@@ -84,7 +115,7 @@ func (c *Checker) Check(ctx context.Context, src string) Outcome {
 	ctx, cancel := context.WithTimeout(ctx, to)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, lake, "env", "lean", file)
-	cmd.Dir = c.Dir
+	cmd.Dir = dir
 	var out bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &out, &out
 	err = cmd.Run()

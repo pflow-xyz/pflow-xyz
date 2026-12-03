@@ -34,7 +34,15 @@ jobs:
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
           cd "$RUNNER_TEMP/pflow-lean" && "$HOME/.elan/bin/lake" build PflowLean.Core
 
+      # The verification package (Core + Mathlib), for the golden files that
+      # import it. Mathlib comes as prebuilt oleans; it is never compiled here.
+      - name: pflow-lean's verification package
+        run: |
+          cd "$RUNNER_TEMP/pflow-lean/verify"
+          lake exe cache get
+          lake build PflowLeanVerify
+
       - name: Golden files match the codegen, and the kernel accepts them
         run: |
           mkdir -p internal/static && cp -r public internal/static/
-          PFLOW_LEAN_DIR="$RUNNER_TEMP/pflow-lean" go test ./internal/leancert -run 'TestGolden|TestRefusals|TestLeanNames' -v
+          PFLOW_LEAN_DIR="$RUNNER_TEMP/pflow-lean" PFLOW_LEAN_VERIFY_DIR="$RUNNER_TEMP/pflow-lean/verify" go test ./internal/leancert -run 'TestGolden|TestRefusals|TestLeanNames' -v

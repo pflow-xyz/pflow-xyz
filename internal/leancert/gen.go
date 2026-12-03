@@ -31,6 +31,9 @@ type Options struct {
 	MaxStates           int // the explicit search for witnesses (and the engine's)
 	ExhaustiveMaxStates int // largest reachable set the kernel enumerates
 	ExhaustiveBudget    int // largest states² × places the kernel enumerates
+	// Mathlib also restates each proved result over Mathlib's Set (and the
+	// reachable set as Set.Finite), so the file needs the verification package.
+	Mathlib bool
 }
 
 func (o Options) withDefaults() Options {
@@ -82,6 +85,7 @@ type Result struct {
 	States     int          `json:"state_count"`
 	Finite     bool         `json:"finite"`     // the search saw every reachable marking
 	Enumerated bool         `json:"enumerated"` // and it is small enough for the kernel
+	Requires   string       `json:"requires"`   // core, or verify (the Mathlib package)
 }
 
 // Generate reads the net, asks go-pflow's verifier for its verdicts, and
@@ -122,6 +126,7 @@ func Generate(doc map[string]any, props []verify.Property, opt Options) (*Result
 	if g.body.Len() > 0 || g.caps.Len() > 0 {
 		res.LeanSource = g.file()
 	}
+	res.Requires = g.requires()
 	return res, nil
 }
 
@@ -212,6 +217,7 @@ type gen struct {
 	basis          [][]int      // go-pflow's P-invariants, re-checked on this net
 	invs           []*invariant // the ones the file uses, in order of first use
 	needClosed     bool
+	stmts          []stmt          // proved statements, for the Mathlib restatement
 	caps           strings.Builder // theorems that the declared capacities never bind
 	body           strings.Builder
 }
