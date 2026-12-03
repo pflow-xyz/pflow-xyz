@@ -1,0 +1,20 @@
+/-! ## The same results in Mathlib's vocabulary
+
+This section needs pflow-lean's verification package (`PflowLeanVerify`,
+which requires Mathlib); everything above needs only Core. `X.reachSet` is the
+set of reachable markings, `{m | RReach X.N.MStep X.m0 m}`.
+-/
+{{- if .Finite}}
+
+/-- The reachable state space is finite ({{.States}} markings). -/
+theorem reachSet_finite : X.reachSet.Finite := X.reachSet_finite closed
+{{- end}}
+{{- range .Stmts}}
+
+{{if .Exists -}}
+theorem {{.Name}}_set : ∃ m ∈ X.reachSet, {{.Phi}} := {{.Name}}
+{{- else -}}
+theorem {{.Name}}_set : ∀ m ∈ X.reachSet, {{.Phi}} := {{.Name}}
+{{- end}}
+{{- end}}
+

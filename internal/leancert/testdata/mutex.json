@@ -1,0 +1,126 @@
+[
+  {
+    "index": 0,
+    "property": {
+      "kind": "mutual-exclusion",
+      "places": [
+        "critA",
+        "critB"
+      ]
+    },
+    "status": "proved",
+    "engine": "proved",
+    "certificate": "p-invariant",
+    "theorem": "prop0",
+    "statement": "on every reachable marking, critA + critB \u003c= 1 (P-invariant critA + critB + lock)"
+  },
+  {
+    "index": 1,
+    "property": {
+      "kind": "invariant",
+      "expr": "critA + idleA == 1"
+    },
+    "status": "proved",
+    "engine": "proved",
+    "certificate": "p-invariant",
+    "theorem": "prop1",
+    "statement": "on every reachable marking, critA + idleA == 1 (P-invariant critA + idleA)"
+  },
+  {
+    "index": 2,
+    "property": {
+      "kind": "invariant",
+      "expr": "lock + critA + critB \u003e= 1"
+    },
+    "status": "proved",
+    "engine": "proved",
+    "certificate": "p-invariant",
+    "theorem": "prop2",
+    "statement": "on every reachable marking, -critA - critB - lock \u003c= -1 (P-invariant -critA - critB - lock)"
+  },
+  {
+    "index": 3,
+    "property": {
+      "kind": "conserves"
+    },
+    "status": "refuted",
+    "engine": "refuted",
+    "certificate": "witness",
+    "theorem": "prop3",
+    "statement": "a reachable marking violates the total token count is constant",
+    "trace": [
+      "enterA"
+    ],
+    "marking": {
+      "critA": 1,
+      "idleB": 1
+    }
+  },
+  {
+    "index": 4,
+    "property": {
+      "kind": "bounded"
+    },
+    "status": "proved",
+    "engine": "proved",
+    "certificate": "p-invariant",
+    "theorem": "prop4",
+    "statement": "every place is bounded on every reachable marking (critA ≤ 1, critB ≤ 1, idleA ≤ 1, idleB ≤ 1, lock ≤ 1)"
+  },
+  {
+    "index": 5,
+    "property": {
+      "kind": "deadlock-free"
+    },
+    "status": "proved",
+    "engine": "proved",
+    "certificate": "exhaustive",
+    "theorem": "prop5",
+    "statement": "every reachable marking enables some transition"
+  },
+  {
+    "index": 6,
+    "property": {
+      "kind": "unreachable",
+      "target": {
+        "critA": 1,
+        "critB": 1
+      }
+    },
+    "status": "proved",
+    "engine": "proved",
+    "certificate": "exhaustive",
+    "theorem": "prop6",
+    "statement": "on every reachable marking: no reachable marking matches the target"
+  },
+  {
+    "index": 7,
+    "property": {
+      "kind": "reachable",
+      "target": {
+        "critB": 1
+      }
+    },
+    "status": "proved",
+    "engine": "proved",
+    "certificate": "witness",
+    "theorem": "prop7",
+    "statement": "a reachable marking reaches the target",
+    "trace": [
+      "enterB"
+    ],
+    "marking": {
+      "critB": 1,
+      "idleA": 1
+    }
+  },
+  {
+    "index": 8,
+    "property": {
+      "kind": "l4-live"
+    },
+    "status": "unknown",
+    "engine": "proved",
+    "note": "no Lean certificate for l4-live yet"
+  }
+]
