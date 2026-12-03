@@ -18,6 +18,25 @@ to the server, so a claim that outruns a closed gate fails `make test`.
 The snap-together interface is the core offering, not a later phase. Public copy leads with outcomes
 and keeps Petri nets as the engine. Process mining stays out of the main listing.
 
+## The pitch (Matt, 2026-12-03): an autoformalizer
+
+pflow is an autoformalizer: **describe a system, the pflow tools build the model, the engine checks it, and a Lean
+proof comes back that Lean itself checks.** The copy everywhere (`public/index.html`, `public/mcp.html`, the shell's
+Connect window, `llms.txt`, `listing.json`) is this loop: *describe, build, check, prove*. It supersedes the
+catalog-of-objects lead (2026-11-23): the catalog becomes the **library of formalized, proved models**, which is
+exactly gate 2 below. The rules of the copy:
+
+- Outcome first; the engine's name stays out of the listing and the docs page's opening (a test holds it).
+- Say what the proof is about: the model, not the system. Whether the model matches what the person meant is for
+  them to judge, and the model is short enough to read. pflow promises consistent, re-runnable results, not right ones.
+- **The proof step is not live.** It is the `pflow_lean` tool (val run 40c899a0, pflow-lean library plus the tool).
+  Until it ships, every page says "coming" and `public/mcp.html` keeps it in `#on-the-way`. The closed gates' claim
+  markers (`verified`, `theorem`) stay out of the live copy until the library gate opens.
+- No server-side model calls: people bring their own AI (the connector is how it reaches the engine).
+- The multi-backend code generation (Solidity, Solana, CosmWasm, CEL, at conformance v6) is the showcase of the same
+  idea, "one model, many implementations, all checked against it". It lives in [`docs/autoformalizer.md`](../autoformalizer.md)
+  and `llms.txt`, not in the listing or `mcp.html`, whose tests keep conformance wording out.
+
 ## Gate 1: the canvas (Designs & media)
 
 Status: **building**. `pflow_canvas` opens `cmd/webserver/mcpapp/canvas.html` as an MCP App.
@@ -59,6 +78,10 @@ declares no CSP exceptions. It is a new, smaller canvas: `/compose.html`'s ten v
 
 ## Gate 2: the library (Reference docs)
 
+Reframed 2026-12-03: the library is the **library of formalized, proved models**: each entry a model, its checked
+certificates, a Lean file Lean accepts, and a CID to cite. It opens once the proof step ships and there are entries
+that came through it.
+
 - [ ] A concept query returns a model, its invariants and theorem or arXiv links, with a stable CID
       to cite. Today [ontology.pflow.xyz](https://ontology.pflow.xyz) has `search_terms`,
       `describe_term`, `get_claim` and `sparql_query`, one worked claim, and a theorem layer still
@@ -71,6 +94,16 @@ declares no CSP exceptions. It is a new, smaller canvas: `/compose.html`'s ten v
 - [ ] A part that comes back can go straight into `pflow_bundle_*`, with its ports. This needs the
       same by-reference port fix as gate 1.
 - [ ] To open it: as for gate 1, with this gate's own `copy_when_open` and `#on-the-way` line.
+
+## The proof step (not a gate, waits on `pflow_lean`)
+
+- [ ] `pflow_lean` is on `https://pflow.xyz/mcp` and counted in the tool total (run 40c899a0). Then: add its row to
+      `public/mcp.html`, take the Lean line out of `#on-the-way`, say "Lean proof" without "coming" in the Prove
+      step of `index.html`, `petri-shell-guide.js` (`LOOP`, drop `soon`), `listing.json` and `llms.txt`, and
+      re-count the tools below.
+- [ ] A worked example on the page: one model, its properties, the Lean file and `checked: pass`, pinned by CID.
+      Leave it out until the tool returns one; do not show a hand-written file as the tool's output.
+- [ ] Say which properties give a real proof and which give "unknown" (a search that stopped is never a pass).
 
 ## Before submitting, whichever gate opens first
 

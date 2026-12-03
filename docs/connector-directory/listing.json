@@ -3,8 +3,8 @@
   "connection_url": "https://pflow.xyz/mcp",
   "name": "pflow",
   "slug": "pflow",
-  "one_liner": "Snap parts together into a system you can see, run and check, with a stable ID to cite every model by.",
-  "description": "Snap parts together into a working system and find out whether it holds up before you build it.\n\nStart from a catalog of parts (a bounded queue, a resource pool, a two-step saga with compensation) or bring your own models. Ask which connections are legal, join the parts, then run scenarios to see what happens when a payment fails or a second order arrives.\n\nThe answers come from an engine, not an estimate: whether the system can deadlock, what it always conserves, how the outcome moves when one rate changes, and a replayable counterexample when a property fails.\n\nEvery model has a content ID, so the same model always gets the same citation, and a link opens a net in the pflow.xyz editor.\n\nEvery tool except saving works without an account. Saving needs a GitHub or Google sign-in, and saved models are public.",
+  "one_liner": "Describe a system, get a model you can read, and an engine's answer on whether it holds, with a stable ID to cite it by. Lean proofs are on the way.",
+  "description": "Describe a system in plain words and find out whether it holds up before you build it.\n\nClaude writes the model with you, one short enough to read line by line, so you can check it says what you meant. An engine then answers, not an estimate: can the system get stuck, what does it always conserve, how does the outcome move when one rate changes, and a replayable counterexample when a property fails.\n\nYou can also snap ready-made parts together (a bounded queue, a resource pool, a two-step saga with compensation), ask which connections are legal, and run scenarios such as a failed payment or a second order.\n\nEvery model has a content ID, so the same model always gets the same citation, and a link opens it in the pflow.xyz editor. The engine is open source, so anyone can re-run a check and get the same answer.\n\nComing next: the properties that hold come back as a Lean proof that Lean itself checks. That step is not live yet.\n\nEvery tool except saving works without an account. Saving needs a GitHub or Google sign-in, and saved models are public.",
   "categories": [
     {
       "name": "Designs & media",
@@ -20,33 +20,56 @@
       "id": "canvas",
       "status": "building",
       "evidence_tool": "pflow_canvas",
-      "claim_markers": ["inline canvas", "canvas inline", "opens inline", "mcp app", "in the conversation"],
+      "claim_markers": [
+        "inline canvas",
+        "canvas inline",
+        "opens inline",
+        "mcp app",
+        "in the conversation"
+      ],
       "copy_when_open": "Snap parts together on a canvas right in the conversation: pick a port, the legal joins light up, and every join is checked as you make it."
     },
     {
       "id": "library",
       "status": "closed",
       "evidence_tool": "",
-      "claim_markers": ["verified", "theorem", "arxiv", "by concept"],
+      "claim_markers": [
+        "verified",
+        "theorem",
+        "arxiv",
+        "by concept"
+      ],
       "copy_when_open": "Look up a verified part by concept and get the model, its invariants and the theorem or paper behind it, with a stable CID to cite."
     }
   ],
   "example_prompts": [
     {
       "prompt": "Join an order queue, a worker pool and a payment saga with pflow, show me which links the queue's dequeue could take, then run the failed-payment scenario.",
-      "tools": ["pflow_bundle_example", "pflow_bundle_candidates", "pflow_bundle_run"]
+      "tools": [
+        "pflow_bundle_example",
+        "pflow_bundle_candidates",
+        "pflow_bundle_run"
+      ]
     },
     {
       "prompt": "Model two philosophers sharing two forks with pflow and tell me whether they can deadlock.",
-      "tools": ["pflow_edit", "pflow_reachability"]
+      "tools": [
+        "pflow_edit",
+        "pflow_reachability"
+      ]
     },
     {
       "prompt": "What stays constant in this pflow model? Give me a link to open it.",
-      "tools": ["pflow_invariants", "pflow_links"]
+      "tools": [
+        "pflow_invariants",
+        "pflow_links"
+      ]
     },
     {
       "prompt": "Here's my pflow model. Simulate it to t=50 and tell me where everything ends up.",
-      "tools": ["pflow_simulate"]
+      "tools": [
+        "pflow_simulate"
+      ]
     }
   ],
   "documentation_url": "https://pflow.xyz/mcp.html",

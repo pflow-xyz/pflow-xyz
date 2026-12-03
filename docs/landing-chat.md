@@ -1,5 +1,7 @@
 # The landing chat
 
+> **Historical.** `/` now opens straight into the IDE with no landing page and no server-side chat (`docs/ide-shell.md` section 9), and the pitch is the autoformalizer loop (`docs/autoformalizer.md`). This page records the design that preceded it.
+
 pflow.xyz opens on the mission, "Explanations you can run.", and a question, "What are you working on?", and routes the answer into a session.
 This is Phase 0 of the design in val run 1c202365 ("pflow.xyz landing chat: design exploration"):
 no new server state and no pairing, only what was already shipped put at the front door.

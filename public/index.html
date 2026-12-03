@@ -6,13 +6,13 @@
          first gesture people try on a diagram. The canvas sets touch-action:none
          so its own pan/zoom gestures are unaffected. -->
     <meta content="width=device-width, initial-scale=1" name="viewport"/>
-    <title>pflow - a Petri-net IDE for Claude</title>
-    <meta name="description" content="A Petri-net IDE you drive with your own Claude: draw a model, run it, check it, and have your assistant open panels, point at things and teach with it over MCP."/>
+    <title>pflow - describe a system, get back a proof that has been checked</title>
+    <meta name="description" content="Describe a system to your own Claude. pflow builds the model, checks it with an engine, and hands back a proof that is re-checked by a proof checker, not taken on trust."/>
     <meta name="author" content="Matt York">
     <link rel="me" href="https://github.com/stackdump">
     <link rel="me" href="https://blog.stackdump.com/">
-    <meta property="og:title" content="pflow - a Petri-net IDE for Claude"/>
-    <meta property="og:description" content="A Petri-net IDE you drive with your own Claude: draw a model, run it, check it, and have your assistant open panels, point at things and teach with it over MCP."/>
+    <meta property="og:title" content="pflow - describe a system, get back a proof that has been checked"/>
+    <meta property="og:description" content="Describe a system to your own Claude. pflow builds the model, checks it with an engine, and hands back a proof that is re-checked by a proof checker, not taken on trust."/>
     <meta property="og:type" content="website"/>
     <link rel="canonical" href="https://pflow.xyz/"/>
     <meta property="og:url" content="https://pflow.xyz/"/>
@@ -20,8 +20,8 @@
     <meta property="og:image:width" content="1280"/>
     <meta property="og:image:height" content="640"/>
     <meta name="twitter:card" content="summary_large_image"/>
-    <meta name="twitter:title" content="pflow - a Petri-net IDE for Claude"/>
-    <meta name="twitter:description" content="A Petri-net IDE you drive with your own Claude: draw a model, run it, check it, and have your assistant open panels, point at things and teach with it over MCP."/>
+    <meta name="twitter:title" content="pflow - describe a system, get back a proof that has been checked"/>
+    <meta name="twitter:description" content="Describe a system to your own Claude. pflow builds the model, checks it with an engine, and hands back a proof that is re-checked by a proof checker, not taken on trust."/>
     <meta name="twitter:image" content="https://pflow.xyz/banner.png"/>
     <link href="petri-view.css" rel="stylesheet"/>
     <link href="petri-shell.css" rel="stylesheet"/>
@@ -360,9 +360,25 @@
 </div>
 
 <noscript>
-    <p>pflow is a Petri-net editor and simulator that needs JavaScript. Models, the book and the MCP connector:
-        <a href="https://book.pflow.xyz">book</a>, <a href="https://blog.stackdump.com">blog</a>,
-        <a href="https://ontology.pflow.xyz">ontology</a>, <a href="/mcp.html">connect your Claude</a>,
+    <h1>pflow: describe a system, get back a proof that has been checked</h1>
+    <p>You describe a system in plain words to your own AI. pflow turns it into a small model you can read, runs it,
+        and reports what the engine found. The proof step is a Lean proof that Lean itself checks. This page needs
+        JavaScript for the editor; the connector and the docs below do not.</p>
+    <ol>
+        <li><b>Describe.</b> Say what the system does: an order queue, two philosophers sharing forks, a token bridge.</li>
+        <li><b>Build.</b> Your assistant writes the model with the pflow tools. The model is short enough to read
+            line by line, which is how you check that it says what you meant.</li>
+        <li><b>Check.</b> An engine, not an estimate, answers: can it get stuck, what does it always conserve, what
+            fails first. When a property fails you get a firing sequence anyone can replay.</li>
+        <li><b>Prove.</b> The properties that hold are written out as a Lean proof, and Lean checks it. Coming:
+            the proof step is being wired in now, so today the checked answers come from the engine.</li>
+    </ol>
+    <p>A proof is about the model, so it is only as good as the match between the model and your system.
+        Everything is open source and deterministic, so anyone can re-run it.</p>
+    <p>Models, the book and the MCP connector:
+        <a href="/mcp.html">connect your Claude</a>, <a href="https://book.pflow.xyz">book</a>,
+        <a href="https://blog.stackdump.com">blog</a>,
+        <a href="https://ontology.pflow.xyz">ontology</a>,
         <a href="https://github.com/pflow-xyz/pflow-xyz">GitHub</a>.</p>
 </noscript>
 
