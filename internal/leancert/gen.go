@@ -14,7 +14,7 @@ import (
 
 // LibraryVersion is the pflow-lean release the generated files are written
 // against (`import PflowLean.Core`).
-const LibraryVersion = "v0.1.0"
+const LibraryVersion = "v0.1.1"
 
 // Defaults. The exhaustive limits come from timing the kernel's `decide
 // +kernel` on FinNet.closed: 36 states × 12 places 2.4s, 64 × 12 7.5s,
