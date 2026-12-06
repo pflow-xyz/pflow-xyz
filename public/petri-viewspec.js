@@ -6,8 +6,8 @@
 // recommendation chose are written into the calls, so a later change to the
 // recommender does not change what a link shows). Opening a link validates the
 // spec, runs its calls on a SANDBOX registry over a copy of the net, in a
-// Worker (replayInWorker), and renders what comes back. No /api/llm request is
-// made: opening costs no quota, and nothing in this module can reach a model.
+// Worker (replayInWorker), and renders what comes back. Nothing in this module
+// can reach a model.
 //
 //   {"@type": "ViewSpec", "specVersion": 1, "net": "<cid>", "view": "risk",
 //    "calls": [{"command": "sim.recommend", "args": {}}, {"command": "sim.ssa", "args": {...}}],

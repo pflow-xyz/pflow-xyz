@@ -22,11 +22,8 @@ import { loadEngine } from "./petri-wasm.js";
 //   - what goes back to the model after run_goal is compact: under GOAL_ANSWER_MAX, and never the caveat;
 //   - an engine override the words earn is still declined when the ODE cannot finish the net (average-3, below).
 //
-// WHAT IT DOES NOT PROVE: that a model picks the right goal, fills the right inputs or asks when it should. That is
-// goal-selection accuracy, measured live with cmd/webserver/llm_goal_eval_test.go (the same cases file):
-//
-//   PFLOW_LLM_EVAL=1 GEMINI_API_KEY=... go test ./cmd/webserver/ -run TestLLMGoalEvalLive -count=1 -v
-//   (PFLOW_LLM_GOAL_EVAL_MODEL=goal PFLOW_LLM_GOAL_MODEL=... to try the cheaper goal model)
+// WHAT IT DOES NOT PROVE: that a model picks the right goal, fills the right inputs or asks when it should. The live
+// eval that measured that went with the server's Gemini proxy (removed 2026-12-06): the page asks no model.
 //
 // Reads (all inside the directories `make test-js` already allows): parity/ask, and the nets' files in parity/ssa,
 // parity/native/fixtures and examples/showcase.

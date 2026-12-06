@@ -2,8 +2,9 @@
 // (docs/design/agent-first-analysis.md sections 4.1, 4.2, 4.5, 9 and R3; the loop that runs the model's goal tools is
 // petri-chat.js, the pane that shows the results is built on both.)
 //
-//   askState         which of six states the Ask input is in, from /api/llm/status and the last error: the full
-//                    agent, or the router and the cards when the model cannot be asked (section 9's table)
+//   askState         which of six states the Ask input is in (section 9's table). The page asks no model since
+//                    2026-12-06, so the pane always passes no status and gets 'off': the router and the cards, with the
+//                    line that says to connect pflow in your AI client. The other states are kept for the table's sake
 //   INTENTS, intentChip, otherIntents, normalizeIntent
 //                    one vocabulary for the intent chip: Build, Analyse, Explain. "design" is build; "auto" is not an
 //                    intent (it is nobody having forced one)
@@ -58,14 +59,14 @@ const WORDS = {
     agent: '',
     'signed-out': 'Sign in to ask in your own words. The questions below work without.',
     'not-allowed': 'Asking in your own words is not open to this account. The questions below work.',
-    off: 'Asking in your own words is not available here. The questions below work.',
+    off: 'To ask in your own words, connect pflow in your AI client: it drives this canvas. The questions below run here.',
 };
 
 /**
  * The Ask input's state (section 9). The agent needs a model that answers: signed in, allowed, quota left, upstream up.
  * Everything else is the router and the cards, which need none (`router`), and only the signed-out state invites a
  * sign-in (`signIn`): not being on the allow list is not a thing to nag about.
- * @param {Object} [status]  /api/llm/status: {enabled, chat, signed_in, allowed, remaining_today, reset, toolsets}
+ * @param {Object} [status]  a model's status ({enabled, chat, signed_in, allowed, remaining_today, reset, toolsets}); none since 2026-12-06
  * @param {Object} [o]
  * @param {Error & {status?: number, retryAfter?: number}} [o.error]  the last failed model call, if any
  * @param {number} [o.quotaLeft]  calls left today when the page knows better than the status it read (a turn's `quota` event)

@@ -18,11 +18,9 @@
 // opened from a link takes the #view= out of the address bar.
 //
 // It never signs in to GitHub and never reaches a model: /o/<cid> is answered in the page from examples/landing (the
-// scratch server has none of these nets stored), /api/llm/status says the chat is off, /auth/user and /api/save are
-// answered for the signed-in cases, and EVERY request to /api/llm/* that is not that status probe fails the smoke, as
-// does any that reaches the network (held by the browser, not only the ones the page's own fetch shows). A link adds no
-// such request to the ones a bare /?cid= makes, except the one status probe the Ask pane makes when it opens to show the
-// result (the pane reads /api/llm/status afresh when it is built). What is NOT covered: the Worker's own requests (the
+// scratch server has none of these nets stored), /auth/user and /api/save are answered for the signed-in cases, and ANY
+// request to the old model routes (/api/llm/*, gone since 2026-12-06) fails the smoke, as does any that reaches the
+// network (held by the browser, not only the ones the page's own fetch shows). What is NOT covered: the Worker's own requests (the
 // module graph and the engine's .wasm; the page-level hooks cannot see a worker's network), which the unit tests hold to
 // calling no model.
 //
@@ -82,7 +80,6 @@ const BEFORE = (o: { signedIn?: boolean } = {}) => `
     const url = new URL(String(u?.url ?? u), location.href);
     window.__fx.push(url.pathname);
     const bearer = new Headers(opts?.headers).get('Authorization') === 'Bearer smoke-token';
-    if (url.pathname === '/api/llm/status') return json({ enabled: false });
     if (url.pathname === '/auth/user') return bearer ? json({ user: { id: '1', email: '', user_name: 'smoke', full_name: 'Smoke' } }) : new Response('{}', { status: 401 });
     if (url.pathname === '/api/save' && opts?.method === 'POST') {
       if (!bearer) return json({ error: 'sign in' }, 401);
@@ -101,7 +98,7 @@ const BEFORE = (o: { signedIn?: boolean } = {}) => `
 // changes nothing the page does with them. Everything else the browser reports is a problem.
 const problemsOf = (p: any) => p.problems.filter((x: string) => !/\/img\/z\w+\.svg/.test(x) && !/\/\?cid=/.test(x));
 
-// Hold every model route at the browser: nothing may reach the network (the page's own fetch answers /api/llm/status).
+// Hold every old model route at the browser: nothing may reach the network.
 async function open(href: string, o: { width?: number; height?: number; signedIn?: boolean; phone?: boolean; stallHealth?: boolean } = {}) {
   const { width = 1280, height = 800, signedIn = false, phone = false, stallHealth = false } = o;
   const p: any = await newPage(width, height);
@@ -162,8 +159,8 @@ const noOverflow = (p: any) => p.eval(`document.documentElement.scrollWidth <= i
 // which reads the status probe once more (petri-chat-ui.js init); that is the only addition to what a bare ?cid= link asks.
 async function noModel(p: any, label: string, baseline: string[], { pane = true } = {}) {
   const seen = await llm(p);
-  ok(seen.every((x: string) => x === "/api/llm/status"), `${label}: the only /api/llm/* the page asks is the status probe`, JSON.stringify(seen));
-  same(seen, [...baseline, ...(pane ? ["/api/llm/status"] : [])], `${label}: it asks no more than a bare ?cid= link does${pane ? ", plus the Ask pane's own read of the status" : ""}`);
+  ok(seen.length === 0, `${label}: the page asks no /api/llm/* at all${pane ? ", the Ask pane included" : ""}`, JSON.stringify(seen));
+  same(seen, baseline, `${label}: it asks no more than a bare ?cid= link does`);
   ok(p.paused.length === 0, `${label}: nothing under /api/llm/ reached the network`, String(p.paused.length));
 }
 
@@ -194,7 +191,7 @@ let baseline: string[] = [];
   ok(!(await p.eval(`!!document.querySelector('.pv-chat, .pv-ask-card, [data-link-status], [data-link-notice]')`)), "/?cid= alone: no pane, no notice");
   same(await viewWorkers(p), 0, "/?cid= alone: no replay worker is started");
   baseline = await llm(p);
-  ok(baseline.every((x: string) => x === "/api/llm/status"), "/?cid= alone: the page's own /api/llm/* is the status probe", JSON.stringify(baseline));
+  ok(baseline.length === 0, "/?cid= alone: the page asks no /api/llm/*", JSON.stringify(baseline));
   ok(p.paused.length === 0, "/?cid= alone: nothing under /api/llm/ reached the network");
   same(problemsOf(p), [], "/?cid= alone: no page errors");
   await p.close();

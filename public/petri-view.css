@@ -3090,80 +3090,6 @@ canvas.pv-canvas {
     font-size: 0.85em;
 }
 
-/* Guided modelling: the Describe dialog, the empty-canvas prompt, Draft notes */
-.pv-draft-text {
-    width: 100%;
-    box-sizing: border-box;
-    font: inherit;
-    padding: 8px;
-}
-.pv-draft-row {
-    display: flex;
-    justify-content: space-between;
-    font-size: 0.85em;
-    opacity: 0.8;
-    margin: 4px 0 8px;
-}
-.pv-draft-examples {
-    margin: 4px 0 8px;
-}
-.pv-draft-note,
-.pv-draft-progress {
-    font-size: 0.9em;
-}
-.pv-draft-issues code {
-    white-space: pre-wrap;
-}
-.pv-draft-prompt {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    z-index: 5;
-    padding: 12px 18px;
-    font-size: 1rem;
-}
-.pv-draft-notes {
-    position: fixed;
-    top: 64px;
-    right: 16px;
-    width: min(360px, calc(100vw - 32px));
-    max-height: calc(100vh - 96px);
-    overflow: auto;
-    /* As .pv-chat: the later of the two opened goes on top, as it did when both were 1000. */
-    z-index: 1250;
-    padding: 12px 16px;
-    border-radius: 8px;
-    background: var(--pv-surface);
-    color: var(--pv-ink);
-    box-shadow: 0 4px 24px var(--pv-shadow-lg);
-    font-size: 0.9em;
-}
-.pv-draft-notes-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-.pv-draft-notes h4 {
-    margin: 12px 0 4px;
-}
-.pv-draft-legend {
-    padding-left: 16px;
-}
-.pv-draft-locate {
-    background: none;
-    border: none;
-    padding: 0;
-    color: inherit;
-    cursor: pointer;
-    text-decoration: underline dotted;
-}
-.pv-draft-kind,
-.pv-draft-small {
-    opacity: 0.7;
-    font-size: 0.85em;
-}
-
 /* Structure results on the canvas and in dialogs */
 .pv-node.pv-highlight {
     box-shadow: 0 0 0 4px var(--pv-accent), 0 0 12px var(--pv-accent);
@@ -3436,17 +3362,12 @@ canvas.pv-canvas {
         height: var(--pv-panel-height);
     }
     /* The frame already keeps these above the run bar, which needs its own place in the stack. */
-    .pv-chat,
-    .pv-draft-notes {
+    .pv-chat {
         z-index: 1000;
     }
     /* Short, its top is over the hamburger (1300) and the sign-in button. */
     .pv-chat.pv-panel-short {
         z-index: 1305;
-    }
-    .pv-panel-short .pv-chat-quota,
-    .pv-panel-short .pv-chat-steps {
-        display: none;
     }
     .pv-chat-head {
         flex-wrap: wrap;
@@ -5063,36 +4984,10 @@ html:has(petri-view[data-ui="bar"]) .fixed-title {
     cursor: pointer;
     color: var(--pv-ink-secondary);
 }
-.pv-ask-proposal {
-    margin: 6px 0;
-    padding-top: 4px;
-    border-top: 1px solid var(--pv-border);
-}
-.pv-ask-assume {
-    margin: 2px 0 4px;
-    padding-left: 18px;
-}
-.pv-ask-assume li {
-    margin: 3px 0;
-}
-.pv-ask-rate input {
-    width: 5.5em;
-    font: inherit;
-}
 .pv-ask-problems {
     margin: 6px 0;
     max-height: 22vh;
     overflow: auto;
-}
-.pv-ask-checknote {
-    align-self: stretch;
-    max-width: 100%;
-    text-align: left;
-    opacity: 1;
-}
-.pv-ask-checknote ul {
-    margin: 4px 0;
-    padding-left: 18px;
 }
 
 @media (max-width: 760px), (max-height: 520px) {
@@ -5117,8 +5012,6 @@ html:has(petri-view[data-ui="bar"]) .fixed-title {
     .pv-ask-grid {
         grid-template-columns: 1fr 1fr;
     }
-    .pv-ask-other input,
-    .pv-ask-rate input,
     .pv-ask-changer select,
     .pv-ask-changer input {
         font-size: 16px;

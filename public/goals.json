@@ -1,6 +1,6 @@
 {
   "version": "goals-v1",
-  "_comment": "The goal advisor's catalog (ROADMAP phase 5): what people want to know, mapped to the registry commands that answer it. Data, not prompt: the 'What do you want to know?' picker runs these plans, and /api/llm/turn gives the catalog to the Assistant's analyse mode. A plan step's args may reference $input.<name> (asked of the person) and $stepN.<field> (an earlier step's result). A step may carry a when: {ref, equals} to run only on one engine: every step that needs the ODE has an SSA twin chosen by sim.recommend's engine (average, knob, best_setting), and public/petri-engine-guard.js refuses any engine-dependent step the recommendation rules out. Every available goal is run end to end, on a net of each kind, by public/petri-goals_test.ts.",
+  "_comment": "The goal advisor's catalog (ROADMAP phase 5): what people want to know, mapped to the registry commands that answer it. Data, not prompt: the 'What do you want to know?' picker and the Ask pane's goal cards run these plans. A plan step's args may reference $input.<name> (asked of the person) and $stepN.<field> (an earlier step's result). A step may carry a when: {ref, equals} to run only on one engine: every step that needs the ODE has an SSA twin chosen by sim.recommend's engine (average, knob, best_setting), and public/petri-engine-guard.js refuses any engine-dependent step the recommendation rules out. Every available goal is run end to end, on a net of each kind, by public/petri-goals_test.ts.",
   "goals": [
     {
       "id": "stuck",

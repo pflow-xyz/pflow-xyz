@@ -1333,28 +1333,10 @@ PetriView = class PetriView extends HTMLElement {
         return this._filesStatusPromise;
     }
 
-    // ---------------- guided modelling (LLM drafting) ----------------
-    // /api/llm/status decides whether drafting is offered. A server without
-    // the route (a vendored copy of this component) answers 404, which reads
-    // as disabled, and petri-draft-ui.js is then never loaded.
-    _llmStatus(force = false) {
-        if (!force && this._llmStatusPromise) return this._llmStatusPromise;
-        const headers = this._authToken ? { Authorization: `Bearer ${this._authToken}` } : {};
-        this._llmStatusPromise = fetch('/api/llm/status', { headers })
-            .then(r => (r.ok ? r.json() : { enabled: false }))
-            .catch(() => ({ enabled: false }))
-            .then(s => {
-                this._llmEnabled = !!s.enabled;
-                this._updateDraftPrompt();
-                return s;
-            });
-        return this._llmStatusPromise;
-    }
-
-    async _openDraftDialog() {
-        const ui = await import('./petri-draft-ui.js');
-        ui.openDraftDialog(this);
-    }
+    // ---------------- the Ask pane ----------------
+    // The page asks no model: people bring their own AI and drive this canvas
+    // through the pflow MCP connector. The Ask pane runs the goal catalogue and
+    // the keyword router, which need none.
 
     // Resolves to false when the pane could not be opened (the Ask bar then keeps the person's words).
     async _openChat(opts) {
@@ -1362,35 +1344,9 @@ PetriView = class PetriView extends HTMLElement {
             const ui = await import('./petri-chat-ui.js');
             await ui.openChat(this, opts);
         } catch (e) {
-            this._toast('The assistant is not available: ' + e.message, 'error');
+            this._toast('The Ask pane is not available: ' + e.message, 'error');
             return false;
         }
-    }
-
-    async _openDraftNotes() {
-        const ui = await import('./petri-draft-ui.js');
-        ui.showDraftNotes(this);
-    }
-
-    // The empty-canvas prompt: a newcomer arrives at an empty canvas, so this is
-    // the main way in. Shown only while the net is empty and drafting is enabled.
-    _updateDraftPrompt() {
-        if (!this._root) return;
-        const m = this._model || {};
-        const empty = !Object.keys(m.places || {}).length && !Object.keys(m.transitions || {}).length;
-        const show = this._llmEnabled && empty;
-        let btn = this._draftPromptBtn;
-        if (show && !btn) {
-            btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'pv-btn pv-draft-prompt';
-            btn.textContent = '✨ Describe a process in words → get a draft net';
-            // The Ask pane in build mode is where a description goes now; the old dialog stays behind ?ui=classic.
-            btn.addEventListener('click', () => (this._uiMode() === 'bar' ? this._openChat({mode: 'build'}) : this._openDraftDialog()));
-            this._root.appendChild(btn);
-            this._draftPromptBtn = btn;
-        }
-        if (btn) btn.style.display = show ? '' : 'none';
     }
 
     // ---------------- command registry ----------------
@@ -1526,7 +1482,6 @@ PetriView = class PetriView extends HTMLElement {
             if (!ui || stale()) return;
             this._appBar = ui.mountAppBar(this);
             if (this._topRightButton) this._appBar.element.appendChild(this._topRightButton);
-            this._llmStatus(); // the empty-canvas prompt needs to know whether the assistant is on
             this._mountProblems(this._appBar.problemsHost);
         }).catch((err) => {
             // A copy of the component served without the bar's modules keeps the menu it always had.
@@ -1768,7 +1723,7 @@ PetriView = class PetriView extends HTMLElement {
     }
 
     /**
-     * Open the view a location's #view= names, if it names one. Never throws and never calls /api/llm/*. A link
+     * Open the view a location's #view= names, if it names one. Never throws and never calls a model. A link
      * that cannot be used leaves the net open on its own with one line saying why; a link with no #view= does
      * nothing, so /?cid= and /?data= open exactly as they always have.
      */
@@ -3149,7 +3104,6 @@ PetriView = class PetriView extends HTMLElement {
             this.fitToView();
         }
         this._refreshRunUI?.();
-        this._updateDraftPrompt();
     }
 
     _updatePlaceElement(id, p) {
@@ -5930,10 +5884,10 @@ PetriView = class PetriView extends HTMLElement {
         const where = bar ? `
             <h3>Finding your way around</h3>
             <ul>
-                <li><strong>Ask</strong> (the box at the top): say what you want to know about this net, or what to change.
-                Describe a process to get a first draft, ask whether it can get stuck, ask for an edit. The reply says which
-                analysis answered and how it was computed. Without the assistant (signed out, or over its limit), Tools and
-                the problems chip below still work: they need no model.</li>
+                <li><strong>Ask</strong> (the box at the top): say what you want to know about this net, and it finds the
+                questions from the goal catalogue that fit; each runs on this net and says how it was computed. No model is
+                involved. To build or change a net in your own words, connect pflow to your own AI client (Claude, with the
+                pflow MCP connector at <code>https://pflow.xyz/mcp</code>): it drives this canvas.</li>
                 <li><strong>Tools</strong> (<strong>Ctrl K</strong>, or <strong>⌘K</strong> on a Mac): every command the editor has,
                 each with a form for its arguments, and no model involved. Under <em>Classic tools</em> are the dialogs the
                 menu used to open: Analysis, Simulate, Structure, Components, Results and the full Check net report.</li>
@@ -8147,26 +8101,6 @@ PetriView = class PetriView extends HTMLElement {
         }
 
         // Standard menu items
-        const draftItem = makeMenuItem('✨ Describe a process…', () => {
-            this._openDraftDialog();
-        });
-        draftItem.style.display = 'none';
-        menuContainer._menuContent.appendChild(draftItem);
-        const notesItem = makeMenuItem('📝 Draft notes', () => {
-            this._openDraftNotes();
-        });
-        notesItem.style.display = this._draftNotes ? '' : 'none';
-        menuContainer._menuContent.appendChild(notesItem);
-        const chatItem = makeMenuItem('💬 Assistant', () => {
-            this._openChat();
-        });
-        chatItem.style.display = 'none';
-        menuContainer._menuContent.appendChild(chatItem);
-        this._llmStatus().then(s => {
-            if (s.enabled) draftItem.style.display = '';
-            if (s.enabled && s.chat) chatItem.style.display = '';
-        });
-
         const simulationItem = makeMenuItem('🧮 Analysis (ODE, scans, phase)', () => {
             this._showSimulationDialog();
         });

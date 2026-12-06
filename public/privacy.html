@@ -19,7 +19,7 @@ h1{font-size:1.8rem;margin-bottom:.25rem}h2{font-size:1.2rem;margin-top:2rem}
 <body>
 <nav><a href="/">pflow.xyz</a><a href="/mcp.html">MCP connector</a><a href="/terms.html">Terms</a></nav>
 <h1>Privacy policy</h1>
-<p class="meta">Last updated 1 November 2026</p>
+<p class="meta">Last updated 6 December 2026</p>
 
 <p>pflow.xyz is a free editor and toolset for building, running and checking models of systems, run by Matt York (<a href="https://github.com/stackdump">stackdump</a>). This page covers the website, its API and its MCP connector at <code>https://pflow.xyz/mcp</code>.</p>
 
@@ -30,14 +30,13 @@ h1{font-size:1.8rem;margin-bottom:.25rem}h2{font-size:1.2rem;margin-top:2rem}
 <li><b>Editor sign-in.</b> Signing in to the editor with GitHub asks GitHub for your profile, email address and permission to create gists. The access token goes to your browser; the server uses it to check who you are when you save and keeps only your user id and username.</li>
 <li><b>Sign-in records.</b> When an app such as Claude signs you in to the MCP connector, we keep a record of that sign-in (your account id, the app and an expiry date) so the app can stay signed in. It lasts at most 30 days after the app last refreshed it. While you sign in, our server also sets a cookie, <code>pflow_mcp_auth</code>, with a random value, for 10 minutes on the sign-in pages, so that a sign-in can only be finished in the browser that started it. We never see or store your GitHub or Google password.</li>
 <li><b>Files in your account.</b> If you use the editor's Save to my account, the file is stored on our server in a space only your signed-in account can reach. It is not public, and it stays until you delete it.</li>
-<li><b>Drafting and assistant use.</b> Each call to the editor's drafting or assistant features is logged with your GitHub user id and username, the prompt's version, the tokens used, the status and the time, so the daily limits hold. The text you type is not in this log. The assistant's automatic mode also counts each label it picks (day, mode, sentiment, confidence), with no user and no text.</li>
+<li><b>No model calls.</b> pflow.xyz sends nothing you type or build to a language model. The editor's drafting and assistant features, which used Google Gemini, were removed on 6 December 2026. Their usage log (GitHub user id and username, token counts and status, never the text you typed) is no longer written, and the copy from October and November 2026 is being deleted. To work on a net in your own words, connect pflow to your own AI client: what you say to it is governed by that client's policy, and pflow.xyz sees only the tool calls it makes.</li>
 <li><b>Request logs.</b> Our servers log each request's method, path, time and IP address, for running and debugging the service.</li>
 <li><b>Analytics.</b> The editor's home page and the composition views page (<code>/compose.html</code>) use Google Analytics to count visits, which sends Google the page address, the referring page, your IP address and browser details. A shared editor link carries its model in the address (after <code>?data=</code>), so opening one sends that model to Google as part of the address. The composition page keeps its state in the part of the address after <code>#</code>; we have not checked whether Google's script reports that part, so don't put anything private in it. Google's tag also sets two cookies on pflow.xyz, <code>_ga</code> and <code>_ga_</code> followed by our property id. They hold a random visitor id and details of your visit, last up to 400 days, and exist only after you have opened one of those two pages while analytics is on. Your browser sends them back to pflow.xyz with its requests, as it does any cookie, but nothing in our code reads them. The MCP connector and the other pages do not use Google Analytics.</li>
-<li><b>Your browser's own storage.</b> Some features keep data in your browser's local storage, session storage or IndexedDB. Loading the home page or the composition page stores none of it; each item appears when you use the feature that needs it. If you type in the home page's prompt and then sign in with GitHub, what you typed waits in this tab's session storage for the round trip and is deleted when it is read back; it goes to the assistant only then.
+<li><b>Your browser's own storage.</b> Some features keep data in your browser's local storage, session storage or IndexedDB. Loading the home page or the composition page stores none of it; each item appears when you use the feature that needs it.
 <ul>
-<li>The editor, once you sign in with GitHub: your GitHub access token. It is also how the editor proves who you are: your browser sends it to our server whenever the editor checks your sign-in, saves, lists or deletes your models, or uses drafting or the assistant, and to GitHub if you create a gist.</li>
+<li>The editor, once you sign in with GitHub: your GitHub access token. It is also how the editor proves who you are: your browser sends it to our server whenever the editor checks your sign-in, saves, lists or deletes your models, and to GitHub if you create a gist.</li>
 <li>The editor, as you work: the model you are editing (saved after each change), your display settings and panel layout, and, once you have entered the editor from the landing page or by a shared link, a flag that skips the landing page next time.</li>
-<li>The editor's Describe box: the text you type, in session storage, which goes when the tab closes.</li>
 <li>The editor's model library and notes, in IndexedDB, from your first analysis command on.</li>
 <li>The composition page: the String view's level, if you change it.</li>
 </ul>
@@ -53,7 +52,6 @@ Apart from the token, as described, we don't receive any of this; it stays on yo
 <li><b>cdnjs</b> (<code>cdnjs.cloudflare.com</code>): the editor loads its code-editor component from there each time it opens, with the same information as above. The editor falls back to a plain text box if it is blocked.</li>
 <li><b>cdn.stackdump.com</b>: the composition page and the editor's native commands download the engine from there, a server run by the author of pflow.xyz, with the same information as above. If it is unreachable the page uses its own copy.</li>
 <li><b>GitHub gists</b>, only if you press the editor's create-a-gist button while signed in: the model is posted to your GitHub account using your token.</li>
-<li><b>Google Gemini</b>, if you use the editor's drafting or assistant features: the text you type and the model you are working on are sent to Google's Gemini API to produce a reply.</li>
 <li><b>Everyone</b>, for models you save, because saved models are public.</li>
 </ul>
 

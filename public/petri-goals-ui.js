@@ -12,8 +12,8 @@ function esc(s) {
 }
 
 export async function openGoals(view) {
-    const [goalsMod, R, reg, status] = await Promise.all([
-        import('./petri-goals.js'), import('./petri-results.js'), view.commands(), view._llmStatus().catch(() => ({})),
+    const [goalsMod, R, reg] = await Promise.all([
+        import('./petri-goals.js'), import('./petri-results.js'), view.commands(),
     ]);
     if (!view._solverModule) view._solverModule = await import('./petri-solver.js');
     const catalog = await goalsMod.loadGoals();
@@ -33,7 +33,6 @@ export async function openGoals(view) {
             <button type="button" class="pv-dialog-close-icon" data-act="close" title="Close (Esc)">×</button>
         </div>
         <input type="search" class="pv-goals-search" placeholder="In your words, e.g. “can it get stuck?”, “what if I had one more barista?”">
-        ${status.enabled && status.chat ? '<button type="button" class="pv-btn" data-act="ask">Ask in your own words instead</button>' : ''}
         <div class="pv-goals-list"></div>
         <div class="pv-goals-detail"></div>
         <div class="pv-structure-status" aria-live="polite"></div>
@@ -46,12 +45,6 @@ export async function openGoals(view) {
     overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
     overlay.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } });
     dialog.querySelectorAll('[data-act="close"]').forEach((b) => b.addEventListener('click', close));
-    $('[data-act="ask"]')?.addEventListener('click', async () => {
-        const q = $('.pv-goals-search').value.trim();
-        close();
-        // The words go straight in: the person already chose to ask. The conversation they had stays.
-        return view._openChat({ mode: 'auto', message: q || undefined });
-    });
 
     const inputHtml = (i) => {
         const id = `goal-in-${i.name}`;
@@ -144,7 +137,7 @@ export async function openGoals(view) {
 
     const list = (goals) => {
         $('.pv-goals-list').innerHTML = goals.map((g) => `<button type="button" class="pv-btn pv-goals-item${g.available === false ? ' pv-goals-off' : ''}" data-goal="${esc(g.id)}">${esc(g.question)}</button>`).join('')
-            || `<p class="pv-result-dim">No goal matches those words; try fewer, or pick from the full list (clear the box).${status.enabled && status.chat ? ' Or use “Ask in your own words instead”, which reads the question in full.' : ''}</p>`;
+            || `<p class="pv-result-dim">No goal matches those words; try fewer, or pick from the full list (clear the box).</p>`;
         dialog.querySelectorAll('[data-goal]').forEach((b) => b.addEventListener('click', () => showGoal(catalog.goals.find((g) => g.id === b.dataset.goal))));
     };
     list(catalog.goals);

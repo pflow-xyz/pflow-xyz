@@ -1,6 +1,6 @@
 import { assert, assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import {
-    ASK_PLACEHOLDER, MENU_ORDER, askSubmit, askTaken, classicHref, findOpenEntry, flattenMenus, isFocusable, menuModel, menuStep,
+    ASK_PLACEHOLDER, MENU_ORDER, askSubmit, classicHref, findOpenEntry, flattenMenus, isFocusable, menuModel, menuStep,
     openTargetFromRecord, parseOpen, prefillModel, releaseHref, resultFromOutcome, showsInline, triggerKey, typeahead,
     uiMode, userLine,
 } from "./petri-menu.js";
@@ -405,7 +405,7 @@ Deno.test("the bar's source: first in the root, a click reads the live list, the
     assert(/view\._root\.prepend\(bar\)/.test(ui), "the bar is prepended to the root: Tab reaches it before Ace, which keeps Tab for indenting");
     assert(!/_root\.appendChild\(bar\)/.test(ui), "and is not appended after the JSON editor");
     assert(/const entry = openMenu\?\.entries\.find\(/.test(ui), "a click on a row looks it up in the open menu's current entries, which refresh() replaces");
-    assert(/askTaken\(/.test(ui), "the Ask input lets go of the words only when askTaken says the pane has them");
+    assert(!/_llmStatus|\/api\/llm/.test(ui), "the bar asks no model and fetches no model status");
     const css = await Deno.readTextFile(new URL("./petri-view.css", import.meta.url));
     const rule = css.match(/petri-view\[data-ui="bar"\] \.pv-root\.pv-layout-horizontal \.pv-json-editor\s*\{([^}]*)\}/);
     assert(rule, "side by side, the bar's JSON editor has a rule of its own");
@@ -434,18 +434,7 @@ Deno.test("askSubmit: the words go to the Ask pane with the intent left to the s
     assertEquals(askSubmit(undefined), { mode: "auto" });
     assertEquals(askSubmit(42 as any), { mode: "auto" });
     assertEquals(askSubmit("a\nb"), { mode: "auto", message: "a\nb" });
-    assertEquals(ASK_PLACEHOLDER, "Ask about this net, or say what to change...");
-});
-
-Deno.test("askTaken: the input lets go of the words once the pane has them, which it does in every state it knows", () => {
-    assertEquals(askTaken({ enabled: true, chat: true, signed_in: true, allowed: true }), true);
-    // signed out, off the allow-list, no chat, assistant off: the pane routes the words to goal cards, so it has them
-    assertEquals(askTaken({ enabled: true, chat: true, signed_in: false }), true);
-    assertEquals(askTaken({ enabled: true, chat: true, signed_in: true, allowed: false }), true);
-    assertEquals(askTaken({ enabled: true, chat: false, signed_in: true }), true);
-    assertEquals(askTaken({ enabled: false }), true);
-    // not knowing is not a yes: the words stay where the person can read them
-    for (const unknown of [undefined, null, {}, "ok", 1, [], { enabled: "yes" }]) assertEquals(askTaken(unknown as any), false, JSON.stringify(unknown));
+    assertEquals(ASK_PLACEHOLDER, "Ask about this net...");
 });
 
 // ---- a menu's keyboard ----

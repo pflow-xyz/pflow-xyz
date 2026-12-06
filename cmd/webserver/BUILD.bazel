@@ -8,11 +8,6 @@ go_library(
         "deploy.go",
         "deploy_gate.go",
         "files.go",
-        "llm.go",
-        "llm_classify.go",
-        "llm_goal_tools.go",
-        "llm_goals.go",
-        "llm_turn.go",
         "main.go",
         "mcp.go",
         "mcp_artifact.go",
@@ -94,16 +89,12 @@ go_library(
         "artifact/engine.wasm",
         "artifact/page.html",
         "mcpapp/canvas.html",
-        "prompts/classify-v1.md",
-        "prompts/draft-net-v1.md",
-        "prompts/turn-v1.md",
     ],
     importpath = "github.com/pflow-xyz/pflow-xyz/cmd/webserver",
     visibility = ["//visibility:private"],
     deps = [
         "//internal/auth",
         "//internal/gamesearch",
-        "//internal/llm",
         "//internal/model",
         "//internal/notation",
         "//internal/seal",
@@ -148,13 +139,6 @@ go_test(
         "deploy_git_test.go",
         "deploy_test.go",
         "files_test.go",
-        "llm_classify_test.go",
-        "llm_eval_test.go",
-        "llm_goal_eval_test.go",
-        "llm_goals_test.go",
-        "llm_test.go",
-        "llm_toolset_test.go",
-        "llm_turn_test.go",
         "mcp_artifact_test.go",
         "mcp_canvas_test.go",
         "mcp_directory_test.go",
@@ -173,6 +157,7 @@ go_test(
         "mcp_test.go",
         "mcp_workbench_parity_test.go",
         "mcp_workbench_test.go",
+        "no_llm_test.go",
         "sample_card_test.go",
         "schema_bundle_test.go",
         "share_card_test.go",
@@ -184,7 +169,6 @@ go_test(
         "wasm_test.go",
     ],
     # keep: share_card_test.go renders a stored example model from //examples.
-    # keep: llm_goals_test.go reads public/goals.json, the catalog the server embeds.
     # keep: mcp_workbench_parity_test.go replays parity/native/mcp_goldens.json on its
     # fixtures and checks the goldens' pflow-native commit against pflow-native-wasm.lock.
     # keep: mcp_game_parity_test.go replays parity/native/game_goldens.json on its fixtures.
@@ -209,7 +193,6 @@ go_test(
     embed = [":webserver_lib"],
     deps = [
         "//internal/auth",
-        "//internal/llm",
         "//internal/model",
         "//internal/seal",
         "//internal/static",

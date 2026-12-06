@@ -59,13 +59,15 @@ Directions to consider:
 
 **Decided (2026-10-15).** Mostly client-side: the browser engines (byte-exact to go-pflow) run the simulation and analysis, with calls to a Gemini LLM to help design the net and build the analysis, the way sim does. Unlike sim, which leads with outcomes and keeps Petri nets as the engine, the goal here is to show users the Petri net design itself: the guided flow should end with a net they can see, read and edit.
 
-**LLM access.** A thin proxy on the pflow.xyz webserver holds the Gemini key; the browser never sees it. Only authenticated users may call it, using the existing GitHub sign-in (internal/auth, GitHub token verified server-side), with per-user rate limits. sim-pflow-xyz already calls Gemini (pkg/simmcp) and is the reference for prompts.
+**LLM access** (superseded 2026-12-06: removed, see below). A thin proxy on the pflow.xyz webserver holds the Gemini key; the browser never sees it. Only authenticated users may call it, using the existing GitHub sign-in (internal/auth, GitHub token verified server-side), with per-user rate limits. sim-pflow-xyz already calls Gemini (pkg/simmcp) and is the reference for prompts.
 
 Open questions: how the guided flow coexists with the current expert-facing Analysis dialog. (Proposed answer below, in the LLM workbench section: both call the same command registry, so the dialog is one view of it and the chat is another.)
 
 The first slice is designed in [docs/design/guided-modelling-slice1.md](docs/design/guided-modelling-slice1.md). The section below is the plan that slice belongs to.
 
 ## LLM-assisted workbench: parity with pflow-native
+
+> **Decided 2026-12-06: no server-side model.** The Gemini proxy, drafting and the Assistant's model turns were removed; people bring their own AI over the pflow MCP connector, which drives the canvas (tab push). The deterministic parts this section built (the command registry, goals, the engine guard, provenance, linkable views) stay. The plan below is the record.
 
 Written 2026-10-24.
 

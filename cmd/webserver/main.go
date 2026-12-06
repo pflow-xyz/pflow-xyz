@@ -179,7 +179,6 @@ type Server struct {
 	files             *fileService // /api/files, each account's own files (files.go)
 	googleAnalyticsID string
 	schemaCache       schemaCache
-	llm               *llmService   // nil unless PFLOW_LLM=1 and GEMINI_API_KEY: the LLM routes report disabled
 	mcpVerifier       auth.Verifier // /mcp's pflow_save sign-in check (mcp.go); built on first use
 	mcpOAuth          *mcpOAuth     // /mcp's OAuth authorization server (mcp_oauth.go); nil when off
 	tabs              *tabService   // tab push (tabs.go); nil when PFLOW_TAB_PUSH=0
@@ -1081,20 +1080,6 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// LLM proxy (llm.go): same-origin only, no handleCORS.
-	if r.URL.Path == "/api/llm/status" {
-		s.handleLLMStatus(w, r)
-		return
-	}
-	if r.URL.Path == "/api/llm/draft" {
-		s.handleLLMDraft(w, r)
-		return
-	}
-	if r.URL.Path == "/api/llm/turn" {
-		s.handleLLMTurn(w, r)
-		return
-	}
-
 	// pflow.xyz as an MCP server (mcp.go): stateless JSON-RPC over POST.
 	if r.URL.Path == "/mcp" {
 		s.handleMCP(w, r)
@@ -1222,13 +1207,8 @@ func main() {
 		publicFS: publicFS,
 	}
 
-	// The server makes no model calls unless the operator opts in with PFLOW_LLM=1 (a GEMINI_API_KEY alone no longer
-	// turns the proxy on): people bring their own AI and drive the page over /mcp (docs/design/tab-push.md).
-	if os.Getenv("PFLOW_LLM") == "1" {
-		server.configureLLM(*dataDir)
-	} else {
-		log.Printf("LLM proxy: off (no server-side model calls; PFLOW_LLM=1 opts in)")
-	}
+	// The server makes no model calls: people bring their own AI and drive the page over /mcp
+	// (docs/design/tab-push.md). The Gemini proxy that used to sit here was removed on 2026-12-06.
 	server.configureMCPOAuth(*dataDir)
 
 	// Configure Google Analytics if set
@@ -1248,4 +1228,12 @@ func main() {
 	if err := http.ListenAndServe(addr, server); err != nil {
 		log.Fatalf("Server failed: %v", err)
 	}
+}
+
+// writeJSON answers with v as JSON, never cached.
+func writeJSON(w http.ResponseWriter, status int, v any) {
+	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set("Cache-Control", "no-store")
+	w.WriteHeader(status)
+	json.NewEncoder(w).Encode(v)
 }

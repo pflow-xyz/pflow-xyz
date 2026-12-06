@@ -313,8 +313,9 @@ makes no model calls. So the landing page is gone:
 * **Connect Claude** (center bar, palette): connector URL, the `claude mcp add` line, the offline `npx @pflow-xyz/pflow-mcp`,
   how to Link to Claude and drive this page, and links to the book, blog, ontology, GitHub and Compose.
 * No link to sim.pflow.xyz (being retired) on the page, in the Help menu or in the classic menu.
-* The server's Gemini proxy (`/api/llm/*`) is **off unless `PFLOW_LLM=1`**: `GEMINI_API_KEY` alone no longer turns it on.
-  With it off, `/api/llm/status` says disabled and the Ask input falls back to the offline keyword router and goal cards,
-  which make no network call. Tab push is on by default (`PFLOW_TAB_PUSH=0` turns it off).
+* The server's Gemini proxy is **gone** (2026-12-06): no `/api/llm/*` route, no key, no model call from the server or
+  the page. The Ask input is the offline keyword router and goal cards, with one line pointing at the Connect window: a
+  person who wants to work in their own words connects pflow in their own AI client, which drives this page over MCP.
+  Tab push is on by default (`PFLOW_TAB_PUSH=0` turns it off).
 * `menu-smoke.ts` and `ask-smoke.ts` measure the classic editor bar's geometry and the Ask pane's DOM, so they opt out
   (`localStorage.pflow_shell = '0'`); `links-smoke.ts`, `palette-smoke.ts` and `shell-smoke.ts` run on the default page.
