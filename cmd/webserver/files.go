@@ -15,7 +15,7 @@ package main
 //   DELETE /api/files/{name}   200 {deleted}, 404 when there is no such file
 //
 // Every file route needs a signed-in user (401, never a shared bucket) and is
-// same-origin only: no handleCORS, as /api/llm/*, and a request a browser made
+// same-origin only: no handleCORS, and a request a browser made
 // from another site is refused before anything is read or written. Signed in
 // means a GitHub token this server's own OAuth app issued (the editor's
 // sign-in), checked with GitHub's app-bound token API: a personal access token

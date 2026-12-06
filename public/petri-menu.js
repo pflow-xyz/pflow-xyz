@@ -90,7 +90,7 @@ export function classicHref(href) {
 
 export const MENU_ORDER = ['file', 'view', 'help'];
 export const MENU_LABELS = { file: 'File', view: 'View', help: 'Help' };
-export const ASK_PLACEHOLDER = 'Ask about this net, or say what to change...';
+export const ASK_PLACEHOLDER = 'Ask about this net...';
 
 export const LINKS = {
     book: 'https://book.pflow.xyz',
@@ -220,11 +220,9 @@ export const isFocusable = (entry) => entry?.kind === 'item' || entry?.kind === 
 // ---------------------------------------------------------------------------
 
 /**
- * What Enter in the Ask input (or its button) hands to view._openChat: the server labels the intent (mode `auto`),
- * and the words go along when there are any. Empty words still open the pane, which then offers what to ask, so the
- * input is never one that does nothing. Whether the person can chat is the pane's question (design section 9: what it
- * does with the words signed out, off the allow-list and with no chat is the Ask pane's), not this one's: nothing is
- * sent from here. Whether the input then lets go of the words is askTaken's.
+ * What Enter in the Ask input (or its button) hands to view._openChat: the words, when there are any. Empty words still
+ * open the pane, which then offers what to ask, so the input is never one that does nothing. The pane routes the words
+ * to goal cards; no model is asked (to ask in your own words, connect pflow in your AI client).
  * @param {*} value the input's text
  * @returns {{mode: 'auto', message?: string}}
  */
@@ -233,19 +231,6 @@ export function askSubmit(value) {
     return message ? { mode: 'auto', message } : { mode: 'auto' };
 }
 
-/**
- * Whether the Ask pane took the words it was handed, so the input may let go of them. Since the Ask pane routes the words
- * in every state (the agent when the person can chat; the keyword router and its goal cards when signed out, off the
- * allow-list, out of quota or with no chat on the server: design section 9), a pane that opened has them, and they are
- * in its log. What is left to ask is whether the pane's state is KNOWN: /api/llm/status answered with an object. Not
- * knowing is not a yes: the cost of keeping words that did land is a duplicate on screen, the cost of dropping words
- * that did not is a lost question, so anything but a clear yes keeps them.
- * @param {*} status /api/llm/status ({enabled, chat, signed_in, ...}), or nothing when it is not known
- * @returns {boolean}
- */
-export function askTaken(status) {
-    return !!status && typeof status === 'object' && !Array.isArray(status) && typeof status.enabled === 'boolean';
-}
 
 // ---------------------------------------------------------------------------
 // A menu's keyboard (the ARIA menu button pattern)

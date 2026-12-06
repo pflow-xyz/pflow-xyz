@@ -20,8 +20,7 @@ export CHROME="${CHROME:-$(command -v google-chrome || command -v chromium || ec
 if [ -z "$base" ]; then
   make build >"$logs/build.log" 2>&1 || { cat "$logs/build.log"; echo "smoke-gate: the build failed"; exit 1; }
   port=$((20000 + RANDOM % 20000))
-  # The key only turns the chat on, so the signed-out wording shows: the smoke answers every model call in the page.
-  PFLOW_LLM=1 GEMINI_API_KEY=smoke-not-a-key ./bin/webserver -port "$port" -data "$logs/data" >"$logs/server.log" 2>&1 &
+  ./bin/webserver -port "$port" -data "$logs/data" >"$logs/server.log" 2>&1 &
   server=$!
   trap 'kill "$server" 2>/dev/null' EXIT
   base="http://127.0.0.1:$port/"

@@ -4,7 +4,7 @@
 //   openLinkedView   /?cid=<net>#view=<payload> in, a result for the results pane out. The payload is decoded, checked
 //                    against the registry and the replay allowlist, and replayed on a SANDBOX (petri-viewspec.js
 //                    replayInWorker: a Worker, so a hostile link cannot freeze the tab). Nothing here can reach a model:
-//                    this module calls no /api/llm route (its one request is GET /health, for the build revision in
+//                    its one request is GET /health, for the build revision in
 //                    appRevision, which gives up after HEALTH_TIMEOUT_MS and which the replay does not wait for), and
 //                    scripts/links-smoke.ts asserts that no model route is called while a link opens.
 //   buildShareLink   a provenance record in, the link that reproduces it out: /?cid=<net>#view= when the net is saved,

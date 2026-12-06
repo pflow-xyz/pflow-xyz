@@ -1,5 +1,7 @@
 # LLM workbench: progress log
 
+> **Superseded 2026-12-06.** pflow.xyz no longer calls a language model: the Gemini proxy (`/api/llm/*`), the Describe dialog and the Assistant's model turns were removed. People bring their own AI and drive the page through the pflow MCP connector. What follows is the record of what was built and why.
+
 The running log for [ROADMAP.md](../ROADMAP.md)'s "LLM-assisted workbench"
 section, kept while the phases were built in one unattended run starting
 2026-10-24. Each phase lands as one PR. Choices made without asking are

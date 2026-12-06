@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MCP connector · pflow.xyz</title>
-<meta name="description" content="Connect Claude or any MCP client to pflow.xyz: snap parts together into a system you can see, run and check, with a stable ID to cite every model by.">
+<meta name="description" content="Connect Claude or any MCP client to pflow.xyz: describe a system, get a model you can read, have an engine check it, and cite it by a stable ID. The proof step is coming.">
 <link rel="icon" href="/favicon.ico">
 <meta name="author" content="Matt York">
 <link rel="me" href="https://github.com/stackdump">
@@ -21,14 +21,22 @@ td:first-child{white-space:nowrap}nav a{margin-right:1rem}.lede{font-size:1.1rem
 <body>
 <nav><a href="/">pflow.xyz</a><a href="/terms.html">Terms</a><a href="/privacy.html">Privacy</a></nav>
 <h1>pflow.xyz MCP connector</h1>
-<p class="lede">Snap parts together into a system you can see, run and check, from Claude or any MCP client.</p>
+<p class="lede">Describe a system to your own Claude and get back a model you can read, an engine's answer on whether it holds, and a stable ID to cite it by. The Lean proof step is on the way.</p>
 
-<h2>What it does</h2>
+<h2>The loop</h2>
+<ol>
+<li><b>Describe.</b> Tell Claude what the system does, in plain words: an order queue, two philosophers sharing forks, a bridge that moves a token between chains.</li>
+<li><b>Build.</b> Claude writes the model with the tools below, or joins ready-made parts. The model is short enough to read line by line, which is how you check that it says what you meant.</li>
+<li><b>Check.</b> Can it get stuck? What does it always conserve? What changes when one rate moves? The answers come from an engine, not an estimate, with a replayable counterexample when a property fails.</li>
+<li><b>Prove.</b> The properties that hold are meant to come back as a Lean proof that Lean itself checks. This step is not live yet: see <a href="#on-the-way">On the way</a>. Until then, <code>pflow_verify</code> gives an invariant proof or a replayable counterexample, and <code>pflow_bundle_check_proof</code> re-checks a composition's proof record.</li>
+</ol>
+<p>A proof is about the model, so it is only as good as the match between the model and your system. pflow promises consistent, re-runnable results, not that your model is the right one: the engine is <a href="https://github.com/pflow-xyz/pflow-xyz">open source</a>, so anyone can run the same check and get the same answer.</p>
+
+<h2>What else it does</h2>
 <ul>
 <li><b>Learn it as you build it.</b> Claude explains each idea as it comes up and shows the model from the side that answers your question: the outcome in plain words, the model, the math underneath, its notation or a simulation. Every view is computed from the same model, so they cannot disagree. With a pflow.xyz page linked (below), Claude can open those views, point at parts and walk you through a model while you watch.</li>
 <li><b>Snap parts together.</b> Start from a catalog of parts (a bounded queue, a resource pool, a two-step saga) or your own models. Ask which connections are legal, join the parts, and run scenarios on the result.</li>
-<li><b>Find out whether it holds.</b> Can it deadlock? What does it conserve? What changes when one rate moves? The answers come from an engine, not an estimate, with a replayable counterexample when a property fails.</li>
-<li><b>Cite what you built.</b> Every model has a content ID (CID): the same model always gets the same ID. The CID is computed from the model's content by <a href="https://github.com/pflow-xyz/pflow-xyz">open-source code</a>, so whoever you send it to can recompute it.</li>
+<li><b>Cite what you built.</b> Every model has a content ID (CID): the same model always gets the same ID. The CID is computed from the model's content by open-source code, so whoever you send it to can recompute it.</li>
 </ul>
 <p>Under the hood every model is a Petri net, so runs replay and proofs check. You don't need to know that to use it. The tools below say "net" for a single model and "composition" for parts joined together.</p>
 
@@ -132,6 +140,7 @@ td:first-child{white-space:nowrap}nav a{margin-right:1rem}.lede{font-size:1.1rem
 <h2>On the way</h2>
 <p>These are not available yet:</p>
 <ul>
+<li><b>The Lean proof.</b> A <code>pflow_lean</code> tool that takes a model and the properties you care about and returns a Lean file that Lean checks: conservation laws first, and "never stuck" or "never exceeds N" for models small enough to enumerate. A property it cannot prove comes back as "unknown", with no Lean written for it, never as a pass. It is being built now and this page changes when it ships.</li>
 <li>The composition canvas rendered inline in Claude. Today it is a web page: <a href="/compose.html">the composition views</a>.</li>
 <li>A library of verified parts you can look up by concept, each with its invariants and the theorems behind it.</li>
 </ul>

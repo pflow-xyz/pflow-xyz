@@ -1,13 +1,22 @@
 # pflow.xyz
 
-> Explanations you can run. pflow is a modeling tool that teaches: a person
-> describes a system and talks it through with an assistant, which builds the
-> model, explains each concept as it comes up, and reports results the engine
-> computed. One model is shown from several views (the outcome in plain words,
-> the model, the math, the pflow notation and a simulation), like a CAD
-> drawing's plan, elevation and section, except that every view is computed
-> from the same net, so they cannot disagree. Under the hood every model is a
-> Petri net, so runs replay and proofs check.
+> Describe a system, get back a proof that has been checked. pflow is an
+> autoformalizer: a person describes a system to their own AI (users bring
+> their own AI; this site makes no model calls), the pflow tools build a model
+> they can read line by line, an engine checks it (deadlocks, what it always
+> conserves, bounds, a replayable counterexample when a property fails), and
+> the properties that hold come back as a Lean proof that Lean itself checks.
+> The proof step (`pflow_lean`) is being built and is not live yet; today the
+> checked answers come from the engine. A proof is about the model, so it is as
+> good as the match between the model and the system: pflow promises
+> consistent, re-runnable results, not right ones. The net is the spec:
+> implementations are checked against it, and only the net is proved.
+>
+> One model is shown from several views (the outcome in plain words, the model,
+> the math, the pflow notation and a simulation), like a CAD drawing's plan,
+> elevation and section, except that every view is computed from the same net,
+> so they cannot disagree. Under the hood every model is a Petri net, so runs
+> replay and proofs check.
 >
 > The visual editor comes with an embeddable, dependency-free ES module
 > library for discrete simulation and continuous (ODE) analysis. All modules
@@ -32,6 +41,16 @@ weight component means "this color is not involved".
   drawn in many conventions (cospans, spiders, operad, string diagrams, flat net, …); every
   link rule runs in the page as WebAssembly. Each view has a link (#view=<id>&ex=<example>);
   the index is https://pflow.xyz/compose.html#view=index
+
+## One net, many implementations
+
+[pflow-rs](https://github.com/pflow-xyz/pflow-rs) generates Solidity, Solana
+(Anchor) and CosmWasm contracts and a CEL validator from one net, and judges
+every backend against the net's own firing rule over a bounded part of its
+reachability graph, with the net's invariants asserted after every step
+([conformance v6](https://github.com/pflow-xyz/pflow-rs/blob/main/docs/conformance-v6.md)).
+The design of the loop (describe, build, check, prove) is in
+[docs/autoformalizer.md](https://github.com/pflow-xyz/pflow-xyz/blob/main/docs/autoformalizer.md).
 
 ## Ontology
 

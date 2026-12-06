@@ -65,7 +65,7 @@ async function open(path: string, width = 1280, height = 900, { clean = true, ph
 }
 const ready = (p: any) => p.waitFor(`!!window.pflowShell && !!document.querySelector('petri-view')?.exportJSON`, 30000);
 const rect = (sel: string) => `(() => { const e = document.querySelector(${q(sel)}); if (!e) return null; const r = e.getBoundingClientRect(); return {x: r.x, y: r.y, w: r.width, h: r.height, shown: getComputedStyle(e).display !== 'none' && r.width > 0}; })()`;
-const noise = (p: any) => p.problems.filter((x: string) => !/\/img\/z\w+\.svg|favicon|status 404|\/api\/(llm|files)\/|zb2rhFakeCidForTheFrameCheck/.test(x));
+const noise = (p: any) => p.problems.filter((x: string) => !/\/img\/z\w+\.svg|favicon|status 404|\/api\/files\/|zb2rhFakeCidForTheFrameCheck/.test(x));
 
 // ---------------------------------------------------------------- the flag
 {

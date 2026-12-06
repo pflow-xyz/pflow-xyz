@@ -1,6 +1,6 @@
-// petri-markdown.js — the Assistant's replies as HTML, no dependencies.
+// petri-markdown.js — Markdown as HTML, no dependencies.
 //
-// Gemini answers in Markdown (**Plan**, `code`, lists). This renders the
+// Model replies came in Markdown (**Plan**, `code`, lists). This renders the
 // small subset it uses: headings, paragraphs, bold, italic, inline code,
 // fenced code, bullet and numbered lists, and http(s) links. Everything is
 // escaped first, so a reply can never inject markup; only the tags emitted

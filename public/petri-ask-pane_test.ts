@@ -1,7 +1,7 @@
 import { assert, assertEquals, assertFalse, assertRejects } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import {
-    announcement, availableGoals, cardForm, cardModel, changeControl, digestsOf, draftError, editSettings, emptyCanvas, goalCard, isStaleResult,
-    notThatText, patchForChange, patchFromEdit, proposalFromDraft, readsAsQuestion, retryingPoster, routeCards, sameEvidence, sendPlan, setRate, toolsInfo, withChange, gateOf,
+    announcement, availableGoals, cardForm, cardModel, changeControl, digestsOf, editSettings, emptyCanvas, goalCard, isStaleResult,
+    patchForChange, patchFromEdit, routeCards, sameEvidence, toolsInfo, withChange, gateOf,
 } from "./petri-ask-pane.js";
 import { netKey } from "./petri-results-pane.js";
 import { askState } from "./petri-ask.js";
@@ -11,7 +11,6 @@ import { Registry, createHeadlessHost } from "./petri-commands.js";
 import { readValues } from "./petri-schema-form.js";
 import { applyGate, summarize } from "./petri-problems.js";
 import { loadEngine } from "./petri-wasm.js";
-import { DRAFT_EXAMPLES, applyDraftProposal, gateDraftResult, requestDraft } from "./petri-draft-ui.js";
 
 const gz = await Deno.readFile(new URL("./vendor/pflow-native-wasm/pflow_native_wasm_bg.wasm.gz", import.meta.url));
 await loadEngine({ bytes: new Uint8Array(await new Response(new Blob([gz as BufferSource]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()) });
@@ -51,89 +50,12 @@ const runGoal = async (chat: any, goal_id: string, inputs: any, userText = "") =
 const agent = askState({ enabled: true, chat: true, signed_in: true, remaining_today: 5, toolsets: ["goals"] });
 const signedOut = askState({ enabled: true, chat: true, signed_in: false });
 
-Deno.test("sendPlan: the agent when it can be asked, the router when not, Describe for a first build message on an empty canvas, nothing for blank", () => {
-    const base = { ask: agent, intent: null, canvasEmpty: false, started: false, text: "  how bad can it get?  " };
-    assertEquals(sendPlan(base), { do: "agent", text: "how bad can it get?" });
-    assertEquals(sendPlan({ ...base, text: "   " }).do, "nothing");
-    assertEquals(sendPlan({ ...base, ask: signedOut }).do, "route");
-    // Describe: the canvas is empty, the intent is build, and it is the first message
-    assertEquals(sendPlan({ ...base, intent: "build", canvasEmpty: true }).do, "draft");
-    // ... not on a net that has something, not for analyse, not once the conversation has started, not when the model cannot be asked
-    assertEquals(sendPlan({ ...base, intent: "build", canvasEmpty: false }).do, "agent");
-    assertEquals(sendPlan({ ...base, intent: "analyse", canvasEmpty: true }).do, "agent");
-    assertEquals(sendPlan({ ...base, intent: "build", canvasEmpty: true, started: true }).do, "agent");
-    assertEquals(sendPlan({ ...base, intent: "build", canvasEmpty: true, ask: signedOut }).do, "route");
-    // the intent is not known before the message in auto mode (the server labels it in the same call): the words decide.
-    // A description is drafted, a question goes to the model; "Not what I meant" corrects either
-    assertEquals(sendPlan({ ...base, intent: null, canvasEmpty: true, text: "A coffee shop with two baristas" }).do, "draft");
-    assertEquals(sendPlan({ ...base, intent: null, canvasEmpty: true }).do, "agent", "how bad can it get? is a question");
-    assertEquals(sendPlan({ ...base, intent: null, canvasEmpty: true, started: true, text: "A coffee shop with two baristas" }).do, "agent");
-    assertEquals(sendPlan({ ...base, intent: null, canvasEmpty: false, text: "A coffee shop with two baristas" }).do, "agent", "on a net that has something it is a question about that net");
-    assertEquals(sendPlan({ ...base, intent: "analyse", canvasEmpty: true, text: "A coffee shop with two baristas" }).do, "agent", "a stated intent is not overruled");
-});
-
-Deno.test("sendPlan: with a described net pending, a message is a refinement of it, never a second draft (build or auto)", () => {
-    const base = { ask: agent, canvasEmpty: true, started: false, text: "make it three baristas" };
-    // the state the pane is in after Describe: the canvas is still empty and the conversation has no model message yet (describe() adds none)
-    assertEquals(sendPlan({ ...base, intent: "build" }).do, "draft", "(nothing pending: the first description)");
-    assertEquals(sendPlan({ ...base, intent: "build", pending: true }).do, "agent");
-    assertEquals(sendPlan({ ...base, intent: null, pending: true, text: "A coffee shop with three baristas" }).do, "agent");
-    assertEquals(sendPlan({ ...base, intent: "build", pending: false, started: true }).do, "agent");
-});
-
-Deno.test("readsAsQuestion: a build request is not a question, even phrased as one; a description is not; questions are", () => {
-    for (const t of ["How bad can it get?", "What is a Petri net", "why does the queue grow", "Is it deadlock free?", "Explain places and transitions", "tell me about tokens", "What is a Petri net model?", "How does the model react?"]) {
-        assert(readsAsQuestion(t), t);
-    }
-    for (const t of ["A coffee shop with two baristas", "Customers arrive, queue, order, and leave once served.", "Build a queue with two servers", "can you build a bakery with an oven?", "Please model an SIR epidemic", "make it three baristas", "Describe a process: orders are paid and shipped", "an SIR epidemic in a town of 1000", "simulate a traffic light"]) {
-        assertFalse(readsAsQuestion(t), t);
-    }
-    assertFalse(readsAsQuestion("   "));
-});
-
 Deno.test("emptyCanvas: no places and no transitions", () => {
     assert(emptyCanvas({ places: {}, transitions: {}, arcs: [] }));
     assert(emptyCanvas(undefined));
     assertFalse(emptyCanvas({ places: { A: {} }, transitions: {} }));
     assertFalse(emptyCanvas({ places: {}, transitions: { t: {} } }));
 });
-
-Deno.test("retryingPoster: a transient failure is tried once more, the second failure is thrown as it was; 4xx and 429 are not retried", async () => {
-    const down = Object.assign(new Error("the model took too long"), { status: 504 });
-    let calls = 0;
-    const slept: number[] = [];
-    const retried: string[] = [];
-    const flaky = retryingPoster(async () => { if (++calls === 1) throw down; return { ok: true }; }, { sleep: async (ms: number) => { slept.push(ms); }, onRetry: (e: Error) => retried.push(e.message) });
-    assertEquals(await flaky({}), { ok: true });
-    assertEquals([calls, slept.length, retried], [2, 1, ["the model took too long"]]);
-
-    calls = 0;
-    const dead = retryingPoster(async () => { calls++; throw down; }, { sleep: async () => {} });
-    await assertRejects(() => dead({}), Error, "took too long");
-    assertEquals(calls, 2, "once more, not forever");
-
-    for (const status of [400, 401, 403, 429]) {
-        calls = 0;
-        const p = retryingPoster(async () => { calls++; throw Object.assign(new Error("x"), { status, retryAfter: 17 }); }, { sleep: async () => {} });
-        await assertRejects(() => p({}));
-        assertEquals(calls, 1, `status ${status} is not retried here`);
-    }
-    // no status at all (the network) is transient
-    calls = 0;
-    const net = retryingPoster(async () => { if (++calls === 1) throw new TypeError("Failed to fetch"); return 1; }, { sleep: async () => {} });
-    assertEquals(await net({}), 1);
-});
-
-Deno.test("draftError: a failed draft call is the error askState reads", () => {
-    const e = draftError({ error: "daily limit", status: 429, retryAfter: 7200, reset: "2026-11-03T00:00:00Z" });
-    assertEquals([e.message, e.status, (e as any).retryAfter, (e as any).reset], ["daily limit", 429, 7200, "2026-11-03T00:00:00Z"]);
-    const status = { enabled: true, chat: true, signed_in: true, remaining_today: 3 };
-    assertEquals(askState(status, { error: e }).state, "quota");
-    assertEquals(askState(status, { error: draftError({ error: "x", status: 500 }) }).state, "upstream");
-    assertEquals(askState(status, { error: draftError({ error: "sign in", status: 401 }) }).state, "signed-out");
-});
-
-// ---- cards for the router ----
 
 Deno.test("routeCards: the words name a place: the card proposes it as an assumption and fills the form with it; what is missing is the form", () => {
     const model = createHeadlessHost(sir()).getModel();
@@ -426,28 +348,6 @@ Deno.test("editSettings: a form per call that has arguments, prefilled from the 
 
 // ---- Describe's notes, assumptions and rates ----
 
-Deno.test("proposalFromDraft: the summary and legend are notes, the assumptions and every rate are lines; setRate edits a rate in place", () => {
-    const draft = {
-        summary: "A coffee shop.", assumptions: ["Customers arrive one at a time."],
-        places: [{ id: "queue", label: "Queue", description: "people waiting" }],
-        transitions: [{ id: "serve", label: "Serve", description: "a barista serves", rate: 2.5 }, { id: "leave", label: "Leave", description: "gives up", rate: 0.1 }],
-    };
-    const p = proposalFromDraft(draft);
-    assertEquals(p.notes.map((n: any) => [n.kind, n.id ?? null]), [["summary", null], ["place", "queue"], ["transition", "serve"], ["transition", "leave"]]);
-    assertEquals(p.assumptions.map((a: any) => a.kind), ["text", "rate", "rate"]);
-    assertEquals(p.assumptions[1], { kind: "rate", transition: "serve", label: "Serve", value: 2.5 });
-
-    const set: any = setRate(p, "serve", "4");
-    assertEquals(set.value, 4);
-    assertEquals(set.proposal.assumptions[1].value, 4);
-    assertEquals(p.assumptions[1].value, 2.5, "the proposal given is not changed");
-    assertEquals(set.proposal.assumptions[2].value, 0.1);
-    for (const bad of ["", "abc", "-1", "NaN", "Infinity"]) assert((setRate(p, "serve", bad) as any).error, `"${bad}" is not a rate`);
-    assertEquals(proposalFromDraft({}), { notes: [], assumptions: [] });
-});
-
-// ---- the problems gate ----
-
 Deno.test("gateOf: the view's own gate first, in any of its shapes; else the check on the sandbox; the person still decides", async () => {
     const chat: any = { model: () => ({ marker: 1 }), sandbox: { id: "sandbox" } };
     const bad = summarize({ report: { errors: [{ path: "arcs[0]", message: "points nowhere" }], warnings: [] } });
@@ -492,96 +392,10 @@ Deno.test("toolsInfo: the goal toolset's count and the note that points at Tools
     assert(explain.note.startsWith("Explain mode does not edit"), explain.note);
 });
 
-Deno.test("notThatText and announcement", async () => {
-    assertEquals(notThatText("how bad can it get? ", "What is the average?"), "how bad can it get?\n\n(Not “What is the average?”: choose a different goal for this.)");
+Deno.test("announcement", async () => {
     const { chat } = session();
     const result = await runGoal(chat, "risk", {});
     const a = announcement({ ...result, warnings: ["ran ODE although sim.recommend says SSA"] });
     assert(a.startsWith(`Result: ${result.goal.question}.`) && a.includes("Engine: SSA.") && a.includes("Warning: ran ODE"), a);
     assertEquals(announcement({ title: "Run ODE" }), "Result: Run ODE.");
-});
-
-// ---- Describe's call, gate and Apply (petri-draft-ui.js), which the pane and the dialog share ----
-
-/** What fetch answers for /api/llm/draft while fn runs. */
-async function withFetch(answer: (url: string, opts: any) => Promise<Response>, fn: () => Promise<void>) {
-    const real = globalThis.fetch;
-    (globalThis as any).fetch = (u: any, o: any) => answer(String(u), o);
-    try { await fn(); } finally { (globalThis as any).fetch = real; }
-}
-const jsonRes = (body: any, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
-
-Deno.test("requestDraft: the draft comes back; an HTTP failure or a dropped connection is an answer, not an exception", async () => {
-    const view = { _authToken: "tok" };
-    let seen: any = null;
-    await withFetch(async (u, o) => { seen = { u, o }; return jsonRes({ draft: { name: "x" }, remaining_today: 4 }); }, async () => {
-        const got: any = await requestDraft(view, "a coffee shop");
-        assertEquals([got.ok, got.draft.name, got.remaining_today], [true, "x", 4]);
-        assertEquals(seen.u, "/api/llm/draft");
-        assertEquals(seen.o.headers.Authorization, "Bearer tok");
-        assertEquals(JSON.parse(seen.o.body), { description: "a coffee shop" });
-    });
-    await withFetch(async () => jsonRes({ error: "daily limit", retry_after_s: 7200, reset: "2026-11-03T06:30:00Z" }, 429), async () => {
-        const got: any = await requestDraft(view, "x");
-        assertEquals([got.ok, got.status, got.retryAfter, got.reset], [false, 429, 7200, "2026-11-03T06:30:00Z"]);
-        assertEquals(got.error, "daily limit Try again in 2 h.");
-        // and the pane reads it as the quota
-        assertEquals(askState({ enabled: true, chat: true, signed_in: true, remaining_today: 3 }, { error: draftError(got) }).state, "quota");
-    });
-    await withFetch(async () => jsonRes({}, 500), async () => {
-        const got: any = await requestDraft(view, "x");
-        assertEquals([got.ok, got.status, got.error], [false, 500, "The request failed (500)."]);
-    });
-    await withFetch(async () => { throw new TypeError("Failed to fetch"); }, async () => {
-        const got: any = await requestDraft(view, "x");
-        assertEquals([got.ok, got.aborted, got.status, got.error], [false, false, undefined, "The request failed: Failed to fetch"]);
-    });
-    await withFetch(async () => { throw Object.assign(new Error("aborted"), { name: "AbortError" }); }, async () => {
-        assertEquals(((await requestDraft(view, "x")) as any).aborted, true);
-    });
-});
-
-Deno.test("gateDraftResult: a good draft passes the load gate with its net; a bad one is refused and listed", async () => {
-    const good = {
-        name: "Shop", summary: "People queue.", assumptions: ["One at a time."],
-        places: [{ id: "queue", label: "Queue", description: "waiting", initial: 0, capacity: 0 }, { id: "done", label: "Done", description: "served", initial: 0, capacity: 0 }],
-        transitions: [{ id: "arrive", label: "Arrive", description: "arrives", rate: 1 }, { id: "serve", label: "Serve", description: "served", rate: 2 }],
-        arcs: [{ from: "arrive", to: "queue", weight: 1, inhibitor: false }, { from: "queue", to: "serve", weight: 1, inhibitor: false }, { from: "serve", to: "done", weight: 1, inhibitor: false }],
-    };
-    const ok = await gateDraftResult(good);
-    assert(ok.gate.ok, JSON.stringify(ok.gate.errors));
-    assertEquals(Object.keys(ok.gate.net.places), ["queue", "done"]);
-    assertEquals(ok.issuesHtml, "");
-    // the same gate: an id the contract refuses
-    const bad = await gateDraftResult({ ...good, places: [{ ...good.places[0], id: "Bad Id" }, good.places[1]] });
-    assertFalse(bad.gate.ok);
-    assert(bad.issuesHtml.includes("<li><code>") && bad.gate.errors.length > 0);
-    // what the pane puts in the pending card is made from the same draft
-    assertEquals(proposalFromDraft(good).assumptions.filter((a: any) => a.kind === "rate").map((a: any) => [a.transition, a.value]), [["arrive", 1], ["serve", 2]]);
-    assertEquals(DRAFT_EXAMPLES.length, 3);
-});
-
-Deno.test("applyDraftProposal: one undo step (the layout takes the commit's place in the history), the notes kept; nothing pending is false", () => {
-    const history: string[] = ["empty"];
-    const view: any = {
-        _history: history,
-        _applySugiyamaLayout() { history.push("laid out"); },
-        _renderUI() {}, _refit() {}, _syncLD() {},
-    };
-    const chat: any = { applied: 0, apply() { history.push("committed"); this.applied++; return true; } };
-    const notes = { description: "a shop", draft: {}, warnings: [] };
-    assert(applyDraftProposal(view, chat, notes));
-    assertEquals(history, ["empty", "laid out"], "the grid it began as is not a step of its own");
-    assertEquals(view._draftNotes, notes);
-    // a layout that changes nothing adds no step, and nothing is squashed
-    const h2: string[] = ["empty"];
-    const v2: any = { _history: h2, _applySugiyamaLayout() {}, _renderUI() {}, _refit() {}, _syncLD() {} };
-    assert(applyDraftProposal(v2, { apply() { h2.push("committed"); return true; } }, notes));
-    assertEquals(h2, ["empty", "committed"]);
-    // nothing pending: nothing happens
-    const v3: any = { _history: ["empty"], _applySugiyamaLayout() { throw new Error("no layout"); } };
-    assertFalse(applyDraftProposal(v3, { apply: () => false }, notes));
-    assertEquals(v3._draftNotes, undefined);
-    // a view with no history array and no layout (a vendored copy) still applies
-    assert(applyDraftProposal({}, { apply: () => true }, notes));
 });

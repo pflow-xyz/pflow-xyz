@@ -1,5 +1,7 @@
 # Guided modelling, slice 1: describe it, get a draft net
 
+> **Superseded 2026-12-06.** pflow.xyz no longer calls a language model: the Gemini proxy (`/api/llm/*`), the Describe dialog and the Assistant's model turns were removed. People bring their own AI and drive the page through the pflow MCP connector. What follows is the record of what was built and why.
+
 Status: design, not implemented. Date: 2026-10-15.
 Parent: [ROADMAP.md](../../ROADMAP.md), "Guided modelling and simulation in the
 browser". This document follows that section's **Decided** and **LLM access**

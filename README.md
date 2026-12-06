@@ -1,17 +1,24 @@
 # pflow-xyz
 
-**Understand a system by modeling it with Claude.**
+**Describe a system. Get back a proof that has been checked.**
 
 [![](https://data.jsdelivr.com/v1/package/gh/pflow-xyz/pflow-xyz/badge)](https://www.jsdelivr.com/package/gh/pflow-xyz/pflow-xyz)
 
-pflow.xyz is a modeling tool that teaches. You describe a system and talk it
-through with Claude: Claude builds the model with you, explains each concept as
-it comes up, and answers your questions from data the engine computed, not from
-a guess. A model is shown from several views (the outcome in plain words, the
-model itself, the math underneath, its text notation and a simulation), much as
-a CAD drawing shows one part as plan, elevation and section. Every view is
-computed from the same net, so the views cannot drift apart the way hand-drawn
-diagrams do.
+pflow.xyz is an autoformalizer. You describe a system to your own Claude; the
+pflow tools build a model you can read line by line; an engine checks it (can it
+get stuck, what does it always conserve, what fails first, with a replayable
+counterexample when a property fails); and the properties that hold are meant to
+come back as a Lean proof that Lean itself checks. The Lean step (`pflow_lean`)
+is being built and is not live yet. A proof is about the model, so it is only as
+good as the match between the model and your system: pflow promises consistent,
+re-runnable results, not right ones, and everything is open source so anyone can
+re-run it. See [`docs/autoformalizer.md`](docs/autoformalizer.md).
+
+A model is shown from several views (the outcome in plain words, the model
+itself, the math underneath, its text notation and a simulation), much as a CAD
+drawing shows one part as plan, elevation and section. Every view is computed
+from the same net, so the views cannot drift apart the way hand-drawn diagrams
+do. pflow.xyz makes no model calls of its own: you bring your own AI.
 
 The engine is a Petri net. You don't need to know that to start; the views and
 Claude's explanations introduce it when it helps.

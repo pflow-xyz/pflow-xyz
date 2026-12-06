@@ -5,11 +5,9 @@
 //
 // What is in the bar, left to right:
 //   Ask        one input. Enter (or the button) hands the words to view._openChat({mode: 'auto', message}); the Ask pane
-//              (petri-chat-ui.js) does the rest, and what it does for a person who cannot chat (signed out, not allowed,
-//              no chat: design section 9) is its own. Focusing the input opens nothing, and nothing is sent from here,
-//              so there is no request for a signed-out person to be refused. The input lets go of the words once
-//              the pane has them (petri-menu.js askTaken): it routes them to goal cards when the person cannot chat, so
-//              they are in its log in every state it knows; if the pane did not open they stay where they were typed.
+//              (petri-chat-ui.js) routes them to goal cards, with no model (to ask in your own words, connect pflow in
+//              your AI client). Focusing the input opens nothing, and nothing is sent from here. The input lets go of
+//              the words once the pane has them; if the pane did not open they stay where they were typed.
 //   File View Help
 //              real menus (the ARIA menu button pattern): a button with aria-haspopup and aria-expanded, a popover with
 //              role=menu whose rows take focus one at a time (arrow keys, Home, End, type-ahead), Escape closes and
@@ -31,7 +29,7 @@
 //
 // Thin on purpose: what the menus hold, how the arrow keys step and what Enter hands on are petri-menu.js, with tests.
 
-import { ASK_PLACEHOLDER, MENU_LABELS, MENU_ORDER, askSubmit, askTaken, classicHref, flattenMenus, isFocusable, menuModel, menuStep, triggerKey, typeahead } from './petri-menu.js';
+import { ASK_PLACEHOLDER, MENU_LABELS, MENU_ORDER, askSubmit, classicHref, flattenMenus, isFocusable, menuModel, menuStep, triggerKey, typeahead } from './petri-menu.js';
 import { bindPaletteKey, toolsButton } from './petri-palette-ui.js';
 import { isPaletteChord } from './petri-palette.js';
 
@@ -97,19 +95,13 @@ export function mountAppBar(view) {
     form.noValidate = true;
     const input = el('input', 'pv-ask-input', {
         type: 'text', autocomplete: 'off', spellcheck: 'false', enterkeyhint: 'send',
-        placeholder: ASK_PLACEHOLDER, 'aria-label': 'Ask about this net, or say what to change',
+        placeholder: ASK_PLACEHOLDER, 'aria-label': 'Ask about this net',
         'data-palette-key': 'ok', // Cmd-K here still opens Tools (petri-palette-ui.js isTextFieldTarget)
     });
     const go = el('button', 'pv-ask-go', { type: 'submit', 'aria-label': 'Ask' });
     go.innerHTML = '<span class="pv-ask-go-text">Ask</span><span class="pv-ask-go-icon" aria-hidden="true">→</span>';
     form.append(input, go);
     let asking = false;
-    // Did the pane take the words? A pane that opened has them in every state (the agent, or the router's cards when the
-    // person cannot chat), as long as its state is known (askTaken): /api/llm/status is the answer the pane has, and a
-    // pane being opened fetches it afresh.
-    const paneTookWords = async () => {
-        try { return askTaken(await view._llmStatus?.()); } catch { return false; }
-    };
     form.addEventListener('submit', async (e) => {
         e.preventDefault();
         if (asking) return;
@@ -117,8 +109,8 @@ export function mountAppBar(view) {
         try {
             const plan = askSubmit(input.value);
             const opened = await view._openChat(plan);
-            // A pane that would not open, or that cannot use the words, leaves them here. Words typed since Enter stay too.
-            if (opened !== false && plan.message && input.value.trim() === plan.message && await paneTookWords()) input.value = '';
+            // A pane that opened routed the words (its log has them); one that would not open leaves them here. Words typed since Enter stay too.
+            if (opened !== false && plan.message && input.value.trim() === plan.message) input.value = '';
         } finally {
             asking = false;
         }

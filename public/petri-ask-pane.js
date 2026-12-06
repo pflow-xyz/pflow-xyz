@@ -4,9 +4,8 @@
 // module decides and call what it computes. Everything here is plain data in and out, so deno tests it directly, with
 // real ChatSession results where the shape matters.
 //
-//   sendPlan, readsAsQuestion what a message does: the agent, the Describe draft, the router (no model), or nothing
-//   retryingPoster            the one retry of a transient failure (section 9), in front of the turn call
-//   routeCards, goalCard      the no-model path: a goal as a card with the inputs the words named (visible assumptions)
+//   emptyCanvas               a net with nothing in it
+//   routeCards, goalCard      the router: a goal as a card with the inputs the words named (visible assumptions)
 //                             and a small form for the ones still missing
 //   cardModel                 a result as the card shows it: who said what, the chips, the assumptions, the follow-ups
 //   changeControl, patchForChange, withChange
@@ -17,14 +16,11 @@
 //                             the person changed in them, as a rerunResult patch
 //   sameEvidence              Rerun's "reproduced" check: the two runs' artifacts have the same digests
 //   isStaleResult             "net changed since": a result's revision against the net's
-//   proposalFromDraft, setRate
-//                             Describe's notes, assumptions and rates as the pending card shows them (and edits them)
 //   gateOf                    the problems gate in front of an Apply, from the view's hook or petri-problems.js
 //   toolsInfo                 the Tools section's count and note for either toolset
-//   notThatText               the message "Not that" sends again
 //
 // Nothing here asks a model for anything.
-import { assumptionLine, followUpsFor, isTransient, looksLikeGame, routeWords } from './petri-ask.js';
+import { assumptionLine, followUpsFor, looksLikeGame, routeWords } from './petri-ask.js';
 import { inferPlace, missingInputs } from './petri-goals.js';
 import { formModel, goalFormModel } from './petri-schema-form.js';
 import { artifactDigest } from './petri-viewspec.js';
@@ -36,81 +32,6 @@ import { artifactDigest } from './petri-viewspec.js';
  */
 export function emptyCanvas(model) {
     return !Object.keys(model?.places || {}).length && !Object.keys(model?.transitions || {}).length;
-}
-
-// A first message on an empty canvas is a description of a process unless it reads as a question about something. Deterministic
-// (no model call): a build verb at its start, after the usual lead-in ("Can you build a queue?"), says build; else a question
-// mark or an opening question word says question. The Describe path has its escape ("Not what I meant": Analyse / Explain instead).
-const BUILD_REQUEST = /^(?:(?:please|can you|could you|would you|will you|i want to|i would like to|i'd like to|i need to|let's|lets|help me)\s+)*(?:build|make|create|model|draw|design|draft|sketch|generate|describe|simulate|set up)\b/i;
-const QUESTION_WORD = /^(?:what|what's|whats|why|how|when|where|who|which|is|are|was|were|does|do|did|can|could|should|would|will|explain|tell me|define)\b/i;
-
-/**
- * Whether words read as a question rather than a description of something to build.
- * @param {string} text
- */
-export function readsAsQuestion(text) {
-    const t = String(text ?? '').trim();
-    if (!t || BUILD_REQUEST.test(t)) return false;
-    return t.endsWith('?') || QUESTION_WORD.test(t);
-}
-
-/**
- * What sending a message does (section 9 and 4.6):
- *   'nothing'  a blank message
- *   'route'    the model cannot be asked (askState says router): the keyword router and the cards
- *   'draft'    Describe, folded in: the canvas is empty, this is the conversation's first message and nothing is pending,
- *              and either the intent is already build (a /?route=build link, the empty canvas's button, "Build instead")
- *              or it is not known yet (auto: the Ask bar, the hero) and the words do not read as a question. The words go
- *              to /api/llm/draft and the gated net comes back as the pending change
- *   'agent'    the tool loop (ChatSession.send). A message after a described net is a refinement of it: the sandbox holds
- *              the draft, so the agent edits that, and Regenerate (a button) is the only way to draft again
- * The server labels a message in the same call that answers it, so in auto mode there is no label before the message; the
- * words decide, and "Not what I meant" sends them again as the other intent when they decided wrongly.
- * @param {{ask: any, intent: string|null, canvasEmpty: boolean, started: boolean, pending?: boolean, text: string}} o
- *   pending: a described net (or edits) wait as the pending change
- * @returns {{do: 'nothing'|'route'|'draft'|'agent', text: string}}
- */
-export function sendPlan({ ask, intent, canvasEmpty, started, pending = false, text }) {
-    const t = String(text ?? '').trim();
-    if (!t) return { do: 'nothing', text: t };
-    if (!ask?.canAsk) return { do: 'route', text: t };
-    if (canvasEmpty && !started && !pending) {
-        if (intent === 'build') return { do: 'draft', text: t };
-        if (!intent && !readsAsQuestion(t)) return { do: 'draft', text: t };
-    }
-    return { do: 'agent', text: t };
-}
-
-/**
- * A turn poster that tries a transient failure once more (section 9: "one retry on the transient errors"): a 5xx, a
- * timeout, no connection. A 429 is not retried here: ChatSession waits a short one out and the daily one is the
- * quota's. The failure that survives the retry is thrown as it was.
- * @param {(body: any) => Promise<any>} post
- * @param {{sleep?: (ms: number) => Promise<void>, onRetry?: (error: any) => void, delayMs?: number}} [o]
- */
-export function retryingPoster(post, { sleep = (ms) => new Promise((r) => setTimeout(r, ms)), onRetry = () => {}, delayMs = 1200 } = {}) {
-    return async (body) => {
-        try {
-            return await post(body);
-        } catch (e) {
-            if (e?.status === 429 || !isTransient(e)) throw e;
-            onRetry(e);
-            await sleep(delayMs);
-            return post(body);
-        }
-    };
-}
-
-/** The error a failed /api/llm/draft call stands for, in the shape askState reads.
- * @param {any} got
- * @returns {Error & {status?: number, retryAfter?: number, reset?: string}}
- */
-export function draftError(got) {
-    return Object.assign(new Error(got?.error || 'the draft failed'), {
-        ...(got?.status !== undefined ? { status: got.status } : {}),
-        ...(got?.retryAfter !== undefined ? { retryAfter: got.retryAfter } : {}),
-        ...(got?.reset !== undefined ? { reset: got.reset } : {}),
-    });
 }
 
 // ---- the no-model path: goals as cards ----
@@ -237,11 +158,6 @@ export function cardModel(result, { catalog = null, stale = false, latest = fals
         followUps: followUpsFor(goal?.id, catalog).filter((g) => !result?.followUps || result.followUps.includes(g.id)).slice(0, 3).map((g) => ({ id: g.id, question: g.question })),
         stale: !!stale,
     };
-}
-
-/** The message "Not that" sends in place of the last one: the same words, and which answer to leave. */
-export function notThatText(text, question) {
-    return `${String(text ?? '').trim()}\n\n(Not “${question}”: choose a different goal for this.)`;
 }
 
 /**
@@ -382,43 +298,6 @@ export async function digestsOf(result) {
 export async function sameEvidence(a, b) {
     const [x, y] = [await digestsOf(a), await digestsOf(b)];
     return x.length === y.length && x.every((d, i) => d === y[i]);
-}
-
-// ---- Describe's notes, assumptions and rates ----
-
-/**
- * A gated draft's notes for the pending card: the summary and what each part stands for (notes), and the assumptions
- * with the rates (each rate a line the person can edit). The draft is the model's: the card labels all of it "Gemini's
- * draft notes".
- * @param {any} draft  {summary, places, transitions, assumptions}
- * @returns {{notes: Array<any>, assumptions: Array<any>}} notes: {kind: 'summary'|'place'|'transition', id?, label?, text};
- *   assumptions: {kind: 'text', text} | {kind: 'rate', transition, label, value}
- */
-export function proposalFromDraft(draft) {
-    const legend = (items, kind) => (items || []).map((n) => ({ kind, id: n.id, label: n.label, text: n.description }));
-    return {
-        notes: [...(draft?.summary ? [{ kind: 'summary', text: draft.summary }] : []), ...legend(draft?.places, 'place'), ...legend(draft?.transitions, 'transition')],
-        assumptions: [
-            ...(draft?.assumptions || []).map((text) => ({ kind: 'text', text })),
-            ...(draft?.transitions || []).filter((t) => typeof t.rate === 'number').map((t) => ({ kind: 'rate', transition: t.id, label: t.label || t.id, value: t.rate })),
-        ],
-    };
-}
-
-/** A rate line edited in place: the new proposal, or an error for a value that is not a rate (a number, 0 or more).
- * @param {any} proposal
- * @param {string} transition
- * @param {any} text
- * @returns {any}
- */
-export function setRate(proposal, transition, text) {
-    const t = String(text ?? '').trim();
-    const n = t === '' ? NaN : Number(t);
-    if (!Number.isFinite(n) || n < 0) return { error: `${transition}: a rate is a number, 0 or more (got “${t}”)` };
-    return {
-        value: n,
-        proposal: { ...proposal, assumptions: (proposal.assumptions || []).map((a) => (a.kind === 'rate' && a.transition === transition ? { ...a, value: n } : a)) },
-    };
 }
 
 // ---- the problems gate in front of an Apply ----

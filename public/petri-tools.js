@@ -1,7 +1,6 @@
 // petri-tools.js — the registry as an LLM's tool list, and back.
 //
-// The chat (petri-chat.js) and the server (/api/llm/turn) agree on one
-// manifest, public/llm-tools.json, generated from the registry by
+// The chat (petri-chat.js) reads one manifest, public/llm-tools.json, generated from the registry by
 // scripts/gen-llm-tools.mjs (a test fails when the two drift). Each tool is a
 // registry command:
 //
@@ -21,7 +20,7 @@
 // hundred tokens, not thirty thousand.
 //
 // A second manifest, public/llm-goal-tools.json (buildGoalManifest below), is
-// what the model sees when /api/llm/turn is asked for the 'goals' toolset: the
+// what a session on the 'goals' toolset declares: the
 // goal-level surface of docs/design/agent-first-analysis.md section 4.2
 // (run_goal, ask_user, command_schema, run_command, open_view and a dozen
 // edit/read tools) instead of every command. The long tail is not declared as

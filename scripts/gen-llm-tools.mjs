@@ -8,7 +8,7 @@
 //                               (public/petri-tools.js, which says why each is
 //                               there) and command_index for the long tail
 //
-// The webserver reads both from its embedded public/ for /api/llm/turn;
+// The Ask pane reads them (its Tools section, and the goal runner);
 // public/petri-tools_test.ts (and petri-chat_test.ts for the first) fail when
 // they drift. The goal toolset's run_goal enum is the available goals of
 // public/goals.json, so adding a goal means running this again.

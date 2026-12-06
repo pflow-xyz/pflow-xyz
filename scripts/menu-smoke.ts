@@ -18,24 +18,22 @@
 //   removed entries    each one's replacement: Analysis, Simulate, Structure, Components, Results and the questions
 //                      dialog from Tools > Classic tools (each opens the dialog it always opened), the key 9, App view in
 //                      View, Check net as the problems chip (its list, its Details button, a re-check after an edit,
-//                      and after each command), Describe and the Assistant as the Ask input (Enter calls _openChat with
-//                      the words, mode auto; focusing opens nothing; a pane that will not open keeps the words; the pane
-//                      takes the words whoever sends them: signed in they go to the model and the input is empty; signed
-//                      out, or on a server with no chat, they become the keyword router's cards (`.pv-ask-route`) in the pane,
-//                      the input is emptied the same, words typed while the pane was opening are not wiped, and nothing is
-//                      requested from the model),
-//                      the empty-canvas prompt opening the Ask pane in build
+//                      and after each command), the Ask input (Enter calls _openChat with the words; focusing opens
+//                      nothing; a pane that will not open keeps the words; the pane takes the words, signed in or out,
+//                      and makes them the keyword router's cards (`.pv-ask-route`); the input is emptied, words typed
+//                      while the pane was opening are not wiped, and nothing is requested from a model),
+//                      no Describe prompt on an empty canvas (the page asks no model since 2026-12-06)
 //   Tools              the button and Cmd-K (also from the Ask input); a run lands in the results place, a card in the docked
 //                      Ask pane (not a dialog: results accumulate, a second run is a second card) with its five-action footer,
 //                      Open in Tools opens the form with the arguments filled in, a failed run stays in the palette and hands
-//                      the pane nothing; all of it with every /api/llm/* answered 503 and nothing requested from the model
+//                      the pane nothing; all of it with nothing requested from a model
 //   ?ui=classic        the old hamburger with every entry it had, no bar, no Cmd-K, no chip; Help > Classic menu goes there
 //   standalone         a <petri-view> with no data-backend (no page in public/ has one, so one is made) keeps the dropdown
 //                      hamburger; removing data-backend from the editor swaps the bar for it
 //
-// It cannot sign in to GitHub, so a signed-in page has its fetch of /api/llm/status, /api/llm/turn, /auth/user and
-// /api/files/status answered in the page (as landing-smoke.ts does): this proves what the bar does with the answers, and
-// says nothing about the real sign-in or Gemini.
+// It cannot sign in to GitHub, so a signed-in page has its fetch of /auth/user and /api/files/status answered in the page:
+// this proves what the bar does with the answers, and says nothing about the real sign-in. Any request to the old model
+// routes (/api/llm/*) is recorded so a check can say none was made.
 //
 // Not part of `make test` (it needs Chrome and a running server). Exit status 1 on any failure; scripts/smoke-gate.sh
 // is the way to run it before a push, because it keeps the log and reads that status.
@@ -66,7 +64,7 @@ const NET = {
 const BAD_NET = { ...NET, arcs: [...NET.arcs, { "@type": "Arrow", source: "S", target: "nowhere", weight: [1] }] };
 
 /** Before any script: the account, the files and the model's route answered here, and what was asked of them kept. */
-const STUB = (o: { signedIn?: boolean; files?: boolean; chat?: boolean; llm503?: boolean; llm401?: boolean; shell?: boolean; delayUser?: number; delayFiles?: number } = {}) => `
+const STUB = (o: { signedIn?: boolean; files?: boolean; shell?: boolean; delayUser?: number; delayFiles?: number } = {}) => `
   window.__reqs = [];
   window.__opened = [];
   window.open = (...a) => { window.__opened.push(a); return null; };
@@ -79,11 +77,7 @@ const STUB = (o: { signedIn?: boolean; files?: boolean; chat?: boolean; llm503?:
     if (path.startsWith('/api/llm/') || path === '/auth/user' || path === '/api/files/status') window.__reqs.push({ path, bearer });
     if (path === '/api/files/status') { ${o.delayFiles ? `await new Promise((r) => setTimeout(r, ${o.delayFiles}));` : ""} return json({ enabled: ${!!o.files} }); }
     if (path === '/auth/user' && bearer) { ${o.delayUser ? `await new Promise((r) => setTimeout(r, ${o.delayUser}));` : ""} }
-    if (path.startsWith('/api/llm/') && ${!!o.llm503}) return json({ error: 'unavailable' }, 503);
-    if (path.startsWith('/api/llm/') && ${!!o.llm401}) return json({ error: 'sign in' }, 401);
-    if (path === '/api/llm/status') return json(bearer ? { enabled: true, chat: ${o.chat !== false}, signed_in: true, allowed: true, model: 'smoke', remaining_today: 7 } : { enabled: true, chat: ${o.chat !== false}, signed_in: false });
     if (path === '/auth/user') return bearer ? json({ user: { id: '1', email: 'smoke@example.com', user_name: 'smoke', full_name: 'Smoke' } }) : new Response('{}', { status: 401 });
-    if (path === '/api/llm/turn') return bearer ? json({ reply: 'smoke reply', tool_calls: [], message: { role: 'model', parts: [{ text: 'smoke reply' }] }, remaining_today: 6, mode: 'analyse' }) : new Response('{"error":"sign in"}', { status: 401 });
     return real(u, opts);
   };`;
 
@@ -138,7 +132,7 @@ try {
     ok(await barUp(p), "the bar mounts and the problems chip answers");
     ok(await p.eval(`document.querySelector('petri-view').dataset.ui === 'bar'`), "the view says it is in bar mode (data-ui=bar)");
     ok(await p.eval(`!document.querySelector('.pv-hamburger-btn') && !document.querySelector('.pv-hamburger-overlay')`), "no hamburger button and no hamburger panel");
-    ok(await p.eval(`document.querySelector('.pv-ask-input').placeholder === 'Ask about this net, or say what to change...'`), "the Ask input has the placeholder", await p.eval(`document.querySelector('.pv-ask-input').placeholder`));
+    ok(await p.eval(`document.querySelector('.pv-ask-input').placeholder === 'Ask about this net...'`), "the Ask input has the placeholder", await p.eval(`document.querySelector('.pv-ask-input').placeholder`));
     ok(await p.eval(`!!document.querySelector('.pv-ask[role=search]') && document.querySelector('.pv-ask-input').getAttribute('aria-label').startsWith('Ask')`), "the Ask form is a search landmark and the input is labelled");
     const order = [".pv-ask", "[data-menu=file]", "[data-menu=view]", "[data-menu=help]", ".pv-appbar-tools", ".pv-appbar-problems .pv-problems-chip", ".pv-appbar > .pv-top-right-btn"];
     const rects = [];
@@ -506,15 +500,14 @@ try {
     ok(await p.waitFor("document.querySelectorAll('.pv-chat-log .pv-ask-route .pv-ask-rcard').length >= 1", 15000), "signed out: the pane takes the words and routes them to the closest questions, as cards", await p.eval(`document.querySelector('.pv-chat-log')?.textContent.slice(0, 200)`));
     ok(await p.eval(`[...document.querySelectorAll('.pv-chat-log .pv-chat-user')].some((m) => m.textContent === 'can it get stuck?')`), "signed out: and the words are in the pane's log");
     ok(await p.eval(`document.querySelector('.pv-chat-form').hidden === false && document.querySelector('.pv-chat-input').value === ''`), "signed out: the pane has its form and its own box is empty: the words were taken, not left in it");
-    ok(await p.eval(`/Sign in to ask in your own words/.test(document.querySelector('.pv-ask-state').textContent) && !document.querySelector('.pv-ask-state').hidden`), "signed out: one quiet line offers the sign-in", await p.eval(`document.querySelector('.pv-ask-state').textContent`));
-    ok(await p.eval(`!window.__reqs.some((r) => r.path === '/api/llm/turn')`), "signed out: nothing was requested from the model");
-    // (the pane has the words, so the bar lets go of them. petri-menu-ui.js decides that with askTaken, which still counts only a
-    // signed-in person with chat as "taken" and so keeps the words of a signed-out one, now that the pane routes them to cards)
+    ok(await p.eval(`/connect pflow in your AI client/.test(document.querySelector('.pv-ask-state').textContent) && !document.querySelector('.pv-ask-state').hidden`), "signed out: one quiet line says how to ask in your own words", await p.eval(`document.querySelector('.pv-ask-state').textContent`));
+    ok(await p.eval(`!window.__reqs.some((r) => r.path.startsWith('/api/llm/'))`), "signed out: nothing was requested from the model");
+    // (the pane has the words, so the bar lets go of them)
     ok(await p.waitFor(`document.querySelector('.pv-ask-input').value === ''`, 3000), "signed out: the words are in the pane, so the Ask input is empty", await p.eval(`document.querySelector('.pv-ask-input').value`));
     await p.close();
   }
   {
-    // signed in with chat: the pane takes them, and the input is empty
+    // signed in: the pane takes them too, and the input is empty
     {
       const p = await open("/", { signedIn: true });
       await barUp(p);
@@ -534,27 +527,27 @@ try {
       await p.close();
     }
     {
-      // a server with no chat: no model either, so the words become the router's cards here too
-      const p = await open("/", { signedIn: true, chat: false });
+      // signed in: no model either, so the words become the router's cards here too
+      const p = await open("/", { signedIn: true });
       await barUp(p);
       await p.waitFor(`document.querySelector('.pv-appbar > .pv-top-right-btn')?.textContent.includes('smoke')`, 10000);
       await setNet(p, NET);
       await p.eval(`document.querySelector('.pv-ask-input').focus()`);
       await typeText(p, "what is a siphon");
       await press(p, "Enter");
-      ok(await p.waitFor("!!document.querySelector('.pv-chat')", 15000), "no chat on the server: Enter still opens the pane");
-      ok(await p.waitFor("document.querySelectorAll('.pv-chat-log .pv-ask-route .pv-ask-rcard').length >= 1", 15000), "no chat on the server: the pane routes the words to cards", await p.eval(`document.querySelector('.pv-chat-log')?.textContent.slice(0, 200)`));
-      ok(await p.eval(`!document.querySelector('.pv-ask-state').textContent.includes('Sign in')`), "no chat on the server: with no sign-in nag", await p.eval(`document.querySelector('.pv-ask-state').textContent`));
-      ok(await p.eval(`!window.__reqs.some((r) => r.path === '/api/llm/turn')`), "no chat on the server: nothing was requested from the model");
-      ok(await p.waitFor(`document.querySelector('.pv-ask-input').value === ''`, 3000), "no chat on the server: the words are in the pane, so the Ask input is empty", await p.eval(`document.querySelector('.pv-ask-input').value`));
+      ok(await p.waitFor("!!document.querySelector('.pv-chat')", 15000), "signed in: Enter still opens the pane");
+      ok(await p.waitFor("document.querySelectorAll('.pv-chat-log .pv-ask-route .pv-ask-rcard').length >= 1", 15000), "signed in: the pane routes the words to cards", await p.eval(`document.querySelector('.pv-chat-log')?.textContent.slice(0, 200)`));
+      ok(await p.eval(`!document.querySelector('.pv-ask-state').textContent.includes('Sign in')`), "signed in: with no sign-in nag", await p.eval(`document.querySelector('.pv-ask-state').textContent`));
+      ok(await p.eval(`!window.__reqs.some((r) => r.path.startsWith('/api/llm/'))`), "signed in: nothing was requested from the model");
+      ok(await p.waitFor(`document.querySelector('.pv-ask-input').value === ''`, 3000), "signed in: the words are in the pane, so the Ask input is empty", await p.eval(`document.querySelector('.pv-ask-input').value`));
       await p.close();
     }
   }
 
   // =========================================================================================================
-  console.log("Tools: the button, Cmd-K, and what a run does (every /api/llm/* answered 503)");
+  console.log("Tools: the button, Cmd-K, and what a run does");
   {
-    const p = await open("/", { llm503: true });
+    const p = await open("/", {});
     await barUp(p);
     await setNet(p, NET);
     ok(await p.eval(`!!document.querySelector('petri-view')._unbindPaletteKey`), "the chord is bound once, by the bar");
@@ -625,15 +618,15 @@ try {
     ok(await p.eval(`(() => { const c = document.querySelectorAll('.pv-ask-card'); return c.length === 3 && c[2].querySelector('.pv-prov').textContent.includes('sim.recommend'); })()`), "its footer lists the calls the question made");
 
     const reqs = await p.eval(`window.__reqs`);
-    ok(reqs.filter((r: any) => r.path === "/api/llm/turn").length === 0, "nothing was requested from the model (/api/llm/turn)", JSON.stringify(reqs));
+    ok(reqs.filter((r: any) => r.path.startsWith("/api/llm/")).length === 0, "nothing was requested from a model", JSON.stringify(reqs));
     const probs = p.problems.filter((x: string) => !/\/img\/z\w+\.svg/.test(x));
     ok(probs.length === 0, "no script errors", probs.slice(0, 3).join(" | "));
     await p.close();
   }
 
-  console.log("Tools with every /api/llm/* answered 401");
+  console.log("Tools, signed out");
   {
-    const p = await open("/", { llm401: true });
+    const p = await open("/", {});
     await barUp(p);
     await setNet(p, NET);
     await chord(p);
@@ -644,14 +637,14 @@ try {
     await p.eval(`document.querySelector('[data-act=run]').click()`);
     ok(await p.waitFor("!!document.querySelector('.pv-chat .pv-ask-card .pv-prov')", 15000), "a run lands in the results pane (a card) with its footer");
     ok(await p.eval(`document.querySelector('.pv-ask-card .pv-prov').textContent.includes('sim.marking')`), "naming its call");
-    ok(await p.eval(`!window.__reqs.some((r) => r.path === '/api/llm/turn')`), "and nothing was requested from the model");
+    ok(await p.eval(`!window.__reqs.some((r) => r.path.startsWith('/api/llm/'))`), "and nothing was requested from the model");
     await p.close();
   }
 
   // =========================================================================================================
   console.log("Classic tools: the dialogs the menu used to open, from the palette");
   {
-    const p = await open("/", { llm503: true });
+    const p = await open("/", {});
     await barUp(p);
     await setNet(p, NET);
     const CLASSIC: [string, string, string][] = [
@@ -689,7 +682,7 @@ try {
   // =========================================================================================================
   console.log("Check net: the problems chip");
   {
-    const p = await open("/", { llm503: true });
+    const p = await open("/", {});
     await barUp(p);
     await setNet(p, NET);
     ok(await p.waitFor(`document.querySelector('.pv-problems-label').textContent === 'No problems'`, 10000), "a clean net: No problems");
@@ -748,7 +741,7 @@ try {
   }
 
   // =========================================================================================================
-  console.log("Describe, Draft notes and the Assistant: the Ask input");
+  console.log("the Ask input");
   {
     const p = await open("/", { signedIn: true });
     await barUp(p);
@@ -761,7 +754,7 @@ try {
     ok(await p.eval(`window.__chat.length === 0`), "typing opens nothing either");
     await press(p, "Enter");
     ok(await p.waitFor("window.__chat.length === 1", 5000), "Enter calls _openChat");
-    ok(same(await p.eval(`window.__chat[0]`), { mode: "auto", message: "can it get stuck?" }), "with mode auto (the server labels the intent) and the words", JSON.stringify(await p.eval(`window.__chat[0]`)));
+    ok(same(await p.eval(`window.__chat[0]`), { mode: "auto", message: "can it get stuck?" }), "with the words", JSON.stringify(await p.eval(`window.__chat[0]`)));
     ok(await p.eval(`document.querySelector('.pv-ask-input').value === ''`), "the words go to the pane: the input is empty again");
     await typeText(p, "  make the queue bounded  ");
     await p.eval(`document.querySelector('.pv-ask-go').click()`);
@@ -776,15 +769,10 @@ try {
     await sleep(300);
     ok(await p.eval(`document.querySelector('.pv-ask-input').value === 'keep me'`), "a pane that could not open leaves the words in the input");
     await p.eval(`document.querySelector('.pv-ask-input').value = ''`);
-    // the empty-canvas prompt opens the Ask pane in build mode
-    await p.eval(`document.querySelector('petri-view')._openChat = async (o) => { window.__chat.push(o); }; window.__draft = 0; document.querySelector('petri-view')._openDraftDialog = () => { window.__draft++; };`);
+    // an empty canvas offers no Describe prompt: the page asks no model
     await p.eval(`document.querySelector('petri-view').setModel({})`);
-    ok(await p.waitFor("document.querySelector('.pv-draft-prompt') && document.querySelector('.pv-draft-prompt').style.display !== 'none'", 10000), "an empty canvas offers the prompt");
-    ok(await p.eval(`document.querySelector('.pv-draft-prompt').textContent.includes('Describe a process in words')`), "its words are kept");
-    const n = await p.eval(`window.__chat.length`);
-    await p.eval(`document.querySelector('.pv-draft-prompt').click()`);
-    ok(await p.waitFor(`window.__chat.length === ${n + 1}`, 5000) && same(await p.eval(`window.__chat[${n}]`), { mode: "build" }), "its button opens the Ask pane in build mode", JSON.stringify(await p.eval(`window.__chat[${n}]`)));
-    ok(await p.eval(`window.__draft === 0`), "and not the Describe dialog");
+    await sleep(500);
+    ok(await p.eval(`!document.querySelector('.pv-draft-prompt')`), "an empty canvas has no Describe prompt");
     await p.close();
   }
   {
@@ -797,18 +785,8 @@ try {
     ok(await p.waitFor("!!document.querySelector('.pv-chat')", 15000), "signed out, Enter still opens the pane");
     await sleep(500);
     const reqs = await p.eval(`window.__reqs`);
-    ok(reqs.filter((r: any) => r.path === "/api/llm/turn").length === 0, "and no request goes to /api/llm/turn (so none is refused with a 401)", JSON.stringify(reqs));
+    ok(reqs.filter((r: any) => r.path.startsWith("/api/llm/")).length === 0, "and nothing is requested from a model", JSON.stringify(reqs));
     ok(await p.eval(`document.querySelector('.pv-chat').getBoundingClientRect().top >= 60`), "the pane docks below the bar (64px), not over it");
-    await p.close();
-  }
-  {
-    // no chat on this server at all
-    const p = await open("/", { chat: false });
-    await barUp(p);
-    await p.eval(`window.__chat = []; document.querySelector('petri-view')._openChat = async (o) => { window.__chat.push(o); }; document.querySelector('.pv-ask-input').focus()`);
-    await typeText(p, "anything");
-    await press(p, "Enter");
-    ok(await p.waitFor("window.__chat.length === 1", 5000), "with no chat on the server, the input still hands the words to the pane (which routes them to cards)");
     await p.close();
   }
 
@@ -825,7 +803,7 @@ try {
     await p.close();
   }
   {
-    const p = await open("/?ui=classic", { llm503: false, files: true, signedIn: false });
+    const p = await open("/?ui=classic", { files: true, signedIn: false });
     await p.waitFor("!!document.querySelector('.pv-hamburger-btn')", 15000);
     await p.waitFor(`document.querySelector('.pv-hamburger-content .pv-menu-item')`, 10000);
     await sleep(500);
@@ -840,12 +818,13 @@ try {
     ok(await p.eval(`getComputedStyle(document.querySelector('.pv-hamburger-overlay')).display !== 'none'`), "the hamburger opens its left-hand panel");
     const all = await p.eval(`[...document.querySelectorAll('.pv-hamburger-content .pv-menu-item')].filter((e) => e.style.display !== 'none').map((e) => e.textContent.trim())`);
     const want = [
-      "💾 Save Permalink", "🗑️ Delete", "☁️ Save to my account…", "🗂️ Open from my account…", "✨ Describe a process…", "💬 Assistant",
+      "💾 Save Permalink", "🗑️ Delete", "☁️ Save to my account…", "🗂️ Open from my account…",
       "🧮 Analysis (ODE, scans, phase)", "📱 App view", "🧩 Components", "❓ What do you want to know?", "🎲 Simulate (stochastic, influence, what-if)",
       "🔬 Structure (invariants, verify, reach)", "✅ Check net", "📊 Results", "🎨 Layout Algorithms", "📝 Toggle Editor", "⚙️ Display Settings",
       "📥 Download JSON", "❓ Help", "📖 Book ↗", "🖥 Native App ↗", "🧩 Composition Views ↗", "GitHub",
     ];
     for (const w of want) ok(all.includes(w), `the old hamburger still has "${w}"`, all.join(" | "));
+    ok(!all.some((e: string) => /Describe|Assistant|Draft notes/.test(e)), "and no Describe, Assistant or Draft notes entry", all.join(" | "));
     ok(await p.eval(`!!document.querySelector('.pv-hamburger-content .pv-menu-version')`), "and its version footer");
     ok(await p.eval(`document.querySelector('.pv-hamburger-content').textContent.includes('Classic menu') === false`), "the Classic menu link is not in the classic menu");
     // the old entries still open what they opened (Results first: a check stores a result)
@@ -856,15 +835,9 @@ try {
     await p.eval(`document.querySelector('.pv-hamburger-btn').click(); [...document.querySelectorAll('.pv-hamburger-content .pv-menu-item')].find((e) => e.textContent.includes('Check net')).click()`);
     ok(await dialogLabel(p, "[role=dialog][aria-label='Check net']"), "✅ Check net still opens the Check net dialog");
     await closeDialogs(p);
-    // the empty-canvas prompt keeps its old dialog here
-    await p.eval(`window.__draft = 0; window.__chat = []; const v = document.querySelector('petri-view'); v._openDraftDialog = () => { window.__draft++; }; v._openChat = async (o) => { window.__chat.push(o); };`);
-    await p.eval(`document.querySelector('petri-view').setModel({})`);
-    await p.waitFor("document.querySelector('.pv-draft-prompt') && document.querySelector('.pv-draft-prompt').style.display !== 'none'", 10000);
-    await p.eval(`document.querySelector('.pv-draft-prompt').click()`);
-    ok(await p.eval(`window.__draft === 1 && window.__chat.length === 0`), "?ui=classic: the empty-canvas prompt still opens the Describe dialog");
     await p.eval(`document.querySelector('petri-view').setModel(${JSON.stringify(BAD_NET)})`);
     ok(await p.waitFor(`[...document.querySelectorAll('.pv-toast')].some((t) => t.textContent.includes('Menu → Check net shows them.'))`, 10000), "?ui=classic: the load toast still says Menu → Check net");
-    ok(await p.eval(`!window.__reqs.some((r) => r.path === '/api/llm/turn')`), "(nothing asked of the model)");
+    ok(await p.eval(`!window.__reqs.some((r) => r.path.startsWith('/api/llm/'))`), "(nothing asked of the model)");
     await p.close();
   }
 

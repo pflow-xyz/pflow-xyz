@@ -22,6 +22,14 @@ export const LINKS = Object.freeze([
     { href: '/compose.html', title: 'Compose', text: 'Snap parts together into one system and see it in ten categorical views.' },
 ]);
 
+/** The loop pflow runs, in the order a person meets it. `soon` marks the step that is not wired in yet (the proof step waits on the pflow_lean tool); it is said plainly on the page rather than left out. */
+export const LOOP = Object.freeze([
+    { step: 'Describe', text: 'Tell your assistant what the system does, in plain words.' },
+    { step: 'Build', text: 'It writes a model you can read line by line. That is how you check the model says what you meant.' },
+    { step: 'Check', text: 'An engine, not an estimate, says whether it can get stuck, what it always conserves and what fails first, with a replayable firing sequence when a property fails.' },
+    { step: 'Prove', text: 'The properties that hold are written out as a Lean proof, and Lean checks it. Coming: this step is being wired in; today the checked answers come from the engine.', soon: true },
+]);
+
 /** The connector steps. `copy` is the text a Copy button puts on the clipboard. */
 export const CONNECT_STEPS = Object.freeze([
     { title: 'Claude (web, desktop, mobile)', text: 'Customize, then Connectors, add a custom connector, and paste the URL. No sign-in is needed to start.', copy: 'https://pflow.xyz/mcp' },
@@ -68,7 +76,9 @@ const connect = {
             h('div', { class: 'pf-copyrow' }, h('code', { class: 'pf-code', text: s.copy }), copyButton(s.copy))));
         void ctx;
         host.replaceChildren(
-            h('p', { text: 'pflow.xyz makes no model calls of its own. You bring your own AI, and it works the engines here over MCP.' }),
+            h('p', { text: 'Describe a system, get back a proof that has been checked. pflow.xyz makes no model calls of its own: you bring your own AI, and it works the engines here over MCP.' }),
+            h('ol', { class: 'pf-list' }, LOOP.map((l) => h('li', {}, h('b', { text: `${l.step}. ` }), l.text))),
+            h('p', { class: 'pf-note', text: 'A proof is about the model, so it is only as good as the match between the model and your system. Everything here is open source and re-runnable.' }),
             h('h3', { class: 'pf-h', text: 'Connect' }), ...steps,
             h('h3', { class: 'pf-h', text: 'Drive this page' }),
             h('p', { text: 'With the connector added, sign in, open File > Link to Claude in this page, then ask Claude to show you something: "list my pflow tabs, put a coffee-shop net on this one, switch to the math level and walk me through its invariants." It can open panels, point at places and transitions, and narrate a tour; you stay in control of the level of detail.' }),

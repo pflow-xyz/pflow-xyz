@@ -1,7 +1,11 @@
 // petri-chat.js — the editor's assistant: the tool loop, with no DOM.
 //
-// A ChatSession holds one conversation with /api/llm/turn and runs the tools
-// the model asks for. The model never touches the live document:
+// A ChatSession holds one conversation with a model (an injected post) and
+// runs the tools it asks for; the Ask pane also runs goal cards through its
+// runCall with no model at all. Since 2026-12-06 the page has no model to
+// post to (people bring their own AI over MCP), so in the page only runCall
+// runs; the loop is exercised by the tests' scripted models. The model never
+// touches the live document:
 //
 //   - edits run in a SANDBOX registry over a copy of the net; the person sees
 //     the pending change as a diff and applies it as one undo step, or
@@ -61,8 +65,8 @@
 // `allManifest`. A session built with the full manifest only is an 'all'
 // session, as before.
 //
-// post(body) is injected: the UI passes a fetch to /api/llm/turn, tests a
-// scripted model.
+// post(body) is injected: the page passes one that refuses (it asks no
+// model), tests a scripted model.
 import { Registry, createHeadlessHost } from './petri-commands.js';
 import { GOAL_VIEWS, decodeCall, decodeGoalCall, summarizeResult } from './petri-tools.js';
 import { EngineGuard, checkEngine, engineNeeded, isEdit, modelKey, needsGuard, overrideAllowed, refusalText } from './petri-engine-guard.js';
@@ -443,7 +447,7 @@ export class ChatSession {
      * @param {Object} o
      * @param {Registry} o.live      the editor's registry
      * @param {Object} o.manifest    the tool manifest of the toolset: public/llm-goal-tools.json for 'goals', public/llm-tools.json for 'all'
-     * @param {(body: Object) => Promise<Object>} o.post   one /api/llm/turn call
+     * @param {(body: Object) => Promise<Object>} o.post   one model call (the page's refuses: it asks no model)
      * @param {string} [o.mode]
      * @param {number} [o.maxRounds] model calls per message at most (default 6)
      * @param {(ms: number) => Promise<void>} [o.sleep] how a 429's wait is spent (tests pass a fake)
@@ -573,7 +577,7 @@ export class ChatSession {
     }
 
     /**
-     * One /api/llm/turn call. A 429 that advises a short wait (the per-minute
+     * One model call. A 429 that advises a short wait (the per-minute
      * limit: "try again in 17 s") is waited out and retried here, with the
      * same messages, so a turn whose tools already ran (and spent calls) is
      * not dropped and the person does not have to type "continue". A daily

@@ -142,7 +142,7 @@ disk pflow.dev shares with every other service, so a store-wide byte limit
 caps them together. It is counted from disk on the first write after a start,
 kept by every write and delete, and claimed before a write lands, so two
 accounts saving at once cannot both pass it. `PFLOW_FILES_ALLOW` narrows
-account files to named people, as `PFLOW_LLM_ALLOW` does for drafting.
+account files to named people, as `PFLOW_LLM_ALLOW` once did for drafting (removed 2026-12-06).
 
 Raising the per-file limit past 1 MiB also needs `client_max_body_size` on
 the nginx vhost. Replacing a file counts the size change, not a new file, so an
@@ -229,7 +229,7 @@ for the page (Google in the editor's sign-in menu), not the connector flow.
 ## Same-origin only
 
 `handleCORS` reflects any `Origin` with credentials allowed. These routes never
-call it, like `/api/llm/*`. With no `Access-Control-Allow-Origin`, a page on
+call it, as the old `/api/llm/*` routes were. With no `Access-Control-Allow-Origin`, a page on
 another site can read no answer, and it cannot send the `Authorization` header
 at all, because that needs a preflight these routes never pass. On top of
 that, the handler refuses a browser's cross-origin request outright (403)

@@ -1,14 +1,24 @@
-# pflow.xyz — Explanations you can run
+# pflow.xyz — Describe a system, get back a proof that has been checked
 
-pflow is a modeling tool that teaches. A person describes a system and talks it
-through with an assistant (Claude, over the MCP server below), which builds the
-model with them, explains each concept as it comes up, and reports results the
-engine computed rather than estimates. One model is shown from several views:
-the outcome in plain words, the model (canvas and outline), the math
-(invariants, reachability), the pflow notation and a simulation. It is like a
-CAD drawing's plan, elevation and section, except that every view is computed
-from the same net, so they cannot drift apart. Under the hood every model is a
-Petri net, so runs replay and proofs check.
+pflow is an autoformalizer. A person describes a system to their own AI (this
+site makes no model calls of its own), the pflow tools over MCP build a model
+they can read line by line, an engine checks it, and the properties that hold
+are meant to come back as a Lean proof that Lean itself checks. The proof step
+(`pflow_lean`) is being built and is not live yet; today the checked answers
+come from the engine: `pflow_verify`, `pflow_reachability`, `pflow_invariants`
+and `pflow_bundle_prove`, each with a replayable counterexample when a property
+fails. A proof is about the model, so it is only as good as the match between
+the model and the system: pflow promises consistent, re-runnable results, not
+right ones.
+
+One model is shown from several views: the outcome in plain words, the model
+(canvas and outline), the math (invariants, reachability), the pflow notation
+and a simulation. It is like a CAD drawing's plan, elevation and section,
+except that every view is computed from the same net, so they cannot drift
+apart. Under the hood every model is a Petri net, so runs replay and proofs
+check. The net is the spec: implementations (pflow-rs generates Solidity,
+Solana, CosmWasm and CEL from one net, conformance v6) are checked against it,
+and only the net is proved. Design: docs/autoformalizer.md.
 
 pflow.xyz is a visual editor and simulator with an embeddable, dependency-free ES
 module library for discrete simulation and continuous (ODE) analysis. All
