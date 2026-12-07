@@ -171,6 +171,8 @@ GITHUB_CLIENT_SECRET    # GitHub OAuth App client secret
 PFLOW_LEAN_DIR          # a pflow-lean checkout with `lake build PflowLean.Core` done; unset = pflow_lean answers checked: skipped
 PFLOW_LEAN_VERIFY_DIR   # pflow-lean's verify/ package, built (`lake exe cache get && lake build`); unset = files that need Mathlib answer checked: skipped
 PFLOW_LEAN_LAKE         # the lake binary (default: PATH, then ~/.elan/bin/lake)
+PFLOW_LEAN_WORKER_ADDR  # remote checks (docs/lean-service.md): host:port of the worker endpoint, one address only (pflow.dev: its WireGuard 10.77.0.1); set = pflow_lean queues checks for cmd/lean-worker instead of running Lean here
+PFLOW_LEAN_WORKER_TOKEN_FILE  # file holding the worker bearer token (32+ chars; or PFLOW_LEAN_WORKER_TOKEN)
 ```
 
 No model keys: the server makes no model calls. (`GEMINI_API_KEY` and `PFLOW_LLM_*` were removed from the

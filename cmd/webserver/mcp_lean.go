@@ -21,6 +21,7 @@ import (
 
 func init() {
 	mcpAnnotations["pflow_lean"] = mcpAnnotation{"Prove a net's properties in Lean", true, false, true}
+	mcpAnnotations["pflow_lean_status"] = mcpAnnotation{"Lean check status", true, false, true}
 }
 
 var (
@@ -34,8 +35,8 @@ func leanTools() []mcpTool {
 		Name: "pflow_lean",
 		Description: "Turn a net and properties (the same {kind, …} list as pflow_verify) into a Lean 4 file that imports pflow-lean's Core, defines the net as the specification, and states each property it can certify as a theorem; the server then runs the Lean kernel on it. " +
 			"Certificates: an invariant, mutual-exclusion, conserves or bounded property from a P-invariant (y·C = 0 checked by decide, true on every reachable marking, no enumeration); deadlock-free, unreachable and the rest only when the reachable state space is finite and small enough for the kernel to enumerate (64 markings, states²×places ≤ 50000), else unknown with no Lean; a refuted property as a concrete firing-sequence theorem whose trace and marking are returned. " +
-			"Returns {lean_source, checked: pass|fail|skipped, properties: [{status, engine, certificate, theorem, statement, trace, marking, note}]}: status is what the Lean file certifies (proved, refuted, unknown), engine is pflow_verify's verdict. live, l4-live and terminating are unknown here. " +
-			"Refused: more than one colour, inhibitor or read arcs, guards, data places, and a capacity the file cannot show is never reached (the Lean net has none). Deterministic; no model calls. check:false returns the file without running Lean. " +
+			"Returns {lean_source, checked: pass|fail|skipped|pending, job, properties: [{status, engine, certificate, theorem, statement, trace, marking, note}]}: status is what the Lean file certifies (proved, refuted, unknown), engine is pflow_verify's verdict. live, l4-live and terminating are unknown here. " +
+			"Refused: more than one colour, inhibitor or read arcs, guards, data places, and a capacity the file cannot show is never reached (the Lean net has none). Deterministic; no model calls. check:false returns the file without running Lean. The kernel runs on a separate worker machine: a check that takes longer than the call answers checked: pending with a job to pass to pflow_lean_status (a fail there voids every certificate in the file). " +
 			"The file imports pflow-lean's Core alone (no Mathlib); mathlib:true also restates each proved result over Mathlib's Set (and the reachable set as Set.Finite), so the file imports the verification package instead (requires: verify).",
 		InputSchema: obj(map[string]any{
 			"net":        netArg,
@@ -45,7 +46,43 @@ func leanTools() []mcpTool {
 			"mathlib":    map[string]any{"type": "boolean", "description": "also state the results in Mathlib's vocabulary; the file then needs pflow-lean's verification package (default false)"},
 		}, "net", "properties"),
 		run: mcpLean,
+	}, {
+		Name: "pflow_lean_status",
+		Description: "The result of a pflow_lean check that answered checked: pending (the server queues Lean checks for a worker machine when one takes longer than the call). " +
+			"Pass the job pflow_lean returned. Returns {job, state: pending|running|done|unknown, checked: pass|fail|skipped|pending, check_output, worker, wall_ms}. " +
+			"A fail means the kernel rejected the file, so none of its certificates hold.",
+		InputSchema: obj(map[string]any{
+			"job": map[string]any{"type": "string", "description": "the job pflow_lean returned (a sha256 of the Lean file)"},
+		}, "job"),
+		run: mcpLeanStatus,
 	}}
+}
+
+func mcpLeanStatus(_ *Server, _ *http.Request, args map[string]any) (any, error) {
+	key, _ := args["job"].(string)
+	if !leancert.ValidKey(key) {
+		return nil, errors.New("job: the 64-hex job pflow_lean returned")
+	}
+	if leanQueue == nil {
+		return map[string]any{"ok": true, "job": key, "state": leancert.JobUnknown,
+			"note": "this server checks Lean in the call itself; there are no queued jobs"}, nil
+	}
+	state, res := leanQueue.Status(key)
+	reply := map[string]any{"ok": true, "job": key, "state": state, "checked": leancert.CheckPending}
+	switch {
+	case res != nil:
+		reply["checked"] = res.Checked
+		if res.Output != "" {
+			reply["check_output"] = res.Output
+		}
+		reply["worker"] = res.Worker
+		reply["wall_ms"] = res.WallMS
+		reply["library"] = library(res.Requires)
+	case state == leancert.JobUnknown:
+		delete(reply, "checked")
+		reply["note"] = "no such job here: run pflow_lean again"
+	}
+	return reply, nil
 }
 
 func mcpLean(_ *Server, r *http.Request, args map[string]any) (any, error) {
@@ -91,7 +128,15 @@ func mcpLean(_ *Server, r *http.Request, args map[string]any) (any, error) {
 		return nil, fmt.Errorf("pflow_lean: %v", err)
 	}
 	out := leancert.Outcome{Checked: leancert.CheckSkipped, Output: "check:false"}
-	if check {
+	job := ""
+	if check && leanQueue != nil {
+		spec, err := leancert.NewJobSpec(doc, props, leancert.Options{MaxStates: int(max), Mathlib: mathlib}, res)
+		if err != nil {
+			out = leancert.Outcome{Checked: leancert.CheckSkipped, Output: err.Error()}
+		} else {
+			out, job, _ = remoteLeanCheck(r, leanQueue, spec)
+		}
+	} else if check {
 		leanCheckerOnce.Do(func() { leanChecker = leancert.CheckerFromEnv() })
 		select {
 		case leanSlots <- struct{}{}:
@@ -123,6 +168,9 @@ func mcpLean(_ *Server, r *http.Request, args map[string]any) (any, error) {
 	}
 	if out.Output != "" {
 		reply["check_output"] = out.Output
+	}
+	if job != "" {
+		reply["job"] = job
 	}
 	return reply, nil
 }
