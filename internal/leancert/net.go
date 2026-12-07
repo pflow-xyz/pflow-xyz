@@ -293,7 +293,8 @@ func init() {
 }
 
 // leanNames gives each id a Lean constructor name: the id itself when it is
-// a plain identifier, «id» when quoting makes it one, else prefix<i>. The
+// a plain identifier and not a word Lint refuses (a command such as
+// initialize), «id» when quoting makes it one, else prefix<i>. The
 // result is injective.
 func leanNames(ids []string, prefix string) []string {
 	out := make([]string, len(ids))
@@ -304,7 +305,7 @@ func leanNames(ids []string, prefix string) []string {
 		var name string
 		switch {
 		case reserved[id]:
-		case plainIdent.MatchString(id):
+		case plainIdent.MatchString(id) && !forbidden.MatchString(id):
 			name = id
 		case quotable(id):
 			name = "«" + id + "»"

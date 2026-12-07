@@ -1220,6 +1220,7 @@ func main() {
 	server.configureFiles(*dataDir)
 	server.configureTabs(os.Getenv, *tabPush)
 	configureDeploy(*dataDir)
+	configureLeanRemote(*dataDir, os.Getenv)
 
 	// Start server
 	addr := fmt.Sprintf(":%d", *port)

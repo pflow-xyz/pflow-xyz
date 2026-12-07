@@ -16,6 +16,7 @@ const (
 	CheckPass    = "pass"
 	CheckFail    = "fail"
 	CheckSkipped = "skipped"
+	CheckPending = "pending" // queued for a remote worker (Queue)
 )
 
 // Checker runs the Lean kernel on a generated file against prebuilt copies

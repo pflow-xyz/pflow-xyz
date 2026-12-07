@@ -8,7 +8,7 @@ import (
 // coeffDef writes a place-indexed integer vector as a Lean function.
 func (g *gen) coeffDef(name string, c []int, doc string) string {
 	var b strings.Builder
-	fmt.Fprintf(&b, "/-- %s -/\ndef %s : P → Int\n", doc, name)
+	fmt.Fprintf(&b, "/-- %s -/\ndef %s : P → Int\n", comment(doc), name)
 	nz := 0
 	for p, v := range c {
 		if v != 0 {

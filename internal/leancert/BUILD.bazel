@@ -9,6 +9,8 @@ go_library(
         "lean.go",
         "net.go",
         "property.go",
+        "queue.go",
+        "remote.go",
         "templates.go",
     ],
     # keep: the certificate templates.
@@ -25,7 +27,10 @@ go_library(
 
 go_test(
     name = "leancert_test",
-    srcs = ["leancert_test.go"],
+    srcs = [
+        "leancert_test.go",
+        "remote_test.go",
+    ],
     # keep: the cases and the golden .lean/.json files they are held to.
     data = glob(["testdata/**"]),
     embed = [":leancert"],
