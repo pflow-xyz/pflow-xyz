@@ -33,21 +33,32 @@ Mathlib copy (7.6 GB on disk, 1.9 GB to check a file) or a large certificate
   `Lint` refuses any import but pflow-lean's and any command that runs code
   (`#eval`, `run_cmd`, `initialize`, `macro`, `set_option`, `axiom`, `sorry`, `IO`, ...)
   outside comments and quoted names.
-- Each check runs under `systemd-run --user` with `MemoryMax=4G`,
-  `MemorySwapMax=0` and `RuntimeMaxSec=300` (the worker's `PFLOW_LEAN_LAKE`
-  wrapper), and the worker stops it at `-timeout`.
+- On gir the worker is a system service running as its own user `leanw`
+  with no network (`PrivateNetwork=yes`, `RestrictAddressFamilies=AF_UNIX`):
+  it reaches pflow.dev only through a unix socket that
+  `lean-worker-proxy` (systemd-socket-proxyd, allowed to 10.77.0.1 only)
+  forwards to the job endpoint. Lean inherits that: no network but that socket.
+- Each check runs in its own cgroup under the unit's delegated cgroup
+  (`-cgroup-mem`: 4 GB, no swap, 256 tasks) and is killed whole
+  (`cgroup.kill`) at `-timeout` (5 min); the unit is capped at 9 GB.
 - Queue caps: 64 jobs waiting, 4 per client address; a job no worker claims
   in 30 min, or lost three times, answers skipped.
 
 ## Worker setup (gir)
 
-- `~/lean-worker/<version>/pflow-lean` (Core built) and `.../pflow-lean/verify`
-  (`lake exe cache get && lake build`), Lean from elan.
-- `~/lean-worker/bin/lean-worker` built from the same commit as the server
+Installed by `setup-lean-worker.sh` (run once with sudo), files in `/opt/lean-worker`
+(root-owned, read-only to the service):
+
+- `toolchain-v4.33.0/` (Lean, from elan), `v0.1.1/pflow-lean` (Core built) and
+  `v0.1.1/pflow-lean/verify` (`lake exe cache get && lake build`, 7.6 GB).
+- `bin/lean-worker` built from the same commit as the server
   (`GOOS=linux GOARCH=amd64 go build ./cmd/lean-worker`); a different codegen
   makes every job answer skipped with "the server and worker builds differ".
-- `~/lean-worker/bin/lake-sandbox`: `systemd-run --user --wait --pipe --quiet
-  --collect --same-dir -p MemoryMax=4G -p MemorySwapMax=0 -p RuntimeMaxSec=300
-  -- ~/.elan/bin/lake "$@"`.
-- A systemd user service `lean-worker.service` with the env file
-  `~/.config/lean-worker/env` and the token in `~/.config/lean-worker/token` (0600).
+- `/etc/lean-worker/env` and `/etc/lean-worker/token` (root:leanw 0640).
+- Units `lean-worker.service` (User=leanw, Delegate=memory pids,
+  DelegateSubgroup=worker, PrivateNetwork, ProtectSystem=strict, ProtectHome,
+  PrivateTmp, NoNewPrivileges, no capabilities), `lean-worker-proxy.socket`
+  (`/run/lean-worker/pflow.sock`, leanw only) and `lean-worker-proxy.service`.
+
+Logs: `journalctl -u lean-worker`. Update the binary: install the new
+`bin/lean-worker` and `systemctl restart lean-worker` (both need sudo).

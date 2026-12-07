@@ -29,6 +29,11 @@ type Checker struct {
 	VerifyDir string        // the built verify/ package; empty: files that need it are skipped
 	Lake      string        // the lake binary (default: PATH, then ~/.elan/bin/lake)
 	Timeout   time.Duration // default 50s, inside the MCP call's 60s
+	// Prepare, when set, is called on each lake command before it starts
+	// (a worker puts it in its own cgroup with a memory cap). Its cleanup
+	// runs after the command ends; its cancel, when not nil, replaces the
+	// kill sent when the check times out.
+	Prepare func(cmd *exec.Cmd) (cleanup func(), cancel func() error, err error)
 }
 
 // CheckerFromEnv reads PFLOW_LEAN_DIR, PFLOW_LEAN_VERIFY_DIR and PFLOW_LEAN_LAKE.
@@ -117,8 +122,19 @@ func (c *Checker) Check(ctx context.Context, src string) Outcome {
 	defer cancel()
 	cmd := exec.CommandContext(ctx, lake, "env", "lean", file)
 	cmd.Dir = dir
+	cmd.WaitDelay = 5 * time.Second // lake's children may hold the pipe after a kill
 	var out bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &out, &out
+	if c.Prepare != nil {
+		cleanup, cancelFn, perr := c.Prepare(cmd)
+		if perr != nil {
+			return Outcome{Checked: CheckSkipped, Output: "could not set up the check: " + perr.Error()}
+		}
+		if cancelFn != nil {
+			cmd.Cancel = cancelFn
+		}
+		defer cleanup()
+	}
 	err = cmd.Run()
 	msg := strings.ReplaceAll(out.String(), file, "Cert.lean")
 	if ctx.Err() != nil {
