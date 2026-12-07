@@ -1,0 +1,64 @@
+[
+  {
+    "index": 0,
+    "property": {
+      "kind": "invariant",
+      "expr": "2*A + B == 4"
+    },
+    "status": "proved",
+    "engine": "proved",
+    "certificate": "p-invariant",
+    "theorem": "prop0",
+    "statement": "on every reachable marking, 2·A + B == 4 (P-invariant 2·A + B)"
+  },
+  {
+    "index": 1,
+    "property": {
+      "kind": "bounded"
+    },
+    "status": "proved",
+    "engine": "proved",
+    "certificate": "p-invariant",
+    "theorem": "prop1",
+    "statement": "every place is bounded on every reachable marking (A ≤ 4, B ≤ 4)"
+  },
+  {
+    "index": 2,
+    "property": {
+      "kind": "conserves"
+    },
+    "status": "refuted",
+    "engine": "refuted",
+    "certificate": "witness",
+    "theorem": "prop2",
+    "statement": "a reachable marking violates the total token count is constant",
+    "trace": [
+      "split"
+    ],
+    "marking": {
+      "A": 1,
+      "B": 2
+    }
+  },
+  {
+    "index": 3,
+    "property": {
+      "kind": "reachable",
+      "target": {
+        "B": 4
+      }
+    },
+    "status": "proved",
+    "engine": "proved",
+    "certificate": "witness",
+    "theorem": "prop3",
+    "statement": "a reachable marking reaches the target",
+    "trace": [
+      "split",
+      "split"
+    ],
+    "marking": {
+      "B": 4
+    }
+  }
+]

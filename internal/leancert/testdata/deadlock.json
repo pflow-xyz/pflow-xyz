@@ -1,0 +1,47 @@
+[
+  {
+    "index": 0,
+    "property": {
+      "kind": "deadlock-free"
+    },
+    "status": "refuted",
+    "engine": "refuted",
+    "certificate": "witness",
+    "theorem": "prop0",
+    "statement": "a reachable marking enables no transition",
+    "trace": [
+      "a1",
+      "b2"
+    ],
+    "marking": {
+      "hasA1": 1,
+      "hasB2": 1
+    }
+  },
+  {
+    "index": 1,
+    "property": {
+      "kind": "bounded"
+    },
+    "status": "proved",
+    "engine": "proved",
+    "certificate": "p-invariant",
+    "theorem": "prop1",
+    "statement": "every place is bounded on every reachable marking (critA ≤ 1, critB ≤ 1, hasA1 ≤ 1, hasB2 ≤ 1, idleA ≤ 1, idleB ≤ 1, l1 ≤ 1, l2 ≤ 1)"
+  },
+  {
+    "index": 2,
+    "property": {
+      "kind": "mutual-exclusion",
+      "places": [
+        "critA",
+        "critB"
+      ]
+    },
+    "status": "proved",
+    "engine": "proved",
+    "certificate": "p-invariant",
+    "theorem": "prop2",
+    "statement": "on every reachable marking, critA + critB \u003c= 1 (P-invariant critA + critB + hasB2 + l2)"
+  }
+]
