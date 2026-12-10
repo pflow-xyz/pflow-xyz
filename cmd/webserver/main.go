@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"flag"
 	"fmt"
 	"io"
@@ -17,6 +18,7 @@ import (
 
 	"github.com/pflow-xyz/pflow-xyz/internal/auth"
 	"github.com/pflow-xyz/pflow-xyz/internal/model"
+	"github.com/pflow-xyz/pflow-xyz/internal/record"
 	"github.com/pflow-xyz/pflow-xyz/internal/seal"
 	"github.com/pflow-xyz/pflow-xyz/internal/static"
 	"github.com/pflow-xyz/pflow-xyz/internal/store"
@@ -520,6 +522,15 @@ func (s *Server) handleSave(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// A save is a bare net, or a ModelRecord carrying the net in "model"
+	// (lineage.go, docs/lineage.md): the record is kept beside the net and
+	// never sealed into it.
+	doc, recDoc, err := unwrapSave(doc)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+
 	// Validate JSON-LD structure
 	if err := validateJSONLD(doc); err != nil {
 		http.Error(w, fmt.Sprintf("Invalid JSON-LD: %v", err), http.StatusBadRequest)
@@ -536,6 +547,10 @@ func (s *Server) handleSave(w http.ResponseWriter, r *http.Request) {
 	// Compositions and plans take the identity rule (internal/model); a net
 	// takes the path below, unchanged.
 	if model.KindOf(raw) != model.KindNet {
+		if recDoc != nil {
+			http.Error(w, "a model record travels with a single net; a composition or plan is saved bare", http.StatusBadRequest)
+			return
+		}
 		status, out, err := s.saveModelDoc(raw, userInfo)
 		if err != nil {
 			http.Error(w, err.Error(), status)
@@ -554,6 +569,20 @@ func (s *Server) handleSave(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// The record is checked before anything is stored: a private or
+	// all-rights-reserved model is refused, since this server keeps only
+	// Creative Commons models.
+	rec, err := recordForSave(recDoc, cid)
+	if err != nil {
+		status := http.StatusBadRequest
+		var fe *record.FieldError
+		if errors.As(err, &fe) && (fe.Field == "visibility" || (fe.Field == "license" && strings.Contains(fe.Msg, "Creative Commons"))) {
+			status = http.StatusUnprocessableEntity
+		}
+		http.Error(w, err.Error(), status)
+		return
+	}
+
 	// Save with or without author info
 	if userInfo != nil {
 		err = s.storage.SaveObjectWithAuthor(cid, raw, canonical, userInfo.UserName, userInfo.GitHubID)
@@ -567,10 +596,20 @@ func (s *Server) handleSave(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Return CID, and shape_cid beside it (shape.go).
+	s.lineageIx().invalidate()
+	saved, err := s.saveRecordFor(cid, rec)
+	if err != nil {
+		log.Printf("record for %s: %v", cid, err)
+	}
+
+	// Return CID, and shape_cid beside it (shape.go), and the record's licence.
 	answer := map[string]string{"cid": cid}
 	if c, err := shapeOfStored(cid, raw); err == nil {
 		answer["shape_cid"] = c.ShapeCID
+	}
+	if saved != nil {
+		answer["license"] = saved.License
+		answer["lineage"] = "/o/" + cid + "/lineage"
 	}
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(answer)
@@ -1114,6 +1153,11 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	// Social share cards: /share-card/{cid}.{svg,png}
 	if strings.HasPrefix(r.URL.Path, "/share-card/") {
 		shareCardHandler(s.storage, schemeHost).ServeHTTP(w, r)
+		return
+	}
+
+	// Lineage and model records (lineage.go)
+	if s.handleLineageRoutes(w, r) {
 		return
 	}
 

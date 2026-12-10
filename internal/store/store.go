@@ -537,5 +537,67 @@ func (s *FSStore) DeleteObject(cid string) error {
 		// Callers should check if they need to log this
 	}
 
+	// The model record goes with its object.
+	_ = os.Remove(filepath.Join(s.base, "o", "records", cleanCID+".json"))
+
 	return nil
+}
+
+// RecordPath is where the model record for a CID is kept: beside the object,
+// never inside it, so the object's bytes and CID do not change when its
+// record does (docs/lineage.md).
+func (s *FSStore) RecordPath(cid string) (string, error) {
+	cleanCID, err := sanitizePathComponent(cid)
+	if err != nil {
+		return "", fmt.Errorf("invalid cid: %w", err)
+	}
+	return filepath.Join(s.base, "o", "records", cleanCID+".json"), nil
+}
+
+// SaveRecord writes the model record for a CID, replacing any earlier one.
+func (s *FSStore) SaveRecord(cid string, data []byte) error {
+	path, err := s.RecordPath(cid)
+	if err != nil {
+		return err
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		return err
+	}
+	tmp := path + ".tmp"
+	if err := os.WriteFile(tmp, data, 0o644); err != nil {
+		return err
+	}
+	return os.Rename(tmp, path)
+}
+
+// ReadRecord reads the model record for a CID; os.IsNotExist when there is none.
+func (s *FSStore) ReadRecord(cid string) ([]byte, error) {
+	path, err := s.RecordPath(cid)
+	if err != nil {
+		return nil, err
+	}
+	return os.ReadFile(path)
+}
+
+// ListRecordCIDs returns the CIDs that have a model record, sorted.
+func (s *FSStore) ListRecordCIDs() ([]string, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	entries, err := os.ReadDir(filepath.Join(s.base, "o", "records"))
+	if err != nil {
+		if os.IsNotExist(err) {
+			return nil, nil
+		}
+		return nil, err
+	}
+	var cids []string
+	for _, e := range entries {
+		if n := e.Name(); !e.IsDir() && strings.HasSuffix(n, ".json") {
+			cids = append(cids, strings.TrimSuffix(n, ".json"))
+		}
+	}
+	sort.Strings(cids)
+	return cids, nil
 }

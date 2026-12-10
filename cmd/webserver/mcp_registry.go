@@ -96,6 +96,7 @@ var mcpAnnotations = map[string]mcpAnnotation{
 	"pflow_reachability": {"Explore reachable markings", true, false, true},
 	"pflow_links":        {"Links to view a model", true, false, true},
 	"pflow_save":         {"Save a net", false, true, true},
+	"pflow_lineage":      {"A model's lineage", true, false, true},
 
 	"pflow_edit":       {"Build or edit a net", true, false, true},
 	"pflow_info":       {"Summarise a net", true, false, true},

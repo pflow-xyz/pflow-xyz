@@ -147,7 +147,9 @@ examples/                # Example Petri nets in JSON-LD
 
 - `GET /auth/github` - Initiate GitHub OAuth
 - `GET /auth/user` - Get current user info
-- `POST /api/save` - Save JSON-LD, returns CID
+- `POST /api/save` - Save JSON-LD, returns CID (a bare net, or a `ModelRecord` with the net in `model`; the record is kept beside the net, never in its CID: docs/lineage.md)
+- `GET /api/lineage/{cid}`, `GET /o/{cid}/lineage` - A model's lineage tree (JSON-LD; HTML page for browsers)
+- `GET|POST /o/{cid}/record` - A model's record: licence, verdict, marks, signature (POST: the saver only)
 - `GET /o/{cid}` - Retrieve object by CID
 - `DELETE /o/{cid}` - Delete object (author only)
 - `GET /img/{cid}.svg` - Generate SVG (optional `?layout=force-atlas-2|circular|hierarchical`)

@@ -123,7 +123,8 @@ Only `pflow_save` and the teaching tools need a sign-in. [Setup and every tool](
   pflow_lean (the same properties as Lean theorems, checked by the Lean kernel),
   pflow_fire, pflow_reachability, pflow_invariants, pflow_incidence,
   pflow_simulate, pflow_ssa, pflow_sde, pflow_what_if, pflow_rate_scan,
-  pflow_optimize, pflow_cid, pflow_get, pflow_export, pflow_links, pflow_save, pflow_skill (a ready-to-save Claude skill:
+  pflow_optimize, pflow_cid, pflow_get, pflow_lineage (a stored model's family tree, licence, verdict and
+  marks, as JSON-LD), pflow_export, pflow_links, pflow_save (CC0 1.0 unless license says CC-BY-4.0), pflow_skill (a ready-to-save Claude skill:
   the model-check-show procedure with this tool list filled in live),
   pflow_artifact (an interactive page of the net, to publish as an Artifact;
   `net` or a stored net's `cid`; always pass `title`, a short specific name for the
