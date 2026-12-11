@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Licences and provenance · pflow.xyz</title>
+<meta name="description" content="How models on pflow.xyz are licensed, how their lineage is recorded, and what a signature does and does not prove.">
+<link rel="icon" href="/favicon.ico">
+<meta name="author" content="Matt York">
+<link rel="me" href="https://github.com/stackdump">
+<link rel="me" href="https://blog.stackdump.com/">
+<style>
+body{font:16px/1.6 system-ui,sans-serif;max-width:42rem;margin:2.5rem auto;padding:0 1rem;color:#1a1a1a;background:#fff}
+@media (prefers-color-scheme:dark){body{color:#e8e8e8;background:#16161a}a{color:#8ab4f8}}
+h1{font-size:1.8rem;margin-bottom:.25rem}h2{font-size:1.2rem;margin-top:2.2rem}
+.meta{opacity:.7;font-size:.9rem}nav a{margin-right:1rem}
+p{margin:1rem 0}table{border-collapse:collapse;margin:1rem 0}td,th{border-bottom:1px solid #8884;padding:.4rem .7rem .4rem 0;text-align:left;vertical-align:top}
+code{font-size:.9em}
+</style>
+</head>
+<body>
+<nav><a href="/">pflow.xyz</a><a href="/terms.html">Terms</a><a href="/privacy.html">Privacy</a><a href="/mcp.html">MCP connector</a></nav>
+<h1>Licences and provenance</h1>
+<p class="meta">Last updated 10 December 2026</p>
+
+<h2>In short</h2>
+
+<p>The code is MIT.</p>
+
+<p>The released pflow ontology and the notation grammar are CC0 1.0.</p>
+
+<p>A new model is CC0 1.0 unless its maker chooses otherwise.</p>
+
+<p>pflow.xyz stores only Creative Commons models.</p>
+
+<h2>The licences a model can have</h2>
+
+<table>
+<tr><th>Licence</th><th>Id</th><th>What others may do</th></tr>
+<tr><td><a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a> (the default)</td><td><code>CC0-1.0</code></td><td>Anything, with no credit needed. It is a public-domain dedication.</td></tr>
+<tr><td><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></td><td><code>CC-BY-4.0</code></td><td>Anything, as long as they credit the author.</td></tr>
+<tr><td>All rights reserved</td><td><code>all-rights-reserved</code></td><td>Nothing without the author's permission.</td></tr>
+</table>
+
+<p>A model saved on pflow.xyz is CC0 1.0 or CC BY 4.0.</p>
+
+<p>A model that is all rights reserved stays on the machine it was made on. pflow.xyz refuses to store it, and says why.</p>
+
+<p>The word "unlicensed" is not used anywhere. It reads like the Unlicense, which is a public-domain dedication, the opposite of what it would mean.</p>
+
+<h2>Private is not a licence</h2>
+
+<p>Visibility is separate from the licence. A model is public or private.</p>
+
+<p>A private model never leaves the machine it was made on. It is not stored on pflow.xyz and not shared by its CID.</p>
+
+<p>A private model can still carry a licence, for the day it is made public.</p>
+
+<h2>Changing a model's licence</h2>
+
+<p>The person who saved a model can change its licence between CC0 1.0 and CC BY 4.0 on the model's lineage page.</p>
+
+<p>The licence is kept in the model's record, beside the net. Changing it does not change the model's CID.</p>
+
+<p>Models saved before 10 December 2026 have no recorded licence. Their lineage page says so.</p>
+
+<h2>Lineage</h2>
+
+<p>Every model on pflow.xyz has a lineage page at <code>/o/&lt;CID&gt;/lineage</code>: what it grew from, what grew from it, its forks, its licence and its verdict.</p>
+
+<p>Saving a model opened from another one records that model as its parent, with the edge kind <code>fork</code>.</p>
+
+<p>Other edge kinds are <code>cross</code> (one of two or more parents merged into it), <code>graft</code> (part of the parent was composed into it) and <code>refine</code> (the same model made more precise or corrected).</p>
+
+<p>A model's record also says how it was made: by hand, through an MCP client, or with a named tool.</p>
+
+<p>The record names the net by its CID and sits beside it. Nothing in the record changes the net's CID or its shape CID.</p>
+
+<p>The same tree is available as JSON-LD at <code>/api/lineage/&lt;CID&gt;</code> and through the MCP tool <code>pflow_lineage</code>.</p>
+
+<h2>Forks and credit</h2>
+
+<p>A fork starts with its parent's licence. Its maker can change it afterwards.</p>
+
+<p>A fork of a CC BY 4.0 model must credit the parent's author. The lineage page keeps the parent on record.</p>
+
+<p>A fork of an all-rights-reserved model may be made locally, but it is not shared or stored without the author's permission.</p>
+
+<h2>Verdicts and marks</h2>
+
+<p>The person who saved a model can judge it: <code>keep</code>, <code>drop</code> or <code>star</code>.</p>
+
+<p>They can also pin marks to its places and transitions: a note on what the model gets right or wrong at that point.</p>
+
+<p>Inspecting a model is part of modelling it. The verdict and the marks record that human reading next to the model.</p>
+
+<p>A verdict is a person's judgement. It is never an engine result.</p>
+
+<h2>What a signature proves</h2>
+
+<p>A record can be signed with a key (an Ethereum <code>personal_sign</code> or Ed25519).</p>
+
+<p>A signature shows that the key vouched for the signed fields of the record, including the model's CID.</p>
+
+<p>It does not prove who made the model.</p>
+
+<p>Unsigned fields, such as an author name, are what the saver said.</p>
+
+<p>pflow.xyz checks signatures but makes no authorship guarantee.</p>
+
+<h2>Where this is specified</h2>
+
+<p>The record's fields and rules: <a href="https://github.com/pflow-xyz/pflow-xyz/blob/main/docs/lineage.md">docs/lineage.md</a>.</p>
+
+<p>The lineage vocabulary: the pflow ontology at <a href="https://ontology.pflow.xyz/">ontology.pflow.xyz</a>.</p>
+</body>
+</html>

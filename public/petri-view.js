@@ -1,5 +1,6 @@
 import * as Sim from './petri-sim.js';
 import {computeCid} from './seal-cid.mjs';
+import {saveBody} from './petri-record.js';
 import {layoutNet, applyPositions, chooseLabelSides} from './petri-layout.js';
 import {
     copySelection, pasteInto, DEFAULT_PASTE_OFFSET, clipToText, choosePaste, clipboardShortcut, colorMappingNote,
@@ -2045,6 +2046,12 @@ PetriView = class PetriView extends HTMLElement {
         }
     }
 
+    /** The stored model this editor's net was opened from, if any: a save records it as the parent. */
+    _saveSourceCid() {
+        const fromUrl = new URLSearchParams(window.location.search).get('cid');
+        return fromUrl || this._originalCid || null;
+    }
+
     async _saveToPermalink() {
         const isBackendMode = this.hasAttribute('data-backend');
 
@@ -2060,7 +2067,10 @@ PetriView = class PetriView extends HTMLElement {
                 }
 
                 // Use canonical JSON encoding
-                const canonicalData = JSON.stringify(this._model);
+                // A ModelRecord around the net (petri-record.js, docs/lineage.md): licence
+                // CC0 1.0 and, when the net was opened from a stored model, a fork edge from it.
+                // The record sits beside the net on the server; the net's CID is unchanged.
+                const canonicalData = JSON.stringify(saveBody(this._model, { sourceCid: this._saveSourceCid() }));
 
                 // POST to /api/save
                 const response = await fetch('/api/save', {
@@ -2091,7 +2101,8 @@ PetriView = class PetriView extends HTMLElement {
                 url.searchParams.set('cid', cid);
                 window.history.pushState({}, '', url.toString());
 
-                this._toast('Saved successfully! CID: ' + cid + (shapeCid ? '\nshape_cid: ' + shapeCid : ''));
+                const licence = result.license === 'CC-BY-4.0' ? 'CC BY 4.0' : 'CC0 1.0';
+                this._toast('Saved under ' + licence + '. CID: ' + cid + (shapeCid ? '\nshape_cid: ' + shapeCid : '') + '\nLineage and licence: /o/' + cid + '/lineage');
             } catch (err) {
                 console.error('Failed to save to server:', err);
                 this._toast('Failed to save to server: ' + (err && err.message ? err.message : String(err)), 'error');
@@ -2225,7 +2236,10 @@ PetriView = class PetriView extends HTMLElement {
                 }
 
                 // Save the document
-                const canonicalData = JSON.stringify(this._model);
+                // A ModelRecord around the net (petri-record.js, docs/lineage.md): licence
+                // CC0 1.0 and, when the net was opened from a stored model, a fork edge from it.
+                // The record sits beside the net on the server; the net's CID is unchanged.
+                const canonicalData = JSON.stringify(saveBody(this._model, { sourceCid: this._saveSourceCid() }));
 
                 const response = await fetch('/api/save', {
                     method: 'POST',
@@ -2447,7 +2461,10 @@ PetriView = class PetriView extends HTMLElement {
                 }
 
                 // Save the document
-                const canonicalData = JSON.stringify(this._model);
+                // A ModelRecord around the net (petri-record.js, docs/lineage.md): licence
+                // CC0 1.0 and, when the net was opened from a stored model, a fork edge from it.
+                // The record sits beside the net on the server; the net's CID is unchanged.
+                const canonicalData = JSON.stringify(saveBody(this._model, { sourceCid: this._saveSourceCid() }));
 
                 const response = await fetch('/api/save', {
                     method: 'POST',
@@ -6664,7 +6681,10 @@ PetriView = class PetriView extends HTMLElement {
                 }
 
                 // Save the document
-                const canonicalData = JSON.stringify(this._model);
+                // A ModelRecord around the net (petri-record.js, docs/lineage.md): licence
+                // CC0 1.0 and, when the net was opened from a stored model, a fork edge from it.
+                // The record sits beside the net on the server; the net's CID is unchanged.
+                const canonicalData = JSON.stringify(saveBody(this._model, { sourceCid: this._saveSourceCid() }));
 
                 const response = await fetch('/api/save', {
                     method: 'POST',

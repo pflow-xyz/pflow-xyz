@@ -218,4 +218,12 @@ Feature requests and bug reports are welcome: please open an
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+The code is MIT. See [LICENSE](LICENSE).
+
+The released pflow ontology (ontology.pflow.xyz) and the notation grammar (`docs/notation/`) are CC0 1.0.
+
+A new model saved on pflow.xyz is CC0 1.0 unless its maker chooses CC BY 4.0. The server stores only
+Creative Commons models; a private or all-rights-reserved model stays on the machine it was made on.
+
+Lineage, licence, verdicts and marks are kept in a model record beside each net, never in its CID:
+[docs/lineage.md](docs/lineage.md), and the page [pflow.xyz/licence.html](https://pflow.xyz/licence.html).

@@ -1,0 +1,15 @@
+load("@io_bazel_rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "record",
+    srcs = ["record.go"],
+    importpath = "github.com/pflow-xyz/pflow-xyz/internal/record",
+    visibility = ["//:__subpackages__"],
+)
+
+go_test(
+    name = "record_test",
+    srcs = ["record_test.go"],
+    data = glob(["testdata/**"]),
+    embed = [":record"],
+)

@@ -31,6 +31,7 @@ import (
 	"github.com/pflow-xyz/go-pflow/reachability"
 	"github.com/pflow-xyz/go-pflow/solver"
 	"github.com/pflow-xyz/pflow-xyz/internal/model"
+	"github.com/pflow-xyz/pflow-xyz/internal/record"
 	"github.com/pflow-xyz/pflow-xyz/internal/seal"
 )
 
@@ -127,9 +128,20 @@ func mcpTools() []mcpTool {
 		},
 		{
 			Name:        "pflow_save",
-			Description: "Store a net on pflow.xyz and return its CID, recorded as yours. Stored nets are public. Needs you signed in to pflow.xyz (with GitHub or Google); the first call asks you to sign in.",
-			InputSchema: obj(map[string]any{"net": netArg}, "net"),
-			run:         mcpSave,
+			Description: "Store a net on pflow.xyz and return its CID, recorded as yours. Stored nets are public and Creative Commons: CC0 1.0 unless license says CC-BY-4.0; a private or all-rights-reserved model is refused (keep it local). Record where it came from with derivedFrom (parent CIDs, each with kind fork, cross, graft or refine) and how it was made with madeWith (default \"mcp\"); the record sits beside the net and does not change its CID (https://pflow.xyz/licence.html). Needs you signed in to pflow.xyz (with GitHub or Google); the first call asks you to sign in.",
+			InputSchema: obj(map[string]any{
+				"net":         netArg,
+				"license":     map[string]any{"type": "string", "enum": []string{"CC0-1.0", "CC-BY-4.0"}, "description": "the licence it is shared under (default CC0-1.0)"},
+				"derivedFrom": map[string]any{"type": "array", "description": "the models it grew from", "items": obj(map[string]any{"cid": map[string]any{"type": "string"}, "kind": map[string]any{"type": "string", "enum": []string{"fork", "cross", "graft", "refine"}}, "note": map[string]any{"type": "string"}}, "cid", "kind")},
+				"madeWith":    map[string]any{"type": "string", "description": "how it was made: \"hand\", \"mcp\" (the default) or a tool's name"},
+			}, "net"),
+			run: mcpSave,
+		},
+		{
+			Name:        "pflow_lineage",
+			Description: "A stored model's family tree, from the model records kept beside the nets (never in their CIDs): its parents with the kind of each edge (fork, cross, graft, refine; via parents when only the net's own sealed parents list names it), its children, forks, sibling forks and ancestors (nearest first), its licence (CC0 1.0 or CC BY 4.0, or none recorded), how it was made, the curator's verdict (keep, drop or star) and the marks pinned to its places and transitions. JSON-LD with prov:wasDerivedFrom and the pflow ontology's lineage terms (ns:forkOf, ns:graftOf, ns:refinementOf, ns:Root, ns:Cross). A signature is a claim by a key, not proof of authorship. A person can browse the same tree at https://pflow.xyz/o/<CID>/lineage.",
+			InputSchema: obj(map[string]any{"cid": map[string]any{"type": "string", "description": "a stored model's CID"}}, "cid"),
+			run:         mcpLineage,
 		},
 	}
 }
@@ -456,6 +468,16 @@ func mcpSave(s *Server, r *http.Request, args map[string]any) (any, error) {
 	if err != nil {
 		return nil, fmt.Errorf("does not seal: %v", err)
 	}
+	recDoc := map[string]any{"madeWith": "mcp"}
+	for _, k := range []string{"license", "derivedFrom", "madeWith"} {
+		if v, ok := args[k]; ok {
+			recDoc[k] = v
+		}
+	}
+	rec, err := recordForSave(recDoc, cid)
+	if err != nil {
+		return nil, err
+	}
 	if id.Provider == "github" {
 		err = s.storage.SaveObjectWithAuthor(cid, raw, canonical, id.Name, id.ID)
 	} else {
@@ -467,11 +489,28 @@ func mcpSave(s *Server, r *http.Request, args map[string]any) (any, error) {
 	if err != nil {
 		return nil, errors.New("could not store it")
 	}
+	s.lineageIx().invalidate()
 	out := map[string]any{"cid": cid, "signed_in_with": id.Provider}
 	if id.Name != "" {
 		out["author"] = id.Name
 	}
+	if saved, err := s.saveRecordFor(cid, rec); err == nil && saved != nil {
+		out["license"] = saved.License
+		out["lineage"] = schemeHost(r) + "/o/" + cid + "/lineage"
+	}
 	return out, nil
+}
+
+func mcpLineage(s *Server, r *http.Request, args map[string]any) (any, error) {
+	cid, _ := args["cid"].(string)
+	if !record.IsCID(cid) {
+		return nil, errors.New("cid: a stored model's CID")
+	}
+	tree, err := s.lineageTree(cid, schemeHost(r))
+	if err != nil {
+		return nil, fmt.Errorf("no model %s", cid)
+	}
+	return tree, nil
 }
 
 // ---- JSON-RPC ----

@@ -19,6 +19,8 @@ import (
 	"os"
 	"regexp"
 	"strings"
+
+	"github.com/pflow-xyz/pflow-xyz/internal/record"
 )
 
 // decorateIndexForShare returns either the original index bytes, or
@@ -90,6 +92,13 @@ func (s *Server) decorateIndexForShare(r *http.Request, indexHTML []byte) ([]byt
 	if c, err := shapeOfStored(cid, raw); err == nil {
 		projection["shape_cid"] = c.ShapeCID
 	}
+	// Lineage and licence from the model record (lineage.go): prov:wasDerivedFrom
+	// for each parent, and the licence's URL. A net with no record adds nothing.
+	if rec, err := s.readRecord(cid); err == nil && rec != nil {
+		for k, v := range record.ProvEmbed(rec, origin) {
+			projection[k] = v
+		}
+	}
 	projJSON, _ := json.Marshal(projection)
 
 	block := buildShareHeadBlock(shareHeadFields{
@@ -115,8 +124,14 @@ func (s *Server) decorateIndexForShare(r *http.Request, indexHTML []byte) ([]byt
 	return out, http.StatusOK
 }
 
-// shareContext is schema.org plus the one term schema.org lacks.
-var shareContext = []any{"https://schema.org", map[string]any{"shape_cid": shapeTerm}}
+// shareContext is schema.org plus the terms schema.org lacks: shape_cid and
+// prov:wasDerivedFrom (lineage.go), with license read as a URL.
+var shareContext = []any{"https://schema.org", map[string]any{
+	"shape_cid":           shapeTerm,
+	"prov":                "http://www.w3.org/ns/prov#",
+	"prov:wasDerivedFrom": map[string]any{"@type": "@id"},
+	"license":             map[string]any{"@id": "https://schema.org/license", "@type": "@id"},
+}}
 
 // stripExistingShareMeta removes <meta property="og:…">, <meta
 // name="twitter:…">, <meta name="description">, and <link

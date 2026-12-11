@@ -68,6 +68,63 @@
       "@id": "https://pflow.xyz/schema#parents",
       "@container": "@list"
     },
+
+    "ModelRecord": {
+      "@id": "https://pflow.xyz/schema#ModelRecord",
+      "@type": "@id"
+    },
+    "Derivation": {
+      "@id": "https://pflow.xyz/schema#Derivation",
+      "@type": "@id"
+    },
+    "Mark": {
+      "@id": "https://pflow.xyz/schema#Mark",
+      "@type": "@id"
+    },
+    "derivedFrom": {
+      "@id": "https://pflow.xyz/schema#derivedFrom",
+      "@type": "https://pflow.xyz/schema#Derivation"
+    },
+    "cid": {
+      "@id": "https://pflow.xyz/schema#cid",
+      "@type": "http://www.w3.org/2001/XMLSchema#string"
+    },
+    "kind": {
+      "@id": "https://pflow.xyz/schema#kind",
+      "@type": "http://www.w3.org/2001/XMLSchema#string"
+    },
+    "note": {
+      "@id": "https://pflow.xyz/schema#note",
+      "@type": "http://www.w3.org/2001/XMLSchema#string"
+    },
+    "madeWith": {
+      "@id": "https://pflow.xyz/schema#madeWith",
+      "@type": "http://www.w3.org/2001/XMLSchema#string"
+    },
+    "license": {
+      "@id": "https://pflow.xyz/schema#license",
+      "@type": "http://www.w3.org/2001/XMLSchema#string"
+    },
+    "visibility": {
+      "@id": "https://pflow.xyz/schema#visibility",
+      "@type": "http://www.w3.org/2001/XMLSchema#string"
+    },
+    "verdict": {
+      "@id": "https://pflow.xyz/schema#verdict",
+      "@type": "http://www.w3.org/2001/XMLSchema#string"
+    },
+    "judgedBy": {
+      "@id": "https://pflow.xyz/schema#judgedBy",
+      "@type": "http://www.w3.org/2001/XMLSchema#string"
+    },
+    "marks": {
+      "@id": "https://pflow.xyz/schema#marks",
+      "@type": "https://pflow.xyz/schema#Mark"
+    },
+    "targetKind": {
+      "@id": "https://pflow.xyz/schema#targetKind",
+      "@type": "http://www.w3.org/2001/XMLSchema#string"
+    },
     "arcType": {
       "@id": "https://pflow.xyz/schema#arcType",
       "@type": "http://www.w3.org/2001/XMLSchema#string"
