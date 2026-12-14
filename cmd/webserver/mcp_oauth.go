@@ -70,27 +70,31 @@ import (
 )
 
 const (
-	mcpScopeSave          = "pflow:save"
-	mcpScopeTabs          = "pflow:tabs" // tab push: drive the pages the person has linked (docs/design/tab-push.md)
-	mcpAccessTokenTTL     = time.Hour
-	mcpRefreshTokenTTL    = 30 * 24 * time.Hour
-	mcpCodeTTL            = 2 * time.Minute
-	mcpPendingTTL         = 10 * time.Minute
-	mcpAuthCookie         = "pflow_mcp_auth"
-	maxClientMetadata     = 64 << 10
-	maxRedirectURIs       = 10
-	maxRedirectURILen     = 512
-	mcpProviderTimeout    = 10 * time.Second
-	githubCallbackPath    = "/auth/github/callback/mcp"
-	googleCallbackPath    = "/auth/google/callback"
-	mcpAuthorizePath      = "/auth/mcp/authorize"
-	mcpLoginPath          = "/auth/mcp/login"
-	mcpTokenPath          = "/auth/mcp/token"
-	mcpRegisterPath       = "/auth/mcp/register"
-	protectedMetaPath     = "/.well-known/oauth-protected-resource"
-	authServerMetaPath    = "/.well-known/oauth-authorization-server"
-	mcpSignInRequired     = "Signing in to pflow.xyz is required to save a net"
-	mcpTabsSignInRequired = "Signing in to pflow.xyz is required to drive a linked page"
+	mcpScopeSave       = "pflow:save"
+	mcpScopeTabs       = "pflow:tabs" // tab push: drive the pages the person has linked (docs/design/tab-push.md)
+	mcpAccessTokenTTL  = time.Hour
+	mcpRefreshTokenTTL = 30 * 24 * time.Hour
+	mcpCodeTTL         = 2 * time.Minute
+	mcpPendingTTL      = 10 * time.Minute
+	mcpAuthCookie      = "pflow_mcp_auth"
+	maxClientMetadata  = 64 << 10
+	maxRedirectURIs    = 10
+	maxRedirectURILen  = 512
+	mcpProviderTimeout = 10 * time.Second
+	githubCallbackPath = "/auth/github/callback/mcp"
+	googleCallbackPath = "/auth/google/callback"
+	mcpAuthorizePath   = "/auth/mcp/authorize"
+	mcpLoginPath       = "/auth/mcp/login"
+	mcpTokenPath       = "/auth/mcp/token"
+	mcpRegisterPath    = "/auth/mcp/register"
+	protectedMetaPath  = "/.well-known/oauth-protected-resource"
+	authServerMetaPath = "/.well-known/oauth-authorization-server"
+	// A refusal names the next step (mcp_refusal.go). These go in a header
+	// value, so no double quotes.
+	mcpSaveWithout        = "Every other tool works without it: pflow_links gives a link that carries the net, and pflow_cid its content ID"
+	mcpTabsWithout        = "Without it, pflow_artifact gives the person a page of the model to open, and every check runs with no account"
+	mcpSignInRequired     = "Signing in to pflow.xyz is required to save a net. " + mcpSaveWithout
+	mcpTabsSignInRequired = "Signing in to pflow.xyz is required to drive a linked page. " + mcpTabsWithout
 )
 
 // mcpProtectedTools need a signed-in person; every other tool is open.
@@ -508,7 +512,10 @@ func (s *Server) mcpAuthGate(w http.ResponseWriter, r *http.Request, body []byte
 			}
 		}
 		o := s.mcpOAuth
-		desc := "This sign-in does not include the " + strings.Join(missing, " ") + " permission; sign in again and allow it"
+		desc := "This sign-in does not include the " + strings.Join(missing, " ") + " permission; sign in again and allow it. " + mcpSaveWithout
+		if contains(missing, mcpScopeTabs) {
+			desc = "This sign-in does not include the " + strings.Join(missing, " ") + " permission; sign in again and allow it. " + mcpTabsWithout
+		}
 		w.Header().Set("WWW-Authenticate", fmt.Sprintf(`Bearer error="insufficient_scope", error_description="%s", scope="%s", resource_metadata="%s%s/mcp"`,
 			desc, strings.Join(ask, " "), o.origin(r), protectedMetaPath))
 		writeJSON(w, http.StatusForbidden, map[string]string{"error": "insufficient_scope", "error_description": desc, "scope": strings.Join(ask, " ")})

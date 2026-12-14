@@ -257,7 +257,7 @@ func mcpGet(s *Server, _ *http.Request, args map[string]any) (any, error) {
 	}
 	raw, err := s.storage.GetObject(cid)
 	if err != nil {
-		return nil, fmt.Errorf("no net %s", cid)
+		return nil, fmt.Errorf("no net %s is stored here: pflow_save stores one, and pflow_cid gives a net's CID without storing it", cid)
 	}
 	var doc any
 	if err := json.Unmarshal(raw, &doc); err != nil {
@@ -508,7 +508,7 @@ func mcpLineage(s *Server, r *http.Request, args map[string]any) (any, error) {
 	}
 	tree, err := s.lineageTree(cid, schemeHost(r))
 	if err != nil {
-		return nil, fmt.Errorf("no model %s", cid)
+		return nil, fmt.Errorf("no model %s is stored here, so it has no lineage: pflow_save stores a net with its record", cid)
 	}
 	return tree, nil
 }
@@ -637,7 +637,7 @@ func (s *Server) mcpDispatch(r *http.Request, req rpcRequest) (rpcResponse, bool
 			}
 		}
 		if tool == nil {
-			resp.Error = &rpcError{-32602, fmt.Sprintf("unknown tool %q", p.Name)}
+			resp.Error = &rpcError{-32602, fmt.Sprintf("unknown tool %q; tools/list gives the tools this server has", p.Name)}
 			break
 		}
 		if p.Arguments == nil {

@@ -164,6 +164,9 @@ Seven items. After this phase the Describer's row passes on four of six surfaces
   refusals and fails when the answer lacks a next step. Three cases seen today: `pflow_tour` answers "Insufficient
   scope" and nothing else; an unknown property kind in `pflow_verify` does not list the kinds; a guard or data place
   is refused without naming the path that handles it (pflow-rs token models and conformance).
+  Built: `cmd/webserver/mcp_refusal_test.go` (`TestMCPEveryRefusalNamesTheNextStep`) drives every listed tool into
+  at least one refusal, not every refusal of every tool: no arguments for a tool that requires some, no sign-in and
+  the wrong scope for a tool behind one, and the named cases. A new tool needs a case there or the test fails.
 - **Cells.** `A/Editor` partial to pass (with 1.4 and 1.5). Closes C3, the first half of `C/Editor` (the second is 3.1).
 - **Personas.** Cold agent (A3), Contract builder (C3).
 - **Imperatives.** Cozy design space (no sharp edges; a check explains itself).

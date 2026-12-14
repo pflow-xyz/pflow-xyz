@@ -100,7 +100,10 @@ func mcpLean(_ *Server, r *http.Request, args map[string]any) (any, error) {
 	}
 	var props []verify.Property
 	if err := json.Unmarshal(rawProps, &props); err != nil || len(props) == 0 || len(props) > 50 {
-		return nil, errors.New("properties: a list of 1 to 50 {kind, …} (see pflow_verify)")
+		return nil, errors.New("properties: a list of 1 to 50 {kind, …}; the kinds are " + verifyKindList())
+	}
+	if err := checkPropertyKinds(props); err != nil {
+		return nil, err
 	}
 	check := true
 	if v, ok := args["check"]; ok {
@@ -123,7 +126,7 @@ func mcpLean(_ *Server, r *http.Request, args map[string]any) (any, error) {
 		var ref *leancert.Refusal
 		if errors.As(err, &ref) {
 			return map[string]any{"ok": false, "unrepresentable": ref.Why,
-				"error": fmt.Sprintf("pflow_lean: %v", err)}, nil
+				"error": fmt.Sprintf("pflow_lean: %v", err), "next": leanRefusalNext(ref.Why)}, nil
 		}
 		return nil, fmt.Errorf("pflow_lean: %v", err)
 	}

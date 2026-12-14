@@ -527,7 +527,7 @@ func mcpFire(_ *Server, _ *http.Request, args map[string]any) (any, error) {
 	exp, _ := net.ExpandColors()
 	for _, t := range seq {
 		if _, ok := exp.Transitions[t]; !ok {
-			return nil, fmt.Errorf("sequence: %q is not a transition", t)
+			return nil, fmt.Errorf("sequence: %q is not a transition; %s", t, transitionList(exp.Transitions))
 		}
 	}
 	an := reachability.NewAnalyzer(net)
@@ -653,7 +653,10 @@ func mcpVerify(_ *Server, _ *http.Request, args map[string]any) (any, error) {
 	}
 	var props []verify.Property
 	if err := json.Unmarshal(rawProps, &props); err != nil || len(props) == 0 {
-		return nil, errors.New("properties: a non-empty list of {kind, …} (see the tool description)")
+		return nil, errors.New("properties: a non-empty list of {kind, …}; the kinds are " + verifyKindList())
+	}
+	if err := checkPropertyKinds(props); err != nil {
+		return nil, err
 	}
 	return verify.New(net).WithMaxStates(int(max)).Check(props...), nil
 }
@@ -764,7 +767,7 @@ func mcpRateScan(_ *Server, _ *http.Request, args map[string]any) (any, error) {
 	}
 	tr, _ := args["transition"].(string)
 	if _, ok := net.Transitions[tr]; !ok {
-		return nil, fmt.Errorf("transition: %q is not a transition of the net", tr)
+		return nil, fmt.Errorf("transition: %q is not a transition of the net; %s", tr, transitionList(net.Transitions))
 	}
 	from, err := numArg(args, "from", 0, 0, 1e6)
 	if err != nil {

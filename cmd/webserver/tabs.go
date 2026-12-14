@@ -374,7 +374,7 @@ func tabCaller(s *Server, r *http.Request) (string, *mcpIdentity, error) {
 		id, err = s.mcpIdentityFor(r)
 		switch {
 		case errors.Is(err, errNoToken):
-			return "", nil, errors.New("driving a linked page needs you signed in to pflow.xyz: connect with OAuth, or send Authorization: Bearer <GitHub token>")
+			return "", nil, errors.New("driving a linked page needs you signed in to pflow.xyz: connect with OAuth, or send Authorization: Bearer <GitHub token>. " + mcpTabsWithout)
 		case errors.Is(err, errAuthUnavailable):
 			return "", nil, err
 		case err != nil:
@@ -384,7 +384,7 @@ func tabCaller(s *Server, r *http.Request) (string, *mcpIdentity, error) {
 	// The gate (mcpAuthGate) already answered 403 for a token without the
 	// scope; this holds if a tool is ever reached some other way.
 	if !id.allows(mcpScopeTabs) {
-		return "", nil, errors.New("this sign-in does not include the " + mcpScopeTabs + " permission; sign in again and allow it")
+		return "", nil, errors.New("this sign-in does not include the " + mcpScopeTabs + " permission; sign in again and allow it. " + mcpTabsWithout)
 	}
 	return id.Provider + ":" + id.ID, id, nil
 }
@@ -534,7 +534,7 @@ func mcpShow(s *Server, r *http.Request, args map[string]any) (any, error) {
 		}
 		raw, err := s.storage.GetObject(cid)
 		if err != nil {
-			return nil, fmt.Errorf("no model %s", cid)
+			return nil, fmt.Errorf("no model %s is stored here: give the net itself, or store it with pflow_save first", cid)
 		}
 		k := model.KindOf(raw)
 		switch {

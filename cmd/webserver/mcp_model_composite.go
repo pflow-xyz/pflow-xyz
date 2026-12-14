@@ -26,6 +26,7 @@ import (
 	"net/http"
 
 	"github.com/pflow-xyz/go-pflow/composite"
+	"github.com/pflow-xyz/go-pflow/metamodel"
 	"github.com/pflow-xyz/pflow-xyz/internal/seal"
 )
 
@@ -128,6 +129,9 @@ func mcpBundleNet(_ *Server, _ *http.Request, args map[string]any) (any, error) 
 	if err != nil {
 		return nil, err
 	}
+	if _, refused := out["unrepresentable"]; refused {
+		out["next"] = tokenModelNext()
+	}
 	if out["ok"] == true {
 		// a net cut to fit the result limit is not the composite: refuse it
 		if n := encodedLen(out); n > mcpMaxResultBytes {
@@ -150,7 +154,7 @@ func mcpBundleProve(_ *Server, r *http.Request, args map[string]any) (any, error
 	o.Context = r.Context()
 	rec, err := composite.Prove(b, o)
 	if err != nil {
-		return nil, err
+		return nil, withTokenModelNext(b, err)
 	}
 	if n := encodedLen(rec); n > mcpMaxResultBytes {
 		return summaryOnly(rec, n), nil
@@ -195,7 +199,20 @@ func mcpBundleCheckProof(_ *Server, r *http.Request, args map[string]any) (any, 
 	if !ok {
 		return nil, fmt.Errorf("%s: proof: the record pflow_bundle_prove returned is required", tool)
 	}
-	return composite.CheckProofContext(r.Context(), b, rec)
+	out, err := composite.CheckProofContext(r.Context(), b, rec)
+	if err != nil {
+		return nil, withTokenModelNext(b, err)
+	}
+	return out, nil
+}
+
+// withTokenModelNext adds where a model with guards or data goes to the
+// refusal of a composition whose flat net has them (mcp_refusal.go).
+func withTokenModelNext(b *metamodel.Bundle, err error) error {
+	if f, ferr := composite.Flatten(b); ferr == nil && len(composite.Unrepresentable(f.Model)) > 0 {
+		return fmt.Errorf("%v. %s", err, tokenModelNext())
+	}
+	return err
 }
 
 func mcpBundleParts(_ *Server, _ *http.Request, args map[string]any) (any, error) {
