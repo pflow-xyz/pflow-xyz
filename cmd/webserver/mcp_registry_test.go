@@ -228,7 +228,7 @@ func TestMCPResultSizeGuard(t *testing.T) {
 	for i := 0; i < 20000; i++ {
 		wide[strings.Repeat("k", 10)+string(rune('a'+i%26))+strings.Repeat("z", i%7)+itoa(i)] = i
 	}
-	res = mcpResultLimit(wide, 50<<10)
+	res = mcpResultLimit(wide, nil, 50<<10)
 	if l := len(res["content"].([]map[string]any)[0]["text"].(string)); l > 50<<10 {
 		t.Fatalf("wide object: %d bytes", l)
 	}

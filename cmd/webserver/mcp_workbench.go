@@ -13,7 +13,7 @@ package main
 // (so idempotent: the same arguments give the same bytes), and bounded:
 //   - native's caps, plus tighter ones on what the answer carries (points,
 //     samples, parameters, objectives) and on the net (places, transitions);
-//   - every answer fits the result guard (mcpMaxResultBytes, 60 KB) whole,
+//   - every answer fits the result guard (mcpAnswerBytes, 58 KB: the 60 KB limit less the room for provenance) whole,
 //     never cut (fitAnswer, and the optimizer's own prefix rule): its size is
 //     bounded before anything runs, every number at its longest and at its
 //     shortest. One the upper bound says fits runs once; a count the caller
@@ -203,13 +203,13 @@ func mcpOptimize(_ *Server, r *http.Request, args map[string]any) (any, error) {
 
 // The tools' caps, as the engines take them.
 func mcpSDEOpts() sdeOpts {
-	return sdeOpts{maxPoints: wbMaxSDEPoints, maxWork: wbMaxSDEWork, maxCells: wbMaxSDECells, maxBytes: mcpMaxResultBytes}
+	return sdeOpts{maxPoints: wbMaxSDEPoints, maxWork: wbMaxSDEWork, maxCells: wbMaxSDECells, maxBytes: mcpAnswerBytes}
 }
 
 func mcpWhatIfOpts() whatIfOpts {
-	return whatIfOpts{maxSamples: wbMaxWhatIfSamples, maxSteps: maxSSASteps, stepWork: wbWhatIfStepWork, maxCells: wbMaxWhatIfCells, maxBytes: mcpMaxResultBytes}
+	return whatIfOpts{maxSamples: wbMaxWhatIfSamples, maxSteps: maxSSASteps, stepWork: wbWhatIfStepWork, maxCells: wbMaxWhatIfCells, maxBytes: mcpAnswerBytes}
 }
 
 func mcpOptOpts() optOpts {
-	return optOpts{maxSamples: wbMaxOptSamples, maxTEnd: maxMCPTEnd, maxWork: wbMaxOptWork, maxBytes: mcpMaxResultBytes}
+	return optOpts{maxSamples: wbMaxOptSamples, maxTEnd: maxMCPTEnd, maxWork: wbMaxOptWork, maxBytes: mcpAnswerBytes}
 }

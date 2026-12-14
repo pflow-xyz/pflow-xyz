@@ -148,6 +148,13 @@ Seven items. After this phase the Describer's row passes on four of six surfaces
   CID appears. It is the same record a ViewSpec already carries, so the page's "Copy MCP call" and the connector's
   answer are one shape. Measured today on the live connector: `pflow_verify` returns verdicts with no engine version,
   and `pflow_cid` returns a CID with no sealing version.
+  Built in `cmd/webserver/mcp_provenance.go`, added where `tools/call` wraps an answer (`mcp.go`), not in the
+  handlers: `call` is the tools/call params (a net named by its CID, an argument over 512 bytes by its size) and
+  `engine` is ViewSpec's `registry` and `app` plus `seal_version`. The arguments are the call's own, not resolved
+  defaults: a tool that chose a default reports it in its answer. The record is at most 2 KB, and the tools that size
+  an answer to fit budget against the limit less that. `parity/native/mcp_goldens.json` did not move: the goldens
+  compare what a handler returns, so pflow-rs and pflow-native have nothing to re-vendor, and their own servers do
+  not carry the record yet (3.4).
 - **Cells.** None flips alone. It closes V4, A2 and D4 on the connector, which the 2026-12-13 matrix passed on the
   strength of the page's footer. It keeps `V/Connector`, `V/Editor` and `D/Connector` honest passes.
 - **Personas.** Verifier (V1, V4), Cold agent (A2), Describer (D4: engine sentences are visibly the engine's).
@@ -155,7 +162,7 @@ Seven items. After this phase the Describer's row passes on four of six surfaces
   assistant's label as an engine output).
 - **Sprawl check.** One envelope in the one place every answer already passes through. It reuses ViewSpec's record
   and `pflow_artifact`'s engine/assistant split. No new tool.
-- **Size.** M, because `parity/native/mcp_goldens.json` moves and pflow-rs and pflow-native re-vendor it.
+- **Size.** S as built (M was the estimate, on the belief that `parity/native/mcp_goldens.json` would move; it did not).
 - **Depends on.** Nothing.
 
 ### 1.7 Every refusal names the next step

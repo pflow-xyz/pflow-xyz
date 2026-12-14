@@ -66,6 +66,7 @@ type statusSurface struct {
 	name, text string
 	list       bool // states the loop as a list: every step's sentence, word for word
 	promise    bool // states what a proof is about
+	provenance bool // states what every answer carries
 	signIn     bool // states which tools need an account
 	paths      bool // states the paths that are not hosted (kept off the connector's own surfaces)
 }
@@ -76,7 +77,7 @@ func statusSurfaces(t *testing.T) []statusSurface {
 	listing := readDirectoryListing(t)
 	skill := call(t, "pflow_skill", `{}`)["skill_md"].(string)
 	return []statusSurface{
-		{name: "public/mcp.html", text: readPublicPage(t, "mcp.html"), list: true, promise: true, signIn: true},
+		{name: "public/mcp.html", text: readPublicPage(t, "mcp.html"), list: true, promise: true, signIn: true, provenance: true},
 		{name: "public/index.html", text: readPublicPage(t, "index.html"), list: true, promise: true},
 		{name: "public/petri-shell-guide.js (the Connect window)", text: readPublicPage(t, "petri-shell-guide.js"), list: true},
 		{name: "public/llms.txt", text: readPublicPage(t, "llms.txt"), promise: true, signIn: true, paths: true},
@@ -84,8 +85,8 @@ func statusSurfaces(t *testing.T) []statusSurface {
 		{name: "README.md", text: readRepoFile(t, "README.md"), promise: true, paths: true},
 		{name: "docs/autoformalizer.md", text: readRepoFile(t, "docs/autoformalizer.md")},
 		{name: "the connector listing", text: listing.publicText(), signIn: true},
-		{name: "the server's initialize text", text: initializeText(t), promise: true, signIn: true},
-		{name: "pflow_skill", text: skill, promise: true, signIn: true},
+		{name: "the server's initialize text", text: initializeText(t), promise: true, signIn: true, provenance: true},
+		{name: "pflow_skill", text: skill, promise: true, signIn: true, provenance: true},
 	}
 }
 
@@ -120,7 +121,7 @@ func TestStatusFileIsWellFormed(t *testing.T) {
 			t.Errorf("gate %s has no sentence", g.ID)
 		}
 	}
-	if f.Pitch == "" || f.Promise == "" || f.SignIn.Text == "" || f.Start.Check == "" || f.Start.Teach == "" || f.Start.TeachWhenTutorialOpen == "" {
+	if f.Pitch == "" || f.Promise == "" || f.Provenance == "" || f.SignIn.Text == "" || f.Start.Check == "" || f.Start.Teach == "" || f.Start.TeachWhenTutorialOpen == "" {
 		t.Error("status.json lacks its pitch, its promise, its sign-in sentence or a start sentence")
 	}
 	if strings.Contains(strings.ToLower(f.Promise), "correct") || !strings.Contains(f.Promise, "not right ones") {
@@ -277,6 +278,9 @@ func TestStatusSurfacesAgree(t *testing.T) {
 					t.Errorf("%s says the proof step is not live, and status.json says it is: %q", s.name, sentence)
 				}
 			}
+		}
+		if s.provenance && !strings.Contains(text, f.Provenance) {
+			t.Errorf("%s does not say what every answer carries in status.json's words: %q", s.name, f.Provenance)
 		}
 		if s.promise && !strings.Contains(text, f.Promise) {
 			t.Errorf("%s does not carry the promise in status.json's words: %q", s.name, f.Promise)

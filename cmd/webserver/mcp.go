@@ -648,11 +648,12 @@ func (s *Server) mcpDispatch(r *http.Request, req rpcRequest) (rpcResponse, bool
 			resp.Result = map[string]any{"isError": true, "content": []map[string]any{{"type": "text", "text": err.Error()}}}
 			break
 		}
+		prov := mcpProvenance(tool.Name, p.Arguments)
 		if page, ok := out.(artifactResult); ok {
-			resp.Result = map[string]any(page) // already an MCP result; its own size bound
+			resp.Result = map[string]any(artifactWithProvenance(page, prov)) // already an MCP result; its own size bound
 			break
 		}
-		resp.Result = mcpResult(out)
+		resp.Result = mcpResultWith(out, prov)
 	default:
 		resp.Error = &rpcError{-32601, fmt.Sprintf("method %q not found", req.Method)}
 	}

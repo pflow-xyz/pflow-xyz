@@ -134,8 +134,8 @@ func mcpBundleNet(_ *Server, _ *http.Request, args map[string]any) (any, error) 
 	}
 	if out["ok"] == true {
 		// a net cut to fit the result limit is not the composite: refuse it
-		if n := encodedLen(out); n > mcpMaxResultBytes {
-			return nil, fmt.Errorf("%s: the net would be %d bytes; the result limit is %d KB, and a cut net is not the composite. pflow_bundle_flatten lists the same flat net (also cut), so use a smaller composition", tool, n, mcpMaxResultBytes>>10)
+		if n := encodedLen(out); n > mcpAnswerBytes {
+			return nil, fmt.Errorf("%s: the net would be %d bytes; the result limit is %d KB, and a cut net is not the composite. pflow_bundle_flatten lists the same flat net (also cut), so use a smaller composition", tool, n, mcpAnswerBytes>>10)
 		}
 	}
 	return out, nil
@@ -156,7 +156,7 @@ func mcpBundleProve(_ *Server, r *http.Request, args map[string]any) (any, error
 	if err != nil {
 		return nil, withTokenModelNext(b, err)
 	}
-	if n := encodedLen(rec); n > mcpMaxResultBytes {
+	if n := encodedLen(rec); n > mcpAnswerBytes {
 		return summaryOnly(rec, n), nil
 	}
 	return rec, nil
@@ -185,7 +185,7 @@ func summaryOnly(rec map[string]any, n int) map[string]any {
 		"composite": rec["composite"], "search": rec["search"], "verdict": rec["verdict"],
 		"claims": claims, "links": links, "says": rec["says"],
 		"record_omitted": true,
-		"note":           fmt.Sprintf("the proof record would be %d bytes, over the %d-byte result limit, and a cut record cannot be checked by pflow_bundle_check_proof, so only the summary is returned. Prove a smaller composition, or pass ablate:false.", n, mcpMaxResultBytes),
+		"note":           fmt.Sprintf("the proof record would be %d bytes, over the %d-byte result limit, and a cut record cannot be checked by pflow_bundle_check_proof, so only the summary is returned. Prove a smaller composition, or pass ablate:false.", n, mcpAnswerBytes),
 	}
 }
 

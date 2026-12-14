@@ -3,6 +3,7 @@
   "updated": "2026-12-14",
   "pitch": "Describe a system in plain words and get back a model you can read, an engine's answer on whether it holds, and a Lean proof of what holds.",
   "promise": "A proof is about the model, so it is only as good as the match between the model and your system: pflow promises consistent, re-runnable results, not right ones.",
+  "provenance": "Every answer carries a provenance record: the call that made it, the engine and its version, the server build and the sealing version of its CIDs.",
   "loop": [
     {
       "id": "describe",

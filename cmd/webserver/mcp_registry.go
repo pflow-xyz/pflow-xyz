@@ -49,6 +49,12 @@ const (
 	// Prose runs about 4 bytes a token, but these results are mostly numbers
 	// (trajectories, matrices), which tokenize nearer 2.5, so budget for that.
 	mcpMaxResultBytes = 60 << 10
+	// mcpProvenanceReserve is the room kept for an answer's provenance record
+	// (mcp_provenance.go, which never makes a bigger one), and mcpAnswerBytes
+	// what is left for the tool's own answer: a tool that sizes its answer to
+	// fit whole budgets against this, so the record never causes a cut.
+	mcpProvenanceReserve = 2 << 10
+	mcpAnswerBytes       = mcpMaxResultBytes - mcpProvenanceReserve
 	// mcpMaxConcurrentCalls bounds tool calls running at once, across every
 	// client. Claude's connector traffic all arrives from Anthropic's egress
 	// range, so a per-IP limit would throttle every Claude user as one.
@@ -248,24 +254,51 @@ func callMCPTool(s *Server, r *http.Request, t *mcpTool, args map[string]any) (a
 
 // mcpResult builds the tools/call result, keeping it under mcpMaxResultBytes.
 func mcpResult(out any) map[string]any {
-	return mcpResultLimit(out, mcpMaxResultBytes)
+	return mcpResultLimit(out, nil, mcpMaxResultBytes)
 }
 
-func mcpResultLimit(out any, limit int) map[string]any {
-	text, err := json.Marshal(out)
+// mcpResultWith is mcpResult for an answered call: the answer carries prov
+// (mcp_provenance.go), also when it had to be cut to fit.
+func mcpResultWith(out any, prov map[string]any) map[string]any {
+	return mcpResultLimit(out, prov, mcpMaxResultBytes)
+}
+
+func mcpResultLimit(out any, prov map[string]any, limit int) map[string]any {
+	// prov rides on the answer itself when it fits, and on the envelope of a
+	// cut answer, where a cut could not reach it.
+	onEnvelope := func(env map[string]any) map[string]any {
+		if prov != nil {
+			env["provenance"] = prov
+		}
+		return env
+	}
+	answer := out
+	if prov != nil {
+		if with, ok := withProvenance(out, prov); ok {
+			answer = with
+		}
+	}
+	text, err := json.Marshal(answer)
 	if err != nil {
 		return map[string]any{"isError": true, "content": []map[string]any{{"type": "text", "text": "result is not JSON"}}}
 	}
 	if len(text) <= limit {
-		return map[string]any{"content": []map[string]any{{"type": "text", "text": string(text)}}, "structuredContent": out}
+		return map[string]any{"content": []map[string]any{{"type": "text", "text": string(text)}}, "structuredContent": answer}
+	}
+	// Too big: what gets cut is the tool's answer, and its provenance goes on
+	// the envelope whole. The size reported is the answer's as it would have
+	// been sent.
+	sent := len(text)
+	if text, err = json.Marshal(out); err != nil {
+		return map[string]any{"isError": true, "content": []map[string]any{{"type": "text", "text": "result is not JSON"}}}
 	}
 	var generic any
 	if json.Unmarshal(text, &generic) != nil {
 		generic = string(text)
 	}
-	note := fmt.Sprintf("result was %d bytes, over the %d-byte limit; long arrays and strings were cut. Ask for less (a smaller net, fewer points, a place filter).", len(text), limit)
+	note := fmt.Sprintf("result was %d bytes, over the %d-byte limit; long arrays and strings were cut. Ask for less (a smaller net, fewer points, a place filter).", sent, limit)
 	for _, step := range []struct{ items, chars int }{{200, 2000}, {50, 500}, {10, 200}, {3, 80}} {
-		env := map[string]any{"truncated": true, "original_bytes": len(text), "note": note, "result": shrink(generic, step.items, step.chars)}
+		env := onEnvelope(map[string]any{"truncated": true, "original_bytes": sent, "note": note, "result": shrink(generic, step.items, step.chars)})
 		b, _ := json.Marshal(env)
 		if len(b) <= limit {
 			return map[string]any{"content": []map[string]any{{"type": "text", "text": string(b)}}, "structuredContent": env}
@@ -274,7 +307,7 @@ func mcpResultLimit(out any, limit int) map[string]any {
 	// Even the smallest shrink is too big (a huge object of small values):
 	// fall back to a cut preview of the text, which is no longer JSON.
 	cut := limit / 2
-	env := map[string]any{"truncated": true, "original_bytes": len(text), "note": note, "preview": string(text[:cut])}
+	env := onEnvelope(map[string]any{"truncated": true, "original_bytes": sent, "note": note, "preview": string(text[:cut])})
 	b, _ := json.Marshal(env)
 	return map[string]any{"content": []map[string]any{{"type": "text", "text": string(b)}}, "structuredContent": env}
 }

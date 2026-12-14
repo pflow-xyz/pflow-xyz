@@ -31,6 +31,7 @@ td:first-child{white-space:nowrap}nav a{margin-right:1rem}.lede{font-size:1.1rem
 <li><b>Prove.</b> The properties that hold come back as a Lean file that Lean itself checks: what the model conserves is proved for a net of any size, "never stuck" is proved for nets small enough to enumerate, and a net too large to enumerate answers "unknown", never a pass. <code>pflow_lean</code> writes the file and the Lean kernel checks it on a separate worker; <code>pflow_bundle_check_proof</code> re-checks a composition's proof record.</li>
 </ol>
 <p>A proof is about the model, so it is only as good as the match between the model and your system: pflow promises consistent, re-runnable results, not right ones. The engine is <a href="https://github.com/pflow-xyz/pflow-xyz">open source</a>, so anyone can run the same check and get the same answer. What is live and what is not, in one file: <a href="/status.json">status.json</a>.</p>
+<p>Every answer carries a provenance record: the call that made it, the engine and its version, the server build and the sealing version of its CIDs. It is the <code>provenance</code> object on a tool's answer, so a verdict your assistant quotes can be told from a sentence your assistant wrote, and re-run by someone else.</p>
 
 <h2>What else it does</h2>
 <ul>

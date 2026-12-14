@@ -16,5 +16,6 @@ nogo(
 exports_files([
     "README.md",
     "docs/autoformalizer.md",
+    "go.mod",
     "pflow-native-wasm.lock",
 ])

@@ -46,11 +46,13 @@ type statusGate struct {
 }
 
 type pflowStatusFile struct {
-	Updated string       `json:"updated"`
-	Pitch   string       `json:"pitch"`
-	Promise string       `json:"promise"`
-	Loop    []statusStep `json:"loop"`
-	Start   struct {
+	Updated string `json:"updated"`
+	Pitch   string `json:"pitch"`
+	Promise string `json:"promise"`
+	// Provenance says what every answer carries (mcp_provenance.go).
+	Provenance string       `json:"provenance"`
+	Loop       []statusStep `json:"loop"`
+	Start      struct {
 		Check                 string `json:"check"`
 		Teach                 string `json:"teach"`
 		TeachWhenTutorialOpen string `json:"teach_when_tutorial_open"`
@@ -159,6 +161,7 @@ func mcpInstructions() string {
 		"pflow.xyz: " + f.Pitch,
 		"The loop, in order: " + f.loopForAgent(),
 		"Say it plainly when you report a result: " + f.Promise,
+		f.Provenance + " Quote it with a result, so anyone can run the same call on the same build; a sentence of yours about the model is yours, not the engine's.",
 		f.Start.Check,
 		f.teachStart(),
 		f.SignIn.Text + " pflow_save stores the model publicly.",

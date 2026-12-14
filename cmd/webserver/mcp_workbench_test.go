@@ -262,10 +262,10 @@ func TestMCPWorkbenchAnswersFit(t *testing.T) {
 	two := `"parameters":[{"transition":"infect","min":0.01,"max":0.2},{"transition":"recover","min":0.05,"max":0.5}],"objectives":[{"place":"R"},{"place":"I","sense":"min"}]`
 	refused := []struct{ tool, args, want string }{
 		// The review's cases: each was cut by the guard (65, 85, 197, 69 KB).
-		{"pflow_sde", `{"net":` + sir + `,"points":500,"runs":8}`, "points 500 makes an answer of 65420 bytes, over this server's 61440-byte limit; about "},
-		{"pflow_what_if", `{"net":` + sir + `,"place":"I","samples":500}`, "samples 500 makes an answer of 84721 bytes, over this server's 61440-byte limit; about "},
+		{"pflow_sde", `{"net":` + sir + `,"points":500,"runs":8}`, "points 500 makes an answer of 65420 bytes, over this server's 59392-byte limit; about "},
+		{"pflow_what_if", `{"net":` + sir + `,"place":"I","samples":500}`, "samples 500 makes an answer of 84721 bytes, over this server's 59392-byte limit; about "},
 		{"pflow_what_if", `{"net":` + knapsack + `,"place":"capacity","samples":500}`, "samples 500 makes an answer of 197560 bytes"},
-		{"pflow_optimize", `{"net":` + sir + `,"samples":500,` + two + `}`, "samples 500 makes an answer of 65406 bytes (11 of them on the Pareto front), over this server's 61440-byte limit; at most "},
+		{"pflow_optimize", `{"net":` + sir + `,"samples":500,` + two + `}`, "samples 500 makes an answer of 65406 bytes (11 of them on the Pareto front), over this server's 59392-byte limit; at most "},
 		// Refused before running: even the shortest numbers would not fit.
 		{"pflow_what_if", `{"net":` + netB + `,"place":"Next","samples":500}`, "samples 500 would make an answer of at least "},
 	}
