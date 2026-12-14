@@ -6,9 +6,11 @@
 // kernel in the prebuilt pflow-lean copies (PFLOW_LEAN_DIR,
 // PFLOW_LEAN_VERIFY_DIR) through PFLOW_LEAN_LAKE, and posts the outcome.
 //
-// PFLOW_LEAN_LAKE should be a wrapper that runs lake under limits (the
-// deploy uses systemd-run with MemoryMax and RuntimeMaxSec); the worker also
-// stops each check at -timeout.
+// Limits: -cgroup-mem puts each check in its own cgroup with that memory cap
+// (the system unit delegates its cgroup; see docs/lean-service.md), and the
+// worker kills a check's whole cgroup at -timeout. -server may be
+// unix:/path, a socket that forwards to the server, so the worker (and Lean)
+// can run with no network at all.
 package main
 
 import (
@@ -20,6 +22,7 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"net"
 	"net/http"
 	"os"
 	"os/signal"
@@ -39,6 +42,7 @@ func main() {
 	slots := flag.Int("slots", 2, "checks run at once")
 	timeout := flag.Duration("timeout", 5*time.Minute, "longest a single check may run")
 	once := flag.Bool("once", false, "check that the copies are built and exit")
+	cgMem := flag.Int64("cgroup-mem", 0, "run each check in its own cgroup with this memory cap in bytes (0: off)")
 	flag.Parse()
 
 	checker := leancert.CheckerFromEnv()
@@ -53,6 +57,13 @@ func main() {
 	if len(requires) == 0 {
 		log.Fatal("lean-worker: set PFLOW_LEAN_DIR (and PFLOW_LEAN_VERIFY_DIR for Mathlib files)")
 	}
+	if *cgMem > 0 {
+		cg, err := newCheckCgroups(*cgMem)
+		if err != nil {
+			log.Fatalf("lean-worker: %v", err)
+		}
+		checker.Prepare = cg.prepare
+	}
 	if *once {
 		fmt.Printf("lean-worker %s: codegen for pflow-lean %s, packages %v\n", *name, leancert.LibraryVersion, requires)
 		return
@@ -65,8 +76,16 @@ func main() {
 	if *server == "" || token == "" {
 		log.Fatal("lean-worker: -server and a token are required")
 	}
-	w := &worker{server: strings.TrimRight(*server, "/"), token: token, name: *name, requires: requires,
-		checker: checker, client: &http.Client{Timeout: 40 * time.Second}}
+	client := &http.Client{Timeout: 40 * time.Second}
+	base := strings.TrimRight(*server, "/")
+	if sock, ok := strings.CutPrefix(base, "unix:"); ok {
+		var d net.Dialer
+		client.Transport = &http.Transport{DialContext: func(ctx context.Context, _, _ string) (net.Conn, error) {
+			return d.DialContext(ctx, "unix", sock)
+		}}
+		base = "http://lean-server"
+	}
+	w := &worker{server: base, token: token, name: *name, requires: requires, checker: checker, client: client}
 
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
