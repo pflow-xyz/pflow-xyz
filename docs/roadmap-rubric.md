@@ -1,6 +1,6 @@
 # pflow: a roadmap against the persona rubric
 
-Status: **proposed**, for Matt's taste calls. Written 2026-12-14 by val run `c1de7da1`.
+Status: **approved** 2026-12-14. Matt took all nine taste calls at their suggested defaults. Written 2026-12-14 by val run `c1de7da1`.
 The rubric is [`personas.md`](personas.md) (commit `82eb1cf`): six personas, their checks (D1 to D5, C1 to C4, P1 to
 P4, V1 to V4, L1 to L3, A1 to A4) and a persona × surface matrix of 36 cells. Today 10 cells pass, 18 are partial and
 8 fail. This roadmap moves all 36 to pass in three phases. It is a design plan. It has no adoption, sign-up or
@@ -397,6 +397,7 @@ rubric's matrix was. Item 3.5 replaces them with test results.
 ## Taste calls for Matt
 
 Each has a suggested default. "Approve all" takes the defaults.
+Decided 2026-12-14: all nine take the default.
 
 | # | Question | Suggested default |
 |---|---|---|
