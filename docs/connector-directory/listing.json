@@ -1,10 +1,10 @@
 {
-  "_about": "What goes in the claude.ai developer portal for the main pflow connector. Matt submits it; nothing reads this file at run time. cmd/webserver/mcp_directory_test.go holds it to the server and to public/mcp.html. Gates and remaining steps: checklist.md.",
+  "_about": "What goes in the claude.ai developer portal for the main pflow connector. Matt submits it; nothing reads this file at run time. cmd/webserver/mcp_directory_test.go holds it to the server and to public/mcp.html. A gate's status is in public/status.json (the one status source), not here. Gates and remaining steps: checklist.md.",
   "connection_url": "https://pflow.xyz/mcp",
   "name": "pflow",
   "slug": "pflow",
-  "one_liner": "Describe a system, get a model you can read, and an engine's answer on whether it holds, with a stable ID to cite it by. Lean proofs are on the way.",
-  "description": "Describe a system in plain words and find out whether it holds up before you build it.\n\nClaude writes the model with you, one short enough to read line by line, so you can check it says what you meant. An engine then answers, not an estimate: can the system get stuck, what does it always conserve, how does the outcome move when one rate changes, and a replayable counterexample when a property fails.\n\nYou can also snap ready-made parts together (a bounded queue, a resource pool, a two-step saga with compensation), ask which connections are legal, and run scenarios such as a failed payment or a second order.\n\nEvery model has a content ID, so the same model always gets the same citation, and a link opens it in the pflow.xyz editor. The engine is open source, so anyone can re-run a check and get the same answer.\n\nComing next: the properties that hold come back as a Lean proof that Lean itself checks. That step is not live yet.\n\nEvery tool except saving works without an account. Saving needs a GitHub or Google sign-in, and saved models are public.",
+  "one_liner": "Describe a system, get a model you can read, an engine's answer on whether it holds and a Lean proof of what holds, with a stable ID to cite it by.",
+  "description": "Describe a system in plain words and find out whether it holds up before you build it.\n\nClaude writes the model with you, one short enough to read line by line, so you can check it says what you meant. An engine then answers, not an estimate: can the system get stuck, what does it always conserve, how does the outcome move when one rate changes, and a replayable counterexample when a property fails.\n\nYou can also snap ready-made parts together (a bounded queue, a resource pool, a two-step saga with compensation), ask which connections are legal, and run scenarios such as a failed payment or a second order.\n\nEvery model has a content ID, so the same model always gets the same citation, and a link opens it in the pflow.xyz editor. The engine is open source, so anyone can re-run a check and get the same answer.\n\nThe properties that hold come back as a Lean file that Lean itself checks: what the model conserves is proved for a net of any size, \"never stuck\" is proved for nets small enough to enumerate, and a net too large to enumerate answers \"unknown\", never a pass.\n\nEvery tool works without an account except pflow_save and the tools that drive a linked pflow.xyz page. Saving needs a GitHub or Google sign-in, and saved models are public.",
   "categories": [
     {
       "name": "Designs & media",
@@ -18,7 +18,6 @@
   "gates": [
     {
       "id": "canvas",
-      "status": "building",
       "evidence_tool": "pflow_canvas",
       "claim_markers": [
         "inline canvas",
@@ -31,7 +30,6 @@
     },
     {
       "id": "library",
-      "status": "closed",
       "evidence_tool": "",
       "claim_markers": [
         "verified",

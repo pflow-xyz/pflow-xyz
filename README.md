@@ -7,12 +7,12 @@
 pflow.xyz is an autoformalizer. You describe a system to your own Claude; the
 pflow tools build a model you can read line by line; an engine checks it (can it
 get stuck, what does it always conserve, what fails first, with a replayable
-counterexample when a property fails); and the properties that hold are meant to
-come back as a Lean proof that Lean itself checks. The Lean step (`pflow_lean`)
-is being built and is not live yet. A proof is about the model, so it is only as
-good as the match between the model and your system: pflow promises consistent,
-re-runnable results, not right ones, and everything is open source so anyone can
-re-run it. See [`docs/autoformalizer.md`](docs/autoformalizer.md).
+counterexample when a property fails); and what holds is proved in Lean
+(`pflow_lean`). The properties that hold come back as a Lean file that Lean itself checks: what the model conserves is proved for a net of any size, "never stuck" is proved for nets small enough to enumerate, and a net too large to enumerate answers "unknown", never a pass.
+A proof is about the model, so it is only as good as the match between the model and your system: pflow promises consistent, re-runnable results, not right ones.
+Everything is open source, so anyone can re-run it. See
+[`docs/autoformalizer.md`](docs/autoformalizer.md); what is live, in one file:
+[`public/status.json`](public/status.json).
 
 A model is shown from several views (the outcome in plain words, the model
 itself, the math underneath, its text notation and a simulation), much as a CAD
@@ -22,6 +22,13 @@ do. pflow.xyz makes no model calls of its own: you bring your own AI.
 
 The engine is a Petri net. You don't need to know that to start; the views and
 Claude's explanations introduce it when it helps.
+
+## What is live
+
+The loop above (describe, build, check, prove) is live on the hosted connector. Two paths are not hosted:
+
+- Process mining (event logs in, a discovered model and a conformance report out) is a Go library today, go-pflow's eventlog and mining packages; mine.pflow.xyz is a roadmap, not a service.
+- Contracts are generated from a net and checked against it by pflow-rs, from a source checkout; its code generators are not on crates.io yet.
 
 ## Try It Live
 

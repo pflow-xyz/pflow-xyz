@@ -10,12 +10,17 @@ from nets) as the pitch; the catalog survives as the *library of formalized, pro
 
 ## The loop
 
+The status column is [`public/status.json`](../public/status.json)'s, the one file every surface is held to
+(`cmd/webserver/status_test.go`). Its sentence for the proof step, used word for word on every page:
+
+> The properties that hold come back as a Lean file that Lean itself checks: what the model conserves is proved for a net of any size, "never stuck" is proved for nets small enough to enumerate, and a net too large to enumerate answers "unknown", never a pass.
+
 | Step | What happens | Who does it | Status |
 |---|---|---|---|
 | Describe | The person says what the system does, in plain words | the person, to their own AI | live |
 | Build | The assistant writes a model with `pflow_edit` or joins parts with `pflow_bundle_*` | the person's AI, over MCP | live |
 | Check | The engine answers: deadlocks, what is conserved, bounds, a replayable counterexample | go-pflow, deterministic | live (`pflow_verify`, `pflow_reachability`, `pflow_invariants`, `pflow_bundle_prove`) |
-| Prove | The properties that hold are written out as a Lean file that imports `pflow-lean`; Lean checks it | deterministic codegen, then the Lean checker | **not live**: `pflow_lean`, val run 40c899a0 |
+| Prove | The properties that hold are written out as a Lean file that imports `pflow-lean`; Lean checks it | deterministic codegen, then the Lean kernel on a separate worker | live (`pflow_lean`, `pflow_lean_status`) |
 
 Two rules shape every line of copy:
 
@@ -44,18 +49,21 @@ a concrete transaction anyone can replay. See
 [conformance-v6.md](https://github.com/pflow-xyz/pflow-rs/blob/main/docs/conformance-v6.md) and
 [backends.md](https://github.com/pflow-xyz/pflow-rs/blob/main/docs/backends.md). That document says plainly that a
 proof is a third witness "not built" when it was written; the proof step above is that witness, for the net.
+Contracts are generated from a net and checked against it by pflow-rs, from a source checkout; its code generators are not on crates.io yet.
 
-## What the proof step will and will not say
+## What the proof step says and does not say
 
-Planned output of `pflow_lean` (val run 40c899a0 builds it; this page changes when it lands):
+`pflow_lean` is live. Its output:
 
-- **A real proof:** conservation laws (a weighting `y` with `y·C = 0`, checked by `decide`), and "never stuck" or
-  "never exceeds N" for nets whose reachable states can be enumerated and are few enough to.
+- **A real proof:** conservation laws and the bounds that follow from them (a weighting `y` with `y·C = 0`, checked by
+  `decide`, for a net of any size), and "never stuck" or "never reaches" for nets whose reachable states can be
+  enumerated and are few enough (64 markings).
 - **A replayable refutation:** a property that fails comes back as a concrete firing sequence.
 - **Unknown, with no Lean written:** a net too big to enumerate. A search that stopped is never reported as a pass.
-- **Refused:** guards and data places, as `pflow_bundle_prove` refuses them.
+- **Refused:** guards and data places, as `pflow_bundle_prove` refuses them; also more than one token colour, and
+  inhibitor or read arcs.
 
-Until then, the page copy says "coming" and nothing shows a hand-written Lean file as a tool's output.
+Nothing shows a hand-written Lean file as a tool's output.
 
 ## Where the proofs live
 

@@ -48,11 +48,12 @@ Seven items. After this phase the Describer's row passes on four of six surfaces
 
 ### 1.1 One status source, held by a drift test
 
-- **What it is.** One small file (`docs/status.json`) states the loop (describe, build, check, prove), which steps
+- **What it is.** One small file (`public/status.json`, served at `/status.json`) states the loop (describe, build, check, prove), which steps
   are live, which tools need sign-in, and one honest line each for the library paths (mining: a Go library today,
   `mine.pflow.xyz` is a roadmap; contracts: from a checkout until 3.1). The MCP `initialize` text, `llms.txt`,
   `mcp.html` (the loop and "On the way"), the Connect window's loop, the README block, `docs/autoformalizer.md`'s
-  table, `pflow_skill` and the connector listing's one-liner are generated from it or checked against it. `initialize`
+  table, `pflow_skill` and the connector listing's one-liner are generated from it or checked against it
+  (`cmd/webserver/status.go` generates, `status_test.go` checks). `initialize`
   opens with the loop and one sentence on where to start; the composition detail moves after it. Prove is marked live.
   A step may be marked live only when its evidence tool is registered and a golden call passes, so the file cannot
   outrun the server. The ontology's and the book's `llms.txt` link to the served file and do not restate it.

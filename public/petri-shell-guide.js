@@ -22,12 +22,12 @@ export const LINKS = Object.freeze([
     { href: '/compose.html', title: 'Compose', text: 'Snap parts together into one system and see it in ten categorical views.' },
 ]);
 
-/** The loop pflow runs, in the order a person meets it. `soon` marks the step that is not wired in yet (the proof step waits on the pflow_lean tool); it is said plainly on the page rather than left out. */
+/** The loop pflow runs, in the order a person meets it. The words are public/status.json's, held there by cmd/webserver/status_test.go: change that file first. */
 export const LOOP = Object.freeze([
-    { step: 'Describe', text: 'Tell your assistant what the system does, in plain words.' },
-    { step: 'Build', text: 'It writes a model you can read line by line. That is how you check the model says what you meant.' },
-    { step: 'Check', text: 'An engine, not an estimate, says whether it can get stuck, what it always conserves and what fails first, with a replayable firing sequence when a property fails.' },
-    { step: 'Prove', text: 'The properties that hold are written out as a Lean proof, and Lean checks it. Coming: this step is being wired in; today the checked answers come from the engine.', soon: true },
+    { step: 'Describe', text: 'Tell your assistant what the system does, in plain words: an order queue, two philosophers sharing forks, a bridge that moves a token between chains.' },
+    { step: 'Build', text: 'Your assistant writes the model with the pflow tools, or joins ready-made parts. The model is short enough to read line by line, which is how you check that it says what you meant.' },
+    { step: 'Check', text: 'An engine, not an estimate, answers: can it get stuck, what does it always conserve, what changes when one rate moves. When a property fails you get a firing sequence anyone can replay.' },
+    { step: 'Prove', text: 'The properties that hold come back as a Lean file that Lean itself checks: what the model conserves is proved for a net of any size, "never stuck" is proved for nets small enough to enumerate, and a net too large to enumerate answers "unknown", never a pass.' },
 ]);
 
 /** The connector steps. `copy` is the text a Copy button puts on the clipboard. */

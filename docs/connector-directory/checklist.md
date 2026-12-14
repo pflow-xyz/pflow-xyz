@@ -29,8 +29,9 @@ exactly gate 2 below. The rules of the copy:
 - Outcome first; the engine's name stays out of the listing and the docs page's opening (a test holds it).
 - Say what the proof is about: the model, not the system. Whether the model matches what the person meant is for
   them to judge, and the model is short enough to read. pflow promises consistent, re-runnable results, not right ones.
-- **The proof step is not live.** It is the `pflow_lean` tool (val run 40c899a0, pflow-lean library plus the tool).
-  Until it ships, every page says "coming" and `public/mcp.html` keeps it in `#on-the-way`. The closed gates' claim
+- **The proof step is live** (`pflow_lean`, since 2026-12-06). What is live is stated once, in
+  [`public/status.json`](../../public/status.json); `cmd/webserver/status_test.go` holds every page, the listing and
+  the server's `initialize` text to it, and a gate's status is read from that file. The closed gates' claim
   markers (`verified`, `theorem`) stay out of the live copy until the library gate opens.
 - No server-side model calls: people bring their own AI (the connector is how it reaches the engine).
 - The multi-backend code generation (Solidity, Solana, CosmWasm, CEL, at conformance v6) is the showcase of the same
@@ -72,7 +73,7 @@ declares no CSP exceptions. It is a new, smaller canvas: `/compose.html`'s ten v
       links, so the canvas says so.
 - [ ] 3 to 5 PNG screenshots: at least 1000px wide, cropped to the app with no prompt in the image,
       each with its prompt given separately. No video or GIF. They must come from Claude, not the smoke.
-- [ ] To open it, once the first box is ticked: set `status` to `open` in `listing.json`, work
+- [ ] To open it, once the first box is ticked: set the gate's `status` to `open` in `public/status.json`, work
       `copy_when_open` into the description, and take the canvas line out of `#on-the-way` in
       `public/mcp.html`.
 
@@ -95,15 +96,16 @@ that came through it.
       same by-reference port fix as gate 1.
 - [ ] To open it: as for gate 1, with this gate's own `copy_when_open` and `#on-the-way` line.
 
-## The proof step (not a gate, waits on `pflow_lean`)
+## The proof step (not a gate; live)
 
-- [ ] `pflow_lean` is on `https://pflow.xyz/mcp` and counted in the tool total (run 40c899a0). Then: add its row to
-      `public/mcp.html`, take the Lean line out of `#on-the-way`, say "Lean proof" without "coming" in the Prove
-      step of `index.html`, `petri-shell-guide.js` (`LOOP`, drop `soon`), `listing.json` and `llms.txt`, and
-      re-count the tools below.
+- [x] `pflow_lean` is on `https://pflow.xyz/mcp`, with its row in `public/mcp.html`. The Prove step is marked live in
+      [`public/status.json`](../../public/status.json), and `cmd/webserver/status_test.go` fails when `index.html`,
+      `mcp.html`, `petri-shell-guide.js` (`LOOP`), `llms.txt`, the README or `listing.json` says otherwise, or when
+      `pflow_lean` stops answering its golden call.
 - [ ] A worked example on the page: one model, its properties, the Lean file and `checked: pass`, pinned by CID.
       Leave it out until the tool returns one; do not show a hand-written file as the tool's output.
-- [ ] Say which properties give a real proof and which give "unknown" (a search that stopped is never a pass).
+- [x] Say which properties give a real proof and which give "unknown" (a search that stopped is never a pass): the
+      status file's sentence for the step, used word for word on every surface.
 
 ## Before submitting, whichever gate opens first
 

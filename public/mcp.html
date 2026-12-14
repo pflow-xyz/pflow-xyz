@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MCP connector · pflow.xyz</title>
-<meta name="description" content="Connect Claude or any MCP client to pflow.xyz: describe a system, get a model you can read, have an engine check it, and cite it by a stable ID. The proof step is coming.">
+<meta name="description" content="Connect Claude or any MCP client to pflow.xyz: describe a system, get a model you can read, have an engine check it, get a Lean proof of what holds, and cite it by a stable ID.">
 <link rel="icon" href="/favicon.ico">
 <meta name="author" content="Matt York">
 <link rel="me" href="https://github.com/stackdump">
@@ -21,16 +21,16 @@ td:first-child{white-space:nowrap}nav a{margin-right:1rem}.lede{font-size:1.1rem
 <body>
 <nav><a href="/">pflow.xyz</a><a href="/terms.html">Terms</a><a href="/privacy.html">Privacy</a></nav>
 <h1>pflow.xyz MCP connector</h1>
-<p class="lede">Describe a system to your own Claude and get back a model you can read, an engine's answer on whether it holds, and a stable ID to cite it by. The Lean proof step is on the way.</p>
+<p class="lede">Describe a system to your own Claude and get back a model you can read, an engine's answer on whether it holds, a Lean proof of what holds, and a stable ID to cite it by.</p>
 
 <h2>The loop</h2>
 <ol>
-<li><b>Describe.</b> Tell Claude what the system does, in plain words: an order queue, two philosophers sharing forks, a bridge that moves a token between chains.</li>
-<li><b>Build.</b> Claude writes the model with the tools below, or joins ready-made parts. The model is short enough to read line by line, which is how you check that it says what you meant.</li>
-<li><b>Check.</b> Can it get stuck? What does it always conserve? What changes when one rate moves? The answers come from an engine, not an estimate, with a replayable counterexample when a property fails.</li>
-<li><b>Prove.</b> The properties that hold are meant to come back as a Lean proof that Lean itself checks. This step is not live yet: see <a href="#on-the-way">On the way</a>. Until then, <code>pflow_verify</code> gives an invariant proof or a replayable counterexample, and <code>pflow_bundle_check_proof</code> re-checks a composition's proof record.</li>
+<li><b>Describe.</b> Tell your assistant what the system does, in plain words: an order queue, two philosophers sharing forks, a bridge that moves a token between chains.</li>
+<li><b>Build.</b> Your assistant writes the model with the pflow tools, or joins ready-made parts. The model is short enough to read line by line, which is how you check that it says what you meant.</li>
+<li><b>Check.</b> An engine, not an estimate, answers: can it get stuck, what does it always conserve, what changes when one rate moves. When a property fails you get a firing sequence anyone can replay.</li>
+<li><b>Prove.</b> The properties that hold come back as a Lean file that Lean itself checks: what the model conserves is proved for a net of any size, "never stuck" is proved for nets small enough to enumerate, and a net too large to enumerate answers "unknown", never a pass. <code>pflow_lean</code> writes the file and the Lean kernel checks it on a separate worker; <code>pflow_bundle_check_proof</code> re-checks a composition's proof record.</li>
 </ol>
-<p>A proof is about the model, so it is only as good as the match between the model and your system. pflow promises consistent, re-runnable results, not that your model is the right one: the engine is <a href="https://github.com/pflow-xyz/pflow-xyz">open source</a>, so anyone can run the same check and get the same answer.</p>
+<p>A proof is about the model, so it is only as good as the match between the model and your system: pflow promises consistent, re-runnable results, not right ones. The engine is <a href="https://github.com/pflow-xyz/pflow-xyz">open source</a>, so anyone can run the same check and get the same answer. What is live and what is not, in one file: <a href="/status.json">status.json</a>.</p>
 
 <h2>What else it does</h2>
 <ul>
@@ -55,7 +55,7 @@ td:first-child{white-space:nowrap}nav a{margin-right:1rem}.lede{font-size:1.1rem
 <p>Details, SPARQL endpoint and downloads: <a href="https://ontology.pflow.xyz">ontology.pflow.xyz</a>.</p>
 
 <h2>Signing in</h2>
-<p>Every tool works without an account except <code>pflow_save</code> and the teaching tools. The first time you save, your client opens a pflow.xyz page where you sign in with GitHub or Google. The saved model is then recorded as yours. Saved models are public, so don't save anything private. pflow.xyz keeps only your account id (and your GitHub username), never a password; see the <a href="/privacy.html">privacy policy</a>.</p>
+<p>Every tool works without an account except <code>pflow_save</code> and the tools that drive a linked pflow.xyz page. The first time you save, your client opens a pflow.xyz page where you sign in with GitHub or Google. The saved model is then recorded as yours. Saved models are public, so don't save anything private. pflow.xyz keeps only your account id (and your GitHub username), never a password; see the <a href="/privacy.html">privacy policy</a>.</p>
 
 <h2>Teaching in a linked page</h2>
 <p>Open <a href="/">pflow.xyz</a>, which opens in the IDE, and choose <b>Link to Claude</b> while signed in to the same account as your connector. The page shows one model at three levels of detail: <b>outcome</b> (answers and plots, no Petri-net terms), <b>model</b> (the canvas, the notation, an outline and checks) and <b>math</b> (invariants, reachability, categorical views). Claude drives it with <code>pflow_show</code>, <code>pflow_level</code>, <code>pflow_highlight</code>, <code>pflow_annotate</code>, <code>pflow_focus</code> and <code>pflow_tour</code>; you can change the level yourself, and a tour moves when you press Next.</p>
@@ -142,9 +142,9 @@ td:first-child{white-space:nowrap}nav a{margin-right:1rem}.lede{font-size:1.1rem
 <h2>On the way</h2>
 <p>These are not available yet:</p>
 <ul>
-<li><b>The Lean proof.</b> A <code>pflow_lean</code> tool that takes a model and the properties you care about and returns a Lean file that Lean checks: conservation laws first, and "never stuck" or "never exceeds N" for models small enough to enumerate. A property it cannot prove comes back as "unknown", with no Lean written for it, never as a pass. It is being built now and this page changes when it ships.</li>
-<li>The composition canvas rendered inline in Claude. Today it is a web page: <a href="/compose.html">the composition views</a>.</li>
-<li>A library of verified parts you can look up by concept, each with its invariants and the theorems behind it.</li>
+<li data-gate="canvas">The composition canvas rendered inline in Claude. Today it is a web page: <a href="/compose.html">the composition views</a>.</li>
+<li data-gate="library">A library of verified parts you can look up by concept, each with its invariants and the theorems behind it.</li>
+<li data-gate="tutorial">A guided tutorial your assistant runs with you, with no sign-in.</li>
 </ul>
 </section>
 

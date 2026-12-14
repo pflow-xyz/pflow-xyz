@@ -365,15 +365,12 @@
         and reports what the engine found. The proof step is a Lean proof that Lean itself checks. This page needs
         JavaScript for the editor; the connector and the docs below do not.</p>
     <ol>
-        <li><b>Describe.</b> Say what the system does: an order queue, two philosophers sharing forks, a token bridge.</li>
-        <li><b>Build.</b> Your assistant writes the model with the pflow tools. The model is short enough to read
-            line by line, which is how you check that it says what you meant.</li>
-        <li><b>Check.</b> An engine, not an estimate, answers: can it get stuck, what does it always conserve, what
-            fails first. When a property fails you get a firing sequence anyone can replay.</li>
-        <li><b>Prove.</b> The properties that hold are written out as a Lean proof, and Lean checks it. Coming:
-            the proof step is being wired in now, so today the checked answers come from the engine.</li>
+        <li><b>Describe.</b> Tell your assistant what the system does, in plain words: an order queue, two philosophers sharing forks, a bridge that moves a token between chains.</li>
+        <li><b>Build.</b> Your assistant writes the model with the pflow tools, or joins ready-made parts. The model is short enough to read line by line, which is how you check that it says what you meant.</li>
+        <li><b>Check.</b> An engine, not an estimate, answers: can it get stuck, what does it always conserve, what changes when one rate moves. When a property fails you get a firing sequence anyone can replay.</li>
+        <li><b>Prove.</b> The properties that hold come back as a Lean file that Lean itself checks: what the model conserves is proved for a net of any size, "never stuck" is proved for nets small enough to enumerate, and a net too large to enumerate answers "unknown", never a pass.</li>
     </ol>
-    <p>A proof is about the model, so it is only as good as the match between the model and your system.
+    <p>A proof is about the model, so it is only as good as the match between the model and your system: pflow promises consistent, re-runnable results, not right ones.
         Everything is open source and deterministic, so anyone can re-run it.</p>
     <p>Models, the book and the MCP connector:
         <a href="/mcp.html">connect your Claude</a>, <a href="https://book.pflow.xyz">book</a>,

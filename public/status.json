@@ -1,0 +1,101 @@
+{
+  "_about": "The one statement of what pflow.xyz does and which parts are live. The MCP initialize text and pflow_skill's loop are generated from this file, and it is served at https://pflow.xyz/status.json. cmd/webserver/status_test.go holds public/mcp.html, public/index.html, the Connect window (public/petri-shell-guide.js), public/llms.txt, public/llms-full.txt, README.md, docs/autoformalizer.md and the connector listing to it, and refuses a step marked live whose evidence tool is missing or whose golden call fails. Change a status here first, then the surfaces the test names.",
+  "updated": "2026-12-14",
+  "pitch": "Describe a system in plain words and get back a model you can read, an engine's answer on whether it holds, and a Lean proof of what holds.",
+  "promise": "A proof is about the model, so it is only as good as the match between the model and your system: pflow promises consistent, re-runnable results, not right ones.",
+  "loop": [
+    {
+      "id": "describe",
+      "step": "Describe",
+      "status": "live",
+      "text": "Tell your assistant what the system does, in plain words: an order queue, two philosophers sharing forks, a bridge that moves a token between chains.",
+      "agent": "Ask what the system does and keep the person's own words for its parts. Ask a question only when the process is truly ambiguous.",
+      "evidence_tools": []
+    },
+    {
+      "id": "build",
+      "step": "Build",
+      "status": "live",
+      "text": "Your assistant writes the model with the pflow tools, or joins ready-made parts. The model is short enough to read line by line, which is how you check that it says what you meant.",
+      "agent": "Write the model with pflow_edit, a few edits at a time, or join ready-made parts (pflow_bundle_parts, pflow_bundle_add_link). Read the model back in plain words so the person can check it says what they meant.",
+      "evidence_tools": [
+        "pflow_edit"
+      ]
+    },
+    {
+      "id": "check",
+      "step": "Check",
+      "status": "live",
+      "text": "An engine, not an estimate, answers: can it get stuck, what does it always conserve, what changes when one rate moves. When a property fails you get a firing sequence anyone can replay.",
+      "agent": "pflow_verify answers named properties (deadlock-free, conserves, bounded and more) as proved, refuted with a replayable firing sequence, or unknown; pflow_reachability and pflow_invariants give the whole picture. Unknown means the search stopped, never a pass.",
+      "evidence_tools": [
+        "pflow_verify",
+        "pflow_reachability",
+        "pflow_invariants"
+      ]
+    },
+    {
+      "id": "prove",
+      "step": "Prove",
+      "status": "live",
+      "text": "The properties that hold come back as a Lean file that Lean itself checks: what the model conserves is proved for a net of any size, \"never stuck\" is proved for nets small enough to enumerate, and a net too large to enumerate answers \"unknown\", never a pass.",
+      "agent": "pflow_lean takes the same properties as pflow_verify and returns the Lean file, what it certifies and what the Lean kernel said about it.",
+      "evidence_tools": [
+        "pflow_lean"
+      ]
+    }
+  ],
+  "start": {
+    "check": "When the person wants a system modelled or checked, start with pflow_edit, then pflow_verify, then pflow_lean for what holds, and show the result with pflow_artifact.",
+    "teach": "When the person wants to learn, build a small example with pflow_edit (two philosophers, a vending machine), ask them to predict each verdict before you run pflow_verify, and show it with pflow_artifact.",
+    "teach_when_tutorial_open": "When the person wants to learn, call pflow_tour with a tutorial argument: it needs no sign-in and returns each lesson as data for you to narrate."
+  },
+  "sign_in": {
+    "text": "Every tool works without an account except pflow_save and the tools that drive a linked pflow.xyz page.",
+    "scopes": {
+      "pflow:save": [
+        "pflow_save"
+      ],
+      "pflow:tabs": [
+        "pflow_tabs",
+        "pflow_show",
+        "pflow_tab_get",
+        "pflow_tab_stop",
+        "pflow_level",
+        "pflow_highlight",
+        "pflow_annotate",
+        "pflow_focus",
+        "pflow_tour"
+      ]
+    }
+  },
+  "paths": [
+    {
+      "id": "mining",
+      "status": "library",
+      "text": "Process mining (event logs in, a discovered model and a conformance report out) is a Go library today, go-pflow's eventlog and mining packages; mine.pflow.xyz is a roadmap, not a service."
+    },
+    {
+      "id": "contracts",
+      "status": "checkout",
+      "text": "Contracts are generated from a net and checked against it by pflow-rs, from a source checkout; its code generators are not on crates.io yet."
+    }
+  ],
+  "gates": [
+    {
+      "id": "canvas",
+      "status": "building",
+      "text": "The composition canvas rendered inline in Claude. Today it is a web page: the composition views."
+    },
+    {
+      "id": "library",
+      "status": "closed",
+      "text": "A library of verified parts you can look up by concept, each with its invariants and the theorems behind it."
+    },
+    {
+      "id": "tutorial",
+      "status": "closed",
+      "text": "A guided tutorial your assistant runs with you, with no sign-in."
+    }
+  ]
+}

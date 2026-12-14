@@ -5,11 +5,11 @@
 > their own AI; this site makes no model calls), the pflow tools build a model
 > they can read line by line, an engine checks it (deadlocks, what it always
 > conserves, bounds, a replayable counterexample when a property fails), and
-> the properties that hold come back as a Lean proof that Lean itself checks.
-> The proof step (`pflow_lean`) is being built and is not live yet; today the
-> checked answers come from the engine. A proof is about the model, so it is as
-> good as the match between the model and the system: pflow promises
-> consistent, re-runnable results, not right ones. The net is the spec:
+> what holds is proved in Lean (`pflow_lean`).
+> The properties that hold come back as a Lean file that Lean itself checks: what the model conserves is proved for a net of any size, "never stuck" is proved for nets small enough to enumerate, and a net too large to enumerate answers "unknown", never a pass.
+> A proof is about the model, so it is only as good as the match between the model and your system: pflow promises consistent, re-runnable results, not right ones.
+> Every tool works without an account except pflow_save and the tools that drive a linked pflow.xyz page.
+> What is live, in one file: https://pflow.xyz/status.json. The net is the spec:
 > implementations are checked against it, and only the net is proved.
 >
 > One model is shown from several views (the outcome in plain words, the model,
@@ -30,6 +30,14 @@ Models are JSON-LD (`@context: https://pflow.xyz/schema`): `places` and
 `{source, target, weight}`. `initial`, `capacity`, and `weight` are vectors
 (one entry per token color); capacity 0 means unbounded; an explicit 0
 weight component means "this color is not involved".
+
+## What is live
+
+- The loop (describe, build, check, prove) is live on https://pflow.xyz/mcp.
+  [status.json](https://pflow.xyz/status.json) is the one file that says so; every
+  page here is held to it by a test.
+- Process mining (event logs in, a discovered model and a conformance report out) is a Go library today, go-pflow's eventlog and mining packages; mine.pflow.xyz is a roadmap, not a service.
+- Contracts are generated from a net and checked against it by pflow-rs, from a source checkout; its code generators are not on crates.io yet.
 
 ## Docs
 

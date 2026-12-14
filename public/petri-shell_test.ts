@@ -304,11 +304,14 @@ Deno.test("guide: Examples and Connect are modal views in the registry, in the p
     assert(CONNECT_STEPS.some((s: { copy: string }) => s.copy === "https://pflow.xyz/mcp"));
 });
 
-Deno.test("guide: the loop is describe, build, check, prove, and says plainly that prove is not wired in yet", async () => {
+Deno.test("guide: the loop is describe, build, check, prove, in status.json's words", async () => {
     const { LOOP } = await import("./petri-shell-guide.js");
     assertEquals(LOOP.map((l: { step: string }) => l.step), ["Describe", "Build", "Check", "Prove"]);
-    // Only the proof step waits on pflow_lean, and the page says so: no step may promise a Lean proof without the flag.
-    assertEquals(LOOP.filter((l: { soon?: boolean }) => l.soon).map((l: { step: string }) => l.step), ["Prove"]);
+    // public/status.json is the one status source (cmd/webserver/status_test.go holds every surface to it):
+    // the Connect window says each step in its words, and marks none as coming while the file calls it live.
+    const status = JSON.parse(await Deno.readTextFile(new URL("./status.json", import.meta.url)));
+    assertEquals(LOOP.map((l: { text: string }) => l.text), status.loop.map((s: { text: string }) => s.text));
+    assert(status.loop.every((s: { status: string }) => s.status === "live"));
     for (const l of LOOP) assertFalse(/petri/i.test(l.text), "outcome-first copy keeps the engine's name out of the loop");
     const html = await Deno.readTextFile(new URL("./index.html", import.meta.url));
     assert(/<title>[^<]*proof[^<]*<\/title>/i.test(html), "the page title leads with the proof");

@@ -20,7 +20,7 @@ import (
 
 type directoryGate struct {
 	ID           string   `json:"id"`
-	Status       string   `json:"status"`
+	Status       string   `json:"-"` // from public/status.json, the one status source
 	EvidenceTool string   `json:"evidence_tool"`
 	ClaimMarkers []string `json:"claim_markers"`
 	CopyWhenOpen string   `json:"copy_when_open"`
@@ -56,6 +56,17 @@ func readDirectoryListing(t *testing.T) directoryListing {
 	var l directoryListing
 	if err := json.Unmarshal(raw, &l); err != nil {
 		t.Fatal(err)
+	}
+	if strings.Contains(string(raw), `"status"`) {
+		t.Error("listing.json states a status; a gate's status lives in public/status.json alone")
+	}
+	status := readStatus(t)
+	for i, g := range l.Gates {
+		sg, ok := status.gate(g.ID)
+		if !ok {
+			t.Errorf("gate %s is not in public/status.json", g.ID)
+		}
+		l.Gates[i].Status = sg.Status
 	}
 	return l
 }

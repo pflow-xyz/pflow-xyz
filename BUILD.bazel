@@ -13,4 +13,8 @@ nogo(
 
 # cmd/webserver's parity test checks that its native goldens were generated
 # from the pflow-native commit the vendored wasm names.
-exports_files(["pflow-native-wasm.lock"])
+exports_files([
+    "README.md",
+    "docs/autoformalizer.md",
+    "pflow-native-wasm.lock",
+])

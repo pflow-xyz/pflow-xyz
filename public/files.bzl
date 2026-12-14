@@ -198,6 +198,7 @@ PUBLIC_FILES = [
     "schema",
     "seal-cid.mjs",
     "sealed.json",
+    "status.json",
     "site.webmanifest",
     "terms.html",
     "test-solver.html",
