@@ -17,10 +17,11 @@
 //   diagnostics     {set(source, items), get(), on(fn)}
 //   ready           a promise: resolves when the shell is mounted
 
-import { DOCKS, LAYOUT_KEY, LEVELS, PHONE_MAX, Shell, ViewRegistry, emptyLayout, filterCommands, parseTarget } from './petri-shell.js';
+import { DOCKS, LAYOUT_KEY, LEVELS, PHONE_MAX, Shell, ViewRegistry, emptyLayout, filterCommands, firstLayout, opensOnOutcome, parseTarget } from './petri-shell.js';
 import { h, registerBuiltins } from './petri-shell-views.js';
 import { notationView } from './petri-shell-notation.js';
-import { registerGuide } from './petri-shell-guide.js';
+import { placementTable, registerGuide, startBlock } from './petri-shell-guide.js';
+import { placedLevel } from './petri-place.js';
 
 const WIDE_SPLIT = '(min-width: 1100px)';
 const PHONE = `(max-width: ${PHONE_MAX}px)`;
@@ -76,7 +77,13 @@ export async function mountShell(wrapper, { storage = globalThis.localStorage, v
     registerGuide(registry); // the Examples and Connect windows, in the place of the old landing page
     let stored = null;
     try { stored = JSON.parse(storage?.getItem(LAYOUT_KEY) || 'null'); } catch { /* a bad value is the default layout */ }
-    const shell = new Shell({ registry, layout: stored });
+    // A first visit to a bare `/` opens on the outcome level (item 1.5); a link that names a model, and a person who
+    // has a remembered layout, open as they always have.
+    const loc = globalThis.location ?? { search: '', hash: '' };
+    const shell = new Shell({ registry, layout: opensOnOutcome({ search: loc.search, hash: loc.hash, stored }) ? firstLayout() : stored });
+    // A link that carries a placement (#place=depth:built) opens at its depth, whatever is remembered.
+    let placed = null;
+    if (/(^|[#&])place=/.test(loc.hash)) { try { placed = placedLevel(loc.hash, await placementTable()); } catch { /* no table: the layout decides */ } }
     const diagnostics = createDiagnostics();
     const mq = { phone: matchMedia(PHONE), split: matchMedia(WIDE_SPLIT) };
     /** @type {Map<string, {el: HTMLElement, inst: any, off: Function[]}>} mounted panels */
@@ -111,6 +118,7 @@ export async function mountShell(wrapper, { storage = globalThis.localStorage, v
         solver: async () => (solver ||= await import('./petri-solver.js')),
         highlight: (ids) => execute('view.highlight', { nodes: ids, label: '' }).catch(() => {}),
         close: () => shell.close(id),
+        start: () => startBlock({ shell, open: (evt) => api.open(evt) }),
         resetLayout: () => { try { storage?.removeItem(LAYOUT_KEY); } catch { /* none */ } location.reload(); },
     });
 
@@ -265,7 +273,8 @@ export async function mountShell(wrapper, { storage = globalThis.localStorage, v
         wrapper.dataset.level = L.level;
         for (const b of levelBtns) b.setAttribute('aria-checked', String(b.dataset.level === L.level));
         drawNarration();
-        wrapper.dataset.split = !phone && mq.split.matches && L.active.center ? '1' : '';
+        // The split is the canvas beside a centre panel. At the outcome level there is no canvas, so the panel has the centre.
+        wrapper.dataset.split = !phone && mq.split.matches && L.active.center && L.level !== 'outcome' ? '1' : '';
         wrapper.dataset.phone = phone ? '1' : '';
         for (const dock of ['left', 'right', 'bottom']) {
             wrapper.style.setProperty(`--pf-${dock}`, !phone && L.docks[dock].length ? `${L.sizes[dock]}px` : '0px');
@@ -407,6 +416,7 @@ export async function mountShell(wrapper, { storage = globalThis.localStorage, v
     }
 
     for (const q of Object.values(mq)) q.addEventListener('change', sync);
+    if (placed && placed !== shell.level) shell.setLevel(placed);
     sync();
 
     const api = {

@@ -37,7 +37,7 @@
 //
 // Not part of `make test` (it needs Chrome and a running server). Exit status 1 on any failure; scripts/smoke-gate.sh
 // is the way to run it before a push, because it keeps the log and reads that status.
-import { type Page, sleep, startChrome } from "./cdp.ts";
+import { editorHref, type Page, sleep, startChrome } from "./cdp.ts";
 
 const url = Deno.args.find((a) => a.startsWith("http"));
 if (!url) { console.error("usage: deno run -A scripts/menu-smoke.ts <url of /> [--chrome path]"); Deno.exit(2); }
@@ -88,7 +88,7 @@ async function open(path: string, o: Parameters<typeof STUB>[0] = {}, width = 12
     await p.send("Emulation.setTouchEmulationEnabled", { enabled: true });
   }
   await p.send("Page.addScriptToEvaluateOnNewDocument", { source: STUB(o) + before });
-  await p.goto(new URL(path, url).href);
+  await p.goto(editorHref(new URL(path, url).href));
   await p.waitFor("!!document.querySelector('petri-view .pv-root')");
   return p;
 }
@@ -879,7 +879,7 @@ try {
     p.failAll = true;
     await p.hold(["*petri-menu-ui.js*"]);
     await p.send("Page.addScriptToEvaluateOnNewDocument", { source: STUB() });
-    await p.goto(new URL("/", url).href);
+    await p.goto(editorHref(new URL("/", url).href));
     ok(await p.waitFor("!!document.querySelector('.pv-hamburger-btn')", 15000), "without petri-menu-ui.js the editor falls back to the hamburger");
     ok(await p.eval(`!document.querySelector('.pv-appbar') && document.querySelector('petri-view').dataset.ui === undefined`), "and says so: no bar, no data-ui (the logo goes back to where it was)");
     ok(await p.eval(`getComputedStyle(document.querySelector('.fixed-title')).left === '60px'`), "the page's logo is back at 60px", await p.eval(`getComputedStyle(document.querySelector('.fixed-title')).left`));
@@ -892,7 +892,7 @@ try {
     p.failAll = true;
     await p.hold(["*petri-problems.js*"]);
     await p.send("Page.addScriptToEvaluateOnNewDocument", { source: STUB() });
-    await p.goto(new URL("/", url).href);
+    await p.goto(editorHref(new URL("/", url).href));
     ok(await p.waitFor("!!document.querySelector('.pv-appbar .pv-ask-input')", 15000), "without petri-problems.js the bar still mounts");
     await sleep(800);
     ok(await p.eval(`!document.querySelector('.pv-problems-chip') && !document.querySelector('petri-view')._problemsMonitor`), "and there is no chip, and no monitor");

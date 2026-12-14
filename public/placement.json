@@ -1,0 +1,245 @@
+{
+  "_about": "The placement table (docs/ONBOARDING-DESIGN.md section 5, docs/roadmap-rubric.md item 1.5): four questions, each answer's weights toward a starting point, and what each starting point offers first. It is data, not a model: the page (public/petri-place.js) reads it, and nothing is stored about the person, whose answers live in the link (#place=goal:workflow,depth:built). Every text here is shown at the plain-words depth, so none of it may use a modelling term (public/petri-place_test.ts).",
+  "version": 1,
+  "questions": [
+    {
+      "id": "goal",
+      "text": "What would you like to do?",
+      "default": "unsure",
+      "answers": [
+        {
+          "id": "understand",
+          "text": "Understand how something works",
+          "because": "you want to understand a system",
+          "weights": {
+            "P1": 3
+          }
+        },
+        {
+          "id": "contract",
+          "text": "Check that a contract cannot lose funds",
+          "because": "you want a contract you can trust",
+          "weights": {
+            "P2": 3
+          }
+        },
+        {
+          "id": "workflow",
+          "text": "Find where a workflow gets stuck",
+          "because": "you want to know where a workflow jams",
+          "weights": {
+            "P3": 3
+          }
+        },
+        {
+          "id": "prove",
+          "text": "Get a claim someone else can re-check",
+          "because": "you want a claim that can be re-checked",
+          "weights": {
+            "P4": 3
+          }
+        },
+        {
+          "id": "teach",
+          "text": "Teach this to someone else",
+          "because": "you want to teach it",
+          "weights": {
+            "P5": 3
+          }
+        },
+        {
+          "id": "music",
+          "text": "See how my track is put together",
+          "because": "you want to see how your track is put together",
+          "weights": {
+            "P6": 3
+          }
+        },
+        {
+          "id": "unsure",
+          "text": "Not sure yet",
+          "because": "",
+          "weights": {}
+        }
+      ]
+    },
+    {
+      "id": "depth",
+      "text": "How much of the inside do you want to see?",
+      "default": "answer",
+      "answers": [
+        {
+          "id": "answer",
+          "text": "Just the answer",
+          "because": "you want the answer, not the inside",
+          "level": "outcome",
+          "weights": {}
+        },
+        {
+          "id": "built",
+          "text": "How it is built",
+          "because": "you want to see how it is built",
+          "level": "model",
+          "weights": {}
+        },
+        {
+          "id": "math",
+          "text": "The math behind it",
+          "because": "you want the math",
+          "level": "math",
+          "weights": {
+            "P4": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "code",
+      "text": "How do you feel about code?",
+      "default": "none",
+      "answers": [
+        {
+          "id": "none",
+          "text": "I would rather not",
+          "because": "",
+          "weights": {}
+        },
+        {
+          "id": "read",
+          "text": "I can read it",
+          "because": "",
+          "weights": {}
+        },
+        {
+          "id": "go",
+          "text": "I write Go",
+          "because": "you write Go",
+          "toolchain": "go",
+          "weights": {
+            "P3": 1
+          }
+        },
+        {
+          "id": "rust",
+          "text": "I write Rust",
+          "because": "you write Rust",
+          "toolchain": "rust",
+          "weights": {
+            "P2": 1
+          }
+        },
+        {
+          "id": "js",
+          "text": "I write JavaScript",
+          "because": "you write JavaScript",
+          "toolchain": "js",
+          "weights": {}
+        },
+        {
+          "id": "solidity",
+          "text": "I write Solidity",
+          "because": "you write Solidity",
+          "toolchain": "solidity",
+          "weights": {
+            "P2": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "ai",
+      "text": "Do you already use an AI assistant that can connect to tools?",
+      "default": "none",
+      "answers": [
+        {
+          "id": "claude",
+          "text": "Yes, Claude",
+          "because": "you have Claude",
+          "assistant": true,
+          "weights": {}
+        },
+        {
+          "id": "other",
+          "text": "Yes, another one",
+          "because": "you have an assistant",
+          "assistant": true,
+          "weights": {}
+        },
+        {
+          "id": "none",
+          "text": "No, or not sure",
+          "because": "",
+          "assistant": false,
+          "weights": {}
+        }
+      ]
+    }
+  ],
+  "tie": "P1",
+  "personas": {
+    "P1": {
+      "name": "Curious learner",
+      "entry": "L0",
+      "path": "A",
+      "words": "plain",
+      "example": "coffee-shop",
+      "offer": "A coffee shop that never sells a drink it cannot make. Open it and see why."
+    },
+    "P2": {
+      "name": "Contract developer",
+      "entry": "L1",
+      "path": "B",
+      "words": "build",
+      "example": "usdc-bridge",
+      "status": "contracts",
+      "offer": "Money moving between two chains. Open it and see why none is created or lost on the way."
+    },
+    "P3": {
+      "name": "Systems and process architect",
+      "entry": "L1",
+      "path": "C",
+      "words": "compose",
+      "example": "producer-consumer",
+      "status": "mining",
+      "offer": "A producer and a consumer sharing a small buffer. Open it and see that the buffer never overflows."
+    },
+    "P4": {
+      "name": "Formal-methods researcher",
+      "entry": "L1",
+      "path": "D",
+      "words": "types",
+      "example": "tic-tac-toe",
+      "offer": "Tic-tac-toe, searched exactly. Open it and see the claim, and how it was checked."
+    },
+    "P5": {
+      "name": "Educator",
+      "entry": "L0",
+      "path": "E",
+      "words": "plain",
+      "example": "coffee-shop",
+      "note": "Using this with a child or a class? An adult should drive the assistant; the examples here need no AI.",
+      "offer": "A coffee shop that never sells a drink it cannot make. Open it with the class and see why."
+    },
+    "P6": {
+      "name": "Musician from BeatScript",
+      "entry": "L1",
+      "path": "F",
+      "words": "plain",
+      "example": null,
+      "note": "Opening a BeatScript track here is not built yet. Until it is, the examples show the same kind of checking on other systems.",
+      "offer": null
+    }
+  },
+  "paths": {
+    "A": "First verdict",
+    "B": "Contracts",
+    "C": "Systems",
+    "D": "Prove it",
+    "E": "Teach it",
+    "F": "Your track, taken apart"
+  },
+  "levels": {
+    "L0": "Explore",
+    "L1": "Converse"
+  }
+}

@@ -136,6 +136,14 @@ Seven items. After this phase the Describer's row passes on four of six surfaces
   card for the person's goal (workflow shows the mining line from 1.1; music shows one honest line until 3.3). Every
   term shown above the current level links to its ontology term and example net. A smoke check fails the build when
   a Petri-net term appears on the first screen at outcome level.
+  Built, except the term links (they need the ontology half of 1.2): a first visit to a bare `/` opens on the outcome
+  level with the Answer panel as the centre (`firstLayout`, `opensOnOutcome` in `public/petri-shell.js`); a link that
+  names a model, a view or a tab opens as before, and a remembered layout is kept. The table is
+  `public/placement.json`, read by `public/petri-place.js` (the sum, the `#place=` fragment) and drawn by
+  `startBlock` in `public/petri-shell-guide.js`. The first card is a plain sentence from the table, not the example's
+  own card, whose words are model words. `public/petri-place_test.ts` holds every text the table can show to plain
+  words, and `scripts/shell-smoke.ts` reads the real first screen for a modelling term. The `words` rung per starting
+  point and the nudge weights are a first guess, kept as data.
 - **Cells.** `D/Landing` partial to pass. `D/Editor` partial to pass (with 1.2 and 1.3 for D3). `P/Landing` partial to
   pass (with 1.1). `L/Landing` fail to partial. `A/Editor` (with 1.4: the fragment is what the agent passes to `place`).
 - **Personas.** Describer (D1, D3) and the teaching variant, Process owner (P4).

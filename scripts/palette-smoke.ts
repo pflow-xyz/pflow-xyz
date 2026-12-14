@@ -18,7 +18,7 @@
 //
 // Not part of `make test` (it needs Chrome and a running server). Exit status 1 on any failure; scripts/smoke-gate.sh
 // is the way to run it before a push.
-import { type Page, sleep, startChrome } from "./cdp.ts";
+import { editorHref, type Page, sleep, startChrome } from "./cdp.ts";
 
 const url = Deno.args.find((a) => a.startsWith("http"));
 if (!url) { console.error("usage: deno run -A scripts/palette-smoke.ts <url of /> [--chrome path]"); Deno.exit(2); }
@@ -50,7 +50,7 @@ const typeText = async (page: Page, t: string) => { await page.send("Input.inser
 
 try {
   const page = await newPage(1280, 900);
-  await page.goto(url);
+  await page.goto(editorHref(url));
   await page.waitFor("!!customElements.get('petri-view') && !!document.querySelector('petri-view')");
   // The editor is on screen at first paint (there is no landing page), and the bar (with Tools and the chord) is built when it shows.
   ok(await page.waitFor("!!document.querySelector('.pv-appbar-tools')"), "the bar's Tools button is there once the editor is shown");

@@ -65,6 +65,7 @@ func initializeText(t *testing.T) string {
 type statusSurface struct {
 	name, text string
 	list       bool // states the loop as a list: every step's sentence, word for word
+	pitch      bool // opens on the pitch sentence, word for word
 	promise    bool // states what a proof is about
 	provenance bool // states what every answer carries
 	signIn     bool // states which tools need an account
@@ -79,7 +80,7 @@ func statusSurfaces(t *testing.T) []statusSurface {
 	return []statusSurface{
 		{name: "public/mcp.html", text: readPublicPage(t, "mcp.html"), list: true, promise: true, signIn: true, provenance: true},
 		{name: "public/index.html", text: readPublicPage(t, "index.html"), list: true, promise: true},
-		{name: "public/petri-shell-guide.js (the Connect window)", text: readPublicPage(t, "petri-shell-guide.js"), list: true},
+		{name: "public/petri-shell-guide.js (the Connect window)", text: readPublicPage(t, "petri-shell-guide.js"), list: true, pitch: true},
 		{name: "public/llms.txt", text: readPublicPage(t, "llms.txt"), promise: true, signIn: true, paths: true},
 		{name: "public/llms-full.txt", text: readPublicPage(t, "llms-full.txt"), promise: true, signIn: true},
 		{name: "README.md", text: readRepoFile(t, "README.md"), promise: true, paths: true},
@@ -281,6 +282,9 @@ func TestStatusSurfacesAgree(t *testing.T) {
 		}
 		if s.provenance && !strings.Contains(text, f.Provenance) {
 			t.Errorf("%s does not say what every answer carries in status.json's words: %q", s.name, f.Provenance)
+		}
+		if s.pitch && !strings.Contains(text, f.Pitch) {
+			t.Errorf("%s does not carry the pitch in status.json's words: %q", s.name, f.Pitch)
 		}
 		if s.promise && !strings.Contains(text, f.Promise) {
 			t.Errorf("%s does not carry the promise in status.json's words: %q", s.name, f.Promise)

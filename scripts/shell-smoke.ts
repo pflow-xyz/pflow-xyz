@@ -89,12 +89,49 @@ const noise = (p: any) => p.problems.filter((x: string) => !/\/img\/z\w+\.svg|fa
   await p.eval(`document.querySelector('.pf-guide[data-view=connect]').click()`);
   ok(await p.waitFor(`/claude mcp add --transport http pflow https:\\/\\/pflow\\.xyz\\/mcp/.test(document.querySelector('dialog.pf-modal[open]')?.textContent || '')`), "the Connect button shows how to connect your own Claude");
   ok(await p.eval(`['https://book.pflow.xyz','https://blog.stackdump.com','https://ontology.pflow.xyz','https://github.com/pflow-xyz/pflow-xyz','/mcp.html'].every((h) => !!document.querySelector('dialog.pf-modal[open] a[href="' + h + '"]'))`), "and links the book, blog, ontology, GitHub and the connector page");
+  await p.press("Escape");
+
+  // The first screen (docs/roadmap-rubric.md item 1.5): plain words, the pitch, the placement chip, no canvas.
+  const wrap = `document.getElementById('editor-wrapper')`;
+  ok(await p.waitFor(`${wrap}.dataset.level === 'outcome' && ${wrap}.dataset.canvas === 'hidden'`), "a first visit opens on the outcome level, with no canvas");
+  ok(await p.waitFor(`/^Start here: Explore {3}· {3}Path: First verdict {3}· {3}Words: plain {3}· {3}Depth: outcome$/.test(document.querySelector('.pf-start .pf-chip-line')?.textContent || '')`), "the placement chip shows where everyone starts", await p.eval(`document.querySelector('.pf-start .pf-chip-line')?.textContent`));
+  ok(await p.eval(`fetch('/status.json').then((r) => r.json()).then((s) => document.querySelector('.pf-start .pf-pitch').textContent === s.pitch)`), "the pitch is the status file's sentence");
+  ok(await p.eval(`document.querySelector('.pf-start details.pf-place').open && document.querySelectorAll('.pf-start select.pf-select').length === 4`), "the four questions are open until one is answered");
+  ok(await p.waitFor(`(document.querySelector('.pf-start a.pf-first-card')?.getAttribute('href') || '').startsWith('/?cid=')`), "the first thing to open is an example, as a plain link");
+  const terms = await p.eval(`import('/petri-place.js').then((m) => m.modelTerms(document.body.innerText))`);
+  ok(Array.isArray(terms) && terms.length === 0, "no modelling term is on the first screen", JSON.stringify(terms));
+  ok(await p.eval(`(() => { const r = document.querySelector('.pf-start').getBoundingClientRect(); return r.width > 300 && r.height > 200 && Math.abs((r.left + r.right) / 2 - innerWidth / 2) < 40; })()`), "the start block is laid out in the middle of the page, not beside an empty half", await p.eval(`JSON.stringify(document.querySelector('.pf-start').getBoundingClientRect())`));
+  ok(await p.eval(`/nothing is answered yet/.test(document.querySelector('.pf-start .pf-chip-why').textContent)`), "with nothing answered the chip claims nothing about the person");
+  // answering: the chip follows, the answers live in the link, and nothing is stored about the person
+  const pick = (qid: string, aid: string) => p.eval(`(() => { const s = document.getElementById(${q("pf-place-" + qid)}); s.value = ${q(aid)}; s.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+  await pick("goal", "workflow");
+  ok(await p.waitFor(`/Path: Systems/.test(document.querySelector('.pf-chip-line').textContent) && location.hash === '#place=goal:workflow'`), "a goal moves the chip and goes in the link", await p.eval(`location.hash`));
+  ok(await p.waitFor(`fetch('/status.json').then((r) => r.json()).then((s) => document.querySelector('.pf-first').textContent.includes(s.paths.find((x) => x.id === 'mining').text))`), "the workflow goal says where mining stands, in the status file's words");
+  ok(await p.eval(`!Object.keys(localStorage).some((k) => /place|goal/.test(k + localStorage.getItem(k)))`), "no answer is stored in the browser");
+  await pick("goal", "music");
+  ok(await p.waitFor(`!document.querySelector('.pf-first a.pf-first-card') && /not built yet/.test(document.querySelector('.pf-first').textContent)`), "the music goal gets one honest line and no card");
+  await pick("depth", "built");
+  ok(await p.waitFor(`${wrap}.dataset.level === 'model' && location.hash === '#place=goal:music,depth:built'`), "choosing a depth sets the level", await p.eval(`location.hash + ' ' + ${wrap}.dataset.level`));
+  ok(noise(p).length === 0, "no console errors on the first screen", noise(p).join(" | "));
   await p.close();
+}
+
+// ---------------------------------------------------------------- a link that carries a placement opens at its depth
+{
+  const p = await open("#place=goal:prove,depth:math");
+  ok(await ready(p), "a placed link mounts the shell");
+  ok(await p.waitFor(`document.getElementById('editor-wrapper').dataset.level === 'math'`), "#place=depth:math opens at the math level");
+  await p.close();
+  // a link that names a model opens the model, first visit or not
+  const m = await open("?cid=zNotStoredAnywhere");
+  ok(await ready(m), "a model link mounts the shell");
+  ok(await m.eval(`document.getElementById('editor-wrapper').dataset.level === 'model'`), "a link that names a model opens at the model level");
+  await m.close();
 }
 
 // ---------------------------------------------------------------- desktop
 {
-  const p = await open("?shell=1");
+  const p = await open("?shell=1#place=depth:built");
   ok(await ready(p), "?shell=1: the shell mounts on the editor");
   await p.eval(`window.__strict()`);
   ok(await p.eval(`getComputedStyle(document.getElementById('editor-wrapper')).display === 'grid'`), "the wrapper is a grid");
@@ -210,7 +247,7 @@ const noise = (p: any) => p.problems.filter((x: string) => !/\/img\/z\w+\.svg|fa
   ok(noise(p).length === 0, "no console errors", noise(p).join(" | "));
 
   // reload: the layout comes back, panels read the live canvas
-  await p.goto(new URL("?shell=1", url).href);
+  await p.goto(new URL("?shell=1#place=depth:built", url).href);
   ok(await ready(p), "after a reload the shell mounts again");
   ok(await p.waitFor(`document.querySelectorAll('.pf-panel[data-id=outline] .pf-node').length >= 5`), "the outline is back after a reload, filled from the canvas");
   await p.close();
@@ -218,7 +255,7 @@ const noise = (p: any) => p.problems.filter((x: string) => !/\/img\/z\w+\.svg|fa
 
 // ---------------------------------------------------------------- the notation panel (POST /api/notation)
 {
-  const p = await open("?shell=1");
+  const p = await open("?shell=1#place=depth:built");
   await ready(p);
   await p.eval(`pflowShell.open({view:'notation'})`);
   const lines = `[...document.querySelectorAll('.pf-panel[data-id=notation] .pf-line .pf-ltext')].map(x => x.textContent)`;
@@ -251,7 +288,7 @@ const noise = (p: any) => p.problems.filter((x: string) => !/\/img\/z\w+\.svg|fa
 // checks the page half of the same recording the Go test checks the server half of.
 {
   const golden = JSON.parse(await Deno.readTextFile(new URL("../testdata/tab-teach/frames.json", import.meta.url)));
-  const p = await open("?shell=1");
+  const p = await open("?shell=1#place=depth:built");
   await ready(p);
   await p.eval(`window.__strict()`);
   await p.eval(`(async () => {
@@ -305,7 +342,7 @@ const noise = (p: any) => p.problems.filter((x: string) => !/\/img\/z\w+\.svg|fa
 
 // ---------------------------------------------------------------- split and tabs
 for (const [w, split] of [[1400, true], [1000, false]] as const) {
-  const p = await open("?shell=1", w, 800);
+  const p = await open("?shell=1#place=depth:built", w, 800);
   await ready(p);
   await p.eval(`pflowShell.open({view:'notation'})`);
   await sleep(300);
@@ -322,7 +359,7 @@ for (const [w, split] of [[1400, true], [1000, false]] as const) {
 
 // ---------------------------------------------------------------- a phone
 {
-  const p = await open("?shell=1", 390, 664, { phone: true });
+  const p = await open("?shell=1#place=depth:built", 390, 664, { phone: true });
   ok(await ready(p), "phone: the shell mounts");
   ok(await p.eval(`document.getElementById('editor-wrapper').dataset.phone === '1'`), "phone: the wrapper is in phone mode");
   ok((await p.eval(rect(".pf-phonebar"))).shown, "phone: the tab bar is showing");

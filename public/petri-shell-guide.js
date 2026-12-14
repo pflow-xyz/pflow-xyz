@@ -12,6 +12,19 @@
 // opens through the same link-open path as a shared link.
 
 import { h } from './petri-shell-views.js';
+import { checkTable, chipText, parsePlace, place, withPlace } from './petri-place.js';
+
+/** The one sentence the first screen opens on. The words are public/status.json's `pitch` (cmd/webserver/status_test.go). */
+export const PITCH = "Describe a system in plain words and get back a model you can read, an engine's answer on whether it holds, and a Lean proof of what holds.";
+
+let tableP = null;
+/** The placement table (public/placement.json), fetched once. Rejects when it is missing or not usable. */
+export function placementTable(fetchFn = globalThis.fetch) {
+    return (tableP ||= fetchFn('/placement.json').then((r) => { if (!r.ok) throw new Error(`placement.json: ${r.status}`); return r.json(); }).then(checkTable)
+        .catch((e) => { tableP = null; throw e; }));
+}
+let statusP = null;
+const statusFile = () => (statusP ||= fetch('/status.json').then((r) => (r.ok ? r.json() : null)).catch(() => null));
 
 /** Where a person goes to read more. Order is the order shown. */
 export const LINKS = Object.freeze([
@@ -44,6 +57,78 @@ export function exampleCards(doc = document) {
     const grid = tpl.content.cloneNode(true);
     // The modal covers the page: a plain navigation is the right thing for a card (the new net replaces this one).
     return grid;
+}
+
+/** One example as the first screen offers it: the picture, the name and the table's own plain sentence. */
+function firstCard(id, offer, doc = document) {
+    const card = doc.getElementById('pf-examples')?.content?.querySelector(`.model-card[data-example="${id}"]`);
+    const link = card?.querySelector('a.model-card-main');
+    if (!link) return null;
+    const img = card.querySelector('img');
+    return h('a', { class: 'pf-first-card', href: link.getAttribute('href') },
+        img ? h('img', { alt: '', src: img.getAttribute('src'), loading: 'lazy' }) : null,
+        h('span', { class: 'pf-first-body' }, h('b', { text: card.dataset.title || id }), h('span', { text: offer || '' })));
+}
+
+/**
+ * The block that sits where a landing page would (docs/roadmap-rubric.md item 1.5): the pitch, the placement chip with
+ * its four questions, and the first thing to open for the person's goal. The answers live in the link (#place=...):
+ * nothing is stored and nothing is sent. Choosing a depth sets the shell's level.
+ * @param {{shell: any, open: (evt: object) => any, loc?: Location, hist?: History}} o
+ */
+export function startBlock({ shell, open, loc = globalThis.location, hist = globalThis.history }) {
+    const chipLine = h('p', { class: 'pf-chip-line' });
+    const chipWhy = h('p', { class: 'pf-chip-why' });
+    const questions = h('div', { class: 'pf-place-qs' });
+    const details = h('details', { class: 'pf-place' }, h('summary', { text: 'Four quick questions (skip any)' }), questions);
+    const first = h('div', { class: 'pf-first' });
+    const root = h('section', { class: 'pf-start', 'aria-label': 'Start here' },
+        h('h2', { class: 'pf-pitch', text: PITCH }),
+        h('p', { class: 'pf-note', text: 'pflow.xyz asks no AI of its own. You bring yours, and it works the engines here; everything is open and can be re-run.' }),
+        h('div', { class: 'pf-chip', role: 'status' }, chipLine, chipWhy), details, first,
+        h('p', { class: 'pf-start-more' },
+            h('button', { class: 'pf-btn', type: 'button', text: 'All examples', on: { click: () => open({ view: 'examples' }) } }),
+            h('button', { class: 'pf-btn', type: 'button', text: 'Connect your assistant', on: { click: () => open({ view: 'connect' }) } })));
+
+    placementTable().then(async (table) => {
+        const draw = async () => {
+            const given = parsePlace(loc.hash, table);
+            const pl = place(table, given);
+            const chip = chipText(pl);
+            chipLine.textContent = chip.line;
+            chipWhy.textContent = chip.because;
+            const items = [];
+            const card = pl.example ? firstCard(pl.example, table.personas[pl.persona].offer) : null;
+            if (card) items.push(card);
+            if (pl.note) items.push(h('p', { class: 'pf-note', text: pl.note }));
+            if (pl.status) {
+                const path = (await statusFile())?.paths?.find((x) => x.id === pl.status);
+                if (path?.text) items.push(h('p', { class: 'pf-note', text: path.text }));
+            }
+            first.replaceChildren(...items);
+        };
+        const answer = (qid, aid) => {
+            const given = parsePlace(loc.hash, table);
+            if (aid) given[qid] = aid; else delete given[qid];
+            const hash = withPlace(loc.hash, given, table);
+            try { hist.replaceState(hist.state, '', `${loc.pathname}${loc.search}${hash}`); } catch { /* a sandboxed page: the answers last until reload */ }
+            if (qid === 'depth') shell.setLevel(place(table, given).level);
+            draw();
+        };
+        const given = parsePlace(loc.hash, table);
+        questions.replaceChildren(...table.questions.map((q) => {
+            const sel = h('select', { class: 'pf-select', id: `pf-place-${q.id}`, 'data-question': q.id },
+                h('option', { value: '', text: 'Skip' }),
+                ...q.answers.map((a) => h('option', { value: a.id, text: a.text, selected: given[q.id] === a.id })));
+            sel.addEventListener('change', () => answer(q.id, sel.value));
+            return h('label', { class: 'pf-place-q', for: `pf-place-${q.id}` }, h('span', { text: q.text }), sel);
+        }));
+        details.open = Object.keys(given).length === 0;
+        await draw();
+    }).catch(() => {
+        chipLine.textContent = 'Start with an example, or connect your assistant.';
+    });
+    return root;
 }
 
 const examples = {

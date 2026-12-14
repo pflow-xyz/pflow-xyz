@@ -317,3 +317,21 @@ Deno.test("guide: the loop is describe, build, check, prove, in status.json's wo
     assert(/<title>[^<]*proof[^<]*<\/title>/i.test(html), "the page title leads with the proof");
     assertFalse(/sim\.pflow\.xyz/.test(html));
 });
+
+Deno.test("first visit: a bare / opens on the outcome level with the Answer panel as the centre", async () => {
+    const { firstLayout, opensOnOutcome } = await import("./petri-shell.js");
+    const L = firstLayout();
+    assertEquals([L.level, L.active.center, L.docks.center], ["outcome", "answer", [{ id: "answer", type: "answer" }]]);
+    // the layout survives the same gate a stored one passes, so a reload paints the same screen
+    const { registerBuiltins } = await import("./petri-shell-views.js");
+    const back = sanitizeLayout(JSON.parse(JSON.stringify(L)), registerBuiltins(new ViewRegistry()));
+    assertEquals([back.level, back.active.center], ["outcome", "answer"]);
+    assertEquals(emptyLayout().level, "model"); // the blank base is unchanged: a stored layout with no level is still a model one
+
+    assert(opensOnOutcome({ search: "", hash: "", stored: null }));
+    assert(opensOnOutcome({ search: "?shell=1", hash: "#place=goal:teach", stored: null }));
+    // someone who opens a model, a view or a linked tab asked to see one; someone with a remembered layout keeps it
+    for (const search of ["?cid=z4EB", "?data=abc", "?v=z4EB", "?tab=1", "?route=build"]) assert(!opensOnOutcome({ search, hash: "", stored: null }), search);
+    assert(!opensOnOutcome({ search: "", hash: "#view=abc", stored: null }));
+    assert(!opensOnOutcome({ search: "", hash: "", stored: { v: 1 } }));
+});

@@ -248,8 +248,16 @@ const answer = {
             host.replaceChildren(h('h3', { class: 'pf-h', text: 'Answer' }),
                 ...(items.length ? items : [h('p', { class: 'pf-empty', text: 'Nothing has been explained yet. Ask Claude a question about the model, or step down a level to see the model itself.' })]));
         };
-        draw();
-        return { dispose: ctx.on('narration', draw) };
+        // Until something has been explained, the centre is where a landing page would be: the pitch and placement
+        // (petri-shell-guide.js startBlock, handed in as ctx.start so this module does not import the guide).
+        let start = null;
+        const drawOrStart = () => {
+            const said = ctx.shell.tour?.say || ctx.shell.annotations.length;
+            if (said || !ctx.start) { start = null; draw(); return; }
+            if (!start) { start = ctx.start(); host.replaceChildren(start); }
+        };
+        drawOrStart();
+        return { dispose: ctx.on('narration', drawOrStart) };
     },
 };
 

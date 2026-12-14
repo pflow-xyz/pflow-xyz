@@ -49,7 +49,7 @@ a concrete transaction anyone can replay. See
 [conformance-v6.md](https://github.com/pflow-xyz/pflow-rs/blob/main/docs/conformance-v6.md) and
 [backends.md](https://github.com/pflow-xyz/pflow-rs/blob/main/docs/backends.md). That document says plainly that a
 proof is a third witness "not built" when it was written; the proof step above is that witness, for the net.
-Contracts are generated from a net and checked against it by pflow-rs, from a source checkout; its code generators are not on crates.io yet.
+Contracts are generated from a model and checked against it by pflow-rs, from a source checkout; its code generators are not on crates.io yet.
 
 ## What the proof step says and does not say
 

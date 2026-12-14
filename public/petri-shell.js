@@ -135,6 +135,32 @@ export function emptyLayout() {
     return { v: 1, docks: { left: [], center: [], right: [], bottom: [] }, active: { left: null, center: null, right: null, bottom: null }, sizes: { ...DEFAULT_SIZES }, phone: 'canvas', level: 'model' };
 }
 
+/**
+ * The layout a first visit to a bare `/` gets: the outcome level, with the Answer panel as the centre (it holds the
+ * pitch and the placement chip until something has been explained). docs/roadmap-rubric.md item 1.5.
+ */
+export function firstLayout() {
+    const out = emptyLayout();
+    out.docks.center.push({ id: 'answer', type: 'answer' });
+    out.active.center = 'answer';
+    out.level = 'outcome';
+    return out;
+}
+
+/**
+ * Whether this visit opens on the outcome level: nothing is remembered (a person who chose a level keeps it) and the
+ * link names no model, view or tab (someone who opens a model asked to see one).
+ * @param {{search?: string, hash?: string, stored?: any}} o
+ */
+export function opensOnOutcome({ search = '', hash = '', stored = null } = {}) {
+    if (stored) return false;
+    let q;
+    let f;
+    try { q = new URLSearchParams(String(search)); f = new URLSearchParams(String(hash).replace(/^#/, '')); } catch { return false; }
+    if (['cid', 'data', 'v', 'tab', 'route'].some((k) => q.has(k))) return false;
+    return !f.has('view');
+}
+
 const clamp = (n, [lo, hi]) => Math.min(hi, Math.max(lo, Math.round(n)));
 
 /** A layout read from storage, made safe: unknown docks, types and sizes are dropped, never trusted. */

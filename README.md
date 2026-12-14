@@ -28,7 +28,7 @@ Claude's explanations introduce it when it helps.
 The loop above (describe, build, check, prove) is live on the hosted connector. Two paths are not hosted:
 
 - Process mining (event logs in, a discovered model and a conformance report out) is a Go library today, go-pflow's eventlog and mining packages; mine.pflow.xyz is a roadmap, not a service.
-- Contracts are generated from a net and checked against it by pflow-rs, from a source checkout; its code generators are not on crates.io yet.
+- Contracts are generated from a model and checked against it by pflow-rs, from a source checkout; its code generators are not on crates.io yet.
 
 ## Try It Live
 

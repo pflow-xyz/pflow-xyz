@@ -79,7 +79,7 @@
     {
       "id": "contracts",
       "status": "checkout",
-      "text": "Contracts are generated from a net and checked against it by pflow-rs, from a source checkout; its code generators are not on crates.io yet."
+      "text": "Contracts are generated from a model and checked against it by pflow-rs, from a source checkout; its code generators are not on crates.io yet."
     }
   ],
   "gates": [

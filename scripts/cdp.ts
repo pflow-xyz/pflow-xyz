@@ -94,6 +94,18 @@ export class Page {
 }
 export const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+/**
+ * A link to the editor itself. A first visit to a bare `/` opens on the plain-words screen, with no canvas
+ * (public/petri-shell.js opensOnOutcome), so a check about the editor names the depth in the link, as a person's
+ * own link would: #place=depth:built. A link that already names a model, a view or a fragment is left as it is.
+ */
+export function editorHref(href: string): string {
+  const u = new URL(href);
+  if (u.hash || u.pathname !== "/" || ["cid", "data", "v", "tab", "route"].some((k) => u.searchParams.has(k))) return href;
+  u.hash = "place=depth:built";
+  return u.href;
+}
+
 /** Start Chrome: newPage(width, height) opens a page, stop() ends it all. */
 export async function startChrome(CHROME: string, prefix: string, flags: string[] = []) {
   const port = 9300 + Math.floor(Math.random() * 600);

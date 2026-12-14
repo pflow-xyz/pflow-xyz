@@ -12,7 +12,7 @@
 //
 // Not part of `make test` (it needs Chrome and a running server). Exit status 1 on any failure; scripts/smoke-gate.sh is the
 // way to run it before a push, because it keeps the log and reads that status.
-import { startChrome } from "./cdp.ts";
+import { editorHref, startChrome } from "./cdp.ts";
 
 const url = Deno.args.find((a) => a.startsWith("http"));
 if (!url) { console.error("usage: deno run -A scripts/ask-smoke.ts <url of /> [--chrome path]"); Deno.exit(2); }
@@ -78,7 +78,7 @@ const CLEAN = `try { localStorage.clear(); sessionStorage.clear(); } catch {}`;
 async function open({ net = NET, width = 1280, height = 800 }: { net?: unknown; width?: number; height?: number } = {}) {
   const p = await newPage(width, height);
   await p.send("Page.addScriptToEvaluateOnNewDocument", { source: CLEAN + STUB });
-  await p.goto(new URL("/", url).href);
+  await p.goto(editorHref(new URL("/", url).href));
   await p.waitFor(`!!document.querySelector('petri-view .pv-menu-item') && document.getElementById('editor-wrapper')?.style.display === 'block'`, 30000);
   await p.eval(`document.querySelector('petri-view').setModel(${JSON.stringify(net)})`);
   return p;

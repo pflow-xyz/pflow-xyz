@@ -26,7 +26,7 @@
 //
 // Not part of `make test` (it needs Chrome and a running server). Exit status 1 on any failure; scripts/smoke-gate.sh runs it
 // (SMOKES="links"). LINKS_SHOTS=<dir> saves a screenshot of each state it checks at 1280x800 and 390x844.
-import { sleep, startChrome } from "./cdp.ts";
+import { editorHref, sleep, startChrome } from "./cdp.ts";
 import { buildViewSpec, decodeView, encodeView, permalinkData } from "../public/petri-viewspec.js";
 
 const url = Deno.args.find((a) => a.startsWith("http"));
@@ -113,7 +113,7 @@ async function open(href: string, o: { width?: number; height?: number; signedIn
     p.onPaused = (r: any) => { if (/\/health(\?|$)/.test(r.request.url)) p.stalled.push(r.requestId); else p.paused.push(r.requestId); };
     await p.hold(["*/api/llm/*", "*/health"]);
   } else await p.hold(["*/api/llm/*"]);
-  await p.goto(href);
+  await p.goto(editorHref(href));
   return p;
 }
 const settled = (p: any, ms = 60000) => p.waitFor(`!!document.querySelector('[data-link-status]') || !!document.querySelector('[data-link-notice="info"]')`, ms);
