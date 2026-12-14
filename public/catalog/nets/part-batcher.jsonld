@@ -1,0 +1,60 @@
+{
+  "@context": "https://pflow.xyz/schema",
+  "@type": "PetriNet",
+  "@version": "1.1",
+  "arcs": [
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "in",
+      "target": "flush",
+      "weight": [
+        2
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "flush",
+      "target": "batches",
+      "weight": [
+        1
+      ]
+    }
+  ],
+  "name": "Batcher",
+  "places": {
+    "batches": {
+      "@type": "Place",
+      "capacity": [
+        0
+      ],
+      "initial": [
+        0
+      ],
+      "x": 110,
+      "y": 80
+    },
+    "in": {
+      "@type": "Place",
+      "capacity": [
+        4
+      ],
+      "initial": [
+        0
+      ],
+      "x": 0,
+      "y": 80
+    }
+  },
+  "token": [
+    "https://pflow.xyz/tokens/black"
+  ],
+  "transitions": {
+    "flush": {
+      "@type": "Transition",
+      "x": 55,
+      "y": 155
+    }
+  }
+}

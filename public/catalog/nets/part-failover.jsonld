@@ -1,0 +1,83 @@
+{
+  "@context": "https://pflow.xyz/schema",
+  "@type": "PetriNet",
+  "@version": "1.1",
+  "arcs": [
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "up",
+      "target": "fail",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "fail",
+      "target": "down",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "down",
+      "target": "repair",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "repair",
+      "target": "up",
+      "weight": [
+        1
+      ]
+    }
+  ],
+  "name": "Machines that fail",
+  "places": {
+    "down": {
+      "@type": "Place",
+      "capacity": [
+        2
+      ],
+      "initial": [
+        0
+      ],
+      "x": 110,
+      "y": 80
+    },
+    "up": {
+      "@type": "Place",
+      "capacity": [
+        2
+      ],
+      "initial": [
+        2
+      ],
+      "x": 0,
+      "y": 80
+    }
+  },
+  "token": [
+    "https://pflow.xyz/tokens/black"
+  ],
+  "transitions": {
+    "fail": {
+      "@type": "Transition",
+      "x": 55,
+      "y": 155
+    },
+    "repair": {
+      "@type": "Transition",
+      "x": 165,
+      "y": 155
+    }
+  }
+}

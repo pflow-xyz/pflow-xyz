@@ -1,4 +1,4 @@
-.PHONY: all build run clean test test-js test-parity ode-expected learn-goldens native-goldens game-goldens sync-native-wasm sync-chyp-wasm sync-composition-goldens test-publish test-npm-pack test-theme test-version test-smoke-gate smoke-gate publish
+.PHONY: all build run clean test test-js test-parity ode-expected catalog learn-goldens native-goldens game-goldens sync-native-wasm sync-chyp-wasm sync-composition-goldens test-publish test-npm-pack test-theme test-version test-smoke-gate smoke-gate publish
 
 # Build the webserver
 build:
@@ -35,6 +35,14 @@ test-js:
 # Regenerate the differentiable-fitting parity goldens (parity/learn/goldens.json)
 # from go-pflow's learn package. Deliberate, never a side effect of another
 # target: the goldens are the contract public/petri-learn_test.ts replays.
+# Rewrite the catalog (public/catalog/): every part of pflow_bundle_parts as a
+# net file with its CID, and the index over those and the teaching nets.
+# Deliberate, never a build side effect: cmd/webserver/catalog_test.go fails
+# when the committed files are stale.
+catalog:
+	@PFLOW_UPDATE_CATALOG=1 go test ./cmd/webserver/ -run 'TestCatalogIsCurrent' -count=1
+	@echo "rewrote public/catalog/ (add new files to public/files.bzl), run 'make test' to verify"
+
 learn-goldens:
 	@go run ./parity/learn/gen
 	@echo "regenerated parity/learn/goldens.json — run 'make test-js' to verify"

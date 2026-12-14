@@ -1,0 +1,83 @@
+{
+  "@context": "https://pflow.xyz/schema",
+  "@type": "PetriNet",
+  "@version": "1.1",
+  "arcs": [
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "slots",
+      "target": "enqueue",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "enqueue",
+      "target": "items",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "items",
+      "target": "dequeue",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "dequeue",
+      "target": "slots",
+      "weight": [
+        1
+      ]
+    }
+  ],
+  "name": "Bounded queue",
+  "places": {
+    "items": {
+      "@type": "Place",
+      "capacity": [
+        3
+      ],
+      "initial": [
+        0
+      ],
+      "x": 0,
+      "y": 80
+    },
+    "slots": {
+      "@type": "Place",
+      "capacity": [
+        3
+      ],
+      "initial": [
+        3
+      ],
+      "x": 110,
+      "y": 80
+    }
+  },
+  "token": [
+    "https://pflow.xyz/tokens/black"
+  ],
+  "transitions": {
+    "dequeue": {
+      "@type": "Transition",
+      "x": 165,
+      "y": 155
+    },
+    "enqueue": {
+      "@type": "Transition",
+      "x": 55,
+      "y": 155
+    }
+  }
+}

@@ -1,0 +1,530 @@
+{
+  "@context": "https://pflow.xyz/schema",
+  "@type": "PetriNet",
+  "@version": "1.1",
+  "arcs": [
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "next_reserve",
+      "target": "do_reserve",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "reserve_pending",
+      "target": "do_reserve",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "do_reserve",
+      "target": "reserve_done",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "do_reserve",
+      "target": "next_charge",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "next_reserve",
+      "target": "fail_reserve",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "reserve_pending",
+      "target": "fail_reserve",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "fail_reserve",
+      "target": "reserve_failed",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "fail_reserve",
+      "target": "rolled_back",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "unwind_reserve",
+      "target": "undo_reserve",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "reserve_done",
+      "target": "undo_reserve",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "undo_reserve",
+      "target": "reserve_compensated",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "undo_reserve",
+      "target": "rolled_back",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "next_charge",
+      "target": "do_charge",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "charge_pending",
+      "target": "do_charge",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "do_charge",
+      "target": "charge_done",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "do_charge",
+      "target": "committing",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "next_charge",
+      "target": "fail_charge",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "charge_pending",
+      "target": "fail_charge",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "fail_charge",
+      "target": "charge_failed",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "fail_charge",
+      "target": "unwind_reserve",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "unwind_charge",
+      "target": "undo_charge",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "charge_done",
+      "target": "undo_charge",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "undo_charge",
+      "target": "charge_compensated",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "undo_charge",
+      "target": "unwind_reserve",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "customer",
+      "target": "do_charge",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "undo_charge",
+      "target": "customer",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "do_charge",
+      "target": "merchant",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "merchant",
+      "target": "undo_charge",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "committing",
+      "target": "commit",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "commit",
+      "target": "completed",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "committing",
+      "target": "fail_commit",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "fail_commit",
+      "target": "unwind_charge",
+      "weight": [
+        1
+      ]
+    }
+  ],
+  "name": "Two-step saga",
+  "places": {
+    "charge_compensated": {
+      "@type": "Place",
+      "capacity": [
+        0
+      ],
+      "initial": [
+        0
+      ],
+      "x": 220,
+      "y": 680
+    },
+    "charge_done": {
+      "@type": "Place",
+      "capacity": [
+        0
+      ],
+      "initial": [
+        0
+      ],
+      "x": 0,
+      "y": 680
+    },
+    "charge_failed": {
+      "@type": "Place",
+      "capacity": [
+        0
+      ],
+      "initial": [
+        0
+      ],
+      "x": 110,
+      "y": 680
+    },
+    "charge_pending": {
+      "@type": "Place",
+      "capacity": [
+        0
+      ],
+      "initial": [
+        1
+      ],
+      "x": 220,
+      "y": 530
+    },
+    "committing": {
+      "@type": "Place",
+      "capacity": [
+        0
+      ],
+      "initial": [
+        0
+      ],
+      "x": 220,
+      "y": 80
+    },
+    "completed": {
+      "@type": "Place",
+      "capacity": [
+        0
+      ],
+      "initial": [
+        0
+      ],
+      "x": 220,
+      "y": 230
+    },
+    "customer": {
+      "@type": "Place",
+      "capacity": [
+        0
+      ],
+      "initial": [
+        1
+      ],
+      "x": 0,
+      "y": 830
+    },
+    "merchant": {
+      "@type": "Place",
+      "capacity": [
+        0
+      ],
+      "initial": [
+        0
+      ],
+      "x": 110,
+      "y": 830
+    },
+    "next_charge": {
+      "@type": "Place",
+      "capacity": [
+        0
+      ],
+      "initial": [
+        0
+      ],
+      "x": 110,
+      "y": 80
+    },
+    "next_reserve": {
+      "@type": "Place",
+      "capacity": [
+        0
+      ],
+      "initial": [
+        1
+      ],
+      "x": 0,
+      "y": 80
+    },
+    "reserve_compensated": {
+      "@type": "Place",
+      "capacity": [
+        0
+      ],
+      "initial": [
+        0
+      ],
+      "x": 110,
+      "y": 530
+    },
+    "reserve_done": {
+      "@type": "Place",
+      "capacity": [
+        0
+      ],
+      "initial": [
+        0
+      ],
+      "x": 220,
+      "y": 380
+    },
+    "reserve_failed": {
+      "@type": "Place",
+      "capacity": [
+        0
+      ],
+      "initial": [
+        0
+      ],
+      "x": 0,
+      "y": 530
+    },
+    "reserve_pending": {
+      "@type": "Place",
+      "capacity": [
+        0
+      ],
+      "initial": [
+        1
+      ],
+      "x": 110,
+      "y": 380
+    },
+    "rolled_back": {
+      "@type": "Place",
+      "capacity": [
+        0
+      ],
+      "initial": [
+        0
+      ],
+      "x": 0,
+      "y": 380
+    },
+    "unwind_charge": {
+      "@type": "Place",
+      "capacity": [
+        0
+      ],
+      "initial": [
+        0
+      ],
+      "x": 0,
+      "y": 230
+    },
+    "unwind_reserve": {
+      "@type": "Place",
+      "capacity": [
+        0
+      ],
+      "initial": [
+        0
+      ],
+      "x": 110,
+      "y": 230
+    }
+  },
+  "token": [
+    "https://pflow.xyz/tokens/black"
+  ],
+  "transitions": {
+    "commit": {
+      "@type": "Transition",
+      "x": 55,
+      "y": 455
+    },
+    "do_charge": {
+      "@type": "Transition",
+      "x": 55,
+      "y": 305
+    },
+    "do_reserve": {
+      "@type": "Transition",
+      "x": 55,
+      "y": 155
+    },
+    "fail_charge": {
+      "@type": "Transition",
+      "x": 165,
+      "y": 305
+    },
+    "fail_commit": {
+      "@type": "Transition",
+      "x": 165,
+      "y": 455
+    },
+    "fail_reserve": {
+      "@type": "Transition",
+      "x": 165,
+      "y": 155
+    },
+    "undo_charge": {
+      "@type": "Transition",
+      "x": 275,
+      "y": 305
+    },
+    "undo_reserve": {
+      "@type": "Transition",
+      "x": 275,
+      "y": 155
+    }
+  }
+}

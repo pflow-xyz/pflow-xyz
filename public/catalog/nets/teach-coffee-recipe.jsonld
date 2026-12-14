@@ -1,0 +1,102 @@
+{
+  "@context": "https://pflow.xyz/schema",
+  "@type": "PetriNet",
+  "@version": "1.1",
+  "arcs": [
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "bag",
+      "target": "open_bag",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "open_bag",
+      "target": "beans",
+      "weight": [
+        3
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "beans",
+      "target": "brew",
+      "weight": [
+        2
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "water",
+      "target": "brew",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "brew",
+      "target": "cups",
+      "weight": [
+        1
+      ]
+    }
+  ],
+  "name": "Coffee recipe",
+  "places": {
+    "bag": {
+      "@type": "Place",
+      "initial": [
+        1
+      ],
+      "x": 60,
+      "y": 80
+    },
+    "beans": {
+      "@type": "Place",
+      "initial": [
+        1
+      ],
+      "x": 280,
+      "y": 80
+    },
+    "cups": {
+      "@type": "Place",
+      "initial": [
+        0
+      ],
+      "x": 500,
+      "y": 160
+    },
+    "water": {
+      "@type": "Place",
+      "initial": [
+        2
+      ],
+      "x": 280,
+      "y": 240
+    }
+  },
+  "token": [
+    "https://pflow.xyz/tokens/black"
+  ],
+  "transitions": {
+    "brew": {
+      "@type": "Transition",
+      "x": 390,
+      "y": 160
+    },
+    "open_bag": {
+      "@type": "Transition",
+      "x": 170,
+      "y": 80
+    }
+  }
+}

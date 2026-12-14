@@ -38,6 +38,9 @@ weight component means "this color is not involved".
   page here is held to it by a test.
 - Process mining (event logs in, a discovered model and a conformance report out) is a Go library today, go-pflow's eventlog and mining packages; mine.pflow.xyz is a roadmap, not a service.
 - Contracts are generated from a net and checked against it by pflow-rs, from a source checkout; its code generators are not on crates.io yet.
+- Ready-made nets: [catalog.json](https://pflow.xyz/catalog/catalog.json) lists every
+  part and teaching net with its content ID and its file; `pflow_get` reads one by
+  that ID with nothing saved.
 
 ## Docs
 

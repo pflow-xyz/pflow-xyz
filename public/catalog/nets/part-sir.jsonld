@@ -1,0 +1,103 @@
+{
+  "@context": "https://pflow.xyz/schema",
+  "@type": "PetriNet",
+  "@version": "1.1",
+  "arcs": [
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "susceptible",
+      "target": "infect",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "infected",
+      "target": "infect",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "infect",
+      "target": "infected",
+      "weight": [
+        2
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "infected",
+      "target": "recover",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "recover",
+      "target": "recovered",
+      "weight": [
+        1
+      ]
+    }
+  ],
+  "name": "SIR epidemic",
+  "places": {
+    "infected": {
+      "@type": "Place",
+      "capacity": [
+        0
+      ],
+      "initial": [
+        1
+      ],
+      "x": 110,
+      "y": 80
+    },
+    "recovered": {
+      "@type": "Place",
+      "capacity": [
+        0
+      ],
+      "initial": [
+        0
+      ],
+      "x": 220,
+      "y": 80
+    },
+    "susceptible": {
+      "@type": "Place",
+      "capacity": [
+        0
+      ],
+      "initial": [
+        5
+      ],
+      "x": 0,
+      "y": 80
+    }
+  },
+  "token": [
+    "https://pflow.xyz/tokens/black"
+  ],
+  "transitions": {
+    "infect": {
+      "@type": "Transition",
+      "x": 55,
+      "y": 155
+    },
+    "recover": {
+      "@type": "Transition",
+      "x": 165,
+      "y": 155
+    }
+  }
+}

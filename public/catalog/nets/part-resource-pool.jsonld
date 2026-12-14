@@ -1,0 +1,83 @@
+{
+  "@context": "https://pflow.xyz/schema",
+  "@type": "PetriNet",
+  "@version": "1.1",
+  "arcs": [
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "available",
+      "target": "acquire",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "acquire",
+      "target": "in_use",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "in_use",
+      "target": "release",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "release",
+      "target": "available",
+      "weight": [
+        1
+      ]
+    }
+  ],
+  "name": "Resource pool",
+  "places": {
+    "available": {
+      "@type": "Place",
+      "capacity": [
+        2
+      ],
+      "initial": [
+        2
+      ],
+      "x": 0,
+      "y": 80
+    },
+    "in_use": {
+      "@type": "Place",
+      "capacity": [
+        2
+      ],
+      "initial": [
+        0
+      ],
+      "x": 110,
+      "y": 80
+    }
+  },
+  "token": [
+    "https://pflow.xyz/tokens/black"
+  ],
+  "transitions": {
+    "acquire": {
+      "@type": "Transition",
+      "x": 55,
+      "y": 155
+    },
+    "release": {
+      "@type": "Transition",
+      "x": 165,
+      "y": 155
+    }
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "@context": "https://pflow.xyz/schema",
+  "@type": "PetriNet",
+  "@version": "1.1",
+  "arcs": [
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "requests",
+      "target": "approve",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "approve",
+      "target": "approved",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "requests",
+      "target": "reject",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "reject",
+      "target": "rejected",
+      "weight": [
+        1
+      ]
+    }
+  ],
+  "name": "Approval desk",
+  "places": {
+    "approved": {
+      "@type": "Place",
+      "capacity": [
+        0
+      ],
+      "initial": [
+        0
+      ],
+      "x": 110,
+      "y": 80
+    },
+    "rejected": {
+      "@type": "Place",
+      "capacity": [
+        0
+      ],
+      "initial": [
+        0
+      ],
+      "x": 220,
+      "y": 80
+    },
+    "requests": {
+      "@type": "Place",
+      "capacity": [
+        0
+      ],
+      "initial": [
+        2
+      ],
+      "x": 0,
+      "y": 80
+    }
+  },
+  "token": [
+    "https://pflow.xyz/tokens/black"
+  ],
+  "transitions": {
+    "approve": {
+      "@type": "Transition",
+      "x": 55,
+      "y": 155
+    },
+    "reject": {
+      "@type": "Transition",
+      "x": 165,
+      "y": 155
+    }
+  }
+}

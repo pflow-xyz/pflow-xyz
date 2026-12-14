@@ -1,0 +1,88 @@
+{
+  "@context": "https://pflow.xyz/schema",
+  "@type": "PetriNet",
+  "@version": "1.1",
+  "arcs": [
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "on_hand",
+      "target": "consume",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "order",
+      "target": "on_order",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "on_order",
+      "target": "arrive",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "arrive",
+      "target": "on_hand",
+      "weight": [
+        1
+      ]
+    }
+  ],
+  "name": "Stock with reordering",
+  "places": {
+    "on_hand": {
+      "@type": "Place",
+      "capacity": [
+        3
+      ],
+      "initial": [
+        3
+      ],
+      "x": 0,
+      "y": 80
+    },
+    "on_order": {
+      "@type": "Place",
+      "capacity": [
+        3
+      ],
+      "initial": [
+        0
+      ],
+      "x": 110,
+      "y": 80
+    }
+  },
+  "token": [
+    "https://pflow.xyz/tokens/black"
+  ],
+  "transitions": {
+    "arrive": {
+      "@type": "Transition",
+      "x": 275,
+      "y": 155
+    },
+    "consume": {
+      "@type": "Transition",
+      "x": 55,
+      "y": 155
+    },
+    "order": {
+      "@type": "Transition",
+      "x": 165,
+      "y": 155
+    }
+  }
+}

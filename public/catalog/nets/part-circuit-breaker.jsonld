@@ -1,0 +1,154 @@
+{
+  "@context": "https://pflow.xyz/schema",
+  "@type": "PetriNet",
+  "@version": "1.1",
+  "arcs": [
+    {
+      "@type": "Arrow",
+      "inhibitTransition": true,
+      "source": "call",
+      "target": "closed",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "closed",
+      "target": "trip",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "trip",
+      "target": "open",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "open",
+      "target": "probe",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "probe",
+      "target": "half_open",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "half_open",
+      "target": "recover",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "recover",
+      "target": "closed",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "half_open",
+      "target": "reopen",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "reopen",
+      "target": "open",
+      "weight": [
+        1
+      ]
+    }
+  ],
+  "name": "Circuit breaker",
+  "places": {
+    "closed": {
+      "@type": "Place",
+      "capacity": [
+        1
+      ],
+      "initial": [
+        1
+      ],
+      "x": 0,
+      "y": 80
+    },
+    "half_open": {
+      "@type": "Place",
+      "capacity": [
+        1
+      ],
+      "initial": [
+        0
+      ],
+      "x": 220,
+      "y": 80
+    },
+    "open": {
+      "@type": "Place",
+      "capacity": [
+        1
+      ],
+      "initial": [
+        0
+      ],
+      "x": 110,
+      "y": 80
+    }
+  },
+  "token": [
+    "https://pflow.xyz/tokens/black"
+  ],
+  "transitions": {
+    "call": {
+      "@type": "Transition",
+      "x": 55,
+      "y": 155
+    },
+    "probe": {
+      "@type": "Transition",
+      "x": 275,
+      "y": 155
+    },
+    "recover": {
+      "@type": "Transition",
+      "x": 55,
+      "y": 305
+    },
+    "reopen": {
+      "@type": "Transition",
+      "x": 165,
+      "y": 305
+    },
+    "trip": {
+      "@type": "Transition",
+      "x": 165,
+      "y": 155
+    }
+  }
+}

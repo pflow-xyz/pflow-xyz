@@ -1,0 +1,94 @@
+{
+  "@context": "https://pflow.xyz/schema",
+  "@type": "PetriNet",
+  "@version": "1.1",
+  "arcs": [
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "ready",
+      "target": "start",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "start",
+      "target": "doing",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "doing",
+      "target": "finish",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "finish",
+      "target": "done",
+      "weight": [
+        1
+      ]
+    }
+  ],
+  "name": "WIP-limited stage",
+  "places": {
+    "doing": {
+      "@type": "Place",
+      "capacity": [
+        2
+      ],
+      "initial": [
+        0
+      ],
+      "x": 110,
+      "y": 80
+    },
+    "done": {
+      "@type": "Place",
+      "capacity": [
+        0
+      ],
+      "initial": [
+        0
+      ],
+      "x": 220,
+      "y": 80
+    },
+    "ready": {
+      "@type": "Place",
+      "capacity": [
+        0
+      ],
+      "initial": [
+        2
+      ],
+      "x": 0,
+      "y": 80
+    }
+  },
+  "token": [
+    "https://pflow.xyz/tokens/black"
+  ],
+  "transitions": {
+    "finish": {
+      "@type": "Transition",
+      "x": 165,
+      "y": 155
+    },
+    "start": {
+      "@type": "Transition",
+      "x": 55,
+      "y": 155
+    }
+  }
+}

@@ -74,6 +74,11 @@ Seven items. After this phase the Describer's row passes on four of six surfaces
   lessons; the three small teaching nets minted (vending machine, coffee recipe, two philosophers). A release check
   fails when a catalog term has no net, or when a net does not seal to its recorded CID under its recorded version.
   Released as ontology 0.7.0.
+  The pflow-xyz half is built: `public/catalog/` holds the 13 parts and the three teaching nets as files, each with
+  its CID in `catalog.json` (`cmd/webserver/catalog.go`, `make catalog`, `catalog_test.go`), served at `/catalog/`,
+  and a catalog CID reads like a stored net. A part's net is the part alone at its defaults, flattened as
+  `pflow_bundle_net` flattens it and named by its title. The ontology half reads that directory from pflow-xyz
+  `origin/main` (its extractors refuse a working checkout), so it starts once this is on main.
 - **Cells.** `D/Ontology` fail to partial. `P/Ontology` partial to pass (with 1.3). Base for 1.4, 2.2 and 2.6.
 - **Personas.** Describer (D3), Process owner (P3), Verifier, Cold agent.
 - **Imperatives.** North star; one source many views; clean public sources (CC0, pinned by CID).

@@ -1,0 +1,102 @@
+{
+  "@context": "https://pflow.xyz/schema",
+  "@type": "PetriNet",
+  "@version": "1.1",
+  "arcs": [
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "wallet",
+      "target": "insert_coin",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "insert_coin",
+      "target": "credit",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "credit",
+      "target": "vend",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "stock",
+      "target": "vend",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "vend",
+      "target": "sold",
+      "weight": [
+        1
+      ]
+    }
+  ],
+  "name": "Vending machine",
+  "places": {
+    "credit": {
+      "@type": "Place",
+      "initial": [
+        0
+      ],
+      "x": 280,
+      "y": 80
+    },
+    "sold": {
+      "@type": "Place",
+      "initial": [
+        0
+      ],
+      "x": 500,
+      "y": 160
+    },
+    "stock": {
+      "@type": "Place",
+      "initial": [
+        2
+      ],
+      "x": 280,
+      "y": 240
+    },
+    "wallet": {
+      "@type": "Place",
+      "initial": [
+        3
+      ],
+      "x": 60,
+      "y": 80
+    }
+  },
+  "token": [
+    "https://pflow.xyz/tokens/black"
+  ],
+  "transitions": {
+    "insert_coin": {
+      "@type": "Transition",
+      "x": 170,
+      "y": 80
+    },
+    "vend": {
+      "@type": "Transition",
+      "x": 390,
+      "y": 160
+    }
+  }
+}

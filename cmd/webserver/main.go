@@ -49,8 +49,16 @@ func NewFSStorage(basePath string) *FSStorage {
 	return &FSStorage{store: store.NewFSStore(basePath)}
 }
 
+// GetObject reads a stored object, or a catalog net by its CID when nothing
+// is stored under it (catalog.go).
 func (fs *FSStorage) GetObject(cid string) ([]byte, error) {
-	return fs.store.ReadObject(cid)
+	raw, err := fs.store.ReadObject(cid)
+	if err != nil {
+		if body, ok := catalogNetByCID(cid); ok {
+			return body, nil
+		}
+	}
+	return raw, err
 }
 
 func (fs *FSStorage) SaveObject(cid string, raw []byte, canonical []byte) error {

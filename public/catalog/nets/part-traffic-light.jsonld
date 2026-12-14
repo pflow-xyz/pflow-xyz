@@ -1,0 +1,117 @@
+{
+  "@context": "https://pflow.xyz/schema",
+  "@type": "PetriNet",
+  "@version": "1.1",
+  "arcs": [
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "red",
+      "target": "go",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "go",
+      "target": "green",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "green",
+      "target": "slow",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "slow",
+      "target": "yellow",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "yellow",
+      "target": "stop",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "stop",
+      "target": "red",
+      "weight": [
+        1
+      ]
+    }
+  ],
+  "name": "Traffic light",
+  "places": {
+    "green": {
+      "@type": "Place",
+      "capacity": [
+        1
+      ],
+      "initial": [
+        0
+      ],
+      "x": 110,
+      "y": 80
+    },
+    "red": {
+      "@type": "Place",
+      "capacity": [
+        1
+      ],
+      "initial": [
+        1
+      ],
+      "x": 0,
+      "y": 80
+    },
+    "yellow": {
+      "@type": "Place",
+      "capacity": [
+        1
+      ],
+      "initial": [
+        0
+      ],
+      "x": 220,
+      "y": 80
+    }
+  },
+  "token": [
+    "https://pflow.xyz/tokens/black"
+  ],
+  "transitions": {
+    "go": {
+      "@type": "Transition",
+      "x": 55,
+      "y": 155
+    },
+    "slow": {
+      "@type": "Transition",
+      "x": 165,
+      "y": 155
+    },
+    "stop": {
+      "@type": "Transition",
+      "x": 275,
+      "y": 155
+    }
+  }
+}
