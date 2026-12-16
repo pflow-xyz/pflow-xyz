@@ -7,6 +7,7 @@ import (
 	"flag"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -21,6 +22,7 @@ type testCase struct {
 	Properties []verify.Property `json:"properties"`
 	Refused    bool              `json:"refused"`
 	Mathlib    bool              `json:"mathlib"` // restate over Mathlib: the file needs the verify package
+	MaxStates  int               `json:"max_states,omitempty"`
 }
 
 func loadCases(t *testing.T) []testCase {
@@ -33,7 +35,7 @@ func loadCases(t *testing.T) []testCase {
 	if err := json.Unmarshal(raw, &cs); err != nil {
 		t.Fatal(err)
 	}
-	return cs
+	return append(cs, generatedCases()...)
 }
 
 func golden(t *testing.T, path string, got []byte) {
@@ -58,7 +60,8 @@ func golden(t *testing.T, path string, got []byte) {
 func TestGolden(t *testing.T) {
 	for _, c := range loadCases(t) {
 		t.Run(c.Name, func(t *testing.T) {
-			res, err := Generate(c.Net, c.Properties, Options{Mathlib: c.Mathlib})
+			opt := Options{Mathlib: c.Mathlib, MaxStates: c.MaxStates}
+			res, err := Generate(c.Net, c.Properties, opt)
 			if c.Refused {
 				var r *Refusal
 				if !errors.As(err, &r) {
@@ -69,7 +72,7 @@ func TestGolden(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			again, _ := Generate(c.Net, c.Properties, Options{Mathlib: c.Mathlib})
+			again, _ := Generate(c.Net, c.Properties, opt)
 			if again.LeanSource != res.LeanSource {
 				t.Fatal("codegen is not deterministic")
 			}
@@ -127,13 +130,8 @@ func TestRefusals(t *testing.T) {
 		}
 	}
 	for name, mut := range map[string]func(map[string]any){
-		"guard": func(d map[string]any) { d["transitions"].(map[string]any)["t"].(map[string]any)["guard"] = "a > 0" },
-		"data":  func(d map[string]any) { d["places"].(map[string]any)["a"].(map[string]any)["kind"] = "data" },
-		"capacity": func(d map[string]any) {
-			// t consumes one token and puts back two: the capacity binds.
-			d["places"].(map[string]any)["a"].(map[string]any)["capacity"] = []any{2.0}
-			d["arcs"] = append(d["arcs"].([]any), map[string]any{"source": "t", "target": "a", "weight": []any{2.0}})
-		},
+		"guard":   func(d map[string]any) { d["transitions"].(map[string]any)["t"].(map[string]any)["guard"] = "a > 0" },
+		"data":    func(d map[string]any) { d["places"].(map[string]any)["a"].(map[string]any)["kind"] = "data" },
 		"colours": func(d map[string]any) { d["token"] = []any{"red", "blue"} },
 	} {
 		d := base()
@@ -146,6 +144,31 @@ func TestRefusals(t *testing.T) {
 	}
 	if _, err := Generate(base(), []verify.Property{{Kind: verify.KindBounded}}, Options{}); err != nil {
 		t.Errorf("plain net refused: %v", err)
+	}
+	// Read arcs, inhibitor arcs and binding capacities are stated (ANet), not refused.
+	for name, mut := range map[string]func(map[string]any){
+		"capacity": func(d map[string]any) {
+			// t consumes one token and puts back two: the capacity binds.
+			d["places"].(map[string]any)["a"].(map[string]any)["capacity"] = []any{2.0}
+			d["arcs"] = append(d["arcs"].([]any), map[string]any{"source": "t", "target": "a", "weight": []any{2.0}})
+		},
+		"inhibitor": func(d map[string]any) {
+			d["arcs"] = append(d["arcs"].([]any), map[string]any{"source": "a", "target": "t", "weight": []any{3.0}, "inhibitTransition": true})
+		},
+		"read": func(d map[string]any) {
+			d["arcs"] = append(d["arcs"].([]any), map[string]any{"source": "t", "target": "a", "weight": []any{1.0}, "inhibitTransition": true})
+		},
+	} {
+		d := base()
+		mut(d)
+		res, err := Generate(d, []verify.Property{{Kind: verify.KindBounded}}, Options{})
+		if err != nil {
+			t.Errorf("%s: refused: %v", name, err)
+			continue
+		}
+		if !strings.Contains(res.LeanSource, "abbrev net : ANet T") {
+			t.Errorf("%s: the Lean net is not an ANet", name)
+		}
 	}
 }
 

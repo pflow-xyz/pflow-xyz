@@ -945,13 +945,22 @@
   "properties": [
    {
     "kind": "bounded"
+   },
+   {
+    "kind": "deadlock-free"
+   },
+   {
+    "kind": "unreachable",
+    "target": {
+     "a": 0,
+     "b": 0
+    }
    }
-  ],
-  "refused": true
+  ]
  },
-  {
+ {
   "name": "mutex-mathlib",
-    "mathlib": true,
+  "mathlib": true,
   "net": {
    "@context": "https://pflow.xyz/schema",
    "@id": "z4EBG9jDEBvfZbMNz1LJGxtA8E24q9oGdJpi5TKNRhGXDfQoAoV",

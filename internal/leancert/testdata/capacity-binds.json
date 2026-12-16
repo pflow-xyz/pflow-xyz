@@ -1,0 +1,57 @@
+[
+  {
+    "index": 0,
+    "property": {
+      "kind": "invariant",
+      "expr": "flag == 1"
+    },
+    "status": "proved",
+    "engine": "proved",
+    "certificate": "p-invariant",
+    "theorem": "prop0",
+    "statement": "on every reachable marking, flag == 1 (P-invariant flag)"
+  },
+  {
+    "index": 1,
+    "property": {
+      "kind": "bounded"
+    },
+    "status": "proved",
+    "engine": "proved",
+    "certificate": "p-invariant",
+    "theorem": "prop1",
+    "statement": "every place is bounded on every reachable marking (dst ≤ 2, flag ≤ 1, src ≤ 5)"
+  },
+  {
+    "index": 2,
+    "property": {
+      "kind": "deadlock-free"
+    },
+    "status": "refuted",
+    "engine": "refuted",
+    "certificate": "witness",
+    "theorem": "prop2",
+    "statement": "a reachable marking enables no transition",
+    "trace": [
+      "move",
+      "move"
+    ],
+    "marking": {
+      "dst": 2,
+      "flag": 1,
+      "src": 3
+    }
+  },
+  {
+    "index": 3,
+    "property": {
+      "kind": "invariant",
+      "expr": "dst \u003c= 2"
+    },
+    "status": "proved",
+    "engine": "proved",
+    "certificate": "exhaustive",
+    "theorem": "prop3",
+    "statement": "on every reachable marking: dst \u003c= 2"
+  }
+]

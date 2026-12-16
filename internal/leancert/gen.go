@@ -14,7 +14,7 @@ import (
 
 // LibraryVersion is the pflow-lean release the generated files are written
 // against (`import PflowLean.Core`).
-const LibraryVersion = "v0.1.1"
+const LibraryVersion = "v0.2.0"
 
 // Defaults. The exhaustive limits come from timing the kernel's `decide
 // +kernel` on FinNet.closed: 36 states × 12 places 2.4s, 64 × 12 7.5s,
@@ -107,13 +107,9 @@ func Generate(doc map[string]any, props []verify.Property, opt Options) (*Result
 	report := verify.New(pn).WithMaxStates(opt.MaxStates).Check(props...)
 
 	g := &gen{n: n, opt: opt, pNames: leanNames(n.Places, "p"), tNames: leanNames(n.Trans, "t")}
-	g.space = explore(n, opt.MaxStates)
-	g.enumerated = g.space.finite && len(g.space.states) <= opt.ExhaustiveMaxStates &&
-		len(g.space.states)*len(g.space.states)*len(n.Places) <= opt.ExhaustiveBudget
+	g.explore()
 	g.basis = g.pInvariants(pn)
-	if err := g.capacities(); err != nil {
-		return nil, err
-	}
+	g.capacities()
 
 	res := &Result{States: len(g.space.states), Finite: g.space.finite, Enumerated: g.enumerated}
 	for i, p := range props {
@@ -130,7 +126,15 @@ func Generate(doc map[string]any, props []verify.Property, opt Options) (*Result
 	return res, nil
 }
 
-// ---- the explicit search (LNet semantics: no capacities, no inhibitors) ----
+// explore searches the reachable markings and decides whether the kernel may
+// enumerate them.
+func (g *gen) explore() {
+	g.space = explore(g.n, g.opt.MaxStates)
+	g.enumerated = g.space.finite && len(g.space.states) <= g.opt.ExhaustiveMaxStates &&
+		len(g.space.states)*len(g.space.states)*len(g.n.Places) <= g.opt.ExhaustiveBudget
+}
+
+// ---- the explicit search (the Lean net's semantics: Net.enabled) ----
 
 type space struct {
 	states [][]int

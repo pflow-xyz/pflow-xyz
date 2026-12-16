@@ -1,0 +1,45 @@
+[
+  {
+    "index": 0,
+    "property": {
+      "kind": "bounded"
+    },
+    "status": "proved",
+    "engine": "proved",
+    "certificate": "p-invariant",
+    "theorem": "prop0",
+    "statement": "every place is bounded on every reachable marking (a ≤ 1, b ≤ 1)"
+  },
+  {
+    "index": 1,
+    "property": {
+      "kind": "deadlock-free"
+    },
+    "status": "refuted",
+    "engine": "refuted",
+    "certificate": "witness",
+    "theorem": "prop1",
+    "statement": "a reachable marking enables no transition",
+    "trace": [
+      "t"
+    ],
+    "marking": {
+      "b": 1
+    }
+  },
+  {
+    "index": 2,
+    "property": {
+      "kind": "unreachable",
+      "target": {
+        "a": 0,
+        "b": 0
+      }
+    },
+    "status": "proved",
+    "engine": "proved",
+    "certificate": "exhaustive",
+    "theorem": "prop2",
+    "statement": "on every reachable marking: no reachable marking matches the target"
+  }
+]

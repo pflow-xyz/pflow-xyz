@@ -1,0 +1,52 @@
+[
+  {
+    "index": 0,
+    "property": {
+      "kind": "mutual-exclusion",
+      "places": [
+        "critA",
+        "critB"
+      ]
+    },
+    "status": "proved",
+    "engine": "proved",
+    "certificate": "p-invariant",
+    "theorem": "prop0",
+    "statement": "on every reachable marking, critA + critB \u003c= 1 (P-invariant critA + critB + lock)"
+  },
+  {
+    "index": 1,
+    "property": {
+      "kind": "deadlock-free"
+    },
+    "status": "proved",
+    "engine": "proved",
+    "certificate": "exhaustive",
+    "theorem": "prop1",
+    "statement": "every reachable marking enables some transition"
+  },
+  {
+    "index": 2,
+    "property": {
+      "kind": "unreachable",
+      "target": {
+        "critA": 1,
+        "wantB": 1
+      }
+    },
+    "status": "refuted",
+    "engine": "refuted",
+    "certificate": "witness",
+    "theorem": "prop2",
+    "statement": "a reachable marking reaches the target",
+    "trace": [
+      "reqA",
+      "enterA",
+      "reqB"
+    ],
+    "marking": {
+      "critA": 1,
+      "wantB": 1
+    }
+  }
+]

@@ -1,0 +1,27 @@
+[
+  {
+    "index": 0,
+    "property": {
+      "kind": "unreachable",
+      "target": {
+        "bad": 1
+      }
+    },
+    "status": "proved",
+    "engine": "proved",
+    "certificate": "exhaustive",
+    "theorem": "prop0",
+    "statement": "on every reachable marking: no reachable marking matches the target"
+  },
+  {
+    "index": 1,
+    "property": {
+      "kind": "bounded"
+    },
+    "status": "proved",
+    "engine": "proved",
+    "certificate": "p-invariant",
+    "theorem": "prop1",
+    "statement": "every place is bounded on every reachable marking (armed ≤ 1, bad ≤ 1, blocked ≤ 1, ok ≤ 1)"
+  }
+]
