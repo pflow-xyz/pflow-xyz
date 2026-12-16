@@ -280,10 +280,12 @@ func dominates(y, c []int) bool {
 	return true
 }
 
-// boundedByInvariants bounds every place by a semi-positive invariant.
+// boundedByInvariants bounds every place by a semi-positive invariant, or,
+// when the Lean net states capacities, by the place's capacity
+// (ANet.reach_le_cap).
 func (g *gen) boundedByInvariants(r *PropResult, name string) bool {
 	type cover struct {
-		y []int
+		y []int // nil: the capacity
 		k int
 	}
 	covers := make([]cover, len(g.n.Places))
@@ -298,27 +300,36 @@ func (g *gen) boundedByInvariants(r *PropResult, name string) bool {
 				covers[p], best = cover{y, k}, 0
 			}
 		}
+		if c := g.n.Caps[p]; g.n.CapsInNet && c > 0 && g.n.M0[p] <= c && (best < 0 || c < covers[p].k) {
+			covers[p], best = cover{nil, c}, 0
+		}
 		if best < 0 {
 			return false
 		}
 	}
 	var parts, conj []string
 	for p := range g.n.Places {
-		iv := g.useInvariant(covers[p].y)
 		pn := fmt.Sprintf("%s_%d", name, p)
+		conj = append(conj, fmt.Sprintf("m .%s ≤ %d", g.pNames[p], covers[p].k))
+		if covers[p].y == nil {
+			parts = append(parts, fmt.Sprintf(`theorem %s : ∀ m, RReach net.MStep m0 m → m .%s ≤ %d :=
+  fun _ hm => net.reach_le_cap (fun _ _ => true) .%s (by decide +kernel) (by decide +kernel) hm
+`, pn, g.pNames[p], covers[p].k, g.pNames[p]))
+			continue
+		}
+		iv := g.useInvariant(covers[p].y)
 		parts = append(parts, fmt.Sprintf(`theorem %s : ∀ m, RReach net.MStep m0 m → m .%s ≤ %d := by
   intro m hm
   have h := net.reach_le_of_invariant (fun _ _ => true) Ps %s Ts hTs %s_invariant .%s
     (by decide +kernel) (by decide +kernel) (by decide +kernel) (K := %d) (by decide +kernel) hm
   omega
 `, pn, g.pNames[p], covers[p].k, iv.name, iv.name, g.pNames[p], covers[p].k))
-		conj = append(conj, fmt.Sprintf("m .%s ≤ %d", g.pNames[p], covers[p].k))
 	}
 	args := make([]string, len(g.n.Places))
 	for p := range args {
 		args[p] = fmt.Sprintf("%s_%d m hm", name, p)
 	}
-	g.emit(fmt.Sprintf("/-- %s (bounded): each place is bounded by a semi-positive P-invariant. -/\n", name) +
+	g.emit(fmt.Sprintf("/-- %s (bounded): each place is bounded by a semi-positive P-invariant%s. -/\n", name, map[bool]string{true: " or its capacity", false: ""}[g.n.CapsInNet]) +
 		strings.Join(parts, "\n") + fmt.Sprintf("\ntheorem %s : ∀ m, RReach net.MStep m0 m →\n    %s :=\n  fun m hm => %s\n",
 		name, strings.Join(conj, " ∧ "), anonCtor(args)))
 	g.record(name, strings.Join(conj, " ∧ "), false)

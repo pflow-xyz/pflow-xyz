@@ -2,14 +2,16 @@ package leancert
 
 import "fmt"
 
-// capacities keeps a net with declared capacities only when they never bind:
-// LNet has no capacities, so the Lean net is the model's net exactly when no
-// reachable marking of the uncapacitated net exceeds one (then no firing is
-// ever blocked, and the two reachable sets coincide). Each such fact becomes
-// a theorem in the file, from a P-invariant or by enumeration; a capacity
-// neither can show is refused.
-func (g *gen) capacities() error {
-	var why []string
+// capacities states the declared capacities. When none of them binds (no
+// reachable marking of the uncapacitated net exceeds one, so no firing is
+// ever blocked and the two reachable sets coincide), the Lean net leaves them
+// out and each such fact becomes a cap_* theorem, from a P-invariant or by
+// enumeration. When one binds, or neither can show it does not, the Lean net
+// states them all (pflow-lean's ANet.cap, go-pflow's rule: a transition may
+// not fill a place it produces into past its capacity) and the search is
+// redone under that rule.
+func (g *gen) capacities() {
+	binds := false
 	for p, c := range g.n.Caps {
 		if c == 0 {
 			continue
@@ -43,12 +45,17 @@ theorem cap_%d : ∀ m, RReach X.N.MStep X.m0 m → decide (m .%s ≤ %d) = true
 				continue
 			}
 		}
-		why = append(why, fmt.Sprintf("binding capacities (place %s has capacity %d, which the Lean model cannot show is never reached)", g.n.Places[p], c))
+		binds = true
+		break
 	}
-	if len(why) > 0 {
-		return &Refusal{Why: why}
+	if !binds {
+		return
 	}
-	return nil
+	g.n.CapsInNet = true
+	g.caps.Reset()
+	g.invs = nil
+	g.needClosed = false
+	g.explore()
 }
 
 // placeBound is the tightest semi-positive invariant bound on place p.

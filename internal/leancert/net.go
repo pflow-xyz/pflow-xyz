@@ -32,8 +32,17 @@ import (
 )
 
 // Net is a pflow.xyz net read as a place/transition net with natural arc
-// weights: the semantics of pflow-lean's LNet. Places and transitions are
-// sorted by id.
+// weights: the semantics of pflow-lean's LNet, and of its ANet when the net
+// has read arcs, inhibitor arcs or a capacity that binds. Places and
+// transitions are sorted by id.
+//
+// The enabling rule is go-pflow's (reachability.Graph.isEnabled), which
+// pflow-lean's ANet.Enabled states: Pre[t][p] ≤ m[p]; Rd[t][p] ≤ m[p] (a
+// read arc, transition→place with inhibitTransition); m[p] < Inh[t][p] when
+// Inh[t][p] > 0 (an inhibitor, place→transition with inhibitTransition); and,
+// when CapsInNet, m[p] - Pre[t][p] + Post[t][p] ≤ Caps[p] for every place
+// with a capacity that t produces into. Firing is Pre/Post alone: the other
+// arcs move no token and are not in the incidence matrix.
 type Net struct {
 	Name   string
 	ID     string // the document's @id, when it has one
@@ -41,8 +50,31 @@ type Net struct {
 	Trans  []string
 	Pre    [][]int // Pre[t][p]
 	Post   [][]int // Post[t][p]
+	Rd     [][]int // Rd[t][p]: read-arc weight, 0 for none
+	Inh    [][]int // Inh[t][p]: inhibitor weight, 0 for none
 	M0     []int
-	Caps   []int // declared capacity per place, 0 for none; certified redundant or refused
+	Caps   []int // declared capacity per place, 0 for none
+	// CapsInNet: some capacity binds, so the Lean net states them all
+	// (ANet.cap) and the enabling rule checks them. Otherwise each declared
+	// capacity is certified never to bind (cap_* theorems) or the net is an
+	// LNet with none.
+	CapsInNet bool
+}
+
+// arcNet reports whether the Lean net is an ANet (Core/Arcs.lean): read
+// arcs, inhibitor arcs or capacities in the net. Otherwise it is an LNet.
+func (n *Net) arcNet() bool {
+	if n.CapsInNet {
+		return true
+	}
+	for t := range n.Trans {
+		for p := range n.Places {
+			if n.Rd[t][p] != 0 || n.Inh[t][p] != 0 {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // Refusal is a net the Lean model cannot state faithfully. Why lists each
@@ -53,9 +85,10 @@ func (r *Refusal) Error() string {
 	return "the Lean model has no " + strings.Join(r.Why, "; ")
 }
 
-// FromDoc reads the editor's JSON-LD. It refuses what LNet does not model:
-// more than one colour, inhibitor or read arcs, finite capacities, guards and
-// data places (the last two as pflow_bundle_prove refuses them).
+// FromDoc reads the editor's JSON-LD. Read arcs and inhibitor arcs become
+// Rd and Inh (pflow-lean's ANet). It refuses what Core does not model: more
+// than one colour, guards and data places (the last two as
+// pflow_bundle_prove refuses them).
 func FromDoc(doc map[string]any) (*Net, error) {
 	n := &Net{}
 	if s, ok := doc["name"].(string); ok {
@@ -106,6 +139,8 @@ func FromDoc(doc map[string]any) (*Net, error) {
 	}
 	n.Pre = matrix(len(n.Trans), len(n.Places))
 	n.Post = matrix(len(n.Trans), len(n.Places))
+	n.Rd = matrix(len(n.Trans), len(n.Places))
+	n.Inh = matrix(len(n.Trans), len(n.Places))
 	arcs, _ := doc["arcs"].([]any)
 	for i, a := range arcs {
 		m, ok := a.(map[string]any)
@@ -114,13 +149,37 @@ func FromDoc(doc map[string]any) (*Net, error) {
 		}
 		src, _ := m["source"].(string)
 		tgt, _ := m["target"].(string)
-		if inh, _ := m["inhibitTransition"].(bool); inh {
-			why = append(why, fmt.Sprintf("inhibitor or read arcs (arc %s→%s)", src, tgt))
-			continue
-		}
 		w, err := scalar(m["weight"], 1)
 		if err != nil {
 			return nil, fmt.Errorf("arcs[%d] weight: %v", i, err)
+		}
+		if inh, _ := m["inhibitTransition"].(bool); inh {
+			// go-pflow: weight 0 imposes nothing; several inhibitors from one
+			// place disable at the smallest weight, several read arcs to one
+			// place need the largest.
+			if w == 0 {
+				continue
+			}
+			if p, ok := pIdx[src]; ok {
+				t, ok := tIdx[tgt]
+				if !ok {
+					return nil, fmt.Errorf("arcs[%d]: %s→%s does not join a place and a transition", i, src, tgt)
+				}
+				if n.Inh[t][p] == 0 || w < n.Inh[t][p] {
+					n.Inh[t][p] = w
+				}
+			} else if t, ok := tIdx[src]; ok {
+				p, ok := pIdx[tgt]
+				if !ok {
+					return nil, fmt.Errorf("arcs[%d]: %s→%s does not join a transition and a place", i, src, tgt)
+				}
+				if w > n.Rd[t][p] {
+					n.Rd[t][p] = w
+				}
+			} else {
+				return nil, fmt.Errorf("arcs[%d]: %s→%s names no place or transition", i, src, tgt)
+			}
+			continue
 		}
 		if w < 1 {
 			w = 1
@@ -232,10 +291,17 @@ func matrix(r, c int) [][]int {
 // col is the incidence column of transition t: Post - Pre.
 func (n *Net) col(t, p int) int { return n.Post[t][p] - n.Pre[t][p] }
 
-// enabled reports whether t can fire at m (LNet.Enabled).
+// enabled reports whether t can fire at m (LNet.Enabled, or ANet.Enabled
+// for a net with read arcs, inhibitors or capacities).
 func (n *Net) enabled(t int, m []int) bool {
 	for p := range n.Places {
-		if n.Pre[t][p] > m[p] {
+		if n.Pre[t][p] > m[p] || n.Rd[t][p] > m[p] {
+			return false
+		}
+		if n.Inh[t][p] > 0 && m[p] >= n.Inh[t][p] {
+			return false
+		}
+		if n.CapsInNet && n.Caps[p] > 0 && n.Post[t][p] > 0 && m[p]-n.Pre[t][p]+n.Post[t][p] > n.Caps[p] {
 			return false
 		}
 	}

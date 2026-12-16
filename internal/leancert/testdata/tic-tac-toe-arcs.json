@@ -1,0 +1,72 @@
+[
+  {
+    "index": 0,
+    "property": {
+      "kind": "invariant",
+      "expr": "x_turn + o_turn + win_x + win_o == 1"
+    },
+    "status": "proved",
+    "engine": "proved",
+    "certificate": "p-invariant",
+    "theorem": "prop0",
+    "statement": "on every reachable marking, o_turn + win_o + win_x + x_turn == 1 (P-invariant o_turn + win_o + win_x + x_turn)"
+  },
+  {
+    "index": 1,
+    "property": {
+      "kind": "mutual-exclusion",
+      "places": [
+        "win_x",
+        "win_o"
+      ],
+      "bound": 1
+    },
+    "status": "proved",
+    "engine": "proved",
+    "certificate": "p-invariant",
+    "theorem": "prop1",
+    "statement": "on every reachable marking, win_o + win_x \u003c= 1 (P-invariant o_turn + win_o + win_x + x_turn)"
+  },
+  {
+    "index": 2,
+    "property": {
+      "kind": "bounded"
+    },
+    "status": "proved",
+    "engine": "proved",
+    "certificate": "p-invariant",
+    "theorem": "prop2",
+    "statement": "every place is bounded on every reachable marking (e00 ≤ 1, e01 ≤ 1, e02 ≤ 1, e10 ≤ 1, e11 ≤ 1, e12 ≤ 1, e20 ≤ 1, e21 ≤ 1, e22 ≤ 1, o00 ≤ 1, o01 ≤ 1, o02 ≤ 1, o10 ≤ 1, o11 ≤ 1, o12 ≤ 1, o20 ≤ 1, o21 ≤ 1, o22 ≤ 1, o_turn ≤ 1, win_o ≤ 1, win_x ≤ 1, x00 ≤ 1, x01 ≤ 1, x02 ≤ 1, x10 ≤ 1, x11 ≤ 1, x12 ≤ 1, x20 ≤ 1, x21 ≤ 1, x22 ≤ 1, x_turn ≤ 1)"
+  },
+  {
+    "index": 3,
+    "property": {
+      "kind": "deadlock-free"
+    },
+    "status": "refuted",
+    "engine": "refuted",
+    "certificate": "witness",
+    "theorem": "prop3",
+    "statement": "a reachable marking enables no transition",
+    "trace": [
+      "xm_00",
+      "om_01",
+      "xm_10",
+      "om_02",
+      "xm_20",
+      "xwin_col0"
+    ],
+    "marking": {
+      "e11": 1,
+      "e12": 1,
+      "e21": 1,
+      "e22": 1,
+      "o01": 1,
+      "o02": 1,
+      "win_x": 1,
+      "x00": 1,
+      "x10": 1,
+      "x20": 1
+    }
+  }
+]
