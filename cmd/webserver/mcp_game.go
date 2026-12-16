@@ -87,7 +87,7 @@ var (
 )
 
 func gameInput() map[string]any {
-	props := map[string]any{"net": map[string]any{"type": "object", "description": "a pflow.xyz net (JSON-LD, the editor's format). Its marking is the position searched: the initial tokens of its places. Places and transitions are taken in id order. A net with several token colours is searched with a place per colour copy; name a copy in `reward` as \"place.colour\""}}
+	props := map[string]any{"net": netArgSchema("a pflow.xyz net (JSON-LD, the editor's format). Its marking is the position searched: the initial tokens of its places. Places and transitions are taken in id order. A net with several token colours is searched with a place per colour copy; name a copy in `reward` as \"place.colour\"")}
 	for k, v := range gameRulesArgs {
 		props[k] = v
 	}
