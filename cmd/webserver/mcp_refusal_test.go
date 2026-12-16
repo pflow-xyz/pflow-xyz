@@ -122,6 +122,8 @@ var refusalCases = []refusalCase{
 	{tool: "pflow_canvas", why: "an argument it does not take", args: `{"cid":"z"}`, want: []string{"takes"}},
 	{tool: "pflow_links", why: "neither a net nor a CID", args: `{}`, want: []string{"cid", "net"}},
 	{tool: "pflow_artifact", why: "neither a net nor a CID", args: `{}`, want: []string{"cid", "net"}},
+	{tool: "pflow_rewrite", why: "an inhibitor on an unbounded place", args: `{"net":{"@context":"https://pflow.xyz/schema","@type":"PetriNet","places":{"q":{"initial":[0]}},"transitions":{"arrive":{},"idle":{}},"arcs":[{"source":"arrive","target":"q"},{"source":"q","target":"idle","inhibitTransition":true}]}}`,
+		want: []string{`"q"`, "capacity", "pflow_invariants"}},
 	{tool: "pflow_nope", why: "a tool this server does not have", args: `{}`, want: []string{"tools/list"}},
 }
 

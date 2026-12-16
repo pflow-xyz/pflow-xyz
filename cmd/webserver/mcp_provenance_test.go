@@ -30,6 +30,7 @@ var provenanceCalls = map[string]string{
 	"pflow_fire":           `{"net":` + refusalTestNet + `,"sequence":["go"]}`,
 	"pflow_verify":         `{"net":` + refusalTestNet + `,"properties":` + refusalConserves + `}`,
 	"pflow_lean":           `{"net":` + refusalTestNet + `,"properties":` + refusalConserves + `,"check":false}`,
+	"pflow_rewrite":        `{"net":` + refusalTestNet + `}`,
 	"pflow_edit":           `{"ops":[{"op":"add_place","id":"p","initial":1}]}`,
 	"pflow_bundle_example": `{}`,
 	"pflow_bundle_parts":   `{}`,
