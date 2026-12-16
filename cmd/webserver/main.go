@@ -1139,6 +1139,12 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// The JSON Schema for a net document (net_schema.go)
+	if r.URL.Path == netSchemaPath {
+		s.handleNetSchema(w, r)
+		return
+	}
+
 	// Schema reference (content-negotiated: JSON-LD or HTML)
 	if r.URL.Path == "/schema" {
 		s.handleSchema(w, r)
