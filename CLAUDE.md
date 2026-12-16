@@ -156,7 +156,8 @@ examples/                # Example Petri nets in JSON-LD
 - `GET /o/{cid}` - Retrieve object by CID
 - `DELETE /o/{cid}` - Delete object (author only)
 - `GET /img/{cid}.svg` - Generate SVG (optional `?layout=force-atlas-2|circular|hierarchical`)
-- `GET /schema` - JSON-LD context (HTML reference page when `Accept: text/html`)
+- `GET /schema` - JSON-LD context (HTML reference page when `Accept: text/html`); served byte for byte from `public/schema`, plus a `Link: rel="describedby"` to the JSON Schema below
+- `GET /schema/net.json` - the JSON Schema (draft 2020-12, CC0) of a net document, `application/schema+json` (`cmd/webserver/net_schema.go`, the file is `internal/netschema/net.schema.json`). Held to the corpus (every net in the repo validates, `internal/netschema/corpus_test.go`), to the shared vectors `internal/netschema/testdata/cases.json` (schema verdict in Go, the editor validator's in `public/petri-validate_schema_test.ts`, which also keeps the two vocabularies equal). go-pflow and pflow-rs vendor the file and the vectors. Design and the engine disagreements: `docs/net-schema.md`
 - `GET /tokens/{color}` - JSON-LD token type (HTML page when `Accept: text/html`); accepts CSS named colors and bare hex (e.g. `red`, `ff0000`, `red,blue`)
 - `GET /share-card/{cid}.svg` - 1200×630 social share card (vector) for the stored net
 - `GET /share-card/{cid}.png` - 1200×630 social share card (raster) — used as `og:image` because Twitter/Mastodon/Bluesky drop SVG og:images
