@@ -157,7 +157,7 @@ func allMCPTools() []mcpTool {
 }
 
 func baseMCPTools() []mcpTool {
-	return append(append(append(append(append(append(append(append(mcpTools(), registryTools()...), workbenchTools()...), gameTools()...), modelTools()...), compositeTools()...), canvasTools()...), skillTools()...), append(leanTools(), artifactTool())...)
+	return append(append(append(append(append(append(append(append(mcpTools(), registryTools()...), workbenchTools()...), gameTools()...), modelTools()...), compositeTools()...), canvasTools()...), skillTools()...), append(append(leanTools(), rewriteTools()...), artifactTool())...)
 }
 
 // ---- protocol version and the tools a connection is offered ----

@@ -29,6 +29,7 @@ go_library(
         "mcp_provenance.go",
         "mcp_refusal.go",
         "mcp_registry.go",
+        "mcp_rewrite.go",
         "mcp_simulate_gated.go",
         "mcp_skill.go",
         "mcp_workbench.go",
@@ -120,6 +121,7 @@ go_library(
         "@com_github_pflow_xyz_go_pflow//parser",
         "@com_github_pflow_xyz_go_pflow//petri",
         "@com_github_pflow_xyz_go_pflow//reachability",
+        "@com_github_pflow_xyz_go_pflow//rewrite",
         "@com_github_pflow_xyz_go_pflow//saga",
         "@com_github_pflow_xyz_go_pflow//solver",
         "@com_github_pflow_xyz_go_pflow//stochastic",
@@ -167,6 +169,7 @@ go_test(
         "mcp_provenance_test.go",
         "mcp_refusal_test.go",
         "mcp_registry_test.go",
+        "mcp_rewrite_test.go",
         "mcp_skill_test.go",
         "mcp_simulate_gated_test.go",
         "mcp_test.go",
@@ -194,6 +197,7 @@ go_test(
     # keep: composition_test.go stores parity/model/fixtures and the coffee-shop net.
     # keep: mcp_directory_test.go holds docs/connector-directory/listing.json to the server.
     # keep: mcp_artifact_test.go reads testdata/philosophers3.json and artifact/engine.lock.json.
+    # keep: mcp_rewrite_test.go reads go-pflow's rewrite nets under testdata/rewrite.
     data = [
         "artifact/engine.lock.json",
         "testdata/philosophers3.json",
@@ -208,7 +212,7 @@ go_test(
         "//parity:native_game",
         "//parity:native_mcp",
         "//public:public_files",
-    ],
+    ] + glob(["testdata/rewrite/*.json"]),
     embed = [":webserver_lib"],
     deps = [
         "//internal/auth",
