@@ -329,6 +329,9 @@ pool, and its `second-order` stops at a transition that cannot fire.
 
 - POST https://pflow.xyz/api/svg — render a model to SVG server-side.
 - GET  https://pflow.xyz/schema — the JSON-LD @context.
+- GET  https://pflow.xyz/schema/net.json — the JSON Schema (draft 2020-12, CC0) of
+  a net document: what keys it has and what each holds. Arc ends naming declared
+  nodes, and arcs joining a place to a transition, are checked by the engines.
 - https://ontology.pflow.xyz — the formal ontology behind that @context: terms,
   glossary concepts and the pflow software components. Downloads
   (Turtle, JSON-LD, N-Triples, RDF/XML, with SHA256SUMS), a read-only SPARQL

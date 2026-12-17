@@ -47,6 +47,8 @@ weight component means "this color is not involved".
 - [Full guide](https://pflow.xyz/llms-full.txt): model format, copy-paste
   recipes for solving/plotting/embedding, discrete simulation, related services
 - [JSON-LD schema](https://pflow.xyz/schema): the @context served as JSON-LD
+- [Net JSON Schema](https://pflow.xyz/schema/net.json): a net document's shape as a
+  JSON Schema (draft 2020-12, CC0), for validating a net or constraining a writer
 - [Book](https://book.pflow.xyz): Petri nets as a universal abstraction
 - [Composition views](https://pflow.xyz/compose.html): one composition of three Petri nets
   drawn in many conventions (cospans, spiders, operad, string diagrams, flat net, …); every

@@ -22,7 +22,7 @@ import { normalizeModel, enabledTransitions } from './petri-sim.js';
 
 // The keys the editor itself writes (and that stored nets carry). Anything
 // else is preserved but reported; in strict mode it is an error.
-const NET_KEYS = new Set(['@context', '@id', '@type', '@version', 'name', 'description', 'author',
+export const NET_KEYS = new Set(['@context', '@id', '@type', '@version', 'name', 'description', 'author',
     'token', 'places', 'transitions', 'arcs', 'parents', 'goals', 'views']);
 
 // The net's @type: PetriNet, or one of the net types go-pflow's metamodel
@@ -36,9 +36,9 @@ export const NET_TYPES = ['PetriNet', 'WorkflowNet', 'ResourceNet', 'GameNet', '
 export const VIEW_ROLES = ['board', 'dashboard', 'controls', 'advisor', 'trust', 'log'];
 const VIEW_KEYS = new Set(['id', 'role', 'title', 'prompt', 'places', 'transitions', 'links']);
 const IDENT = /^[A-Za-z0-9_]+$/;
-const PLACE_KEYS = new Set(['@type', 'label', 'description', 'initial', 'capacity', 'x', 'y', 'offset']);
-const TRANSITION_KEYS = new Set(['@type', 'label', 'description', 'x', 'y', 'offset', 'role', 'rate']);
-const ARC_KEYS = new Set(['@type', 'source', 'target', 'weight', 'inhibitTransition']);
+export const PLACE_KEYS = new Set(['@type', 'label', 'description', 'initial', 'capacity', 'x', 'y', 'offset']);
+export const TRANSITION_KEYS = new Set(['@type', 'label', 'description', 'x', 'y', 'offset', 'role', 'rate']);
+export const ARC_KEYS = new Set(['@type', 'source', 'target', 'weight', 'inhibitTransition']);
 
 // Places and transitions become object keys.
 const RESERVED_IDS = new Set(['__proto__', 'constructor', 'prototype']);

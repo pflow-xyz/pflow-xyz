@@ -202,6 +202,7 @@ PUBLIC_FILES = [
     "petri-tools.js",
     "petri-tools_test.ts",
     "petri-validate.js",
+    "petri-validate_schema_test.ts",
     "petri-validate_test.ts",
     "petri-view.css",
     "petri-view.js",

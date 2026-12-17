@@ -1,0 +1,20 @@
+load("@io_bazel_rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "netschema",
+    srcs = ["netschema.go"],
+    embedsrcs = ["net.schema.json"],
+    importpath = "github.com/pflow-xyz/pflow-xyz/internal/netschema",
+    visibility = ["//:__subpackages__"],
+)
+
+go_test(
+    name = "netschema_test",
+    srcs = [
+        "cases_test.go",
+        "corpus_test.go",
+    ],
+    data = glob(["testdata/**"]),
+    embed = [":netschema"],
+    deps = ["@com_github_santhosh_tekuri_jsonschema_v6//:jsonschema"],
+)

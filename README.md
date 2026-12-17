@@ -191,7 +191,7 @@ pv.importJSON(jsonData);
 | **go-pflow** | [github.com/pflow-xyz/go-pflow](https://github.com/pflow-xyz/go-pflow) |
 | **CDN** | [jsdelivr.com/package/gh/pflow-xyz/pflow-xyz](https://www.jsdelivr.com/package/gh/pflow-xyz/pflow-xyz) |
 | **npm** | [@pflow-xyz/pflow-xyz](https://www.npmjs.com/package/@pflow-xyz/pflow-xyz) |
-| **Schema** | [pflow.xyz/schema](https://pflow.xyz/schema) |
+| **Schema** | [pflow.xyz/schema](https://pflow.xyz/schema) (JSON-LD context), [pflow.xyz/schema/net.json](https://pflow.xyz/schema/net.json) (JSON Schema of a net, CC0) |
 
 ## Check it yourself
 
