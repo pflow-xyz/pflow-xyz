@@ -85,3 +85,48 @@ func TestSchemaContextUnchangedAndLinksTheNetSchema(t *testing.T) {
 		}
 	}
 }
+
+// Every tool's `net` argument names the net JSON Schema and types the three
+// keys the schema requires as it does, so a client can catch a net in the
+// wrong shape before the call.
+func TestMCPNetArgumentFollowsTheNetSchema(t *testing.T) {
+	var schema struct {
+		Properties struct {
+			Places, Transitions, Arcs struct {
+				Type string `json:"type"`
+			}
+		} `json:"properties"`
+	}
+	if err := json.Unmarshal(netschema.Bytes(), &schema); err != nil {
+		t.Fatal(err)
+	}
+	seen := 0
+	for _, tool := range allMCPTools() {
+		props, _ := tool.InputSchema["properties"].(map[string]any)
+		net, ok := props["net"].(map[string]any)
+		if !ok {
+			continue
+		}
+		seen++
+		if desc, _ := net["description"].(string); !strings.Contains(desc, netschema.URL) {
+			t.Errorf("%s: the net argument's description does not name %s", tool.Name, netschema.URL)
+		}
+		np, _ := net["properties"].(map[string]any)
+		for k, want := range map[string]string{
+			"places":      schema.Properties.Places.Type,
+			"transitions": schema.Properties.Transitions.Type,
+			"arcs":        schema.Properties.Arcs.Type,
+		} {
+			p, _ := np[k].(map[string]any)
+			if want == "" || p == nil || p["type"] != want {
+				t.Errorf("%s: net.%s is %v; the schema says type %q", tool.Name, k, p, want)
+			}
+		}
+		if _, req := net["required"]; req {
+			t.Errorf("%s: the net argument requires keys; some tools take a composition or a cid there", tool.Name)
+		}
+	}
+	if seen < 10 {
+		t.Fatalf("only %d tools take a net; the scan is broken", seen)
+	}
+}

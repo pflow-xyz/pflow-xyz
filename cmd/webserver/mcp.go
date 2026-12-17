@@ -31,6 +31,7 @@ import (
 	"github.com/pflow-xyz/go-pflow/reachability"
 	"github.com/pflow-xyz/go-pflow/solver"
 	"github.com/pflow-xyz/pflow-xyz/internal/model"
+	"github.com/pflow-xyz/pflow-xyz/internal/netschema"
 	"github.com/pflow-xyz/pflow-xyz/internal/record"
 	"github.com/pflow-xyz/pflow-xyz/internal/seal"
 )
@@ -70,7 +71,42 @@ type mcpTool struct {
 	run         func(s *Server, r *http.Request, args map[string]any) (any, error)
 }
 
-var netArg = map[string]any{"type": "object", "description": "a pflow.xyz net (JSON-LD, the editor's format)"}
+// netArg is the `net` argument most tools take. Its type comes from the net
+// JSON Schema (internal/netschema): the top-level type of places, transitions
+// and arcs, enough for a client to catch a net written in the wrong shape
+// before the call. The whole schema is not inlined (about 3,000 tokens a
+// tool); the description names its URL. Nothing is required here: some tools
+// also take a composition or a cid in its place, and say so.
+var netArg = netArgSchema("a pflow.xyz net (JSON-LD, the editor's format)")
+
+func netArgSchema(description string) map[string]any {
+	var schema struct {
+		Properties struct {
+			Places, Transitions, Arcs struct {
+				Type string `json:"type"`
+			}
+		} `json:"properties"`
+	}
+	if err := json.Unmarshal(netschema.Bytes(), &schema); err != nil {
+		panic("netschema: " + err.Error())
+	}
+	props := map[string]any{}
+	for k, t := range map[string]string{
+		"places":      schema.Properties.Places.Type,
+		"transitions": schema.Properties.Transitions.Type,
+		"arcs":        schema.Properties.Arcs.Type,
+	} {
+		if t == "" {
+			panic("netschema: no type for " + k)
+		}
+		props[k] = map[string]any{"type": t}
+	}
+	return map[string]any{
+		"type":        "object",
+		"description": description + "; JSON Schema: " + netschema.URL,
+		"properties":  props,
+	}
+}
 
 func obj(props map[string]any, required ...string) map[string]any {
 	o := map[string]any{"type": "object", "properties": props}
