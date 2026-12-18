@@ -57,6 +57,7 @@ td:first-child{white-space:nowrap}nav a{margin-right:1rem}.lede{font-size:1.1rem
 
 <h2>Signing in</h2>
 <p>Every tool works without an account except <code>pflow_save</code> and the tools that drive a linked pflow.xyz page. The first time you save, your client opens a pflow.xyz page where you sign in with GitHub or Google. The saved model is then recorded as yours. Saved models are public, so don't save anything private. pflow.xyz keeps only your account id (and your GitHub username), never a password; see the <a href="/privacy.html">privacy policy</a>.</p>
+<p>Sign-in is OAuth 2.0 with dynamic client registration; a client asks for one or both scopes: <code>pflow:save</code> for <code>pflow_save</code>, and <code>pflow:tabs</code> for the tools that drive a linked page (<code>pflow_tabs</code>, <code>pflow_show</code>, <code>pflow_tab_get</code>, <code>pflow_tab_stop</code> and the teaching tools below). A token without <code>pflow:tabs</code> cannot reach a linked page.</p>
 
 <h2>Teaching in a linked page</h2>
 <p>Open <a href="/">pflow.xyz</a>, which opens in the IDE, and choose <b>Link to Claude</b> while signed in to the same account as your connector. The page shows one model at three levels of detail: <b>outcome</b> (answers and plots, no Petri-net terms), <b>model</b> (the canvas, the notation, an outline and checks) and <b>math</b> (invariants, reachability, categorical views). Claude drives it with <code>pflow_show</code>, <code>pflow_level</code>, <code>pflow_highlight</code>, <code>pflow_annotate</code>, <code>pflow_focus</code> and <code>pflow_tour</code>; you can change the level yourself, and a tour moves when you press Next.</p>
@@ -130,6 +131,15 @@ td:first-child{white-space:nowrap}nav a{margin-right:1rem}.lede{font-size:1.1rem
 <li>Large results are cut down; ask for fewer samples, a shorter time span or a smaller net. <code>pflow_artifact</code>'s page is never cut: it is bounded at 1 MB and refused past that.</li>
 <li>A composition (a bundle) has at most 32 subnets, 1000 places, 1000 transitions, 4000 arcs, 512 ports, 200 links and 200 constraints; its names are at most 128 bytes and its counts and weights below 2<sup>53</sup>; a script is at most 1000 steps. A flat net whose answer would pass about 2 MB, or whose incidence matrices would pass 50000 cells, is refused rather than cut. A misspelt net type, place or port kind, link kind or merge policy is refused; fields a tool does not know are ignored.</li>
 </ul>
+
+<h2 id="larger-models">Larger models</h2>
+<p>The hosted tools search at most 20,000 reachable markings (<code>max_states</code>, default 2,000). A search that stops there answers unknown, never yes, and its answer carries a <code>state_budget_note</code> saying so. <code>pflow_lean</code> certifies deadlock-freedom and reachability by enumeration only when there are at most 64 reachable markings (and states² × places is at most 50,000), a limit set by how long the Lean kernel takes to check them; certificates from a conservation law (conserves, bounded, invariant, mutual exclusion) need no enumeration at any size.</p>
+<p>The reachability engine is open source (<a href="https://github.com/pflow-xyz/pflow-rs">pflow-rs</a>, a port of go-pflow) and runs on your own machine without the 20,000 ceiling:</p>
+<ul>
+<li><a href="https://www.npmjs.com/package/@pflow-xyz/engine">@pflow-xyz/engine</a> (<code>npm i @pflow-xyz/engine</code>): <code>analyze({net, max_states})</code> takes any <code>max_states</code> and returns the deadlock-free, live and bounded verdicts with a replayable witness, and the invariants. A place holds at most 1,000 tokens there. Version 0.1.0 reports <code>bounded: true</code> for a search cut short by <code>max_states</code>; later versions report unknown.</li>
+<li>The pflow-rs command line, built from source: <code>pflow verify --max-states N</code> (default 20,000, no ceiling).</li>
+</ul>
+<p>No released tool writes Lean enumeration certificates for larger state spaces yet.</p>
 
 <h2>Troubleshooting</h2>
 <ul>

@@ -84,7 +84,7 @@ func mcpTools() []mcpTool {
 	return []mcpTool{
 		{
 			Name:        "pflow_check",
-			Description: "Parse a net with go-pflow (the engines' reader) and report its size, colours and anything it refuses. For the editor's full strict check (what normalisation would repair, with paths), open the net in the editor: Check net.",
+			Description: "Parse a net with go-pflow (the engines' reader) and report its size, colours and anything it refuses. The editor's Check net is the full strict check (what normalisation would repair, with paths).",
 			InputSchema: obj(map[string]any{"net": netArg}, "net"),
 			run:         mcpCheck,
 		},
@@ -398,6 +398,7 @@ func mcpReachability(_ *Server, _ *http.Request, args map[string]any) (any, erro
 		// go-pflow reports bounded over the states it saw; a search that stopped
 		// at its budget has not seen them all, so say so instead.
 		out["bounded"] = "unknown: the search stopped at max_states"
+		out["state_budget_note"] = stateBudgetNote(int(max))
 	}
 	if len(res.DeadMarkings) > 0 {
 		out["first_deadlock"] = res.DeadMarkings[0].Marking

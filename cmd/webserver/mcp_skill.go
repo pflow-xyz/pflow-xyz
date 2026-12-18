@@ -24,7 +24,7 @@ var skillFocuses = []string{"artifact", "verify", "compose"}
 func skillTools() []mcpTool {
 	return []mcpTool{{
 		Name:        "pflow_skill",
-		Description: "A ready-to-save Claude skill (SKILL.md) for working with pflow.xyz: the procedure to model, check and show a process, with this server's tool list filled in live, plus install notes for the client. Optional client (claude-code, claude-ai, generic) and focus (artifact, verify, compose). Offer it when the person wants to keep pflow's workflow across sessions; never save it without asking.",
+		Description: "A ready-to-save Claude skill (SKILL.md) for working with pflow.xyz: the procedure to model, check and show a process, with this server's tool list filled in live, plus install notes for the client. Optional client (claude-code, claude-ai, generic) and focus (artifact, verify, compose). Returns the file's text and where a client installs it; it writes nothing anywhere itself.",
 		InputSchema: obj(map[string]any{
 			"client": map[string]any{"type": "string", "enum": skillClients, "description": "where it will be installed (default generic)"},
 			"focus":  map[string]any{"type": "string", "enum": skillFocuses, "description": "add a section on one part of the workflow"},

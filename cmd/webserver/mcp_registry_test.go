@@ -44,8 +44,8 @@ func TestMCPEveryToolIsAnnotated(t *testing.T) {
 		if ro && de {
 			t.Errorf("%s: both read-only and destructive", name)
 		}
-		if a["openWorldHint"] != false {
-			t.Errorf("%s: openWorldHint should be false", name)
+		if a["openWorldHint"] != mcpOpenWorld[name] {
+			t.Errorf("%s: openWorldHint %v, want %v", name, a["openWorldHint"], mcpOpenWorld[name])
 		}
 		if a["title"] == nil || tool["title"] == nil {
 			t.Errorf("%s: no title", name)

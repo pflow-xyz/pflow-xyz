@@ -99,7 +99,7 @@ func workbenchTools() []mcpTool {
 			Name: "pflow_sde",
 			Description: "Chemical Langevin SDE (Euler-Maruyama over the mass-action propensities, 20 steps per sample interval; go-pflow's portable path, seeded) from the net's marking with each transition's rate: continuous state with the net's own firing noise, cheap at large token counts where SSA is slow. " +
 				"With runs > 1 the series are means with a ± std-dev band. The same numbers as pflow-native's sim.sde for the same seed (and the editor's, on a net that lists its transitions in id order). " +
-				"Refuses a net with inhibitor or read arcs, or a capacity on a place some firing adds tokens to, which a diffusion cannot express (use pflow_ssa). A value that overflows is null, as native writes it. " +
+				"Refuses a net with inhibitor or read arcs, or a capacity on a place some firing adds tokens to, which a diffusion cannot express (pflow_ssa runs those). A value that overflows is null, as native writes it. " +
 				"The answer always fits whole: with the default points the server returns as many of the 101 as fit (and says so in `note`); asking for more points than fit is refused, naming how many do. `places` returns fewer series.",
 			InputSchema: obj(map[string]any{
 				"net":    netArg,

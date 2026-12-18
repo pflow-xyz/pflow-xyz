@@ -339,7 +339,7 @@ func teachTools() []mcpTool {
 		"description": "One step: an event like the other teaching tools take, plus say (the line shown for it). type is show (view, params, note), level (level), highlight (targets, label), annotate (text, target, id) or focus (target); a step with only say just narrates. A show step does not carry a net.",
 		"properties": map[string]any{
 			"type":    map[string]any{"type": "string", "enum": []string{"show", "level", "highlight", "annotate", "focus"}},
-			"say":     map[string]any{"type": "string", "description": "what to tell the person at this step"},
+			"say":     map[string]any{"type": "string", "description": "the line shown at this step"},
 			"view":    map[string]any{"type": "string", "enum": tabViews},
 			"params":  map[string]any{"type": "object"},
 			"note":    map[string]any{"type": "string"},
@@ -354,13 +354,13 @@ func teachTools() []mcpTool {
 	return []mcpTool{
 		{
 			Name:        "pflow_level",
-			Description: "Set the level of detail of your linked pflow.xyz page (the IDE shell, ?shell=1): " + levelDesc + ". The page shows only views at or below its level and refuses a pflow_show above it, so when teaching, set the level first. The person sees the change in the page's level control and can change it back.",
+			Description: "Set the level of detail of your linked pflow.xyz page (the IDE shell, ?shell=1): " + levelDesc + ". The page shows only views at or below its level and refuses a pflow_show above it. The person sees the change in the page's level control and can change it back.",
 			InputSchema: obj(map[string]any{"level": map[string]any{"type": "string", "enum": shellLevels}, "tab": tabArg}, "level"),
 			run:         teachVerb("level"),
 		},
 		{
 			Name:        "pflow_highlight",
-			Description: "Highlight places, transitions or lines of the notation in your linked pflow.xyz page, to point at what you are talking about. targets: node:<id> lights the node on the canvas and every notation line that mentions it; line:<n> and range:<a>-<b> light notation lines. An empty list clears the highlight.",
+			Description: "Highlight places, transitions or lines of the notation in your linked pflow.xyz page. targets: node:<id> lights the node on the canvas and every notation line that mentions it; line:<n> and range:<a>-<b> light notation lines. An empty list clears the highlight.",
 			InputSchema: obj(map[string]any{"targets": map[string]any{"type": "array", "items": targetArg, "maxItems": maxTeachTargets}, "label": map[string]any{"type": "string", "description": "a short caption"}, "tab": tabArg}, "targets"),
 			run:         teachVerb("highlight"),
 		},
@@ -378,7 +378,7 @@ func teachTools() []mcpTool {
 		},
 		{
 			Name:        "pflow_tour",
-			Description: "A guided tour in your linked pflow.xyz page: an ordered list of steps, each an event (show a view, set the level, highlight, annotate, focus) with a line to say. Step 1 runs now; the person moves with Back / Next / End tour, or you do with action next, back or end. Put the net on the canvas with pflow_show first; a step does not carry one. At most 30 steps.",
+			Description: "A guided tour in your linked pflow.xyz page: an ordered list of steps, each an event (show a view, set the level, highlight, annotate, focus) with a line to say. Step 1 runs now; the person moves with Back / Next / End tour, and action next, back or end moves the open tour. A step does not carry a net: the tour runs on the net already on the canvas (pflow_show puts one there). At most 30 steps.",
 			InputSchema: obj(map[string]any{
 				"steps":  map[string]any{"type": "array", "items": stepSchema, "minItems": 1, "maxItems": maxTourSteps},
 				"title":  map[string]any{"type": "string"},

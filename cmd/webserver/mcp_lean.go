@@ -175,6 +175,14 @@ func mcpLean(_ *Server, r *http.Request, args map[string]any) (any, error) {
 	if job != "" {
 		reply["job"] = job
 	}
+	for _, p := range res.Properties {
+		if p.Status == leancert.Unknown {
+			if note := leanSizeNote(res, int(max)); note != "" {
+				reply["state_budget_note"] = note
+			}
+			break
+		}
+	}
 	return reply, nil
 }
 

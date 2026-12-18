@@ -102,10 +102,12 @@ func TestSkillToolOverMCP(t *testing.T) {
 	toolError(t, out)
 }
 
-func TestInstructionsOfferTheSkill(t *testing.T) {
+func TestInstructionsDescribeTheSkill(t *testing.T) {
 	_, out := mcpCall(t, &Server{}, `{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}`)
 	text := out["result"].(map[string]any)["instructions"].(string)
-	if !strings.Contains(text, "pflow_skill") || !strings.Contains(text, "never save it without asking") {
-		t.Error("instructions do not offer pflow_skill")
+	// The instructions say what pflow_skill returns; whether to offer or save
+	// it is the person's call, not something the server tells the model.
+	if !strings.Contains(text, "pflow_skill returns a SKILL.md") {
+		t.Error("instructions do not say what pflow_skill returns")
 	}
 }

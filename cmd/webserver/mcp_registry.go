@@ -94,6 +94,15 @@ type mcpAnnotation struct {
 //     nothing, so it is readOnlyHint:true: calling it twice with the same
 //     arguments changes nothing anywhere.
 //   - pflow_ssa is seeded, so the same arguments give the same answer.
+//   - The tab-push tools (tabs.go) change a pflow.xyz page the person has
+//     linked, so they are not read-only; pflow_show is also destructive,
+//     since its canvas view replaces the net open in that page.
+//   - pflow_lean queues a Lean check on a worker machine and keeps its
+//     result; that is a cache of a deterministic answer, not a change to
+//     anything of the person's, so it stays read-only.
+//
+// mcp_directory_rules_test.go holds the read/write split and the
+// destructive set to a list, so changing one is a deliberate review call.
 var mcpAnnotations = map[string]mcpAnnotation{
 	"pflow_check":        {"Check a net", true, false, true},
 	"pflow_cid":          {"Compute a net's CID", true, false, true},
@@ -118,6 +127,13 @@ var mcpAnnotations = map[string]mcpAnnotation{
 	"pflow_skill":      {"Get a ready-to-save pflow skill", true, false, true},
 }
 
+// mcpOpenWorld is the tools that reach past the call and this server's own
+// engines into content other people control: pflow_save publishes to the
+// public store, and pflow_get and pflow_lineage return what anyone stored
+// there. Every other tool works on the model in the call (a tool given a cid
+// reads the stored net as its input, the same as passing it inline).
+var mcpOpenWorld = map[string]bool{"pflow_save": true, "pflow_get": true, "pflow_lineage": true}
+
 // toolDescriptor is one entry of tools/list, with annotations.
 func toolDescriptor(t mcpTool) map[string]any {
 	a, ok := mcpAnnotations[t.Name]
@@ -134,10 +150,7 @@ func toolDescriptor(t mcpTool) map[string]any {
 			"readOnlyHint":    a.readOnly,
 			"destructiveHint": a.destructive,
 			"idempotentHint":  a.idempotent,
-			// Every tool works on the net in the call or on this server's own
-			// store; none reaches the open internet (pflow_save asks GitHub to
-			// verify a token, which is authentication, not content).
-			"openWorldHint": false,
+			"openWorldHint":   mcpOpenWorld[t.Name],
 		},
 	}
 	if t.meta != nil {
@@ -190,16 +203,18 @@ func bearerToken(r *http.Request) string {
 // the person in. With it off, pflow_save is offered only to a connection that
 // sends a bearer token, since one without can never save and a tool that
 // always fails should not be offered. tools/call still knows it either way.
+//
+// PFLOW_MCP_HIDE (mcp_hide.go) leaves more tools out of the list, also
+// still callable.
 func listedMCPTools(s *Server, r *http.Request) []mcpTool {
 	all := allMCPTools()
-	if s.mcpOAuth != nil || bearerToken(r) != "" {
-		return all
-	}
+	canSave := s.mcpOAuth != nil || bearerToken(r) != ""
 	out := make([]mcpTool, 0, len(all))
 	for _, t := range all {
-		if t.Name != "pflow_save" {
-			out = append(out, t)
+		if (t.Name == "pflow_save" && !canSave) || mcpHidden[t.Name] {
+			continue
 		}
+		out = append(out, t)
 	}
 	return out
 }
@@ -691,7 +706,18 @@ func mcpVerify(_ *Server, _ *http.Request, args map[string]any) (any, error) {
 	if err := checkPropertyKinds(props); err != nil {
 		return nil, err
 	}
-	return verify.New(net).WithMaxStates(int(max)).Check(props...), nil
+	report := verify.New(net).WithMaxStates(int(max)).Check(props...)
+	if report.Truncated && report.Unknown > 0 {
+		return verifyWithNote{report, stateBudgetNote(int(max))}, nil
+	}
+	return report, nil
+}
+
+// verifyWithNote is a verify report whose search stopped at its budget, with
+// the note that says so (mcp_budget_note.go).
+type verifyWithNote struct {
+	*verify.Report
+	StateBudgetNote string `json:"state_budget_note"`
 }
 
 func mcpInvariants(_ *Server, _ *http.Request, args map[string]any) (any, error) {

@@ -28,7 +28,7 @@ type statusStep struct {
 	Step          string   `json:"step"`
 	Status        string   `json:"status"`
 	Text          string   `json:"text"`  // what a person reads, the same words on every page
-	Agent         string   `json:"agent"` // what the person's AI does at this step
+	Tools         string   `json:"tools"` // what the tools do at this step, for the MCP initialize text: a description, never a directive
 	EvidenceTools []string `json:"evidence_tools"`
 }
 
@@ -106,8 +106,8 @@ var loadStatus = sync.OnceValues(func() (pflowStatusFile, error) {
 	return parseStatus(raw)
 })
 
-// loopForAgent is the loop as the person's AI should run it: one line a step,
-// with the canonical sentence for a step whose claim has limits (Prove).
+// loopForAgent is the loop as the tools serve it: one line a step, with the
+// canonical sentence for a step whose claim has limits (Prove).
 func (f pflowStatusFile) loopForAgent() string {
 	var b strings.Builder
 	for i, s := range f.Loop {
@@ -115,7 +115,7 @@ func (f pflowStatusFile) loopForAgent() string {
 			fmt.Fprintf(&b, "%d. %s (not live yet). ", i+1, s.Step)
 			continue
 		}
-		fmt.Fprintf(&b, "%d. %s. %s ", i+1, s.Step, s.Agent)
+		fmt.Fprintf(&b, "%d. %s. %s ", i+1, s.Step, s.Tools)
 		if s.ID == "prove" {
 			b.WriteString(s.Text + " ")
 		}
@@ -132,39 +132,40 @@ func (f pflowStatusFile) teachStart() string {
 	return f.Start.Teach
 }
 
-// mcpInstructionsTail is the detail an agent needs after it knows the loop:
-// compositions, the page a person can open, and the skill.
-const mcpInstructionsTail = "Ready-made parts: pflow_bundle_example gives a catalog of parts and a composition of them (a PetriNetBundle: subnets, " +
+// mcpInstructionsTail is the detail after the loop: compositions, single
+// models, the page pflow_artifact makes and the skill. Like everything in the
+// initialize text it says what the tools do and return; the Connectors
+// Directory rejects text that tells the model how to behave
+// (mcp_directory_rules_test.go holds it to that).
+const mcpInstructionsTail = "Compositions: pflow_bundle_example returns a catalog of parts and a composition of them (a PetriNetBundle: subnets, " +
 	"the ports on their boundaries and the typed links between them); pflow_bundle_validate, _candidates and _add_link check and extend it, _flatten makes one net of it, " +
-	"_run fires a script on that net and _incidence gives its matrix (that net is not a pflow.xyz net: pflow_simulate and the " +
-	"other net tools cannot read it; pflow_bundle_net writes the flat net as one they can). pflow_bundle_prove judges what each link does to " +
-	"the parts it joins and pflow_bundle_check_proof re-checks its record; pflow_bundle_parts is a 13-part catalog. pflow_canvas opens a composition for the person to join parts by hand. A single model is a Petri net in the pflow.xyz JSON-LD format: check, simulate and explore " +
-	"one on the server's go-pflow engines, and pflow_links opens it in the editor. pflow_cid gives a model's stable content ID " +
-	"and pflow_get the stored model. " +
-	"When the person wants to see, play or share a model, call pflow_artifact and publish the HTML it returns as a page " +
-	"(an Artifact) as it is: it draws the net, plays the token game, shows the verdicts and invariants the engines computed " +
-	"and links the editor. Do not hand-roll such a page, whose verdicts would be your own rather than the engine's. " +
-	"For a stored net pass its cid rather than the net. engine \"wasm\" lets the person re-analyze an edited marking in the page " +
-	"and stays about the size of the default; avoid \"wasm-inline\", which most chat clients truncate. " +
-	"When the person wants to keep pflow's workflow across sessions, offer pflow_skill and save what it returns as a skill; never save it without asking."
+	"_run fires a script on that net and _incidence gives its matrix. That flat net is not a pflow.xyz net, so pflow_simulate and the " +
+	"other net tools cannot read it; pflow_bundle_net writes it as one they can. pflow_bundle_prove judges what each link does to " +
+	"the parts it joins and pflow_bundle_check_proof re-checks its record; pflow_bundle_parts is a 13-part catalog; pflow_canvas opens a composition on a canvas where parts are joined by hand. " +
+	"Single models: a model is a Petri net in the pflow.xyz JSON-LD format, checked, simulated and explored on the server's go-pflow engines; " +
+	"pflow_links gives links that open it in the editor, pflow_cid its stable content ID and pflow_get a stored model by that ID. " +
+	"pflow_artifact returns one net as a self-contained HTML page that draws it, plays the token game and shows the verdicts and invariants the engines computed, " +
+	"and links the editor; the page is complete as returned, and a rewritten copy no longer shows the engines' output. It takes a stored net by cid as well as inline. " +
+	"Its engine \"wasm\" (the default) lets the page re-analyze an edited marking and is about the size of \"baked\"; \"wasm-inline\" is about 450 KB, more than many chat clients accept in one tool result. " +
+	"pflow_skill returns a SKILL.md that describes a pflow workflow with this server's tool list, and where a client installs it; it writes nothing itself."
 
 // mcpInstructions is the text a client reads first. It opens with the loop and
-// where to start, from status.json, so it cannot say a step is live that the
-// file does not.
+// the tools for each step, from status.json, so it cannot say a step is live
+// that the file does not.
 func mcpInstructions() string {
 	f, err := loadStatus()
 	if err != nil {
 		// The embed is checked by tests; a server built without it still answers.
-		return "pflow.xyz: describe a system, build a model with pflow_edit, check it with pflow_verify. " + mcpInstructionsTail
+		return "pflow.xyz: pflow_edit builds a model, pflow_verify checks it and pflow_lean proves what holds. " + mcpInstructionsTail
 	}
 	return strings.Join([]string{
 		"pflow.xyz: " + f.Pitch,
-		"The loop, in order: " + f.loopForAgent(),
-		"Say it plainly when you report a result: " + f.Promise,
-		f.Provenance + " Quote it with a result, so anyone can run the same call on the same build; a sentence of yours about the model is yours, not the engine's.",
+		"The tools follow four steps: " + f.loopForAgent(),
+		"What a result means: " + f.Promise,
+		f.Provenance + " The same call on the same build gives the same answer, and anything else said about the model is not the engine's output.",
 		f.Start.Check,
 		f.teachStart(),
-		f.SignIn.Text + " pflow_save stores the model publicly.",
+		f.SignIn.Text + " pflow_save (OAuth scope pflow:save) stores the model publicly; the linked-page tools need the scope pflow:tabs.",
 		mcpInstructionsTail,
 	}, " ")
 }
