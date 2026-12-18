@@ -1070,6 +1070,9 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	case mcpLoginPath:
 		s.handleLogin(w, r)
 		return
+	case mcpContinuePath:
+		s.handleContinue(w, r)
+		return
 	case mcpTokenPath:
 		s.handleToken(w, r)
 		return

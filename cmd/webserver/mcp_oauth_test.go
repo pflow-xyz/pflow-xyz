@@ -296,7 +296,10 @@ func TestMCPOAuthRefreshRotates(t *testing.T) {
 		t.Fatalf("refresh: %v", next)
 	}
 	saveWith(t, s, next["access_token"].(string))
-	// replaying the old refresh token revokes the family, so the new one dies too
+	// past the grace window, replaying the old refresh token revokes the
+	// family, so the new one dies too (mcp_oauth_session_test.go covers the window)
+	later := time.Now().Add(mcpRefreshGrace + time.Second)
+	s.mcpOAuth.now = func() time.Time { return later }
 	if again := tokenCall(t, s, url.Values{"grant_type": {"refresh_token"}, "refresh_token": {first}}); again["error"] != "invalid_grant" {
 		t.Fatalf("replay: %v", again)
 	}
