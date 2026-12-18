@@ -23,7 +23,19 @@ package main
 //     /auth/github/callback/mcp or /auth/google/callback.
 //  5. pflow.xyz redirects to the client's redirect_uri with a one-time code,
 //     which /auth/mcp/token exchanges for an access token (1 h) and a rotating
-//     refresh token (30 d).
+//     refresh token (90 d, renewed by every refresh, so a connector in use is
+//     never asked again). Refresh-token families persist in the data dir, and
+//     the signing key does too, so a restart or a deploy signs no one out.
+//
+// Signing in again is one tap. A successful provider sign-in also leaves a
+// signed first-party cookie (pflow_mcp_who, 90 d, HttpOnly, Path /auth/mcp/)
+// naming who signed in. When a client sends the same browser back to
+// /auth/mcp/authorize (a reconnect, or a step-up to pflow:tabs), the consent
+// page offers "Continue as …", which /auth/mcp/continue answers with a code
+// straight away: no GitHub or Google round trip, which is what made a
+// reconnect from the phone app a full GitHub sign-in every time. The button
+// is bound to the authorize request's nonce cookie, exactly as the provider
+// callback is, so a link made elsewhere cannot spend the remembered sign-in.
 //
 // Every endpoint but the two discovery documents lives under /auth/, which
 // the nginx vhost already proxies to this server.
@@ -73,10 +85,17 @@ const (
 	mcpScopeSave       = "pflow:save"
 	mcpScopeTabs       = "pflow:tabs" // tab push: drive the pages the person has linked (docs/design/tab-push.md)
 	mcpAccessTokenTTL  = time.Hour
-	mcpRefreshTokenTTL = 30 * 24 * time.Hour
+	mcpRefreshTokenTTL = 90 * 24 * time.Hour
+	// mcpRefreshGrace: a refresh token that was just rotated is still
+	// accepted this long, so two refreshes racing with the same token (a
+	// client retrying, two replicas of one client) do not revoke the family
+	// and sign the person out. Past it, a replay revokes the family.
+	mcpRefreshGrace    = 2 * time.Minute
+	mcpRememberTTL     = 90 * 24 * time.Hour
 	mcpCodeTTL         = 2 * time.Minute
 	mcpPendingTTL      = 10 * time.Minute
 	mcpAuthCookie      = "pflow_mcp_auth"
+	mcpRememberCookie  = "pflow_mcp_who" // who last signed in from this browser (rememberClaims)
 	maxClientMetadata  = 64 << 10
 	maxRedirectURIs    = 10
 	maxRedirectURILen  = 512
@@ -85,6 +104,7 @@ const (
 	googleCallbackPath = "/auth/google/callback"
 	mcpAuthorizePath   = "/auth/mcp/authorize"
 	mcpLoginPath       = "/auth/mcp/login"
+	mcpContinuePath    = "/auth/mcp/continue"
 	mcpTokenPath       = "/auth/mcp/token"
 	mcpRegisterPath    = "/auth/mcp/register"
 	protectedMetaPath  = "/.well-known/oauth-protected-resource"
@@ -187,6 +207,7 @@ type mcpOAuth struct {
 type mcpFamily struct {
 	Gen int       `json:"gen"`
 	Exp time.Time `json:"exp"`
+	Rot time.Time `json:"rot,omitempty"` // when Gen last moved; starts mcpRefreshGrace
 }
 
 // configureMCPOAuth turns OAuth on when at least one provider is configured.
@@ -375,7 +396,47 @@ type pendingRequest struct {
 	Aud       string `json:"aud"`
 	Nonce     string `json:"n"` // matches the browser's mcpAuthCookie
 	Provider  string `json:"p,omitempty"`
+	Who       string `json:"w,omitempty"` // "provider:id" of the remembered sign-in a Continue button spends
 	Exp       int64  `json:"exp"`
+}
+
+// rememberClaims is the pflow_mcp_who cookie: who signed in from this
+// browser, so the next authorize can skip the provider.
+type rememberClaims struct {
+	mcpIdentity
+	Exp int64 `json:"exp"`
+}
+
+func (id *mcpIdentity) key() string { return id.Provider + ":" + id.ID }
+
+// remembered is the browser's remembered sign-in, if it is valid and its
+// provider is still offered.
+func (o *mcpOAuth) remembered(r *http.Request) *mcpIdentity {
+	c, err := r.Cookie(mcpRememberCookie)
+	if err != nil {
+		return nil
+	}
+	var rc rememberClaims
+	if !o.open("pfw", c.Value, &rc) || rc.Exp < o.now().Unix() || rc.ID == "" || o.provider(rc.Provider) == nil {
+		return nil
+	}
+	id := rc.mcpIdentity
+	return &id
+}
+
+// remember sets (or renews) the pflow_mcp_who cookie.
+func (o *mcpOAuth) remember(w http.ResponseWriter, r *http.Request, id *mcpIdentity) {
+	v := o.sign("pfw", rememberClaims{mcpIdentity: mcpIdentity{Provider: id.Provider, ID: id.ID, Name: id.Name}, Exp: o.now().Add(mcpRememberTTL).Unix()})
+	http.SetCookie(w, &http.Cookie{Name: mcpRememberCookie, Value: v, Path: "/auth/mcp/", MaxAge: int(mcpRememberTTL.Seconds()),
+		HttpOnly: true, Secure: strings.HasPrefix(o.origin(r), "https://"), SameSite: http.SameSiteLaxMode})
+}
+
+// whoLabel is how the consent page names a remembered sign-in.
+func whoLabel(id *mcpIdentity, prov *oauthProvider) string {
+	if id.Provider == "github" && id.Name != "" {
+		return "@" + id.Name + " (GitHub)"
+	}
+	return "your " + prov.label + " account"
 }
 
 // registeredClient is a dynamically registered client, kept in its own id.
@@ -808,6 +869,13 @@ func (s *Server) handleAuthorize(w http.ResponseWriter, r *http.Request) {
 		redirectHost = u.Host
 	}
 	var buttons strings.Builder
+	if who := o.remembered(r); who != nil {
+		rp := pending
+		rp.Provider, rp.Who = who.Provider, who.key()
+		link := mcpContinuePath + "?req=" + url.QueryEscape(o.sign("pfp", rp))
+		fmt.Fprintf(&buttons, `<a class="btn primary" href="%s">Continue as %s</a><p class="small">Not you? Sign in with another account:</p>`,
+			html.EscapeString(link), html.EscapeString(whoLabel(who, o.provider(who.Provider))))
+	}
 	for _, p := range o.providers {
 		pending.Provider = p.name
 		link := mcpLoginPath + "?req=" + url.QueryEscape(o.sign("pfp", pending))
@@ -865,6 +933,42 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, prov.authURL+"?"+v.Encode(), http.StatusFound)
 }
 
+// handleContinue spends the browser's remembered sign-in on a pending
+// authorize request: the code goes back to the client with no provider round
+// trip. It checks what the provider callback checks (a signed, unexpired
+// request whose nonce matches this browser's cookie) and that the remembered
+// sign-in is the one the button named.
+func (s *Server) handleContinue(w http.ResponseWriter, r *http.Request) {
+	o := s.mcpOAuth
+	if o == nil {
+		http.NotFound(w, r)
+		return
+	}
+	var p pendingRequest
+	if !o.open("pfp", r.URL.Query().Get("req"), &p) || p.Exp < o.now().Unix() || p.Who == "" {
+		consentError(w, http.StatusBadRequest, "This sign-in link has expired. Start again from your app.")
+		return
+	}
+	if c, err := r.Cookie(mcpAuthCookie); err != nil || !hmac.Equal([]byte(c.Value), []byte(p.Nonce)) {
+		consentError(w, http.StatusBadRequest, "This sign-in was started in another browser. Start again from your app.")
+		return
+	}
+	who := o.remembered(r)
+	if who == nil || who.key() != p.Who {
+		consentError(w, http.StatusBadRequest, "That sign-in is no longer remembered in this browser. Start again from your app and choose an account.")
+		return
+	}
+	http.SetCookie(w, &http.Cookie{Name: mcpAuthCookie, Value: "", Path: "/auth/", MaxAge: -1})
+	o.remember(w, r, who) // renew: 90 days from the last use
+	code := o.sign("pfc", codeClaims{mcpIdentity: *who, ID: randomID(), Client: p.Client, Redirect: p.Redirect,
+		Challenge: p.Challenge, Scope: p.Scope, Aud: p.Aud, Exp: o.now().Add(mcpCodeTTL).Unix()})
+	v := url.Values{"code": {code}, "iss": {o.origin(r)}}
+	if p.State != "" {
+		v.Set("state", p.State)
+	}
+	redirectWith(w, r, p.Redirect, v)
+}
+
 func (s *Server) handleGitHubMCPCallback(w http.ResponseWriter, r *http.Request) {
 	s.providerCallback(w, r, "github")
 }
@@ -912,6 +1016,7 @@ func (s *Server) providerCallback(w http.ResponseWriter, r *http.Request, provNa
 		back(url.Values{"error": {"server_error"}, "error_description": {prov.label + " sign-in did not complete; try again"}})
 		return
 	}
+	o.remember(w, r, id)
 	code := o.sign("pfc", codeClaims{mcpIdentity: *id, ID: randomID(), Client: p.Client, Redirect: p.Redirect,
 		Challenge: p.Challenge, Scope: p.Scope, Aud: p.Aud, Exp: o.now().Add(mcpCodeTTL).Unix()})
 	back(url.Values{"code": {code}})
@@ -1037,14 +1142,16 @@ func (o *mcpOAuth) exchangeCode(w http.ResponseWriter, r *http.Request) {
 	}
 	o.usedCodes[c.ID] = time.Unix(c.Exp, 0)
 	fam := randomID()
-	o.families[fam] = &mcpFamily{Gen: 1, Exp: now.Add(mcpRefreshTokenTTL)}
+	o.families[fam] = &mcpFamily{Gen: 1, Exp: now.Add(mcpRefreshTokenTTL), Rot: now}
 	o.saveFamiliesLocked()
 	o.mu.Unlock()
 	o.issue(w, c.mcpIdentity, c.Client, c.Scope, c.Aud, fam, 1)
 }
 
 // refresh rotates the refresh token. Presenting an older one again means it
-// was copied, so the whole family is revoked (OAuth 2.1 §4.3.1).
+// was copied, so the whole family is revoked (OAuth 2.1 §4.3.1), except the
+// one just replaced, within mcpRefreshGrace of its rotation: that is a race
+// or a retry, and it gets tokens of the current generation.
 func (o *mcpOAuth) refresh(w http.ResponseWriter, r *http.Request) {
 	f := r.PostForm
 	var c refreshClaims
@@ -1058,10 +1165,16 @@ func (o *mcpOAuth) refresh(w http.ResponseWriter, r *http.Request) {
 	}
 	o.mu.Lock()
 	fam := o.families[c.Family]
+	now := o.now()
 	switch {
 	case fam == nil:
 		o.mu.Unlock()
 		oauthError(w, http.StatusBadRequest, "invalid_grant", "the sign-in was revoked; sign in again")
+		return
+	case fam.Gen == c.Gen+1 && now.Sub(fam.Rot) < mcpRefreshGrace:
+		gen := fam.Gen
+		o.mu.Unlock()
+		o.issue(w, c.mcpIdentity, c.Client, c.Scope, c.Aud, c.Family, gen)
 		return
 	case fam.Gen != c.Gen:
 		delete(o.families, c.Family)
@@ -1071,7 +1184,8 @@ func (o *mcpOAuth) refresh(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	fam.Gen++
-	fam.Exp = o.now().Add(mcpRefreshTokenTTL)
+	fam.Exp = now.Add(mcpRefreshTokenTTL)
+	fam.Rot = now
 	gen := fam.Gen
 	o.saveFamiliesLocked()
 	o.mu.Unlock()
@@ -1158,7 +1272,7 @@ func consentPage(w http.ResponseWriter, status int, body string) {
 <style>body{font:16px/1.5 system-ui,sans-serif;max-width:32rem;margin:3rem auto;padding:0 1rem;color:#1a1a1a;background:#fff}
 @media (prefers-color-scheme:dark){body{color:#eee;background:#16161a}a{color:#8ab4f8}}
 .btns{display:flex;flex-direction:column;gap:.75rem;margin:1.5rem 0}.btn{display:block;text-align:center;padding:.75rem 1rem;border:1px solid #8888;border-radius:8px;text-decoration:none;color:inherit;font-weight:600}
-.btn:hover{background:#8882}.small{font-size:.85rem;opacity:.8}</style></head><body>%s</body></html>`, body)
+.btn:hover{background:#8882}.btn.primary{background:#2563eb;border-color:#2563eb;color:#fff}.small{font-size:.85rem;opacity:.8}</style></head><body>%s</body></html>`, body)
 }
 
 // publicOnlyClient fetches client metadata documents but refuses to connect
