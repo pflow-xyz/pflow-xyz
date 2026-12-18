@@ -95,19 +95,19 @@ const ontologyNS = "https://ontology.pflow.xyz/ns#"
 func artifactTool() mcpTool {
 	return mcpTool{
 		Name: "pflow_artifact",
-		Description: "One net as a self-contained interactive HTML page, for the person to see, play or share: publish the returned html as a page (an Artifact) as it is, without rewriting it. " +
+		Description: "One net as a self-contained interactive HTML page that a person can open, play and share. The page is complete as returned: its verdicts are the engines' output, so a rewritten copy no longer shows what the engines computed. " +
 			"The page draws the net from its own x/y, plays the token game (click or press Enter on an enabled transition, random step, reset), shows the verdicts of pflow_reachability and the P-invariants of pflow_invariants (re-checked after every firing), " +
 			"replays the deadlock or livelock witness, tags the net with the ontology.pflow.xyz classes it earns (behaviour: LiveNet ⊂ DeadlockFreeNet ⊂ PetriNet, BoundedNet, UnboundedNet; shape: StateMachineNet, MarkedGraphNet, ConservativeNet), and links the editor. " +
 			"The page chooses what to lead with from the net (the summary's views.lead says which): a few places and transitions, or an unbounded net, lead with the graph, the populations over time and the phase plane, because there the dynamics are the point; a small bounded net leads with the token game and verdicts; a net of about 60 nodes or more leads with verdicts and P-invariants. " +
-			"Every view stays available: Explore this model, at the bottom of every page, exposes the hidden ones and lets the person edit the marking, the transition rates (the net's optional per-transition rate, default 1) and the arc weights in the page. Read views.lead before telling the person what the page shows first. " +
-			"The html is a fragment (no doctype/html/head/body: the host wraps it). Always pass title, a short specific name for the model: the page's <title> is the artifact's name in the browser tab and the gallery, so \"Petri net\" makes every page look alike (the summary says title_is_default when you left it out). Give the net inline as net, or a stored net by cid (then the editor link is ?cid= rather than the net inline, and the net need not pass through the conversation). " +
+			"Every view stays available: Explore this model, at the bottom of every page, exposes the hidden ones and lets the person edit the marking, the transition rates (the net's optional per-transition rate, default 1) and the arc weights in the page. " +
+			"The html is a fragment (no doctype/html/head/body: the host wraps it). title is the page's <title>, the name a browser tab or gallery shows; with none, the page is named after the net's name or its place labels, and the summary says title_is_default. Give the net inline as net, or a stored net by cid (then the editor link is ?cid= rather than the net inline, and the net need not pass through the conversation). " +
 			"engine \"wasm\" (default, about the size of baked) loads the pflow-rs engine as one script pinned to an exact version on cdn.jsdelivr.net (@pflow-xyz/engine, " + artifactCDN.Version + "), so the person can edit the initial marking and re-analyze in the page; if that script cannot load, the page keeps the baked verdicts and says so. " +
 			"\"baked\" (tens of KB, loads nothing) fixes the verdicts at the net's marking, for hosts that block scripts from cdn.jsdelivr.net. " +
-			"\"wasm-inline\" embeds the same engine as base64 instead (about 450 KB, loads nothing); most chat clients truncate a tool result that large, so prefer \"wasm\". Coloured nets (more than one token colour) are drawn too: the page plays the net's unfolding, one place per colour with the transitions shared, so a firing moves every colour its arcs name together, and it draws each colour in its own colour (tokens, arcs and graph lines; the summary's classes include ColoredNet). With engine \"wasm\" the in-page engine is given the same unfolding. max_states defaults to 2000, or to the number of possible markings when every place has a capacity (up to 20000), so a capacity-bounded net gets real verdicts.",
+			"\"wasm-inline\" embeds the same engine as base64 instead (about 450 KB, loads nothing), more than many chat clients accept in one tool result. Coloured nets (more than one token colour) are drawn too: the page plays the net's unfolding, one place per colour with the transitions shared, so a firing moves every colour its arcs name together, and it draws each colour in its own colour (tokens, arcs and graph lines; the summary's classes include ColoredNet). With engine \"wasm\" the in-page engine is given the same unfolding. max_states defaults to 2000, or to the number of possible markings when every place has a capacity (up to 20000), so a capacity-bounded net gets real verdicts.",
 		InputSchema: obj(map[string]any{
 			"net":        netArg,
 			"cid":        map[string]any{"type": "string", "description": "a stored net's CID, instead of net"},
-			"title":      map[string]any{"type": "string", "description": "page title and the name to publish it under: two to four words naming the model (\"Coffee shop\", \"Dining philosophers\"), never \"Petri net\". Default: the net's name, else its place labels"},
+			"title":      map[string]any{"type": "string", "description": "the page's title: a short name for the model, such as \"Coffee shop\" or \"Dining philosophers\". Default: the net's name, else its place labels"},
 			"max_states": map[string]any{"type": "integer", "description": "reachability budget (default 2000, ≤ 20000)"},
 			"engine":     map[string]any{"type": "string", "enum": []any{"baked", "wasm", "wasm-inline"}, "description": "wasm (default; re-analyze in the page; loads the pinned engine script from cdn.jsdelivr.net), baked (verdicts fixed, loads nothing) or wasm-inline (the engine embedded, ~450 KB: most chat clients truncate it)"},
 		}),
@@ -429,7 +429,7 @@ func mcpArtifact(s *Server, r *http.Request, args map[string]any) (any, error) {
 			"deadlock_free": reach["deadlock_free"], "live": reach["live"], "quasi_live": reach["quasi_live"], "bounded": reach["bounded"]},
 		"p_invariants": len(invs),
 		"views":        map[string]any{"lead": views.Lead, "shown": views.Shown, "reason": views.Reason},
-		"publish":      "The second content block is the page: publish it as an HTML page (an Artifact) exactly as given. It is a fragment; the host adds the document around it.",
+		"page":         "The second content block is the page: an HTML fragment, complete as returned (the host adds the document around it).",
 	}
 	if w, ok := reach["witness"]; ok && w != nil {
 		summary["witness"] = w
@@ -447,7 +447,7 @@ func mcpArtifact(s *Server, r *http.Request, args map[string]any) (any, error) {
 		// The page is named after the net's places, or "Petri net": tab titles and
 		// the gallery would all read alike. Say so, so the caller can name it.
 		summary["title_is_default"] = true
-		summary["title_hint"] = "No title and no name on the net, so the page is called " + `"` + title + `"` + ". Publish it under a short specific name (two to four words for the model, for example \"Coffee shop\"); pass title to pflow_artifact to have it in the page too."
+		summary["title_hint"] = "No title and no name on the net, so the page is called " + `"` + title + `"` + ". The title argument sets a specific name (for example \"Coffee shop\")."
 	}
 	if len(out)+4096 > maxArtifactResultBytes {
 		return nil, fmt.Errorf("the page would be %d bytes, over %d; use engine \"baked\" or a smaller net", len(out), maxArtifactResultBytes)

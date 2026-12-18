@@ -99,8 +99,8 @@ func TestStatusFileIsWellFormed(t *testing.T) {
 		if s.Status != statusLive && s.Status != statusBuilding {
 			t.Errorf("step %s has status %q; a step is live or building", s.ID, s.Status)
 		}
-		if s.Text == "" || s.Agent == "" {
-			t.Errorf("step %s lacks its sentence for the person or for the agent", s.ID)
+		if s.Text == "" || s.Tools == "" {
+			t.Errorf("step %s lacks its sentence for the person or for its tools", s.ID)
 		}
 		if strings.ContainsAny(s.Text, "'`<>") {
 			t.Errorf("step %s: its sentence must read the same in HTML, JS and markdown, so no apostrophe, backtick or angle bracket", s.ID)
@@ -308,7 +308,7 @@ func TestStatusInitializeLeadsWithTheLoop(t *testing.T) {
 	if !strings.HasPrefix(text, "pflow.xyz: "+f.Pitch) {
 		t.Errorf("initialize does not open with the pitch: %.120q", text)
 	}
-	loop, detail := strings.Index(text, "The loop, in order:"), strings.Index(text, "PetriNetBundle")
+	loop, detail := strings.Index(text, "The tools follow four steps:"), strings.Index(text, "PetriNetBundle")
 	if loop < 0 || detail < 0 || loop > detail {
 		t.Errorf("initialize must give the loop before the composition detail (loop at %d, detail at %d)", loop, detail)
 	}
@@ -318,8 +318,8 @@ func TestStatusInitializeLeadsWithTheLoop(t *testing.T) {
 		}
 	}
 	for _, s := range f.Loop {
-		if s.Status == statusLive && !strings.Contains(text, s.Agent) {
-			t.Errorf("initialize does not say what to do at %s", s.Step)
+		if s.Status == statusLive && !strings.Contains(text, s.Tools) {
+			t.Errorf("initialize does not say what the tools do at %s", s.Step)
 		}
 		for _, name := range s.EvidenceTools {
 			if !strings.Contains(text, name) {

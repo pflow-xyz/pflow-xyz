@@ -3,6 +3,9 @@
 Status at 2026-11-01: **not submitted, and not ready to be.** Neither target category's gate is
 open (the canvas is building, the library closed). Matt submits from the developer portal himself; nothing in this repo touches claude.ai.
 
+The review pass of 2026-12-17 (annotations, neutral instructions, the tool-set recommendation, the
+reviewer test account, and the blockers that remain) is [`../directory-submission.md`](../directory-submission.md).
+
 The portal's fields are in [`listing.json`](listing.json). Its copy claims only what ships today.
 `cmd/webserver/mcp_directory_test.go` holds it to the portal's limits, to the segmentation below and
 to the server, so a claim that outruns a closed gate fails `make test`.
@@ -128,8 +131,10 @@ that came through it.
 
 - Remote HTTPS, Streamable HTTP, stateless: `https://pflow.xyz/mcp`.
 - 46 tools as of 2026-12-03 (37 base tools, with pflow_lean added, plus the nine tab-push tools, which are on by default), each
-  with a `title` and read-only and destructive hints; only `pflow_save` is destructive; longest name 24
-  characters (`pflow_bundle_check_proof`), checked by `TestDirectoryToolRules`.
+  with a `title` and read-only and destructive hints; longest name 24 characters (`pflow_bundle_check_proof`),
+  checked by `TestDirectoryToolRules`. Since 2026-12-17 (49 tools): `pflow_save` and `pflow_show` are
+  destructive, the other eight tab tools write but do not destroy, and `TestDirectoryAnnotationsAreHonest`
+  holds the split to a reviewed list (`../directory-submission.md`).
 - Sign-in on demand: OAuth 2.0 with dynamic client registration, which accepts any https redirect, so
   `https://claude.ai/api/mcp/auth_callback` registers. Both discovery documents answer 200 live. A real
   sign-in from Claude is part of the tool run above.

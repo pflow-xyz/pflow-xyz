@@ -1274,6 +1274,7 @@ func main() {
 
 	server.configureFiles(*dataDir)
 	server.configureTabs(os.Getenv, *tabPush)
+	configureMCPHide(os.Getenv)
 	configureDeploy(*dataDir)
 	configureLeanRemote(*dataDir, os.Getenv)
 

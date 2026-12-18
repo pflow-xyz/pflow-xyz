@@ -1,5 +1,5 @@
 {
-  "_about": "The one statement of what pflow.xyz does and which parts are live. The MCP initialize text and pflow_skill's loop are generated from this file, and it is served at https://pflow.xyz/status.json. cmd/webserver/status_test.go holds public/mcp.html, public/index.html, the Connect window (public/petri-shell-guide.js), public/llms.txt, public/llms-full.txt, README.md, docs/autoformalizer.md and the connector listing to it, and refuses a step marked live whose evidence tool is missing or whose golden call fails. Change a status here first, then the surfaces the test names.",
+  "_about": "The one statement of what pflow.xyz does and which parts are live. The MCP initialize text and pflow_skill's loop are generated from this file, and it is served at https://pflow.xyz/status.json. cmd/webserver/status_test.go holds public/mcp.html, public/index.html, the Connect window (public/petri-shell-guide.js), public/llms.txt, public/llms-full.txt, README.md, docs/autoformalizer.md and the connector listing to it, and refuses a step marked live whose evidence tool is missing or whose golden call fails. Every sentence here that reaches the MCP initialize text (pitch, promise, provenance, each step's tools, start, sign_in) describes what the tools do and return, never what the assistant should do: cmd/webserver/mcp_directory_rules_test.go refuses directive wording. Change a status here first, then the surfaces the test names.",
   "updated": "2026-12-14",
   "pitch": "Describe a system in plain words and get back a model you can read, an engine's answer on whether it holds, and a Lean proof of what holds.",
   "promise": "A proof is about the model, so it is only as good as the match between the model and your system: pflow promises consistent, re-runnable results, not right ones.",
@@ -10,7 +10,7 @@
       "step": "Describe",
       "status": "live",
       "text": "Tell your assistant what the system does, in plain words: an order queue, two philosophers sharing forks, a bridge that moves a token between chains.",
-      "agent": "Ask what the system does and keep the person's own words for its parts. Ask a question only when the process is truly ambiguous.",
+      "tools": "The tools take the system in the person's own words: place and transition ids and labels are free text, so a model keeps the names its parts were given.",
       "evidence_tools": []
     },
     {
@@ -18,7 +18,7 @@
       "step": "Build",
       "status": "live",
       "text": "Your assistant writes the model with the pflow tools, or joins ready-made parts. The model is short enough to read line by line, which is how you check that it says what you meant.",
-      "agent": "Write the model with pflow_edit, a few edits at a time, or join ready-made parts (pflow_bundle_parts, pflow_bundle_add_link). Read the model back in plain words so the person can check it says what they meant.",
+      "tools": "pflow_edit builds and changes a model from a short list of edits and returns the changed net, storing nothing; pflow_bundle_parts and pflow_bundle_add_link join ready-made parts. A model is short enough to read back line by line.",
       "evidence_tools": [
         "pflow_edit"
       ]
@@ -28,7 +28,7 @@
       "step": "Check",
       "status": "live",
       "text": "An engine, not an estimate, answers: can it get stuck, what does it always conserve, what changes when one rate moves. When a property fails you get a firing sequence anyone can replay.",
-      "agent": "pflow_verify answers named properties (deadlock-free, conserves, bounded and more) as proved, refuted with a replayable firing sequence, or unknown; pflow_reachability and pflow_invariants give the whole picture. Unknown means the search stopped, never a pass.",
+      "tools": "pflow_verify answers named properties (deadlock-free, conserves, bounded and more) as proved, refuted with a replayable firing sequence, or unknown; pflow_reachability and pflow_invariants give the whole picture. Unknown means the search stopped at its state budget: it is never a pass.",
       "evidence_tools": [
         "pflow_verify",
         "pflow_reachability",
@@ -40,16 +40,16 @@
       "step": "Prove",
       "status": "live",
       "text": "The properties that hold come back as a Lean file that Lean itself checks: what the model conserves is proved for a net of any size, \"never stuck\" is proved for nets small enough to enumerate, and a net too large to enumerate answers \"unknown\", never a pass.",
-      "agent": "pflow_lean takes the same properties as pflow_verify and returns the Lean file, what it certifies and what the Lean kernel said about it.",
+      "tools": "pflow_lean takes the same properties as pflow_verify and returns the Lean file, what it certifies and what the Lean kernel said about it.",
       "evidence_tools": [
         "pflow_lean"
       ]
     }
   ],
   "start": {
-    "check": "When the person wants a system modelled or checked, start with pflow_edit, then pflow_verify, then pflow_lean for what holds, and show the result with pflow_artifact.",
-    "teach": "When the person wants to learn, build a small example with pflow_edit (two philosophers, a vending machine), ask them to predict each verdict before you run pflow_verify, and show it with pflow_artifact.",
-    "teach_when_tutorial_open": "When the person wants to learn, call pflow_tour with a tutorial argument: it needs no sign-in and returns each lesson as data for you to narrate."
+    "check": "To check a system, the tools chain as pflow_edit (build), pflow_verify (check), pflow_lean (prove what holds) and pflow_artifact (a page that shows the result).",
+    "teach": "For learning, small worked examples (two philosophers, a vending machine) built with pflow_edit show each verdict pflow_verify gives, with its evidence.",
+    "teach_when_tutorial_open": "For learning, pflow_tour with a tutorial argument returns each lesson as data, with no sign-in."
   },
   "sign_in": {
     "text": "Every tool works without an account except pflow_save and the tools that drive a linked pflow.xyz page.",

@@ -19,7 +19,7 @@ h1{font-size:1.8rem;margin-bottom:.25rem}h2{font-size:1.2rem;margin-top:2rem}
 <body>
 <nav><a href="/">pflow.xyz</a><a href="/mcp.html">MCP connector</a><a href="/terms.html">Terms</a></nav>
 <h1>Privacy policy</h1>
-<p class="meta">Last updated 6 December 2026</p>
+<p class="meta">Last updated 17 December 2026</p>
 
 <p>pflow.xyz is a free editor and toolset for building, running and checking models of systems, run by Matt York (<a href="https://github.com/stackdump">stackdump</a>). This page covers the website, its API and its MCP connector at <code>https://pflow.xyz/mcp</code>.</p>
 
@@ -44,7 +44,9 @@ Apart from the token, as described, we don't receive any of this; it stays on yo
 </ul>
 
 <h2>What we don't collect</h2>
-<p>Models you send to the MCP tools for checking, simulating or analysing are processed in memory and are not stored. Only <code>pflow_save</code> stores anything. We don't sell data, show ads or build profiles.</p>
+<p>Models you send to the MCP tools for checking, simulating or analysing are processed in memory and are not stored, with two exceptions, both below: the result of a Lean check, and what a linked page reports while it is linked. Only <code>pflow_save</code> stores a model. The connector receives only the arguments of the tool calls your AI client makes; it never sees your conversation. We don't sell data, show ads or build profiles.</p>
+<p><b>Lean checks.</b> <code>pflow_lean</code> sends the model and the properties to a Lean worker machine run by the author of pflow.xyz, over a private network. The result of the check (pass or fail, and the Lean kernel's output, which can name the model's places and transitions) is kept on our server under a hash of the job, so that the same check is not run twice and <code>pflow_lean_status</code> can return it. The model itself is not kept.</p>
+<p><b>Linked pages.</b> If you link a pflow.xyz page to your AI client (Link to Claude, signed in), the page reports what it shows (its net's size and marking, the open view, the results on screen, whether it has unsaved edits) to our server, which keeps the latest report in memory, not on disk, so that <code>pflow_tab_get</code> can read it. A net your client sends to the page with <code>pflow_show</code> passes through our server to the page and is not stored. Unlinking the page drops its report at once; a page that is closed is dropped ten minutes after it was last seen, and a server restart drops them all. Only a sign-in with the <code>pflow:tabs</code> scope, for the same account, reaches your pages.</p>
 
 <h2>Who else sees it</h2>
 <ul>
@@ -52,14 +54,16 @@ Apart from the token, as described, we don't receive any of this; it stays on yo
 <li><b>cdnjs</b> (<code>cdnjs.cloudflare.com</code>): the editor loads its code-editor component from there each time it opens, with the same information as above. The editor falls back to a plain text box if it is blocked.</li>
 <li><b>cdn.stackdump.com</b>: the composition page and the editor's native commands download the engine from there, a server run by the author of pflow.xyz, with the same information as above. If it is unreachable the page uses its own copy.</li>
 <li><b>GitHub gists</b>, only if you press the editor's create-a-gist button while signed in: the model is posted to your GitHub account using your token.</li>
+<li><b>The Lean worker</b>, a machine run by the author of pflow.xyz, for the model and properties of a <code>pflow_lean</code> check, as described above.</li>
+<li><b>cdn.jsdelivr.net</b>: a page made by <code>pflow_artifact</code> with its default engine loads the engine script (<code>@pflow-xyz/engine</code>) from there when someone opens it, which sends jsDelivr that viewer's IP address and browser details. The page itself is published by your AI client, not by pflow.xyz.</li>
 <li><b>Everyone</b>, for models you save, because saved models are public.</li>
 </ul>
 
 <h2>How long we keep it</h2>
-<p>Saved models are kept so that their links keep working. Files in your account are kept until you delete them. Sign-in records expire as described above. Logs are kept only as long as needed to run and debug the service.</p>
+<p>Saved models are kept so that their links keep working. Files in your account are kept until you delete them. Sign-in records expire as described above. Lean check results are kept until they are cleared; a linked page's report lasts only while the page is linked, as above. Logs are kept only as long as needed to run and debug the service.</p>
 
 <h2>Your choices</h2>
-<p>You can use every tool except saving without signing in. To ask about your data, or to ask for a saved model or a sign-in record to be removed, open an issue at <a href="https://github.com/pflow-xyz/pflow-xyz/issues">github.com/pflow-xyz/pflow-xyz/issues</a>. You can also revoke pflow.xyz's access at any time in your GitHub or Google account settings.</p>
+<p>You can use every tool without signing in except saving and driving a linked page. To ask about your data, or to ask for a saved model or a sign-in record to be removed, open an issue at <a href="https://github.com/pflow-xyz/pflow-xyz/issues">github.com/pflow-xyz/pflow-xyz/issues</a>. You can also revoke pflow.xyz's access at any time in your GitHub or Google account settings.</p>
 
 <h2>Changes</h2>
 <p>If this policy changes, the new version will be posted here with a new date.</p>

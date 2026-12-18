@@ -305,8 +305,11 @@ func (svc *tabService) serveEvents(w http.ResponseWriter, r *http.Request, id st
 func setTabPush(on bool) {
 	tabPushOn.Store(on)
 	for name, a := range map[string]mcpAnnotation{
-		"pflow_tabs":      {"List the pflow.xyz pages you have linked", true, false, true},
-		"pflow_show":      {"Show a net or a view in a linked page", false, false, false},
+		"pflow_tabs": {"List the pflow.xyz pages you have linked", true, false, true},
+		// pflow_show is destructive: its canvas view replaces the net the
+		// person has open (the page keeps it and offers Restore, but an
+		// overwrite of someone's work is what the hint is for).
+		"pflow_show":      {"Show a net or a view in a linked page", false, true, false},
 		"pflow_tab_get":   {"Read what a linked page shows", true, false, true},
 		"pflow_tab_stop":  {"Clear views in a linked page", false, false, true},
 		"pflow_level":     {"Set the level of detail a linked page shows", false, false, true},
