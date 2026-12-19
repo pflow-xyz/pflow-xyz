@@ -71,7 +71,8 @@ export function plotTimeSeries(solver, art, o = {}) {
     // is more than one name, so overlays stay readable.
     const names = new Set(d.series.map((s) => s.name));
     d.series.forEach((s) => {
-        const label = s.group ? (names.size > 1 ? `${s.name} (${s.group})` : s.group) : s.name;
+        const name = s.label || s.name; // a place's label when labelSeries gave one, else its id
+        const label = s.group ? (names.size > 1 ? `${name} (${s.group})` : s.group) : name;
         plotter.addSeries(d.x, s.values, label, null, mode === 'markers' ? { markers: true } : {});
         if (Array.isArray(s.band)) {
             // mean ± 1 sd, drawn as dashed bounds in the series' colour; unlabeled, so the legend lists the series once, not three times
@@ -81,6 +82,62 @@ export function plotTimeSeries(solver, art, o = {}) {
         }
     });
     return { svg: plotter.render(), plotData: plotter.lastPlotData };
+}
+
+/**
+ * A timeseries artifact with each series named by its place's label (the legend reads "Empty Cups", not "p3"). The
+ * artifact is not changed: a copy is returned, with `label` beside `name` (the id, which everything else keys on). Two
+ * places with one label are told apart by their ids.
+ * @param {Object} art
+ * @param {Object} net  the pflow JSON-LD net the series came from
+ */
+export function labelSeries(art, net) {
+    const d = art?.data;
+    if (!d || d.kind !== 'timeseries' || !Array.isArray(d.series)) return art;
+    const places = net && typeof net.places === 'object' ? net.places : {};
+    const labelOf = (id) => (typeof places[id]?.label === 'string' && places[id].label.trim() ? places[id].label.trim() : null);
+    const count = new Map();
+    for (const s of d.series) { const l = labelOf(s.name); if (l) count.set(l, (count.get(l) || 0) + 1); }
+    const series = d.series.map((s) => {
+        const l = labelOf(s.name);
+        if (!l || l === s.name) return s;
+        return { ...s, label: count.get(l) > 1 ? `${l} (${s.name})` : l };
+    });
+    return { ...art, data: { ...d, series } };
+}
+
+/**
+ * A place's capacity as one number, for the caveat: 0 or none is unbounded; a colored place's is the sum of the colors
+ * it caps (the coffee shop's Empty Cups is [0, 0, 10]: ten cups, the one color it holds).
+ */
+function capacityOf(place) {
+    const c = place?.capacity;
+    const list = Array.isArray(c) ? c : c == null ? [] : [c];
+    return list.reduce((a, b) => a + (Number(b) > 0 ? Number(b) : 0), 0);
+}
+
+/**
+ * What a reader of an ODE plot must be told about capacities: the mass-action ODE does not enforce them, so a place can
+ * run past its own. Empty when the net has no capacity. Names the places whose curve does pass it.
+ * @param {Object} net
+ * @param {Object} art   the sim.ode timeseries artifact
+ * @returns {string}
+ */
+export function odeCapacityCaveat(net, art) {
+    const places = net && typeof net.places === 'object' ? net.places : {};
+    const capped = Object.entries(places).map(([id, p]) => [id, p, capacityOf(p)]).filter(([, , cap]) => cap > 0);
+    if (!capped.length) return '';
+    const series = Array.isArray(art?.data?.series) ? art.data.series : [];
+    const over = [];
+    for (const [id, p, cap] of capped) {
+        const s = series.find((x) => x.name === id && !x.group);
+        const peak = s ? Math.max(...s.values.filter(Number.isFinite)) : -Infinity;
+        if (peak > cap + 1e-9) over.push(`${p.label || id} (capacity ${cap}) reaches ${fmt(peak)}`);
+    }
+    const head = 'The ODE does not enforce capacities: it is the mass-action approximation, so a place can run past its own.';
+    return over.length
+        ? `${head} Here ${over.join('; ')}. The SSA engine (engine ssa) respects them.`
+        : `${head} None does in this run; the SSA engine (engine ssa) respects them in every run.`;
 }
 
 /** A report artifact (analysis.validate's shape, or any object) as HTML. */

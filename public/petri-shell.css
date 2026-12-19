@@ -73,6 +73,7 @@
 .pf-node.transition { font-style: italic; }
 .pf-status { margin: 0 0 6px; color: var(--pv-ink-secondary); font-size: 13px; }
 .pf-status.pf-err, .pf-err { color: var(--pv-danger); }
+.pf-caveat { margin: 6px 0 0; padding: 6px 8px; border-left: 3px solid var(--pv-warn, #b58900); font-size: 13px; color: var(--pv-ink-secondary); }
 .pf-empty, .pf-note { color: var(--pv-ink-muted); font-size: 13px; margin: 6px 0; }
 .pf-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; margin-bottom: 8px; }
 .pf-fields { display: flex; flex-wrap: wrap; gap: 8px; }
