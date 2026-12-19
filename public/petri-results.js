@@ -165,17 +165,37 @@ function genericReportHtml(d) {
         rows.push([k, v]);
     }
     return head.map((k) => `<p><strong>${escHtml(k)}:</strong> ${escHtml(d[k])}</p>`).join('')
-        + `<table class="pv-analysis-table"><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody>${
+        + `<table class="pv-analysis-table pv-field-table"><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody>${
             rows.map(([k, v]) => `<tr><td>${escHtml(k)}</td><td>${fieldValueHtml(v)}</td></tr>`).join('')}</tbody></table>`;
 }
 
+/** A whole number in a sentence with its thousands grouped: "among all 2706 states" reads "among all 2,706 states". */
+const groupNumbers = (text) => String(text).replace(/(?<![\w.])\d{4,}(?![\w.])/g, (n) => Number(n).toLocaleString('en-US'));
+
+/** A verify verdict ({status, method, detail, property}) as one line: "deadlock-free: proved · exhaustive · no deadlock among all 2,706 reachable states". */
+export function verdictText(v) {
+    const p = v?.property;
+    const prop = p && typeof p === 'object' ? [p.kind, ...Object.entries(p).filter(([k]) => k !== 'kind').map(([k, x]) => `${k} ${typeof x === 'object' ? JSON.stringify(x) : x}`)].filter(Boolean).join(' ') : '';
+    const body = [v?.status, v?.method, v?.detail && groupNumbers(v.detail)].filter(Boolean).join(' · ');
+    return prop ? `${prop}: ${body}` : body;
+}
+
+/** A verify verdict, by its shape: what pflow-native's analysis.verify returns in `verdicts`. */
+export const isVerdict = (v) => !!v && typeof v === 'object' && typeof v.status === 'string' && ('property' in v || 'method' in v);
+
 // One report value as HTML. A missing value says so (a blank cell reads as a rendering bug), booleans print as
-// true/false, a list of strings is a list rather than raw JSON, anything else nested is compact JSON.
+// true/false, a list of strings is a list rather than raw JSON, verdicts read as sentences, anything else nested is
+// compact JSON.
 function fieldValueHtml(v) {
     if (v === null || v === undefined || v === '') return '<span class="pv-result-dim">unknown</span>';
     if (typeof v === 'boolean') return v ? 'true' : 'false';
     if (Array.isArray(v)) {
         if (!v.length) return '<span class="pv-result-dim">none</span>';
+        if (v.every(isVerdict)) {
+            return `<ul class="pv-result-list pv-verdicts">${v.map((x) => `<li data-status="${escHtml(x.status)}">${escHtml(verdictText(x))}${
+                x.evidence ? ` <span class="pv-result-dim">(${escHtml(groupNumbers(x.evidence))})</span>` : ''}${
+                Array.isArray(x.trace) && x.trace.length ? ` <span class="pv-result-dim">trace: ${escHtml(x.trace.join(' → '))}</span>` : ''}</li>`).join('')}</ul>`;
+        }
         if (v.every((x) => x === null || typeof x !== 'object')) return `<ul class="pv-result-list">${v.map((x) => `<li>${escHtml(fmt(x))}</li>`).join('')}</ul>`;
         return `<code>${escHtml(JSON.stringify(v))}</code>`;
     }

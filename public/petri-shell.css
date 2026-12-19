@@ -54,7 +54,7 @@
    notice gives way (cut with an ellipsis, whole on hover). The level switch never shrinks: overflow hidden made its
    min-width 0, so a long notice clipped the Math button off the end (finding 15), and the notice pushed over the
    Canvas tab when a left dock narrowed the bar (finding 17). */
-.pf-dock[data-dock="center"] > .pf-bar .pf-tabs { flex: 1 0 auto; min-width: 5em; }
+.pf-dock[data-dock="center"] > .pf-bar .pf-tabs { flex: 1 1 auto; min-width: 6em; }
 .pf-center-tools { display: flex; align-items: center; gap: 8px; margin-left: auto; font-size: 13px; min-width: 0; flex: 0 1 auto; }
 .pf-center-tools > :not(.pf-notice) { flex: none; }
 .pf-notice { margin: 0; color: var(--pv-ink-secondary); flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -112,6 +112,14 @@
 .pf-pitem { display: flex; justify-content: space-between; gap: 12px; padding: 7px 10px; border-radius: 4px; cursor: pointer; }
 .pf-pitem[aria-selected="true"], .pf-pitem:hover { background: var(--pv-hover-soft); }
 .pf-pgroup { color: var(--pv-ink-muted); font-size: 12px; }
+
+/* The Ask pane, docked (petri-chat-ui.js dockAsk): on a wide screen the shell keeps a column on its right for the
+   pane, which fills it, so the pane sits beside the canvas and the panels instead of over them (finding 17). */
+@media (min-width: 761px) {
+    body.pv-ask-docked { --pf-ask-w: min(420px, 38vw); }
+    body.pv-ask-docked .pf-shell:not([style*="display: none"]) { padding-right: var(--pf-ask-w); box-sizing: border-box; }
+    body.pv-ask-docked .pv-chat { top: 0; right: 0; bottom: 0; width: var(--pf-ask-w); border-radius: 0; box-shadow: none; border-left: 1px solid var(--pv-border); }
+}
 
 /* The phone bar is hidden on a wide screen. */
 .pf-phonebar { display: none; }

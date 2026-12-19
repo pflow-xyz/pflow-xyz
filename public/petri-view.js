@@ -1609,9 +1609,11 @@ PetriView = class PetriView extends HTMLElement {
     // A palette run as a result: the same shape, the same footer (petri-menu.js resultFromOutcome, petri-results-pane.js).
     async _showPaletteResult(outcome) {
         const [{ resultFromOutcome }, { modelKey }, registry] = await Promise.all([import('./petri-menu.js'), import('./petri-engine-guard.js'), this.commands()]);
+        const app = await this._appRevision();
         const result = await resultFromOutcome(outcome, {
             registry,
             net: { ...(this._originalCid ? { cid: this._originalCid } : {}), revision: modelKey(this._model) },
+            versions: { app },
         });
         return this._showResult(result);
     }

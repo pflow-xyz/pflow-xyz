@@ -2624,6 +2624,21 @@ canvas.pv-canvas {
     letter-spacing: 0.04em;
     color: var(--pv-ink-muted);
 }
+/* A report's Field / Value table: a field name is a word and never breaks inside (it read "FIE/LD", "ver/dic/ts" in
+   the narrow Ask pane); a long value wraps anywhere instead of widening the table. */
+.pv-field-table th:first-child,
+.pv-field-table td:first-child {
+    white-space: nowrap;
+    width: 1%;
+    vertical-align: top;
+}
+.pv-field-table td:last-child {
+    overflow-wrap: anywhere;
+}
+.pv-field-table code {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
 .pv-analysis-table td.pv-num {
     text-align: right;
     font-variant-numeric: tabular-nums;
