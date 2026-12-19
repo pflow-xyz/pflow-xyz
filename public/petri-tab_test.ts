@@ -293,3 +293,16 @@ Deno.test("a teaching verb on a page without the shell is answered, not dropped"
     assertStringIncludes(r.body.state.result.error, "?shell=1");
     await link.stop();
 });
+
+// ---- the tab-push findings of 2026-12-19 (live test at a8122bb), one regression each ----
+
+Deno.test("finding 1: a show by cid (the stored net's bytes plus the cid naming them, as the server sends it) is taken by the shell", async () => {
+    const ev = JSON.parse(await Deno.readTextFile(new URL("../testdata/tab-teach/show-cid.json", import.meta.url)));
+    assert(ev.cid && ev.net, "the server's contract: both");
+    const shell = new Shell({ registry: registerBuiltins(new ViewRegistry()) });
+    shell.setLevel("math");
+    const r: any = shell.dispatch(ev);
+    assertEquals([r.ok, r.error], [true, undefined]);
+    // and the classic path (no shell) takes it too
+    assertEquals(planShow(ev).ok, true);
+});

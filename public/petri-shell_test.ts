@@ -46,7 +46,9 @@ Deno.test("planOpen: refuses what is malformed, bounds what is big", () => {
     assertFalse(planOpen(r, null).ok);
     assertFalse(planOpen(r, { view: "Plot" }).ok);
     assertFalse(planOpen(r, { view: "plot", params: [] }).ok);
-    assertFalse(planOpen(r, { view: "plot", net, cid: "zb" }).ok);
+    // a stored net travels as its bytes plus the cid naming them (finding 1: this used to be refused)
+    assert(planOpen(r, { view: "plot", net, cid: "zbafytestcid" }).ok);
+    assertFalse(planOpen(r, { view: "plot", net, cid: 5 }).ok);
     assertFalse(planOpen(r, { view: "plot", net: { big: "x".repeat(MAX_NET_BYTES) } }).ok);
     const ok = planOpen(r, { view: "plot", note: "n".repeat(MAX_NOTE + 50) });
     assert(ok.ok);

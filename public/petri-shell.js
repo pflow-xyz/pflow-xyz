@@ -105,7 +105,8 @@ export function planOpen(registry, evt) {
         if (JSON.stringify(evt.net).length > MAX_NET_BYTES) return { ok: false, error: `net: more than ${MAX_NET_BYTES >> 10} KiB` };
     }
     if (evt.cid !== undefined && (typeof evt.cid !== 'string' || evt.cid.length > 128)) return { ok: false, error: 'cid: a string' };
-    if (evt.net !== undefined && evt.cid !== undefined) return { ok: false, error: 'net or cid, not both' };
+    // A stored net arrives with both: `net` is its bytes and `cid` names them (cmd/webserver/tabs.go mcpShow, recorded in
+    // testdata/tab-teach/show-cid.json). A cid alone is a stored composition (the categorical view).
     const params = isObj(evt.params) ? evt.params : {};
     const note = clip(evt.note, MAX_NOTE);
     // `auto`: the event asks for a result (an MCP push, or a local action with settings), so a view runs at once; a plain

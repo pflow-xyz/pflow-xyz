@@ -34,6 +34,11 @@ Events sent to a tab (`GET /api/tab/{id}/events`):
 {"type":"ping"}
 ```
 
+A `show` carries a private `net` alone, a stored net as `net` **and** `cid` (the stored bytes and the CID that names
+them, so the page loads without a fetch and knows the net is the public one), or a stored composition as `cid` alone
+(`categorical`). The page takes all three shapes; `testdata/tab-teach/show-cid.json` is the stored-net frame as the
+server sends it, replayed by `public/petri-tab_test.ts`.
+
 `show.view` is one of:
 
 | view | what the page does |

@@ -6,6 +6,8 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -287,6 +289,11 @@ func TestTabShowByCIDAndRefusals(t *testing.T) {
 	if ev["cid"] != cid || ev["net"] == nil {
 		t.Fatalf("cid event: %v", ev)
 	}
+	// The contract for a stored net: the event carries the net's bytes AND the cid that names them, so the page loads
+	// without a fetch and knows the net is the stored (public) one. public/petri-tab_test.ts replays this frame into the
+	// shell, which must take it (it used to refuse "net or cid, not both").
+	ev["request_id"] = "r1"
+	matchGolden(t, "../../testdata/tab-teach/show-cid.json", ev)
 	refusals := map[string]string{
 		`{"view":"plot"}`: "exactly one",
 		`{"view":"plot","net":` + mcpNet + `,"cid":"` + cid + `"}`:                          "exactly one",
@@ -379,5 +386,30 @@ func TestTabPushAnswersZeroWhenNoStream(t *testing.T) {
 	out, isErr := tabTool(t, srv, "alice", "pflow_tab_get", `{}`)
 	if !isErr || !strings.Contains(out["error"].(string), "no open stream") {
 		t.Fatalf("get with no stream and no report: %v", out)
+	}
+}
+
+// matchGolden holds v to the JSON file at path (UPDATE_GOLDEN=1 rewrites it): the frames the page-side tests replay.
+func matchGolden(t *testing.T, path string, v any) {
+	t.Helper()
+	got, _ := json.MarshalIndent(v, "", "  ")
+	got = append(got, '\n')
+	if os.Getenv("UPDATE_GOLDEN") == "1" {
+		os.MkdirAll(filepath.Dir(path), 0o755)
+		if err := os.WriteFile(path, got, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	wantBytes, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatalf("%v (run with UPDATE_GOLDEN=1 to write it)", err)
+	}
+	var a, b any
+	json.Unmarshal(got, &a)
+	json.Unmarshal(wantBytes, &b)
+	ga, _ := json.Marshal(a)
+	gb, _ := json.Marshal(b)
+	if string(ga) != string(gb) {
+		t.Fatalf("%s differs (UPDATE_GOLDEN=1 rewrites it):\n%s", path, got)
 	}
 }
