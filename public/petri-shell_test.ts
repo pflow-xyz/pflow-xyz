@@ -2,7 +2,7 @@
 // command filter and the flag; plus a static check that the shell's modules stay clean for a strict CSP.
 import { assert, assertEquals, assertFalse } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import {
-    LEVELS, MAX_NET_BYTES, MAX_NOTE, parseTarget, Shell as ShellJs, ViewRegistry, closePanel, emptyLayout as emptyLayoutJs, filterCommands, matchScore, movePanel, openPanel,
+    LEVELS, MAX_NET_BYTES, MAX_NOTE, parseTarget, Shell as ShellJs, ViewRegistry, closePanel, emptyLayout as emptyLayoutJs, filterCommands, linkCommands, matchScore, movePanel, openPanel,
     planOpen as planOpenJs, resizeDock, sanitizeLayout, shellEnabled,
 } from "./petri-shell.js";
 import { BUILTIN_VIEWS, registerBuiltins } from "./petri-shell-views.js";
@@ -419,4 +419,61 @@ Deno.test("finding 10: a tour is checked step by step when it starts (level vs v
     assert(/last step/.test(past.error));
     assertEquals(s.dispatch({ type: "tour_control", action: "end" }), { ok: true, ended: true });
     assert(/no tour is open/.test(s.dispatch({ type: "tour_control", action: "next" }).error));
+});
+
+Deno.test("finding 11: the note sent with a view is kept for it, and goes when the view closes or is replaced without one", () => {
+    const s = worldShell();
+    s.dispatch({ view: "plot", note: "Brewing is the bottleneck." });
+    assertEquals(s.noteFor("plot"), "Brewing is the bottleneck.");
+    s.dispatch({ view: "canvas", note: "The coffee shop." });
+    assertEquals(s.noteFor("canvas"), "The coffee shop.");
+    s.dispatch({ view: "plot" });
+    assertEquals(s.noteFor("plot"), "");
+    s.dispatch({ view: "outline", note: "x" });
+    s.close("outline");
+    assertEquals(s.noteFor("outline"), "");
+});
+
+Deno.test("finding 14: the narration strip shows one line, the tour's while a tour runs, never annotations stacked beside it", () => {
+    const s = worldShell();
+    s.dispatch({ type: "annotate", text: "first" });
+    s.dispatch({ type: "annotate", text: "second" });
+    assertEquals(s.narration(), { text: "second", more: 1 });
+    s.dispatch({ type: "tour", steps: [{ say: "Step one says this." }, { say: "Step two." }] });
+    assertEquals(s.narration(), { text: "Step one says this.", more: 0 });
+    s.dispatch({ type: "annotate", text: "an aside during the tour" });
+    assertEquals(s.narration().text, "Step one says this.");
+    s.dispatch({ type: "tour_control", action: "end" });
+    assertEquals(s.narration(), { text: "an aside during the tour", more: 2 });
+});
+
+Deno.test("finding 15: stepping up a level says which views it closed", () => {
+    const s = worldShell();
+    s.setLevel("math");
+    s.dispatch({ view: "reachability" });
+    s.dispatch({ view: "invariants" });
+    s.dispatch({ view: "outline" });
+    const seen: any[] = [];
+    s.subscribe((e: any) => { if (e.kind === "level") seen.push(e.closed); });
+    const r = s.dispatch({ type: "level", level: "model" });
+    assertEquals(r.closed, "Reachability, Invariants");
+    assertEquals(seen, [["Reachability", "Invariants"]]);
+    assertEquals(s.dispatch({ type: "level", level: "math" }).closed, undefined); // nothing closed, nothing said
+});
+
+Deno.test("finding 15/17: the level switch never shrinks in the center bar; the notice gives way instead (CSS)", async () => {
+    const css = (await Deno.readTextFile(new URL("./petri-shell.css", import.meta.url))).replace(/\/\*[\s\S]*?\*\//g, "");
+    const rule = (sel: string) => { const m = new RegExp(sel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\s*\\{([^}]*)\\}").exec(css); assert(m, sel); return m![1]; };
+    assert(/flex:\s*none/.test(rule(".pf-levels")), "a shrinking .pf-levels (overflow hidden) clipped the Math button");
+    const notice = rule(".pf-notice");
+    for (const want of [/min-width:\s*0/, /text-overflow:\s*ellipsis/, /white-space:\s*nowrap/]) assert(want.test(notice), `.pf-notice ${want}`);
+    assert(/min-width:\s*0/.test(rule(".pf-center-tools")));
+});
+
+Deno.test("finding 18: the palette offers Link to Claude / Unlink, found by searching link or claude", () => {
+    assertEquals(linkCommands({ enabled: false, linked: false }), []);
+    const off = linkCommands({ enabled: true, linked: false });
+    assertEquals(filterCommands(off, "link").map((c: any) => c.label), ["Link to Claude"]);
+    assertEquals(filterCommands(off, "claude").map((c: any) => c.id), ["tab.link"]);
+    assertEquals(filterCommands(linkCommands({ enabled: true, linked: true }), "link").map((c: any) => c.label), ["Unlink from Claude"]);
 });

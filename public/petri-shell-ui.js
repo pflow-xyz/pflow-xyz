@@ -17,7 +17,7 @@
 //   diagnostics     {set(source, items), get(), on(fn)}
 //   ready           a promise: resolves when the shell is mounted
 
-import { DOCKS, LAYOUT_KEY, LEVELS, PHONE_MAX, Shell, ViewRegistry, emptyLayout, filterCommands, firstLayout, opensOnOutcome, parseTarget } from './petri-shell.js';
+import { DOCKS, LAYOUT_KEY, LEVELS, PHONE_MAX, Shell, ViewRegistry, emptyLayout, filterCommands, firstLayout, linkCommands, opensOnOutcome, parseTarget } from './petri-shell.js';
 import { h, registerBuiltins } from './petri-shell-views.js';
 import { notationView } from './petri-shell-notation.js';
 import { placementTable, registerGuide, startBlock } from './petri-shell-guide.js';
@@ -177,9 +177,11 @@ export async function mountShell(wrapper, { storage = globalThis.localStorage, v
     wrapper.append(narration);
     function drawNarration() {
         const t = shell.tour;
-        const lines = [t?.say, ...shell.annotations.map((a) => a.text)].filter(Boolean);
+        // One line: the tour's, or the newest annotation (petri-shell.js narration); never the two stacked together.
+        const nar = shell.narration();
+        const lines = nar.text ? [nar.text] : [];
         narration.hidden = !(t || lines.length);
-        narText.textContent = lines.slice(-3).join(' ');
+        narText.textContent = nar.text + (nar.more ? ` (${nar.more} earlier note${nar.more === 1 ? '' : 's'} in the Answer panel at the outcome level)` : '');
         narCtl.replaceChildren();
         if (t) {
             narCtl.append(h('span', { class: 'pf-nar-step', text: `${t.title}: step ${t.i + 1} of ${t.steps.length}` }),
@@ -198,6 +200,7 @@ export async function mountShell(wrapper, { storage = globalThis.localStorage, v
         saidLabel = false;
         notice.hidden = !text;
         notice.replaceChildren(text || '');
+        notice.title = text || ''; // the bar may cut a long line short (petri-shell.css .pf-notice); the whole of it on hover
         if (text && action) notice.append(' ', h('button', { class: 'pf-link', type: 'button', text: action.label, on: { click: () => { action.run(); notice.hidden = true; } } }));
     };
 
@@ -231,7 +234,7 @@ export async function mountShell(wrapper, { storage = globalThis.localStorage, v
         if (!def) return;
         let m = mounted.get(id);
         if (m && payload !== undefined) {
-            if (m.inst?.update) { m.inst.update(payload); return; }
+            if (m.inst?.update) { m.inst.update(payload); showNote(m.el, shell.noteFor(id)); return; }
             unmount(id);
             m = null;
         }
@@ -241,6 +244,7 @@ export async function mountShell(wrapper, { storage = globalThis.localStorage, v
         const ctx = newCtx(id, offs);
         let inst;
         try { inst = def.render(body, payload ?? panel.payload ?? null, ctx); } catch (e) { body.replaceChildren(h('p', { class: 'pf-status pf-err', role: 'alert', text: `${def.title}: ${e?.message || e}` })); }
+        showNote(body, shell.noteFor(id));
         mounted.set(id, { el: body, inst, offs });
         docks[panelDock(id)].querySelector('.pf-bodies').append(body);
     }
@@ -337,6 +341,7 @@ export async function mountShell(wrapper, { storage = globalThis.localStorage, v
         { id: 'tools', label: 'Tools… (every editor command)', group: 'Editor', run: { tools: true } },
         { id: 'check', label: 'Open Diagnostics', group: 'Panels', run: { open: { view: 'diagnostics' } } },
         ...LEVELS.map((lv) => ({ id: `level.${lv}`, label: `Level of detail: ${lv}`, group: 'Level', run: { level: lv } })),
+        ...linkCommands({ enabled: !!view._tabEnabled, linked: !!view._tabLink }),
     ];
     const allCommands = () => {
         const seen = new Set();
@@ -359,6 +364,7 @@ export async function mountShell(wrapper, { storage = globalThis.localStorage, v
         else if (r.close) shell.close(r.close.id);
         else if (r.reset) ctxReset();
         else if (r.tools) view._openPalette?.();
+        else if (r.tabLink) view._toggleTabLink?.();
     }
     const ctxReset = () => { try { storage?.removeItem(LAYOUT_KEY); } catch { /* none */ } location.reload(); };
     pinput.addEventListener('input', () => { pcur = 0; drawPalette(); });
@@ -392,16 +398,20 @@ export async function mountShell(wrapper, { storage = globalThis.localStorage, v
                 modalTitle.textContent = (ev.fallback ? ev.payload?.title : null) || def.title;
                 const offs = modalOffs;
                 try { modalInst = def.render(modalBody, payload, newCtx(ev.id, offs)); } catch (e) { modalBody.replaceChildren(h('p', { class: 'pf-status pf-err', role: 'alert', text: String(e?.message || e) })); }
+                showNote(modalBody, shell.noteFor(ev.id));
                 if (!dialog.open) dialog.showModal();
                 return;
             }
             if (!ev.pinned) { ensureMountedAfterLayout(ev.id, payload); }
+            else if (shell.noteFor('canvas')) say(`Claude: ${shell.noteFor('canvas')}`);
         } else if (ev.kind === 'close' && ev.modal) {
             closeModalDom();
         } else if (ev.kind === 'level') {
             // At the outcome level there is no canvas: the Answer panel is the centre.
             if (ev.level === 'outcome') { shell.open({ view: 'answer' }); mountAnswerNow(); }
-            say(`Level of detail: ${ev.level}.`);
+            // Stepping up closes the views the new level does not show: say which, so none just disappears.
+            const closed = ev.closed?.length ? ` Closed ${ev.closed.join(', ')}, which ${ev.closed.length === 1 ? 'needs' : 'need'} more detail.` : '';
+            say(`Level of detail: ${ev.level}.${closed}`);
         } else if (ev.kind === 'refused') {
             const evt = ev.evt;
             // Nothing changed (the net it carried is not loaded): stepping down is the person's choice, and then the
@@ -433,6 +443,12 @@ export async function mountShell(wrapper, { storage = globalThis.localStorage, v
             await execute('file.load_json', { json: net });
             return { ok: true };
         } catch (e) { return { ok: false, error: e?.message || String(e) }; }
+    }
+
+    /** The note Claude sent with a view, at the top of it and labelled as Claude's (pflow_show's `note`). */
+    function showNote(host, text) {
+        host.querySelector(':scope > .pf-claude-note')?.remove();
+        if (text) host.prepend(h('p', { class: 'pf-claude-note', role: 'note' }, h('b', { text: 'Claude: ' }), text));
     }
 
     function mountAnswerNow() { sync(); ensureMounted('answer'); sync(); }

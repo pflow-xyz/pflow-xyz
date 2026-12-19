@@ -50,8 +50,15 @@
 .pf-btn { padding: 4px 10px; border: 1px solid var(--pv-border); background: var(--pv-surface); text-decoration: none; display: inline-block; }
 .pf-link { padding: 0; text-align: left; color: var(--pv-accent); }
 :is(.pf-tab, .pf-tabclose, .pf-pbtn, .pf-btn, .pf-link, .pf-node, .pf-sep, .pf-input, .pf-code):focus-visible { outline: 2px solid var(--pv-focus-ring); outline-offset: 1px; }
-.pf-center-tools { display: flex; align-items: center; gap: 8px; margin-left: auto; font-size: 13px; }
-.pf-notice { margin: 0; color: var(--pv-ink-secondary); }
+/* The center bar shares its width: the tabs keep room for their labels, the tools shrink, and of the tools only the
+   notice gives way (cut with an ellipsis, whole on hover). The level switch never shrinks: overflow hidden made its
+   min-width 0, so a long notice clipped the Math button off the end (finding 15), and the notice pushed over the
+   Canvas tab when a left dock narrowed the bar (finding 17). */
+.pf-dock[data-dock="center"] > .pf-bar .pf-tabs { flex: 1 0 auto; min-width: 5em; }
+.pf-center-tools { display: flex; align-items: center; gap: 8px; margin-left: auto; font-size: 13px; min-width: 0; flex: 0 1 auto; }
+.pf-center-tools > :not(.pf-notice) { flex: none; }
+.pf-notice { margin: 0; color: var(--pv-ink-secondary); flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pf-claude-note { margin: 0 0 6px; padding: 4px 8px; border-left: 3px solid var(--pv-accent); font-size: 13px; }
 .pf-notice[hidden] { display: none; }
 
 .pf-bodies { flex: 1; min-height: 0; overflow: auto; }
@@ -129,7 +136,7 @@
 }
 
 /* Level of detail: a three-button radio group in the centre bar. */
-.pf-levels { display: inline-flex; border: 1px solid var(--pv-border); border-radius: 6px; overflow: hidden; }
+.pf-levels { display: inline-flex; flex: none; border: 1px solid var(--pv-border); border-radius: 6px; overflow: hidden; }
 .pf-lvl { font: inherit; font-size: 12px; padding: 3px 9px; color: var(--pv-ink); background: var(--pv-surface); border: 0; cursor: pointer; }
 .pf-lvl + .pf-lvl { border-left: 1px solid var(--pv-border); }
 .pf-lvl[aria-checked="true"] { background: var(--pv-accent); color: var(--pv-accent-ink); }

@@ -90,3 +90,10 @@ Deno.test("placement: nothing the first screen can show uses a modelling term", 
     }
     for (const t of texts) assertEquals(modelTerms(t), [], t);
 });
+
+Deno.test("finding 16: the chip's Depth is the level the page is at now, not the one the placement first chose", () => {
+    const pl = place(table, { goal: "understand", depth: "answer", ai: "claude" });
+    assertEquals(pl.level, "outcome");
+    assert(chipText(pl, "math").line.endsWith("Depth: math"), chipText(pl, "math").line);
+    assert(chipText(pl).line.endsWith("Depth: outcome"));
+});

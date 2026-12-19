@@ -327,6 +327,9 @@ export class Shell {
         }
         const { plan } = checked;
         const { def, payload } = plan;
+        // The note an agent sent with the view, shown with it (labelled as Claude's) until the view closes or is replaced.
+        const noteKey = plan.kind === 'modal' ? def.type : def.pinned ? 'canvas' : null;
+        if (noteKey) this.#setNote(noteKey, payload.note);
         if (plan.kind === 'modal') {
             if (this.modal) this.emit({ kind: 'close', id: this.modal.id, modal: true, replaced: true });
             this.modal = { id: def.type, type: def.type, payload };
@@ -345,10 +348,19 @@ export class Shell {
         this.layout = openPanel(this.layout, { id, type: def.type, dock: plan.dock });
         const at = findPanel(this.layout, id);
         this.panels.set(id, { id, type: def.type, payload });
+        this.#setNote(id, payload.note);
         this.#focus(id);
         this.emit({ kind: 'open', id, type: def.type, dock: at.dock, payload, fallback: plan.fallback });
         return { ok: true, id, type: def.type, kind: 'panel', dock: at.dock, fallback: plan.fallback };
     }
+
+    #setNote(id, note) {
+        this.notes ||= new Map();
+        if (note) this.notes.set(id, clip(note, MAX_NOTE)); else this.notes.delete(id);
+    }
+
+    /** The note Claude sent with the view now open as `id` ('canvas' for the canvas), or ''. */
+    noteFor(id) { return this.notes?.get(id) || ''; }
 
     /** The panel, window or canvas the person's attention was last sent to (most recent last). */
     #focus(id) {
@@ -379,6 +391,7 @@ export class Shell {
             if (this.modal) id = this.modal.id;
             else return false;
         }
+        this.notes?.delete(id);
         if (this.modal && this.modal.id === id) {
             this.modal = null;
             this.emit({ kind: 'close', id, modal: true });
@@ -432,11 +445,15 @@ export class Shell {
         if (!LEVELS.includes(level)) return false;
         this.layout = { ...this.layout, level };
         const cut = levelIndex(level);
-        if (this.modal && levelIndex(this.registry.get(this.modal.type)?.level ?? 'model') > cut) this.close();
+        const above = (type) => levelIndex(this.registry.get(type)?.level ?? 'model') > cut;
+        /** what this closed, by title: the person is told (petri-shell-ui.js), never left to find the panels gone */
+        const closed = [];
+        if (this.modal && above(this.modal.type)) { closed.push(this.registry.get(this.modal.type)?.title ?? this.modal.type); this.close(); }
         for (const p of Object.values(this.layout.docks).flat()) {
-            if (levelIndex(this.registry.get(p.type)?.level ?? 'model') > cut) this.close(p.id);
+            if (above(p.type)) { closed.push(this.registry.get(p.type)?.title ?? p.type); this.close(p.id); }
         }
-        this.emit({ kind: 'level', level });
+        this.lastClosed = closed;
+        this.emit({ kind: 'level', level, closed });
         return true;
     }
 
@@ -572,7 +589,11 @@ export class Shell {
         const type = evt.type ?? 'show';
         switch (type) {
             case 'show': return this.open(evt);
-            case 'level': return LEVELS.includes(evt.level) ? { ok: this.setLevel(evt.level), level: this.level } : { ok: false, error: `level: one of ${LEVELS.join(', ')}` };
+            case 'level': {
+                if (!LEVELS.includes(evt.level)) return { ok: false, error: `level: one of ${LEVELS.join(', ')}` };
+                const ok = this.setLevel(evt.level);
+                return { ok, level: this.level, ...(this.lastClosed?.length ? { closed: this.lastClosed.join(', ') } : {}) };
+            }
             case 'highlight': {
                 const targets = evt.targets ?? (evt.target ? [evt.target] : []);
                 if (!Array.isArray(targets)) return { ok: false, error: 'targets: a list ([] clears)' };
@@ -609,6 +630,17 @@ export class Shell {
         }
     }
 
+    /**
+     * The one line the narration strip shows: during a tour, the tour's own line (annotations are not stacked beside it;
+     * the Answer panel lists them); otherwise the newest annotation, with how many are behind it.
+     * @returns {{text: string, more: number}}
+     */
+    narration() {
+        if (this.tour) return { text: this.tour.say || '', more: 0 };
+        const last = this.annotations[this.annotations.length - 1];
+        return last ? { text: last.text, more: this.annotations.length - 1 } : { text: '', more: 0 };
+    }
+
     /** What an agent may read back (merged into a tab push's `report`): ids and types only, never payloads. */
     state() {
         const panels = Object.entries(this.layout.docks).flatMap(([dock, list]) => list.map((p) => ({ id: p.id, type: p.type, dock, active: this.layout.active[dock] === p.id })));
@@ -635,6 +667,18 @@ export class Shell {
         out.push({ id: 'view.reset', label: 'Reset layout', group: 'Layout', run: { reset: true } });
         return out;
     }
+}
+
+/**
+ * The palette's entries for the tab-push link, the same action as File > Link to Claude (petri-menu.js), so a search
+ * for "link" or "claude" finds it. Offered when the server has tab push and the person is signed in.
+ * @param {{enabled: boolean, linked: boolean}} o
+ */
+export function linkCommands({ enabled = false, linked = false } = {}) {
+    if (!enabled) return [];
+    return [linked
+        ? { id: 'tab.unlink', label: 'Unlink from Claude', group: 'Claude', run: { tabLink: true } }
+        : { id: 'tab.link', label: 'Link to Claude', group: 'Claude', run: { tabLink: true } }];
 }
 
 // ---------------------------------------------------------------------------
