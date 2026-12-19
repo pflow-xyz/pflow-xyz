@@ -81,6 +81,11 @@ export async function mountShell(wrapper, { storage = globalThis.localStorage, v
     // has a remembered layout, open as they always have.
     const loc = globalThis.location ?? { search: '', hash: '' };
     const shell = new Shell({ registry, layout: opensOnOutcome({ search: loc.search, hash: loc.hash, stored }) ? firstLayout() : stored });
+    // What the shell checks a target against (petri-shell.js targetProblem): the canvas's nodes, the notation's lines.
+    shell.world = {
+        hasNode: (id) => { const m = view.getModel?.() || {}; return Object.hasOwn(m.places || {}, id) || Object.hasOwn(m.transitions || {}, id); },
+        lineCount: () => (shell.panels.has('notation') && DOCKS.some((d) => shell.layout.docks[d].some((p) => p.type === 'notation')) ? shell.notationLines : null),
+    };
     // A link that carries a placement (#place=depth:built) opens at its depth, whatever is remembered.
     let placed = null;
     if (/(^|[#&])place=/.test(loc.hash)) { try { placed = placedLevel(loc.hash, await placementTable()); } catch { /* no table: the layout decides */ } }
@@ -188,7 +193,9 @@ export async function mountShell(wrapper, { storage = globalThis.localStorage, v
     const phonebar = h('nav', { class: 'pf-phonebar', 'aria-label': 'Panels' });
     wrapper.append(phonebar);
 
+    let saidLabel = false; // the notice holds a highlight's caption, which goes when its highlight does
     const say = (text, action) => {
+        saidLabel = false;
         notice.hidden = !text;
         notice.replaceChildren(text || '');
         if (text && action) notice.append(' ', h('button', { class: 'pf-link', type: 'button', text: action.label, on: { click: () => { action.run(); notice.hidden = true; } } }));
@@ -410,7 +417,10 @@ export async function mountShell(wrapper, { storage = globalThis.localStorage, v
             } });
         } else if (ev.kind === 'highlight') {
             const nodes = ev.targets.map(parseTarget).filter((t) => t?.kind === 'node').map((t) => t.id);
-            (nodes.length ? execute('view.highlight', { nodes, label: ev.label || '' }) : execute('view.clear_highlight', {})).catch(() => {});
+            // The caption is the shell's, shown while its highlight is (the editor's own label is a toast, which
+            // outlived the highlight it named).
+            (nodes.length ? execute('view.highlight', { nodes, label: '' }) : execute('view.clear_highlight', {})).catch(() => {});
+            if (ev.label) { say(ev.label); saidLabel = true; } else if (saidLabel) { say(''); saidLabel = false; }
             if (nodes.length && shell.layout.level !== 'outcome' && !canvasShown()) { /* the notation panel shows the same targets */ }
         }
         sync();

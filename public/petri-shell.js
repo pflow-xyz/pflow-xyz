@@ -287,8 +287,17 @@ export class Shell {
         this.annotations = [];
         /** @type {string[]} what is highlighted now (target ids) */
         this.highlights = [];
-        /** @type {{title: string, steps: any[], i: number, say?: string}|null} */
+        /** @type {{title: string, steps: any[], i: number, say?: string, result?: any}|null} */
         this.tour = null;
+        /** the caption of the current highlight ('' when none, or when the highlight was replaced without one) */
+        this.highlightLabel = '';
+        /**
+         * What the page can tell about targets, so a bad one is refused with a reason instead of "succeeding": set by the
+         * UI (petri-shell-ui.js). hasNode(id): a place or transition on the canvas; lineCount(): the lines of the open
+         * notation panel, null when none is open, undefined while its text is still on the way. Left unset (a headless shell), targets are checked for form only.
+         * @type {{hasNode?: (id: string) => boolean, lineCount?: () => number|null}}
+         */
+        this.world = {};
         for (const p of Object.values(this.layout.docks).flat()) this.panels.set(p.id, { id: p.id, type: p.type, payload: null });
     }
 
@@ -431,15 +440,42 @@ export class Shell {
         return true;
     }
 
-    /** Mark targets on the canvas and in the notation (see parseTarget). `[]` clears. */
+    /**
+     * Why a target cannot be shown on this page now, or '' when it can. The form always; what the page knows (the net's
+     * nodes, the notation's lines, the open panels, the view types) when it is known. `ahead` skips the checks that depend
+     * on what a later tour step may open (the notation's lines).
+     */
+    targetProblem(t, { ahead = false } = {}) {
+        const p = parseTarget(t);
+        if (!p) return `${JSON.stringify(String(t).slice(0, 60))} is not a target: node:<id>, line:<n>, range:<a>-<b>, panel:<id> or view:<type>`;
+        if (p.kind === 'node' && typeof this.world.hasNode === 'function' && !this.world.hasNode(p.id)) return `no place or transition ${p.id} in the net on the canvas`;
+        if ((p.kind === 'line' || p.kind === 'range') && !ahead && typeof this.world.lineCount === 'function') {
+            const n = this.world.lineCount(); // null: no notation panel; undefined: one is open and its text not in yet
+            if (n === null) return `no notation panel is open to show ${t} in: open it first (view:notation)`;
+            const hi = p.kind === 'line' ? p.line : p.to;
+            if (typeof n === 'number' && hi > n) return `${t} is past the end of the notation (${n} line${n === 1 ? '' : 's'})`;
+        }
+        if (p.kind === 'panel' && p.id !== 'canvas' && !findPanel(this.layout, p.id) && this.modal?.id !== p.id) {
+            const open = ['canvas', ...Object.values(this.layout.docks).flat().map((x) => x.id), ...(this.modal ? [this.modal.id] : [])];
+            return `no open panel ${p.id} (open: ${open.join(', ')})`;
+        }
+        if (p.kind === 'view' && !this.registry.has(p.type)) return `no view type ${p.type} (views: ${this.registry.types().map((v) => v.type).join(', ')})`;
+        return '';
+    }
+
+    /** Mark targets on the canvas and in the notation (see parseTarget). `[]` clears. Returns how many are marked. */
     highlight(targets, label = '') {
         const list = (Array.isArray(targets) ? targets : []).filter((t) => parseTarget(t)).slice(0, MAX_TARGETS);
         this.highlights = list;
-        this.emit({ kind: 'highlight', targets: list, label: clip(label, 200) });
+        this.highlightLabel = list.length ? clip(label, 200) : '';
+        this.emit({ kind: 'highlight', targets: list, label: this.highlightLabel });
         return list.length;
     }
 
-    /** Attach a line of narration, optionally to a target. Empty text removes the annotation with that id. */
+    /**
+     * Attach a line of narration, optionally to a target, which is then highlighted ALONG WITH what already is (an
+     * annotation adds a pointer; it does not take the others away). Empty text removes the annotation with that id.
+     */
     annotate({ id, target = null, text = '' }) {
         const key = typeof id === 'string' && id ? id.slice(0, 40) : `a${this.annotations.length + 1}`;
         const t = clip(text, MAX_NOTE);
@@ -447,7 +483,7 @@ export class Shell {
         if (t) this.annotations.push({ id: key, target: target && parseTarget(target) ? target : null, text: t });
         this.annotations = this.annotations.slice(-20);
         this.emit({ kind: 'annotate', id: key, target, text: t });
-        if (t && target && parseTarget(target)) this.highlight([target]);
+        if (t && target && parseTarget(target) && !this.highlights.includes(target)) this.highlight([...this.highlights, target], this.highlightLabel);
         return key;
     }
 
@@ -455,14 +491,43 @@ export class Shell {
      * A tour: an ordered list of events (any event dispatch() takes, but a tour), each with an optional `say` line of
      * narration. Starting one runs step 1; the person (or the agent) moves with tourGo / tourNext / tourBack / tourEnd.
      */
+    /**
+     * What would stop each step of a tour, found before it starts: a view above the level the tour has reached by then
+     * (each `level` step moves it), and targets the page can already tell are wrong. One line per refused step.
+     */
+    tourProblems(steps) {
+        const out = [];
+        let level = this.level;
+        steps.forEach((st, i) => {
+            const n = `step ${i + 1}`;
+            const type = st.type ?? (st.view !== undefined ? 'show' : null);
+            const needs = (view) => {
+                const def = this.registry.get(view);
+                if (def && levelIndex(def.level) > levelIndex(level)) out.push(`${n}: ${def.title} needs the ${def.level} level and the tour is at the ${level} level there (put a level step before it)`);
+            };
+            if (type === 'level') { if (LEVELS.includes(st.level)) level = st.level; else out.push(`${n}: level is one of ${LEVELS.join(', ')}`); return; }
+            if (type === 'show') { const c = planOpen(this.registry, st); if (!c.ok) out.push(`${n}: ${c.error}`); else needs(c.plan.def.type); return; }
+            const targets = type === 'highlight' ? (Array.isArray(st.targets) ? st.targets : []) : st.target ? [st.target] : [];
+            for (const t of targets) {
+                const why = this.targetProblem(t, { ahead: true });
+                if (why) { out.push(`${n}: ${why}`); return; }
+            }
+            if (type === 'focus') { const p = parseTarget(st.target); if (p?.kind === 'view') needs(p.type); }
+        });
+        return out;
+    }
+
     startTour({ title = 'Tour', steps }) {
         if (!Array.isArray(steps) || !steps.length || steps.length > MAX_STEPS) return { ok: false, error: `steps: 1 to ${MAX_STEPS} events` };
         for (const st of steps) {
             if (!isObj(st) || st.type === 'tour') return { ok: false, error: 'a step is an event, and not a tour' };
         }
+        const problems = this.tourProblems(steps);
+        if (problems.length) return { ok: false, error: `the tour was not started: ${problems.join('; ')}`, refused_steps: problems.length };
         this.tour = { title: clip(String(title), 80), steps: steps.map((st) => structuredClone(st)), i: -1 };
         this.tourGo(0);
-        return { ok: true, steps: steps.length };
+        const first = this.tour?.result;
+        return { ok: true, steps: steps.length, ...(first && first.ok === false ? { step_1: first.error } : {}) };
     }
 
     tourGo(i) {
@@ -473,7 +538,11 @@ export class Shell {
         t.say = clip(step.say, MAX_NOTE);
         this.emit({ kind: 'tour', title: t.title, step: i + 1, of: t.steps.length, say: clip(step.say, MAX_NOTE) });
         const { say: _say, ...evt } = step;
-        if (Object.keys(evt).length) this.dispatch(evt);
+        const res = Object.keys(evt).length ? this.dispatch(evt) : { ok: true };
+        // What the step did, for tour_control's answer: a step the page refused is reported, not passed off as done.
+        t.result = isObj(res) && res.ok === false
+            ? { ok: false, step: i + 1, error: `step ${i + 1} was refused: ${res.error || 'the page refused it'}`, ...(res.needs ? { needs: res.needs, level: res.level } : {}) }
+            : { ok: true, step: i + 1 };
         return true;
     }
 
@@ -504,11 +573,22 @@ export class Shell {
         switch (type) {
             case 'show': return this.open(evt);
             case 'level': return LEVELS.includes(evt.level) ? { ok: this.setLevel(evt.level), level: this.level } : { ok: false, error: `level: one of ${LEVELS.join(', ')}` };
-            case 'highlight': return { ok: true, count: this.highlight(evt.targets ?? (evt.target ? [evt.target] : []), evt.label) };
-            case 'annotate': return typeof evt.text === 'string' ? { ok: true, id: this.annotate(evt) } : { ok: false, error: 'text: a string' };
+            case 'highlight': {
+                const targets = evt.targets ?? (evt.target ? [evt.target] : []);
+                if (!Array.isArray(targets)) return { ok: false, error: 'targets: a list ([] clears)' };
+                // A target the page cannot show refuses the whole call, and nothing changes (the old highlight stays).
+                for (const t of targets) { const why = this.targetProblem(t); if (why) return { ok: false, error: why }; }
+                return { ok: true, count: this.highlight(targets, evt.label) };
+            }
+            case 'annotate': {
+                if (typeof evt.text !== 'string') return { ok: false, error: 'text: a string' };
+                if (evt.target) { const why = this.targetProblem(evt.target); if (why) return { ok: false, error: why }; }
+                return { ok: true, id: this.annotate(evt) };
+            }
             case 'focus': {
+                const why = this.targetProblem(evt.target);
+                if (why) return { ok: false, error: why };
                 const t = parseTarget(evt.target);
-                if (!t) return { ok: false, error: 'target: node:<id>, line:<n>, range:<a>-<b>, panel:<id> or view:<type>' };
                 if (t.kind === 'panel') return { ok: this.activate(t.id), id: t.id };
                 if (t.kind === 'view') return this.open({ view: t.type });
                 this.highlight([evt.target]);
@@ -516,8 +596,13 @@ export class Shell {
             }
             case 'tour': return this.startTour(evt);
             case 'tour_control': {
-                const ok = { next: () => this.tourNext(), back: () => this.tourBack(), end: () => this.tourEnd() }[evt.action]?.();
-                return { ok: !!ok };
+                const act = { next: () => this.tourNext(), back: () => this.tourBack(), end: () => this.tourEnd() }[evt.action];
+                if (!act) return { ok: false, error: 'action: next, back or end' };
+                if (!this.tour) return { ok: false, error: 'no tour is open' };
+                const moved = act();
+                if (!moved) return { ok: false, error: evt.action === 'next' ? 'the tour is at its last step (end it, or go back)' : evt.action === 'back' ? 'the tour is at its first step' : 'no tour is open' };
+                if (evt.action === 'end') return { ok: true, ended: true };
+                return this.tour?.result ?? { ok: true };
             }
             case 'stop': return { ok: true, closed: this.stop() };
             default: return { ok: false, error: `unknown event type ${JSON.stringify(String(type).slice(0, 40))}` };

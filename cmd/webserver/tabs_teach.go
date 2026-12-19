@@ -372,13 +372,13 @@ func teachTools() []mcpTool {
 		},
 		{
 			Name:        "pflow_focus",
-			Description: "Bring something into view in your linked pflow.xyz page: panel:<id> activates an open panel, view:<type> opens a view (outline, diagnostics, notation, plot, …, within the page's level), node:<id> and line:<n> highlight.",
+			Description: "Bring something into view in your linked pflow.xyz page: panel:<id> activates an open panel, view:<type> opens a view (outline, diagnostics, notation, plot, …, within the page's level), node:<id> and line:<n> highlight. A target the page cannot show (no such node on the canvas, a line past the end of the notation, a panel that is not open, an unknown view) is refused with the reason, and nothing changes.",
 			InputSchema: obj(map[string]any{"target": targetArg, "tab": tabArg}, "target"),
 			run:         teachVerb("focus"),
 		},
 		{
 			Name:        "pflow_tour",
-			Description: "A guided tour in your linked pflow.xyz page: an ordered list of steps, each an event (show a view, set the level, highlight, annotate, focus) with a line to say. Step 1 runs now; the person moves with Back / Next / End tour, and action next, back or end moves the open tour. A step does not carry a net: the tour runs on the net already on the canvas (pflow_show puts one there). At most 30 steps.",
+			Description: "A guided tour in your linked pflow.xyz page: an ordered list of steps, each an event (show a view, set the level, highlight, annotate, focus) with a line to say. Step 1 runs now; the person moves with Back / Next / End tour, and action next, back or end moves the open tour. A step does not carry a net: the tour runs on the net already on the canvas (pflow_show puts one there). The page checks every step when the tour starts (a view above the level the tour has reached by then, a node not on the canvas) and refuses the whole tour with one line per bad step; next and back answer with what that step did, so a step the page refused is reported as refused. At most 30 steps.",
 			InputSchema: obj(map[string]any{
 				"steps":  map[string]any{"type": "array", "items": stepSchema, "minItems": 1, "maxItems": maxTourSteps},
 				"title":  map[string]any{"type": "string"},
