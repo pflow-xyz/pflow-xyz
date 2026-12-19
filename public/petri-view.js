@@ -2097,6 +2097,7 @@ PetriView = class PetriView extends HTMLElement {
                 console.log('Save successful! CID:', cid, shapeCid ? 'shape_cid: ' + shapeCid : '');
 
                 // Update URL with CID instead of data parameter
+                this._tabForgetPush(); // saved: the net is the person's own stored one now
                 const url = new URL(window.location.origin + window.location.pathname);
                 url.searchParams.set('cid', cid);
                 window.history.pushState({}, '', url.toString());
@@ -2112,6 +2113,7 @@ PetriView = class PetriView extends HTMLElement {
 
         // Default behavior: Save to permalink (update URL with data parameter)
         try {
+            this._tabForgetPush(); // asked for a permalink on purpose: a pushed net may now travel in the address
             this._updatePermalinkURL();
 
             // Show feedback to user
@@ -2261,6 +2263,7 @@ PetriView = class PetriView extends HTMLElement {
                 cid = result.cid;
 
                 // Update URL with CID
+                this._tabForgetPush(); // saved: the net is the person's own stored one now
                 const url = new URL(window.location.origin + window.location.pathname);
                 url.searchParams.set('cid', cid);
                 window.history.pushState({}, '', url.toString());
@@ -2486,6 +2489,7 @@ PetriView = class PetriView extends HTMLElement {
                 cid = result.cid;
 
                 // Update URL with CID
+                this._tabForgetPush(); // saved: the net is the person's own stored one now
                 const url = new URL(window.location.origin + window.location.pathname);
                 url.searchParams.set('cid', cid);
                 window.history.pushState({}, '', url.toString());
@@ -2801,9 +2805,25 @@ PetriView = class PetriView extends HTMLElement {
         if (!this.hasAttribute('data-backend')) return;
 
         try {
-            const jsonString = JSON.stringify(this._model);
-            const encodedData = encodeURIComponent(jsonString);
             const url = new URL(window.location.href);
+            // A net Claude pushed privately (tab push), or an edit of it, never goes into the address or the history.
+            if (this._tabPrivate) {
+                if (url.searchParams.has('data') || url.searchParams.has('cid')) {
+                    url.searchParams.delete('data');
+                    url.searchParams.delete('cid');
+                    window.history.replaceState({}, '', url.toString());
+                }
+                return;
+            }
+            const jsonString = JSON.stringify(this._model);
+            // A stored net Claude pushed is named by its cid alone while it is unchanged; once edited, by its data alone
+            // (the address never names two nets).
+            if (this._tabPushedCid && this._tabMod && typeof this._tabBaseline === 'string') {
+                if (this._tabMod.netKey(this._model) === this._tabBaseline) return;
+                url.searchParams.delete('cid');
+                this._tabPushedCid = null;
+            }
+            const encodedData = encodeURIComponent(jsonString);
             url.searchParams.set('data', encodedData);
             // A #view= is a view of the net the link opened with. Once the net is another net the address must not keep
             // it: shared as it stands, it would replay the view on the edited net and blame the engine for the difference.
@@ -6706,6 +6726,7 @@ PetriView = class PetriView extends HTMLElement {
                 cid = result.cid;
 
                 // Update URL with CID
+                this._tabForgetPush(); // saved: the net is the person's own stored one now
                 const url = new URL(window.location.origin + window.location.pathname);
                 url.searchParams.set('cid', cid);
                 window.history.pushState({}, '', url.toString());
@@ -7335,6 +7356,7 @@ PetriView = class PetriView extends HTMLElement {
             });
         }
         const T = await import('./petri-tab.js');
+        this._tabMod = T;
         this._tabGen = (this._tabGen || 0) + 1;
         this._tabLink = new T.TabLink({ host: this._tabHost(), token: this._authToken, origin: window.location.origin });
         if (!(await this._tabLink.start())) this._tabLink = null;
@@ -7349,35 +7371,17 @@ PetriView = class PetriView extends HTMLElement {
             shellOpen: (ev) => { const sh = window.pflowShell; if (!sh || typeof sh.dispatch !== 'function') return false; return sh.dispatch(ev) || { ok: false }; },
             shellDispatch: (evt) => { const sh = window.pflowShell; if (!sh || typeof sh.dispatch !== 'function') return false; return sh.dispatch(evt) || { ok: false }; },
             shellClose: (id) => { const sh = window.pflowShell; if (!sh || typeof sh.close !== 'function') return false; sh.close(id); return true; },
-            snapshot: () => ({
-                ...(window.pflowShell?.state ? { panels: window.pflowShell.state()?.panels, shell: window.pflowShell.state() } : {}),
-                model: view._model, cid: view._savedNetCid(), view: view._tabView || 'canvas', dirty: !view._savedNetCid(),
-                results: view._lastResult?.result ? [{ title: view._lastResult.result.title || 'Result' }] : [],
-            }),
-            loadNet: (net, { cid }) => {
-                // The replaced net is kept (never readable by Claude) and the notice offers it back.
-                try {
-                    if (view._model && Object.keys(view._model.places || {}).length) localStorage.setItem('pflow_tab_prev', JSON.stringify(view._model));
-                } catch { /* too big or private mode: Edit > Undo still has it */ }
-                view.setModel(net);
-                view._originalCid = cid || null;
-                view._netSource = cid ? 'cid' : 'data';
-                try {
-                    const url = new URL(window.location.href);
-                    url.searchParams.delete('data');
-                    if (cid) url.searchParams.set('cid', cid); else url.searchParams.delete('cid');
-                    url.hash = '';
-                    window.history.replaceState({}, document.title, url.toString());
-                } catch { /* the address is cosmetic */ }
-                view._tabView = 'canvas';
-                view._showLinkNotice('Claude pushed a net here' + (cid ? ' (a saved one).' : ' (not saved anywhere).'));
-                const b = document.createElement('button');
-                b.type = 'button';
-                b.className = 'pv-link-notice-close';
-                b.textContent = 'Restore mine';
-                b.addEventListener('click', () => view._tabRestore());
-                view._linkNotice?.appendChild(b);
+            shellCheck: (ev) => { const sh = window.pflowShell; if (!sh || typeof sh.check !== 'function') return false; return sh.check(ev) || { ok: false }; },
+            snapshot: () => {
+                const sh = window.pflowShell?.state ? window.pflowShell.state() : null;
+                return {
+                    ...(sh ? { panels: sh.panels, shell: sh } : {}),
+                    model: view._model, cid: view._savedNetCid(), view: view._tabView || 'canvas', dirty: !view._savedNetCid(),
+                    ...(typeof view._tabBaseline === 'string' ? { baseline: view._tabBaseline } : {}),
+                    results: view._tabMod ? view._tabMod.liveResults(view._recentResult()) : [],
+                };
             },
+            loadNet: (net, { cid }) => view._tabLoadPushed(net, { cid }),
             runSpec: async (spec) => {
                 const gen = view._tabGen;
                 const V = await import('./petri-viewspec.js');
@@ -7446,8 +7450,54 @@ PetriView = class PetriView extends HTMLElement {
     _tabRestore() {
         try {
             const prev = JSON.parse(localStorage.getItem('pflow_tab_prev') || 'null');
-            if (prev) { this.setModel(prev); this._hideLinkNotice(); }
+            if (prev) { this._tabForgetPush(); this.setModel(prev); this._hideLinkNotice(); }
         } catch { /* nothing kept */ }
+    }
+
+    /**
+     * Put a net Claude pushed on the canvas: through the strict gate a loaded file passes (file.load_json, one Undo
+     * step), framed, with what it replaced kept for "Restore mine". A PRIVATE net (no cid) never reaches the address
+     * bar or the history: while it, or an edit of it, is on the canvas the permalink is not written, and the address
+     * names no net (not the one the push replaced). A stored net is named by its cid alone until it is edited.
+     * Answers {ok: true} or {ok: false, error} (the net was refused, and nothing changed).
+     */
+    async _tabLoadPushed(net, { cid = null } = {}) {
+        const T = (this._tabMod ||= await import('./petri-tab.js'));
+        const before = { priv: this._tabPrivate, cid: this._tabPushedCid, base: this._tabBaseline };
+        let prev = null;
+        try { if (this._model && Object.keys(this._model.places || {}).length) prev = JSON.stringify(this._model); } catch { /* unserialisable */ }
+        // Set before the load: the load's own sync writes the address, and must already know the net is private.
+        this._tabPrivate = !cid;
+        this._tabPushedCid = cid || null;
+        this._tabBaseline = undefined;
+        try {
+            await (await this.commands()).execute('file.load_json', { json: net });
+        } catch (e) {
+            this._tabPrivate = before.priv; this._tabPushedCid = before.cid; this._tabBaseline = before.base;
+            return { ok: false, error: e?.message || String(e) };
+        }
+        try { if (prev) localStorage.setItem('pflow_tab_prev', prev); } catch { /* too big or private mode: Edit > Undo still has it */ }
+        this._tabBaseline = T.netKey(this._model);
+        this._originalCid = cid || null;
+        this._netSource = cid ? 'cid' : 'data';
+        try { window.history.replaceState({}, document.title, T.pushedAddress(window.location.href, cid)); } catch { /* the address is cosmetic */ }
+        try { this._refit?.(); } catch { /* framing is cosmetic */ }
+        this._tabView = 'canvas';
+        this._showLinkNotice('Claude pushed a net here' + (cid ? ' (a saved one).' : ' (private: not saved, and not in the address bar).'));
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'pv-link-notice-close';
+        b.textContent = 'Restore mine';
+        b.addEventListener('click', () => this._tabRestore());
+        this._linkNotice?.appendChild(b);
+        return { ok: true };
+    }
+
+    /** The net on the canvas is the person's own again (restored, saved, or given a permalink on purpose). */
+    _tabForgetPush() {
+        this._tabPrivate = false;
+        this._tabPushedCid = null;
+        this._tabBaseline = undefined;
     }
 
     // ---------------- Account files (file.save / file.open …) ----------------

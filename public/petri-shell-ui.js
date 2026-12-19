@@ -371,12 +371,12 @@ export async function mountShell(wrapper, { storage = globalThis.localStorage, v
         if (ev.kind === 'open') {
             const payload = ev.payload;
             const def = registry.get(ev.type);
-            // A pushed net goes on the canvas first, through the same strict gate a loaded file passes. The previous net is one Undo away.
+            // An event that still carries a net (a direct dispatch; a tab push loads it before opening, petri-tab.js
+            // _showInShell) puts it on the canvas the way a push does. The previous net is one Undo away.
             if (payload?.net && def && def.live !== false && ev.type !== 'result' && !ev.fallback) {
-                try {
-                    await execute('file.load_json', { json: payload.net });
-                    say('Claude put a net on the canvas.', { label: 'Undo', run: () => execute('edit.undo').catch(() => {}) });
-                } catch (e) { say(`The pushed net was refused: ${e?.message || e}`); }
+                const r = await loadPushed(payload.net, payload.cid);
+                if (r.ok && !view._tabLoadPushed) say('Claude put a net on the canvas.', { label: 'Undo', run: () => execute('edit.undo').catch(() => {}) });
+                if (!r.ok) say(`The pushed net was refused: ${r.error}`);
             } else if (payload?.cid && def?.live !== false && ev.type !== 'categorical' && !ev.fallback) {
                 say('A stored net (cid) was named; open it with ?cid= to load it.');
             }
@@ -397,7 +397,17 @@ export async function mountShell(wrapper, { storage = globalThis.localStorage, v
             say(`Level of detail: ${ev.level}.`);
         } else if (ev.kind === 'refused') {
             const evt = ev.evt;
-            say(`Claude wants to show ${registry.get(ev.view)?.title ?? ev.view}, which needs the ${ev.needs} level.`, { label: `Step down to ${ev.needs}`, run: () => { shell.setLevel(ev.needs); shell.dispatch(evt); } });
+            // Nothing changed (the net it carried is not loaded): stepping down is the person's choice, and then the
+            // net goes on the canvas before the view opens on it, as a push that was not refused would.
+            say(`Claude wants to show ${registry.get(ev.view)?.title ?? ev.view}, which needs the ${ev.needs} level.`, { label: `Step down to ${ev.needs}`, run: async () => {
+                shell.setLevel(ev.needs);
+                if (evt?.net && evt.view !== 'categorical') {
+                    const r = await loadPushed(evt.net, evt.cid);
+                    if (!r.ok) { say(`The pushed net was refused: ${r.error}`); return; }
+                    const { net: _n, cid: _c, ...rest } = evt;
+                    shell.dispatch(rest);
+                } else shell.dispatch(evt);
+            } });
         } else if (ev.kind === 'highlight') {
             const nodes = ev.targets.map(parseTarget).filter((t) => t?.kind === 'node').map((t) => t.id);
             (nodes.length ? execute('view.highlight', { nodes, label: ev.label || '' }) : execute('view.clear_highlight', {})).catch(() => {});
@@ -405,6 +415,15 @@ export async function mountShell(wrapper, { storage = globalThis.localStorage, v
         }
         sync();
     });
+
+    /** A pushed net onto the canvas: the editor's push path when there is one (private nets stay out of the address). */
+    async function loadPushed(net, cid) {
+        try {
+            if (view._tabLoadPushed) return await view._tabLoadPushed(net, { cid: typeof cid === 'string' && cid ? cid : null });
+            await execute('file.load_json', { json: net });
+            return { ok: true };
+        } catch (e) { return { ok: false, error: e?.message || String(e) }; }
+    }
 
     function mountAnswerNow() { sync(); ensureMounted('answer'); sync(); }
 
@@ -426,6 +445,7 @@ export async function mountShell(wrapper, { storage = globalThis.localStorage, v
         diagnostics,
         open: (evt) => shell.dispatch(evt),
         dispatch: (evt) => shell.dispatch(evt),
+        check: (evt) => shell.check(evt),
         close: (id) => (typeof id === 'string' && (shell.modal?.id === id || shell.panels.has(id)) ? shell.close(id) : shell.stop() > 0),
         state: () => shell.state(),
         ready: Promise.resolve(),

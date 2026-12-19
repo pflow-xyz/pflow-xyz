@@ -295,25 +295,40 @@ export class Shell {
     subscribe(fn) { this.subs.add(fn); return () => this.subs.delete(fn); }
     emit(ev) { for (const fn of this.subs) fn(ev, this); }
 
-    open(evt) {
+    /**
+     * What open(evt) would answer, with no side effect: the plan, or the refusal (malformed, or a view above the level).
+     * A tab push asks this first, so a refused push changes nothing, the net on the canvas included.
+     */
+    check(evt) {
         const planned = planOpen(this.registry, evt);
         if (!planned.ok) return planned;
-        const { plan } = planned;
-        const { def, payload } = plan;
+        const { def } = planned.plan;
         if (levelIndex(def.level) > levelIndex(this.level)) {
-            // Not refused silently: the person is told, and the shell offers the step down (petri-shell-ui.js).
-            this.emit({ kind: 'refused', view: def.type, needs: def.level, evt });
             return { ok: false, error: `${def.title} is a ${def.level}-level view and the shell is at the ${this.level} level`, needs: def.level, level: this.level };
         }
+        return { ok: true, plan: planned.plan };
+    }
+
+    open(evt) {
+        const checked = this.check(evt);
+        if (!checked.ok) {
+            // Not refused silently: the person is told, and the shell offers the step down (petri-shell-ui.js).
+            if (checked.needs) this.emit({ kind: 'refused', view: evt.view, needs: checked.needs, evt });
+            return checked;
+        }
+        const { plan } = checked;
+        const { def, payload } = plan;
         if (plan.kind === 'modal') {
             if (this.modal) this.emit({ kind: 'close', id: this.modal.id, modal: true, replaced: true });
             this.modal = { id: def.type, type: def.type, payload };
+            this.#focus(def.type);
             this.emit({ kind: 'open', id: def.type, type: def.type, modal: true, payload, fallback: plan.fallback });
             return { ok: true, id: def.type, type: def.type, kind: 'modal', fallback: plan.fallback };
         }
         if (def.pinned) {
             // The canvas: already on the page, never placed in a dock. Opening it reveals it.
             this.layout = { ...this.layout, phone: 'canvas', active: { ...this.layout.active, center: null } };
+            this.#focus('canvas');
             this.emit({ kind: 'open', id: def.type, type: def.type, pinned: true, payload });
             return { ok: true, id: def.type, type: def.type, kind: 'panel', dock: 'center', fallback: false };
         }
@@ -321,8 +336,26 @@ export class Shell {
         this.layout = openPanel(this.layout, { id, type: def.type, dock: plan.dock });
         const at = findPanel(this.layout, id);
         this.panels.set(id, { id, type: def.type, payload });
+        this.#focus(id);
         this.emit({ kind: 'open', id, type: def.type, dock: at.dock, payload, fallback: plan.fallback });
         return { ok: true, id, type: def.type, kind: 'panel', dock: at.dock, fallback: plan.fallback };
+    }
+
+    /** The panel, window or canvas the person's attention was last sent to (most recent last). */
+    #focus(id) {
+        this.focusOrder = (this.focusOrder || []).filter((x) => x !== id);
+        this.focusOrder.push(id);
+        if (this.focusOrder.length > 30) this.focusOrder.shift();
+    }
+
+    /** The type of what has the focus now: the newest of what was opened or activated and is still open; else the canvas. */
+    get focus() {
+        for (const id of [...(this.focusOrder || [])].reverse()) {
+            if (id === 'canvas') return this.layout.level === 'outcome' ? (this.panels.has('answer') ? 'answer' : 'canvas') : 'canvas';
+            if (this.modal && this.modal.id === id) return this.modal.type;
+            if (this.panels.has(id) && findPanel(this.layout, id)) return this.panels.get(id).type;
+        }
+        return this.layout.level === 'outcome' && this.panels.has('answer') ? 'answer' : 'canvas';
     }
 
     #nextId(def) {
@@ -370,6 +403,7 @@ export class Shell {
         if (id !== 'canvas' && !at) return false;
         if (at) this.layout = openPanel(this.layout, { id, type: at.type, dock: at.dock });
         else this.layout = { ...this.layout, phone: 'canvas', active: { ...this.layout.active, center: null } };
+        this.#focus(id);
         this.emit({ kind: 'activate', id });
         return true;
     }
@@ -493,7 +527,7 @@ export class Shell {
     /** What an agent may read back (merged into a tab push's `report`): ids and types only, never payloads. */
     state() {
         const panels = Object.entries(this.layout.docks).flatMap(([dock, list]) => list.map((p) => ({ id: p.id, type: p.type, dock, active: this.layout.active[dock] === p.id })));
-        return { shell: 1, level: this.level, tour: this.tour ? { title: this.tour.title, step: this.tour.i + 1, of: this.tour.steps.length } : null, panels, modal: this.modal ? { id: this.modal.id, type: this.modal.type } : null, highlights: this.highlights.slice(), views: this.registry.types().map((v) => v.type) };
+        return { shell: 1, level: this.level, focus: this.focus, tour: this.tour ? { title: this.tour.title, step: this.tour.i + 1, of: this.tour.steps.length } : null, panels, modal: this.modal ? { id: this.modal.id, type: this.modal.type } : null, highlights: this.highlights.slice(), views: this.registry.types().map((v) => v.type) };
     }
 
     /** The layout as it may be stored: ids, types, docks, sizes. No payload is in it, so no pushed net can be. */

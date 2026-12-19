@@ -165,6 +165,31 @@ export function planShow(ev, { origin = '' } = {}) {
 
 const sumTokens = (v) => (Array.isArray(v) ? v.reduce((a, b) => a + (Number(b) || 0), 0) : Number(v) || 0);
 
+/**
+ * A net's content as one canonical string: keys sorted at every depth, the top-level `@id` (a stored net's own CID,
+ * which a private push of the same net lacks) and editor-private `_` keys left out. Two nets with the same content give
+ * the same string whatever order their keys came in, so `net_hash` and `dirty` say what the net IS, not how it was
+ * last serialised.
+ * @param {any} model
+ * @returns {string}
+ */
+export function netKey(model) {
+    const seen = new WeakSet();
+    const canon = (v, top) => {
+        if (v === null || typeof v !== 'object') return typeof v === 'number' && Object.is(v, -0) ? 0 : v;
+        if (seen.has(v)) return null;
+        seen.add(v);
+        if (Array.isArray(v)) return v.map((x) => canon(x, false));
+        const out = {};
+        for (const k of Object.keys(v).sort()) {
+            if (k.startsWith('_') || (top && k === '@id') || v[k] === undefined) continue;
+            out[k] = canon(v[k], false);
+        }
+        return out;
+    };
+    return JSON.stringify(canon(isObj(model) ? model : {}, true));
+}
+
 async function digest(text) {
     try {
         const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
@@ -175,7 +200,7 @@ async function digest(text) {
 /**
  * What the page says it shows. A bounded summary, not the net, unless `includeNet`: the marking is capped at
  * 200 places and the whole report at MAX_REPORT_BYTES (the net is dropped first when it does not fit).
- * @param {{model: Object|null, cid?: string|null, view?: string, results?: Array<{title: string, status?: string}>, dirty?: boolean, note?: string}} snap
+ * @param {{model: Object|null, cid?: string|null, view?: string, results?: Array<{title: string, status?: string}>, dirty?: boolean, baseline?: string, note?: string, panels?: any[], shell?: any}} snap
  * @param {{includeNet?: boolean}} [o]
  * @returns {Promise<any>}
  */
@@ -193,22 +218,53 @@ export async function buildReport(snap, { includeNet = false } = {}) {
         transitions: isObj(m.transitions) ? Object.keys(m.transitions).length : 0,
         arcs: Array.isArray(m.arcs) ? m.arcs.length : 0,
         marking,
-        net_hash: await digest(JSON.stringify(m)),
+        net_hash: await digest(netKey(m)),
         results: (snap.results || []).slice(0, 20).map((x) => ({ title: String(x.title || '').slice(0, 200), ...(x.status ? { status: String(x.status).slice(0, 200) } : {}) })),
-        dirty: !!snap.dirty,
+        // `baseline` is the netKey of the net last loaded or saved (a push sets it): unsaved edits are a difference from
+        // it, so a push of the net already on the canvas leaves the page clean. Without one, the host's own answer.
+        dirty: typeof snap.baseline === 'string' ? netKey(m) !== snap.baseline : !!snap.dirty,
     };
+    // With an IDE shell, the view is what has the person's attention: the panel or window opened or activated last.
+    if (isObj(snap.shell) && typeof snap.shell.focus === 'string' && snap.shell.focus) r.view = snap.shell.focus;
     if (snap.note) r.note = String(snap.note).slice(0, MAX_NOTE);
     if (Array.isArray(snap.panels)) r.panels = snap.panels.slice(0, 50);
     if (isObj(snap.shell)) {
         // The shell's state(): ids and types only, never a net (petri-shell.js), so it may travel.
         const sh = snap.shell;
-        r.shell = { level: String(sh.level || ''), tour: isObj(sh.tour) ? { title: String(sh.tour.title || '').slice(0, 80), step: Number(sh.tour.step) || 0, of: Number(sh.tour.of) || 0 } : null, modal: isObj(sh.modal) ? { id: String(sh.modal.id), type: String(sh.modal.type) } : null, highlights: Array.isArray(sh.highlights) ? sh.highlights.slice(0, 50).map(String) : [] };
+        r.shell = { level: String(sh.level || ''), focus: String(sh.focus || ''), tour: isObj(sh.tour) ? { title: String(sh.tour.title || '').slice(0, 80), step: Number(sh.tour.step) || 0, of: Number(sh.tour.of) || 0 } : null, modal: isObj(sh.modal) ? { id: String(sh.modal.id), type: String(sh.modal.type) } : null, highlights: Array.isArray(sh.highlights) ? sh.highlights.slice(0, 50).map(String) : [] };
     }
     if (includeNet) {
         r.net = m;
         if (JSON.stringify(r).length > MAX_REPORT_BYTES - 1024) { delete r.net; r.net_omitted = 'over the report limit'; }
     }
     return r;
+}
+
+/**
+ * The address bar after a push. A private net (no cid) never reaches the address or the history: `data` and `cid` both
+ * go, so the URL names no net at all rather than the one the push replaced. A stored net is named by its cid alone. A
+ * `#view=` of the replaced net goes too.
+ * @param {string} href
+ * @param {string|null} cid
+ * @returns {string}
+ */
+export function pushedAddress(href, cid) {
+    const url = new URL(href);
+    url.searchParams.delete('data');
+    if (cid) url.searchParams.set('cid', cid); else url.searchParams.delete('cid');
+    url.hash = '';
+    return url.toString();
+}
+
+/**
+ * The results a report lists: the last result card, only while it is still open AND was made on the net on the canvas
+ * now. A card from an earlier net, or one that was closed, is not on screen in any sense an agent should rely on.
+ * @param {{result?: any, open?: boolean, changed?: boolean}|null} recent  petri-view's _recentResult()
+ * @returns {Array<{title: string}>}
+ */
+export function liveResults(recent) {
+    if (!isObj(recent) || !recent.result || !recent.open || recent.changed) return [];
+    return [{ title: String(recent.result.title || 'Result') }];
 }
 
 /**
@@ -236,8 +292,12 @@ export const BACKOFF_MS = Object.freeze([1000, 2000, 5000, 15000]);
 
 /**
  * The page's end of the channel. `host` is the editor:
- *   snapshot()                      {model, cid, view, results, dirty}: what is shown now
- *   loadNet(net, {cid})             put the net on the canvas (the host keeps what it replaced)
+ *   snapshot()                      {model, cid, view, results, dirty, baseline?}: what is shown now (`baseline`: the
+ *                                   netKey of the net last loaded or saved, from which `dirty` is computed)
+ *   loadNet(net, {cid, note})       put the net on the canvas (the host keeps what it replaced); may be async, and may
+ *                                   answer {ok: false, error} when the net does not pass the page's check
+ *   shellCheck(ev)                  optional: the IDE shell's verdict on a `show` with no side effect ({ok, error?, needs?}),
+ *                                   or false when there is no shell
  *   runSpec(spec, net)              Promise: replay a ViewSpec through openLinkedView and show the result card
  *   openOverlay(url)                show the composition page over the editor
  *   setNotation(source, net)        hand text to the notation panel, if there is one
@@ -354,7 +414,10 @@ export class TabLink {
     }
 
     async _show(ev) {
-        // An IDE shell (window.pflowShell, docs/ide-shell.md) takes the unchanged event; without one the page's own path runs.
+        // An IDE shell (window.pflowShell, docs/ide-shell.md) decides first, with no side effect (shellCheck); without one
+        // the page's own path runs.
+        const pre = this.host.shellCheck?.(ev);
+        if (pre) { await this._showInShell(ev, pre); return; }
         const shown = this.host.shellOpen?.(ev);
         if (shown) { await this.answer(ev.request_id, isObj(shown) ? shown : { ok: true }); return; }
         const plan = planShow(ev, { origin: this.origin });
@@ -363,12 +426,51 @@ export class TabLink {
             await this.answer(ev.request_id, { ok: false, error: plan.error }, { note: `refused: ${plan.error}` });
             return;
         }
-        if (plan.loadNet) this.host.loadNet(plan.net, { cid: plan.cid });
+        if (plan.loadNet) {
+            const loaded = await this.host.loadNet(plan.net, { cid: plan.cid });
+            if (isObj(loaded) && loaded.ok === false) {
+                const error = `the net was refused: ${loaded.error || 'it did not pass the check'}`;
+                this.host.notice?.(`Claude pushed something this page cannot show: ${error}.`, { kind: 'warn' });
+                await this.answer(ev.request_id, { ok: false, error });
+                return;
+            }
+        }
         if (plan.source) this.host.setNotation?.(plan.source, plan.net);
         if (plan.overlay) this.host.openOverlay(plan.overlay);
         await this.answer(ev.request_id, { ok: true, view: plan.view }); // before the replay, which may take a while
         if (plan.spec) await this.host.runSpec(plan.spec, plan.net);
         await this.report();
+    }
+
+    /**
+     * A show with the shell on, in an order that keeps a refusal from changing anything: the shell's verdict first
+     * (a view above the page's level is refused before the net is touched: the shell tells the person and offers the
+     * step down), then the net onto the canvas, awaited, through the host (which keeps a private net out of the address
+     * bar and remembers what it replaced), and only then the view, opened on the live canvas. The answer is sent after
+     * all of it, so the report in it describes the pushed net and not the one it replaced.
+     */
+    async _showInShell(ev, pre) {
+        const refuse = async (error, extra = {}) => {
+            this.host.notice?.(`Claude pushed something this page cannot show: ${error}.`, { kind: 'warn' });
+            await this.answer(ev.request_id, { ok: false, error, ...extra });
+        };
+        if (!isObj(pre) || pre.ok !== true) {
+            this.host.shellOpen?.(ev); // the shell's own refusal notice (with "Step down"); it opens nothing
+            await this.answer(ev.request_id, isObj(pre) ? pre : { ok: false, error: 'the shell refused it' });
+            return;
+        }
+        const categorical = ev.view === 'categorical';
+        if (ev.net !== undefined && !categorical) {
+            const bad = netOk(ev.net);
+            if (bad) { await refuse(bad); return; }
+            let loaded;
+            try { loaded = await this.host.loadNet(ev.net, { cid: typeof ev.cid === 'string' && ev.cid ? ev.cid : null, note: ev.note }); } catch (e) { loaded = { ok: false, error: String(e?.message || e) }; }
+            if (isObj(loaded) && loaded.ok === false) { await refuse(`the net was refused: ${loaded.error || 'it did not pass the check'}`); return; }
+        }
+        // The view reads the canvas, which now holds the pushed net: the event goes on without it.
+        const { net: _net, cid: _cid, ...rest } = ev;
+        const shown = this.host.shellOpen?.(categorical ? { ...rest, ...(ev.cid ? { cid: ev.cid } : {}) } : rest);
+        await this.answer(ev.request_id, isObj(shown) ? shown : { ok: !!shown });
     }
 
     async _teach(ev, evt) {
