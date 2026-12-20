@@ -188,6 +188,8 @@ func (s *Server) handleSchema(w http.ResponseWriter, r *http.Request) {
 	// defined formally in the public ontology (each term there is declared
 	// equivalent to its pflow.xyz/schema# IRI).
 	w.Header().Add("Link", `<https://ontology.pflow.xyz/ns.ttl>; rel="describedby"; type="text/turtle"`)
+	// The JSON Schema a net using this context is checked against (net_schema.go).
+	w.Header().Add("Link", netSchemaLink)
 	if wantsHTML(r) {
 		if err := renderSchemaHTML(w, s.schemaCache.vocab, terms); err != nil {
 			http.Error(w, "render error", http.StatusInternalServerError)
@@ -213,6 +215,7 @@ const schemaHTMLTpl = `<!DOCTYPE html>
 <meta property="og:type" content="website"/>
 <link rel="canonical" href="https://pflow.xyz/schema"/>
 <link rel="describedby" type="text/turtle" href="https://ontology.pflow.xyz/ns.ttl"/>
+<link rel="describedby" type="application/schema+json" href="https://pflow.xyz/schema/net.json"/>
 <meta property="og:url" content="https://pflow.xyz/schema"/>
 <meta property="og:image" content="https://pflow.xyz/banner.png"/>
 <meta property="og:image:width" content="1280"/>
@@ -265,6 +268,7 @@ td.ftype { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: v
 <h1>Petri Net Schema</h1>
 <p>JSON-LD context for pflow Petri net documents. This page describes the vocabulary used by <code>@context: "https://pflow.xyz/schema"</code>. Machine clients receive JSON-LD; browsers see this human-readable reference.</p>
 <p>The same terms are defined formally, with their relations to the rest of the pflow ecosystem, in the <a href="https://ontology.pflow.xyz">pflow ontology</a> (download, SPARQL, MCP).</p>
+<p>The shape of a net document, what keys it has and what each holds, is a JSON Schema (draft 2020-12) at <a href="/schema/net.json">pflow.xyz/schema/net.json</a>, dedicated to the public domain under CC0. Validate a net with any JSON Schema validator; what a schema cannot check (that arcs name declared nodes and join a place to a transition) the editor's <em>Check net</em> does. <a href="https://github.com/pflow-xyz/pflow-xyz/blob/main/docs/net-schema.md">How the schema is held to the engines</a>.</p>
 <p>Compositions of nets, the <code>PetriNetBundle</code> wire format, are documented <a href="#bundle">below the table</a>, together with <a href="#vocab">which context defines their terms</a>.</p>
 <p>Fetch as JSON-LD:</p>
 <pre><code>curl -H 'Accept: application/ld+json' https://pflow.xyz/schema</code></pre>

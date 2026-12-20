@@ -7,6 +7,9 @@ domain under CC0 1.0 Universal:
 
 - the example models (the examples/ directory)
 - the text of the documentation (the docs/ directory and the Markdown files)
+- the JSON Schema of a net document (internal/netschema/net.schema.json,
+  served at https://pflow.xyz/schema/net.json) and its test vectors
+  (internal/netschema/testdata/)
 
 CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
 Legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode
