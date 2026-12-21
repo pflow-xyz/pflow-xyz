@@ -289,6 +289,35 @@ func TestArtifactSizes(t *testing.T) {
 	t.Logf("philosophers3: baked %d B, wasm %d B, wasm-inline %d B", len(baked), len(wasm), len(inline))
 }
 
+// Text a client is served that names a version of the engine must name the one
+// artifact/engine-cdn.lock.json pins: the page loads that one.
+var reEngineVersion = regexp.MustCompile(`@pflow-xyz/engine[@, ]+v?([0-9]+\.[0-9]+\.[0-9]+)`)
+
+func TestServedTextNamesThePinnedEngine(t *testing.T) {
+	var lock struct{ Version string }
+	if err := json.Unmarshal(artifactEngineCDNLock, &lock); err != nil || lock.Version == "" {
+		t.Fatalf("engine-cdn.lock.json: version %q, %v", lock.Version, err)
+	}
+	served := map[string]string{"instructions": mcpInstructions()}
+	for _, tool := range allMCPTools() {
+		b, err := json.Marshal(toolDescriptor(tool))
+		if err != nil {
+			t.Fatal(err)
+		}
+		served[tool.Name] = string(b)
+	}
+	if !reEngineVersion.MatchString(served["pflow_artifact"]) {
+		t.Error("pflow_artifact's description does not name the engine version it loads")
+	}
+	for name, text := range served {
+		for _, m := range reEngineVersion.FindAllStringSubmatch(text, -1) {
+			if m[1] != lock.Version {
+				t.Errorf("%s names engine %s, the lock pins %s", name, m[1], lock.Version)
+			}
+		}
+	}
+}
+
 // engine "wasm" loads @pflow-xyz/engine from jsDelivr, pinned to an exact
 // version with an SRI hash, before the page script and synchronously; the
 // page itself carries no engine bytes.
