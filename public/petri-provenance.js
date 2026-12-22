@@ -77,7 +77,7 @@ const text = (v) => (v === undefined || v === null ? '' : String(v));
  * @param {Array<{key: string, text: string, change?: string}>} [o.assumed]
  * @param {string} [o.caveat]
  * @param {{cid?: string, revision?: number|string}} [o.net]
- * @param {{registry: string, app: string}} [o.versions]
+ * @param {{registry?: string, app?: string}} [o.versions]
  * @param {{by?: string, text: string}|string|null} [o.note] the assistant's words, if any
  * @param {string[]} [o.warnings]
  */
@@ -212,7 +212,7 @@ function assumptionsFor(goal, steps, inputs) {
  * @param {Object} [o.recommendation] sim.recommend's result (default: the run's own step)
  * @param {Object} [o.inputs] what the person gave the goal
  * @param {{cid?: string, revision?: number|string}} [o.net]
- * @param {{registry: string, app: string}} [o.versions]
+ * @param {{registry?: string, app?: string}} [o.versions]
  * @param {{text: string}|string|null} [o.note]
  */
 export function recordFromGoalRun(goal, run, { recommendation, inputs = {}, net, versions, note = null } = {}) {
@@ -377,7 +377,8 @@ function assumedHtml(list) {
 function versionHtml(r) {
     const parts = [`net ${r.net?.cid ? esc(shortCid(r.net.cid)) : 'unsaved'}${r.net?.revision !== undefined ? ` (revision ${esc(r.net.revision)})` : ''}`];
     if (r.versions?.registry) parts.push(`engine ${esc(r.versions.registry)}`);
-    if (r.versions?.app) parts.push(`app ${esc(r.versions.app)}`);
+    // An app revision the page could not read is left out: "app unknown" says nothing and reads as a fault.
+    if (r.versions?.app && r.versions.app !== UNKNOWN_APP) parts.push(`app ${esc(r.versions.app)}`);
     return parts.join(' · ');
 }
 

@@ -2,7 +2,7 @@
 // command filter and the flag; plus a static check that the shell's modules stay clean for a strict CSP.
 import { assert, assertEquals, assertFalse } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import {
-    LEVELS, MAX_NET_BYTES, MAX_NOTE, parseTarget, Shell as ShellJs, ViewRegistry, closePanel, emptyLayout as emptyLayoutJs, filterCommands, matchScore, movePanel, openPanel,
+    LEVELS, MAX_NET_BYTES, MAX_NOTE, parseTarget, Shell as ShellJs, ViewRegistry, closePanel, emptyLayout as emptyLayoutJs, filterCommands, linkCommands, matchScore, movePanel, openPanel,
     planOpen as planOpenJs, resizeDock, sanitizeLayout, shellEnabled,
 } from "./petri-shell.js";
 import { BUILTIN_VIEWS, registerBuiltins } from "./petri-shell-views.js";
@@ -46,7 +46,9 @@ Deno.test("planOpen: refuses what is malformed, bounds what is big", () => {
     assertFalse(planOpen(r, null).ok);
     assertFalse(planOpen(r, { view: "Plot" }).ok);
     assertFalse(planOpen(r, { view: "plot", params: [] }).ok);
-    assertFalse(planOpen(r, { view: "plot", net, cid: "zb" }).ok);
+    // a stored net travels as its bytes plus the cid naming them (finding 1: this used to be refused)
+    assert(planOpen(r, { view: "plot", net, cid: "zbafytestcid" }).ok);
+    assertFalse(planOpen(r, { view: "plot", net, cid: 5 }).ok);
     assertFalse(planOpen(r, { view: "plot", net: { big: "x".repeat(MAX_NET_BYTES) } }).ok);
     const ok = planOpen(r, { view: "plot", note: "n".repeat(MAX_NOTE + 50) });
     assert(ok.ok);
@@ -247,7 +249,10 @@ Deno.test("dispatch: one entry for every verb, bad events answer instead of thro
     assert(s.dispatch({ type: "show", view: "plot" }).ok);
     assertEquals(s.dispatch({ type: "level", level: "math" }).level, "math");
     assertFalse(s.dispatch({ type: "level", level: "deep" }).ok);
-    assertEquals(s.dispatch({ type: "highlight", targets: ["node:p", "bogus", "line:2"] }).count, 2);
+    // a target the page cannot show refuses the call, with the reason, and the highlight stays as it was
+    const bad = s.dispatch({ type: "highlight", targets: ["node:p", "bogus", "line:2"] });
+    assertEquals([bad.ok, /not a target/.test(bad.error)], [false, true]);
+    assertEquals(s.dispatch({ type: "highlight", targets: ["node:p", "line:2"] }).count, 2);
     assertEquals(s.highlights, ["node:p", "line:2"]);
     assertEquals(s.dispatch({ type: "highlight", targets: [] }).count, 0);
     const a = s.dispatch({ type: "annotate", target: "node:p", text: "this place holds the tokens" });
@@ -334,4 +339,141 @@ Deno.test("first visit: a bare / opens on the outcome level with the Answer pane
     for (const search of ["?cid=z4EB", "?data=abc", "?v=z4EB", "?tab=1", "?route=build"]) assert(!opensOnOutcome({ search, hash: "", stored: null }), search);
     assert(!opensOnOutcome({ search: "", hash: "#view=abc", stored: null }));
     assert(!opensOnOutcome({ search: "", hash: "", stored: { v: 1 } }));
+});
+
+// ---- the tab-push findings of 2026-12-19 ----
+
+/** A shell that knows the canvas holds places p, q and transition t, and whether a notation of n lines is open. */
+function worldShell(lines: number | null = null) {
+    const s = new Shell({ registry: fresh() });
+    s.world = { hasNode: (id: string) => ["p", "q", "t"].includes(id), lineCount: () => lines };
+    return s;
+}
+
+Deno.test("finding 4: bad focus targets are refused with a reason, and nothing opens", () => {
+    const s = worldShell(12);
+    const no = (target: string, why: RegExp) => {
+        const r = s.dispatch({ type: "focus", target });
+        assertEquals(r.ok, false, target);
+        assert(why.test(r.error), `${target}: ${r.error}`);
+    };
+    no("node:NoSuchPlace", /no place or transition NoSuchPlace/);
+    no("line:999", /past the end of the notation \(12 lines\)/);
+    no("range:3-40", /past the end/);
+    no("view:nope", /no view type nope/);
+    no("panel:nope", /no open panel nope \(open: canvas/);
+    assertEquals(s.modal, null, "view:nope used to open a full-screen 'nope {}' result modal");
+    assertEquals(s.highlights, []);
+    // without a notation panel a line cannot be shown, and says where it would be
+    const bare = worldShell(null);
+    assert(/open it first \(view:notation\)/.test(bare.dispatch({ type: "focus", target: "line:2" }).error));
+    // and what is there still works
+    assert(s.dispatch({ type: "focus", target: "node:p" }).ok);
+    assert(s.dispatch({ type: "focus", target: "line:12" }).ok);
+    assert(s.dispatch({ type: "focus", target: "view:outline" }).ok);
+    assert(s.dispatch({ type: "focus", target: "panel:outline" }).ok);
+    assert(s.dispatch({ type: "focus", target: "panel:canvas" }).ok);
+    // highlight and annotate are held to the same check
+    assertFalse(s.dispatch({ type: "highlight", targets: ["node:p", "node:ghost"] }).ok);
+    assertFalse(s.dispatch({ type: "annotate", text: "here", target: "node:ghost" }).ok);
+    assertEquals(s.annotations, []);
+});
+
+Deno.test("finding 13: an annotation adds its target to the highlight instead of wiping it; the label goes with its highlight", () => {
+    const s = worldShell();
+    s.dispatch({ type: "highlight", targets: ["node:p", "node:q"], label: "the stock" });
+    assertEquals(s.highlightLabel, "the stock");
+    s.dispatch({ type: "annotate", text: "and this fires", target: "node:t" });
+    assertEquals(s.highlights, ["node:p", "node:q", "node:t"]);
+    s.dispatch({ type: "annotate", text: "again", target: "node:p" });
+    assertEquals(s.highlights, ["node:p", "node:q", "node:t"]);
+    // replaced without a label, or cleared: the caption goes too (it used to linger as a toast)
+    s.dispatch({ type: "highlight", targets: ["node:q"] });
+    assertEquals(s.highlightLabel, "");
+    s.dispatch({ type: "highlight", targets: ["node:p"], label: "x" });
+    s.dispatch({ type: "highlight", targets: [] });
+    assertEquals(s.highlightLabel, "");
+});
+
+Deno.test("finding 10: a tour is checked step by step when it starts (level vs view), and next reports a step the page refused", () => {
+    const s = worldShell(5);
+    // at the model level, step 2 shows a math view with no level step before it
+    const r = s.dispatch({ type: "tour", steps: [{ type: "highlight", targets: ["node:p"], say: "a" }, { view: "reachability", say: "b" }, { type: "focus", target: "node:ghost", say: "c" }] });
+    assertEquals(r.ok, false);
+    assert(/step 2: Reachability needs the math level and the tour is at the model level there/.test(r.error), r.error);
+    assert(/step 3: no place or transition ghost/.test(r.error), r.error);
+    assertEquals(s.tour, null, "a refused tour does not start");
+    // with the level step first it is accepted
+    assert(s.dispatch({ type: "tour", steps: [{ type: "level", level: "math", say: "a" }, { view: "reachability", say: "b" }] }).ok);
+    s.dispatch({ type: "tour_control", action: "end" });
+    // a step refused at run time (the person stepped back up a level mid-tour) is reported by next, not passed off as ok
+    s.setLevel("math");
+    assert(s.dispatch({ type: "tour", steps: [{ say: "intro" }, { view: "invariants", say: "the invariants" }] }).ok);
+    s.setLevel("model");
+    const next = s.dispatch({ type: "tour_control", action: "next" });
+    assertEquals([next.ok, next.step, next.needs], [false, 2, "math"]);
+    assert(/step 2 was refused/.test(next.error), next.error);
+    // past the end is a refusal with a reason, not a silent false
+    const past = s.dispatch({ type: "tour_control", action: "next" });
+    assertEquals(past.ok, false);
+    assert(/last step/.test(past.error));
+    assertEquals(s.dispatch({ type: "tour_control", action: "end" }), { ok: true, ended: true });
+    assert(/no tour is open/.test(s.dispatch({ type: "tour_control", action: "next" }).error));
+});
+
+Deno.test("finding 11: the note sent with a view is kept for it, and goes when the view closes or is replaced without one", () => {
+    const s = worldShell();
+    s.dispatch({ view: "plot", note: "Brewing is the bottleneck." });
+    assertEquals(s.noteFor("plot"), "Brewing is the bottleneck.");
+    s.dispatch({ view: "canvas", note: "The coffee shop." });
+    assertEquals(s.noteFor("canvas"), "The coffee shop.");
+    s.dispatch({ view: "plot" });
+    assertEquals(s.noteFor("plot"), "");
+    s.dispatch({ view: "outline", note: "x" });
+    s.close("outline");
+    assertEquals(s.noteFor("outline"), "");
+});
+
+Deno.test("finding 14: the narration strip shows one line, the tour's while a tour runs, never annotations stacked beside it", () => {
+    const s = worldShell();
+    s.dispatch({ type: "annotate", text: "first" });
+    s.dispatch({ type: "annotate", text: "second" });
+    assertEquals(s.narration(), { text: "second", more: 1 });
+    s.dispatch({ type: "tour", steps: [{ say: "Step one says this." }, { say: "Step two." }] });
+    assertEquals(s.narration(), { text: "Step one says this.", more: 0 });
+    s.dispatch({ type: "annotate", text: "an aside during the tour" });
+    assertEquals(s.narration().text, "Step one says this.");
+    s.dispatch({ type: "tour_control", action: "end" });
+    assertEquals(s.narration(), { text: "an aside during the tour", more: 2 });
+});
+
+Deno.test("finding 15: stepping up a level says which views it closed", () => {
+    const s = worldShell();
+    s.setLevel("math");
+    s.dispatch({ view: "reachability" });
+    s.dispatch({ view: "invariants" });
+    s.dispatch({ view: "outline" });
+    const seen: any[] = [];
+    s.subscribe((e: any) => { if (e.kind === "level") seen.push(e.closed); });
+    const r = s.dispatch({ type: "level", level: "model" });
+    assertEquals(r.closed, "Reachability, Invariants");
+    assertEquals(seen, [["Reachability", "Invariants"]]);
+    assertEquals(s.dispatch({ type: "level", level: "math" }).closed, undefined); // nothing closed, nothing said
+});
+
+Deno.test("finding 15/17: the level switch never shrinks in the center bar; the notice gives way instead (CSS)", async () => {
+    const css = (await Deno.readTextFile(new URL("./petri-shell.css", import.meta.url))).replace(/\/\*[\s\S]*?\*\//g, "");
+    const rule = (sel: string) => { const m = new RegExp(sel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\s*\\{([^}]*)\\}").exec(css); assert(m, sel); return m![1]; };
+    assert(/flex:\s*none/.test(rule(".pf-levels")), "a shrinking .pf-levels (overflow hidden) clipped the Math button");
+    const notice = rule(".pf-notice");
+    for (const want of [/min-width:\s*0/, /text-overflow:\s*ellipsis/, /white-space:\s*nowrap/]) assert(want.test(notice), `.pf-notice ${want}`);
+    assert(/min-width:\s*0/.test(rule(".pf-center-tools")));
+});
+
+Deno.test("finding 18: the palette offers Link to Claude / Unlink, found by searching link or claude", () => {
+    assertEquals(linkCommands({ enabled: false, linked: false }), []);
+    const off = linkCommands({ enabled: true, linked: false });
+    assertEquals(filterCommands(off, "link").map((c: any) => c.label), ["Link to Claude"]);
+    assertEquals(filterCommands(off, "claude").map((c: any) => c.id), ["tab.link"]);
+    assertEquals(filterCommands(linkCommands({ enabled: true, linked: true }), "link").map((c: any) => c.label), ["Unlink from Claude"]);
 });

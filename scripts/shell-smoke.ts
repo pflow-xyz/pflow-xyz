@@ -9,7 +9,8 @@
 //   modals          a categorical push and an unregistered view type each open a <dialog> (the second as the generic result);
 //                   Escape closes it and pflowShell.state() agrees
 //   the palette     Ctrl+Shift+P, type, Enter opens the panel; "Tools" hands over to the editor's own palette
-//   a push          open({view, net, request_id}) puts the net on the canvas through the strict gate and says so with an Undo;
+//   a push          open({view, net, request_id}) puts the net on the canvas through the strict gate; the editor's one notice says so
+//                   and offers "Restore mine", which brings the previous net back;
 //                   close() with no id (an MCP `stop`) closes what the push opened
 //   persistence     the stored layout holds panel ids and sizes, never a net
 //   split and tabs  at 1400 px the notation panel sits beside the canvas; at 1000 px it is a tab and the canvas hides
@@ -229,9 +230,11 @@ const noise = (p: any) => p.problems.filter((x: string) => !/\/img\/z\w+\.svg|fa
   const before = await p.eval(`Object.keys(document.querySelector('petri-view').exportJSON().places).join()`);
   await p.eval(`pflowShell.open({view:'plot', net:${JSON.stringify(PUSHED)}, request_id:'r1', params:{t_end:3}})`);
   ok(await p.waitFor(`Object.keys(document.querySelector('petri-view').exportJSON().places).includes('pushedA')`, 20000), "a pushed net lands on the canvas", before);
-  ok(await p.waitFor(`/put a net on the canvas/.test(document.querySelector('.pf-notice')?.textContent) && !!document.querySelector('.pf-notice button')`), "the push says so, with an Undo");
-  await p.eval(`document.querySelector('.pf-notice button').click()`);
-  ok(await p.waitFor(`!Object.keys(document.querySelector('petri-view').exportJSON().places).includes('pushedA')`, 10000), "Undo brings the previous net back");
+  const restore = `[...document.querySelectorAll('.pv-link-notice button')].find(b => b.textContent === 'Restore mine')`;
+  ok(await p.waitFor(`/Claude pushed a net here/.test(document.querySelector('.pv-link-notice')?.textContent) && !!${restore}`), "the push says so, with Restore mine");
+  ok(await p.eval(`!/put a net on the canvas/.test(document.querySelector('.pf-notice')?.textContent)`), "and says it once: the shell adds no notice of its own");
+  await p.eval(`${restore}.click()`);
+  ok(await p.waitFor(`Object.keys(document.querySelector('petri-view').exportJSON().places).join() === ${JSON.stringify(before)}`, 10000), "Restore mine brings the previous net back");
   ok(await p.eval(`pflowShell.close()`), "close() with no id answers true when a push had opened something");
   ok(await p.eval(`pflowShell.state().panels.every(x => x.id !== 'plot')`), "a push's panel closes with it");
   ok(await p.eval(`pflowShell.state().panels.some(x => x.id === 'outline')`), "a panel the person opened stays");
@@ -247,7 +250,8 @@ const noise = (p: any) => p.problems.filter((x: string) => !/\/img\/z\w+\.svg|fa
   ok(noise(p).length === 0, "no console errors", noise(p).join(" | "));
 
   // reload: the layout comes back, panels read the live canvas
-  await p.goto(new URL("?shell=1#place=depth:built", url).href);
+  // A private push leaves the address as it was, so the same URL would be a same-document navigation: no load event.
+  await p.goto(new URL("?shell=1&reload=1#place=depth:built", url).href);
   ok(await ready(p), "after a reload the shell mounts again");
   ok(await p.waitFor(`document.querySelectorAll('.pf-panel[data-id=outline] .pf-node').length >= 5`), "the outline is back after a reload, filled from the canvas");
   await p.close();

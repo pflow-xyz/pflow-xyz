@@ -71,7 +71,8 @@ export function plotTimeSeries(solver, art, o = {}) {
     // is more than one name, so overlays stay readable.
     const names = new Set(d.series.map((s) => s.name));
     d.series.forEach((s) => {
-        const label = s.group ? (names.size > 1 ? `${s.name} (${s.group})` : s.group) : s.name;
+        const name = s.label || s.name; // a place's label when labelSeries gave one, else its id
+        const label = s.group ? (names.size > 1 ? `${name} (${s.group})` : s.group) : name;
         plotter.addSeries(d.x, s.values, label, null, mode === 'markers' ? { markers: true } : {});
         if (Array.isArray(s.band)) {
             // mean ± 1 sd, drawn as dashed bounds in the series' colour; unlabeled, so the legend lists the series once, not three times
@@ -81,6 +82,62 @@ export function plotTimeSeries(solver, art, o = {}) {
         }
     });
     return { svg: plotter.render(), plotData: plotter.lastPlotData };
+}
+
+/**
+ * A timeseries artifact with each series named by its place's label (the legend reads "Empty Cups", not "p3"). The
+ * artifact is not changed: a copy is returned, with `label` beside `name` (the id, which everything else keys on). Two
+ * places with one label are told apart by their ids.
+ * @param {Object} art
+ * @param {Object} net  the pflow JSON-LD net the series came from
+ */
+export function labelSeries(art, net) {
+    const d = art?.data;
+    if (!d || d.kind !== 'timeseries' || !Array.isArray(d.series)) return art;
+    const places = net && typeof net.places === 'object' ? net.places : {};
+    const labelOf = (id) => (typeof places[id]?.label === 'string' && places[id].label.trim() ? places[id].label.trim() : null);
+    const count = new Map();
+    for (const s of d.series) { const l = labelOf(s.name); if (l) count.set(l, (count.get(l) || 0) + 1); }
+    const series = d.series.map((s) => {
+        const l = labelOf(s.name);
+        if (!l || l === s.name) return s;
+        return { ...s, label: count.get(l) > 1 ? `${l} (${s.name})` : l };
+    });
+    return { ...art, data: { ...d, series } };
+}
+
+/**
+ * A place's capacity as one number, for the caveat: 0 or none is unbounded; a colored place's is the sum of the colors
+ * it caps (the coffee shop's Empty Cups is [0, 0, 10]: ten cups, the one color it holds).
+ */
+function capacityOf(place) {
+    const c = place?.capacity;
+    const list = Array.isArray(c) ? c : c == null ? [] : [c];
+    return list.reduce((a, b) => a + (Number(b) > 0 ? Number(b) : 0), 0);
+}
+
+/**
+ * What a reader of an ODE plot must be told about capacities: the mass-action ODE does not enforce them, so a place can
+ * run past its own. Empty when the net has no capacity. Names the places whose curve does pass it.
+ * @param {Object} net
+ * @param {Object} art   the sim.ode timeseries artifact
+ * @returns {string}
+ */
+export function odeCapacityCaveat(net, art) {
+    const places = net && typeof net.places === 'object' ? net.places : {};
+    const capped = Object.entries(places).map(([id, p]) => [id, p, capacityOf(p)]).filter(([, , cap]) => cap > 0);
+    if (!capped.length) return '';
+    const series = Array.isArray(art?.data?.series) ? art.data.series : [];
+    const over = [];
+    for (const [id, p, cap] of capped) {
+        const s = series.find((x) => x.name === id && !x.group);
+        const peak = s ? Math.max(...s.values.filter(Number.isFinite)) : -Infinity;
+        if (peak > cap + 1e-9) over.push(`${p.label || id} (capacity ${cap}) reaches ${fmt(peak)}`);
+    }
+    const head = 'The ODE does not enforce capacities: it is the mass-action approximation, so a place can run past its own.';
+    return over.length
+        ? `${head} Here ${over.join('; ')}. The SSA engine (engine ssa) respects them.`
+        : `${head} None does in this run; the SSA engine (engine ssa) respects them in every run.`;
 }
 
 /** A report artifact (analysis.validate's shape, or any object) as HTML. */
@@ -108,17 +165,37 @@ function genericReportHtml(d) {
         rows.push([k, v]);
     }
     return head.map((k) => `<p><strong>${escHtml(k)}:</strong> ${escHtml(d[k])}</p>`).join('')
-        + `<table class="pv-analysis-table"><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody>${
+        + `<table class="pv-analysis-table pv-field-table"><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody>${
             rows.map(([k, v]) => `<tr><td>${escHtml(k)}</td><td>${fieldValueHtml(v)}</td></tr>`).join('')}</tbody></table>`;
 }
 
+/** A whole number in a sentence with its thousands grouped: "among all 2706 states" reads "among all 2,706 states". */
+const groupNumbers = (text) => String(text).replace(/(?<![\w.])\d{4,}(?![\w.])/g, (n) => Number(n).toLocaleString('en-US'));
+
+/** A verify verdict ({status, method, detail, property}) as one line: "deadlock-free: proved · exhaustive · no deadlock among all 2,706 reachable states". */
+export function verdictText(v) {
+    const p = v?.property;
+    const prop = p && typeof p === 'object' ? [p.kind, ...Object.entries(p).filter(([k]) => k !== 'kind').map(([k, x]) => `${k} ${typeof x === 'object' ? JSON.stringify(x) : x}`)].filter(Boolean).join(' ') : '';
+    const body = [v?.status, v?.method, v?.detail && groupNumbers(v.detail)].filter(Boolean).join(' · ');
+    return prop ? `${prop}: ${body}` : body;
+}
+
+/** A verify verdict, by its shape: what pflow-native's analysis.verify returns in `verdicts`. */
+export const isVerdict = (v) => !!v && typeof v === 'object' && typeof v.status === 'string' && ('property' in v || 'method' in v);
+
 // One report value as HTML. A missing value says so (a blank cell reads as a rendering bug), booleans print as
-// true/false, a list of strings is a list rather than raw JSON, anything else nested is compact JSON.
+// true/false, a list of strings is a list rather than raw JSON, verdicts read as sentences, anything else nested is
+// compact JSON.
 function fieldValueHtml(v) {
     if (v === null || v === undefined || v === '') return '<span class="pv-result-dim">unknown</span>';
     if (typeof v === 'boolean') return v ? 'true' : 'false';
     if (Array.isArray(v)) {
         if (!v.length) return '<span class="pv-result-dim">none</span>';
+        if (v.every(isVerdict)) {
+            return `<ul class="pv-result-list pv-verdicts">${v.map((x) => `<li data-status="${escHtml(x.status)}">${escHtml(verdictText(x))}${
+                x.evidence ? ` <span class="pv-result-dim">(${escHtml(groupNumbers(x.evidence))})</span>` : ''}${
+                Array.isArray(x.trace) && x.trace.length ? ` <span class="pv-result-dim">trace: ${escHtml(x.trace.join(' → '))}</span>` : ''}</li>`).join('')}</ul>`;
+        }
         if (v.every((x) => x === null || typeof x !== 'object')) return `<ul class="pv-result-list">${v.map((x) => `<li>${escHtml(fmt(x))}</li>`).join('')}</ul>`;
         return `<code>${escHtml(JSON.stringify(v))}</code>`;
     }

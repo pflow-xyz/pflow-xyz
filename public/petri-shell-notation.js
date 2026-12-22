@@ -97,6 +97,8 @@ export const notationView = {
         };
         function paint() {
             const lines = (text || '').replace(/\n$/, '').split('\n');
+            // How many lines a line:/range: target may name (petri-shell.js targetProblem); unknown until the text is in.
+            if (ctx.shell) ctx.shell.notationLines = text ? lines.length : undefined;
             const dl = byLine();
             let first = null;
             box.replaceChildren(...lines.map((ln, i) => {
@@ -174,7 +176,7 @@ export const notationView = {
         marked = (ctx.shell?.highlights || []).map(ctx.parseTarget).filter(Boolean);
         return {
             update(p) { take(p); refresh(); },
-            dispose() { offNet(); offHl(); clearTimeout(timer); token++; ctx.diagnostics.set('notation', []); },
+            dispose() { offNet(); offHl(); clearTimeout(timer); token++; ctx.diagnostics.set('notation', []); if (ctx.shell) ctx.shell.notationLines = undefined; },
         };
     },
 };

@@ -94,7 +94,7 @@ export function startBlock({ shell, open, loc = globalThis.location, hist = glob
         const draw = async () => {
             const given = parsePlace(loc.hash, table);
             const pl = place(table, given);
-            const chip = chipText(pl);
+            const chip = chipText(pl, shell.level);
             chipLine.textContent = chip.line;
             chipWhy.textContent = chip.because;
             const items = [];
@@ -124,6 +124,8 @@ export function startBlock({ shell, open, loc = globalThis.location, hist = glob
             return h('label', { class: 'pf-place-q', for: `pf-place-${q.id}` }, h('span', { text: q.text }), sel);
         }));
         details.open = Object.keys(given).length === 0;
+        // The chip's Depth follows the level wherever it is changed (the level switch, pflow_level, a tour).
+        const off = shell.subscribe?.((e) => { if (e.kind !== 'level') return; if (!root.isConnected) { off?.(); return; } draw(); });
         await draw();
     }).catch(() => {
         chipLine.textContent = 'Start with an example, or connect your assistant.';

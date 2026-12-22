@@ -59,17 +59,24 @@ function status(host, text, cls = '') {
     el.textContent = text;
 }
 
-/** Run a command and draw its artifact (or its report) into `out`. Never throws: a refusal is a line of text. */
-export async function runInto(ctx, out, id, args = {}) {
+/**
+ * Run a command and draw its artifact (or its report) into `out`. Never throws: a refusal is a line of text.
+ * `o.prepare(art, R)` may return the artifact to draw instead (a relabelled copy); `o.caveat(art, R)` a line drawn
+ * under it (what the reader must know about the engine).
+ */
+export async function runInto(ctx, out, id, args = {}, o = {}) {
     out.replaceChildren(h('p', { class: 'pf-status', role: 'status', text: 'Running…' }));
     try {
         const result = await ctx.execute(id, args);
         const art = result?.artifact ? ctx.artifact(result.artifact) : null;
         const R = await import('./petri-results.js');
-        const shown = art ?? { id: id, title: id, source: { command: id, args }, data: { kind: 'report', ...(typeof result === 'object' && result ? result : { result }) } };
+        const raw = art ?? { id: id, title: id, source: { command: id, args }, data: { kind: 'report', ...(typeof result === 'object' && result ? result : { result }) } };
+        const shown = o.prepare ? o.prepare(raw, R) : raw;
         const solver = shown.data.kind === 'timeseries' ? await ctx.solver() : null;
         const drawn = R.renderArtifact(solver, shown);
         out.replaceChildren(h('div', { class: 'pf-artifact', html: drawn.svg || drawn.html || '' }));
+        const caveat = o.caveat ? o.caveat(raw, R) : '';
+        if (caveat) out.append(h('p', { class: 'pf-caveat', role: 'note', text: caveat }));
         R.wireArtifact(out, shown, (cid, a) => ctx.execute(cid, a), (m) => status(out, m, 'pf-err'));
         return { result, art: shown };
     } catch (e) {
@@ -174,12 +181,48 @@ const diagnostics = {
     },
 };
 
+/**
+ * The registry call a plot runs: the stochastic simulation when params.engine is "ssa" (with its runs and seed), the
+ * ODE otherwise. Only the parameters the engine takes are passed on.
+ * @param {{engine?: string, t_end?: number, points?: number, runs?: number, seed?: number}} [params]
+ * @returns {{id: string, args: Object}}
+ */
+export function plotCall(params = {}) {
+    const p = params || {};
+    const pick = (keys) => Object.fromEntries(keys.filter((k) => typeof p[k] === 'number' && Number.isFinite(p[k])).map((k) => [k, p[k]]));
+    if (p.engine === 'ssa') return { id: 'sim.ssa', args: { t_end: 10, ...pick(['t_end', 'points', 'runs', 'seed']) } };
+    return { id: 'sim.ode', args: { t_end: 10, ...pick(['t_end', 'points']) } };
+}
+
 const plot = {
     type: 'plot', kind: 'panel', dock: 'bottom', level: 'outcome', title: 'Simulation',
-    summary: () => 'ODE time series of the canvas net',
-    render: runPanel('Simulation', (ctx, out, v) => runInto(ctx, out, 'sim.ode', v), () => [
-        numberField('t_end', 'End time', 10), numberField('points', 'Points', 200, { min: 2, step: 1 }),
-    ]),
+    summary: () => 'a time series of the canvas net (ODE, or SSA with engine ssa)',
+    render(host, payload, ctx) {
+        const params = payload?.params || {};
+        const out = h('div', { class: 'pf-out' });
+        const engine = h('select', { class: 'pf-input', 'aria-label': 'Engine', name: 'engine' },
+            h('option', { value: 'ode', text: 'ODE (mean field)' }), h('option', { value: 'ssa', text: 'SSA (stochastic)' }));
+        engine.value = params.engine === 'ssa' ? 'ssa' : 'ode';
+        const fields = [numberField('t_end', 'End time', 10), numberField('points', 'Points', 200, { min: 2, step: 1 }),
+            numberField('runs', 'Runs', 1, { min: 1, step: 1 }), numberField('seed', 'Seed', 1, { min: 0, step: 1 })];
+        const form = simpleForm(fields);
+        form.fill(params);
+        const stochastic = fields.filter((f) => f.name === 'runs' || f.name === 'seed');
+        const showStochastic = () => { for (const f of stochastic) f.label.hidden = engine.value !== 'ssa'; };
+        engine.addEventListener('change', showStochastic);
+        showStochastic();
+        const go = () => {
+            const call = plotCall({ ...form.values(), engine: engine.value });
+            return runInto(ctx, out, call.id, call.args, {
+                prepare: (art, R) => R.labelSeries(art, ctx.net.get()),
+                caveat: (art, R) => (call.id === 'sim.ode' ? R.odeCapacityCaveat(ctx.net.get(), art) : ''),
+            });
+        };
+        host.replaceChildren(h('div', { class: 'pf-toolbar' }, engine, form.el, h('button', { class: 'pf-btn', type: 'button', text: 'Run', on: { click: go } })), out);
+        // A push opens the view already run (that is what "show me the plot" means); a plain open waits for Run.
+        if (payload?.auto) go();
+        else out.replaceChildren(h('p', { class: 'pf-empty', text: 'Simulation: press Run to compute it for the net on the canvas.' }));
+    },
 };
 
 const invariants = {

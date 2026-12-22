@@ -434,3 +434,10 @@ Deno.test("wireFooter: a pane that holds several footers answers a click once, f
     click2({ dataset: { act: "rerun" }, closest: (sel: string) => (sel === "[data-act]" ? { dataset: { act: "rerun" }, closest: (x: string) => (x === "[data-prov]" ? box2 : null) } : sel === "[data-prov]" ? box2 : null) });
     assertEquals(hits, ["copy"]);
 });
+
+Deno.test("finding 17: the version line leaves out an app revision the page could not read, and names one it could", () => {
+    const unknown = footerHtml(provenance({ net: { cid: "zabc" } }));
+    assert(!/app unknown/.test(unknown), "the footer said 'app unknown'");
+    assertStringIncludes(unknown, "engine pflow-native");
+    assertStringIncludes(footerHtml(provenance({ net: { cid: "zabc" }, versions: { app: "a8122bb" } as any })), "app a8122bb");
+});

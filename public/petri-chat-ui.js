@@ -27,6 +27,16 @@ import {
 import { ResultsList } from './petri-results-pane.js';
 import { readForm, renderFormHtml, showFormErrors } from './petri-schema-form.js';
 
+/**
+ * With the IDE shell on a wide screen the pane docks: the shell gives up a column on the right for it (petri-shell.css
+ * body.pv-ask-docked), so the canvas and the panels are beside it, not under it. Without the shell, and on a phone,
+ * it stays the floating panel it was.
+ */
+function dockAsk(on) {
+    document.body.classList.toggle('pv-ask-docked', !!on && !!document.querySelector('.pf-shell'));
+    window.dispatchEvent(new Event('resize')); // the canvas refits to the width it now has
+}
+
 // The Tools section's groups, by the command's prefix. One that is not named here is listed under its prefix.
 const TOOL_GROUPS = { file: 'File', edit: 'Edit', net: 'Net', sim: 'Simulate', opt: 'Optimize', analysis: 'Analysis', view: 'Canvas', artifact: 'Results' };
 function esc(s) {
@@ -113,6 +123,13 @@ class AskPane {
             post: async () => { throw new Error('this page asks no model: connect pflow in your own AI client'); },
         });
         this.runner = this.chat.toolset === 'goals' ? this.chat : null;
+        // The app's build, so a card's version line names it (/health's X-Build-Revision; left out when unreadable).
+        const chat = this.chat;
+        Promise.resolve(this.view._appRevision?.()).then(async (app) => {
+            if (!app || app === 'unknown') return;
+            const { defaultVersions } = await import('./petri-provenance.js');
+            chat.versions = defaultVersions({ app });
+        }).catch(() => {});
     }
 
     build() {
@@ -148,6 +165,7 @@ class AskPane {
         this.panel = panel;
         panel._ask = this;
         document.body.appendChild(panel);
+        dockAsk(true);
         this.log = this.$('.pv-chat-log');
         this.input = this.$('.pv-chat-input');
         this.sendBtn = this.$('.pv-chat-form button');
@@ -205,6 +223,7 @@ class AskPane {
     reopen() {
         if (!this.panel.isConnected) {
             document.body.appendChild(this.panel);
+            dockAsk(true);
             this.view._chatPanel = this.panel;
             this.fit();
         }
@@ -213,6 +232,7 @@ class AskPane {
 
     close() {
         this.panel.remove();
+        dockAsk(false);
     }
 
     focus() {

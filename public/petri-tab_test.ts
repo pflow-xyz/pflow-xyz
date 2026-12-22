@@ -1,5 +1,5 @@
 import { assert, assertEquals, assertStringIncludes } from "https://deno.land/std@0.224.0/assert/mod.ts";
-import { COMPOSE_VIEWS, MAX_NET_BYTES, TEACH_TYPES, TabLink, VIEWS, buildReport, checkParams, clampResult, netOk, overlayUrl, parseFrames, planShow, teachEvent, viewCalls } from "./petri-tab.js";
+import { COMPOSE_VIEWS, MAX_NET_BYTES, TEACH_TYPES, TabLink, VIEWS, buildReport, checkParams, clampResult, liveResults, netKey, netOk, overlayUrl, parseFrames, planShow, pushedAddress, teachEvent, viewCalls } from "./petri-tab.js";
 import { Shell, ViewRegistry } from "./petri-shell.js";
 import { registerBuiltins } from "./petri-shell-views.js";
 import { replayViewSpec, validateViewSpec } from "./petri-viewspec.js";
@@ -292,4 +292,127 @@ Deno.test("a teaching verb on a page without the shell is answered, not dropped"
     assertEquals([r.body.request_id, r.body.state.result.ok], ["q9", false]);
     assertStringIncludes(r.body.state.result.error, "?shell=1");
     await link.stop();
+});
+
+// ---- the tab-push findings of 2026-12-19 (live test at a8122bb), one regression each ----
+
+Deno.test("finding 1: a show by cid (the stored net's bytes plus the cid naming them, as the server sends it) is taken by the shell", async () => {
+    const ev = JSON.parse(await Deno.readTextFile(new URL("../testdata/tab-teach/show-cid.json", import.meta.url)));
+    assert(ev.cid && ev.net, "the server's contract: both");
+    const shell = new Shell({ registry: registerBuiltins(new ViewRegistry()) });
+    shell.setLevel("math");
+    const r: any = shell.dispatch(ev);
+    assertEquals([r.ok, r.error], [true, undefined]);
+    // and the classic path (no shell) takes it too
+    assertEquals(planShow(ev).ok, true);
+});
+
+/** A page with the real shell core and a canvas whose load is asynchronous, as petri-view's is (it imports the checker). */
+function shellPage(level = "model") {
+    const shell = new Shell({ registry: registerBuiltins(new ViewRegistry()) });
+    shell.setLevel(level);
+    const host: any = fakeHost();
+    let model: any = net();
+    let baseline: string | undefined;
+    host.shellCheck = (ev: any) => shell.check(ev);
+    host.shellOpen = (ev: any) => { host.calls.push(["shellOpen", ev.view, "net" in ev]); return shell.dispatch(ev); };
+    host.shellDispatch = (ev: any) => shell.dispatch(ev);
+    host.shellClose = (id: any) => shell.close(id);
+    host.loadNet = async (n: any, o: any) => {
+        await new Promise((r) => setTimeout(r, 20));
+        model = structuredClone(n);
+        baseline = netKey(model);
+        host.calls.push(["loadNet", Object.keys(n.places), o.cid]);
+    };
+    host.snapshot = () => ({ model, view: "canvas", baseline, dirty: true, panels: shell.state().panels, shell: shell.state() });
+    host.model = () => model;
+    return { shell, host };
+}
+
+async function linked(host: any) {
+    const srv = fakeServer();
+    const link = new TabLink({ host, token: "t", fetchImpl: srv.fetchImpl as any, wait: async () => {} });
+    await link.start();
+    await settle(() => srv.streams.length === 1);
+    const replies = () => srv.log.filter((e) => e.url.endsWith("/reply"));
+    const push = async (ev: any) => { const n = replies().length; srv.streams[0](frame(ev)); await settle(() => replies().length === n + 1); return replies().at(-1).body.state; };
+    return { link, push };
+}
+
+const pushed = (): any => ({ places: { p1: { initial: [2], x: 0, y: 0 }, p2: { initial: [0], x: 9, y: 0 } }, transitions: { go: { x: 4, y: 0 } }, arcs: [{ source: "p1", target: "go", weight: [1] }, { source: "go", target: "p2", weight: [1] }] });
+
+Deno.test("finding 5: a show the shell refuses (a math view at the outcome level) changes nothing, the canvas included", async () => {
+    const { host } = shellPage("outcome");
+    const before = await buildReport(host.snapshot());
+    const { link, push } = await linked(host);
+    const st = await push({ type: "show", view: "reachability", net: pushed(), request_id: "q1" });
+    assertEquals([st.result.ok, st.result.needs], [false, "math"]);
+    assertEquals(host.calls.filter((c: any) => c[0] === "loadNet"), []);
+    assertEquals(st.net_hash, before.net_hash);
+    await link.stop();
+});
+
+Deno.test("findings 5, 6, 7: the answer to a push describes the pushed net (its load is awaited), with a stable hash and no false dirty", async () => {
+    const { host } = shellPage("model");
+    const { link, push } = await linked(host);
+    const a = await push({ type: "show", view: "canvas", net: pushed(), request_id: "q1" });
+    assertEquals(a.result.ok, true);
+    assertEquals(a.places, 2);
+    assertEquals(a.marking, { p1: 2, p2: 0 });
+    // the net went on the canvas BEFORE the view opened, and the shell got the event without it (the view reads the canvas)
+    assertEquals(host.calls.filter((c: any) => c[0] === "loadNet" || c[0] === "shellOpen"), [["loadNet", ["p1", "p2"], null], ["shellOpen", "canvas", false]]);
+    // the same net again, and once more by cid with its @id and its keys in another order: one hash, never dirty
+    const b = await push({ type: "show", view: "canvas", net: pushed(), request_id: "q2" });
+    const reordered = { "@id": "zCid12345", arcs: pushed().arcs, transitions: pushed().transitions, places: { p2: { y: 0, x: 9, initial: [0] }, p1: { y: 0, x: 0, initial: [2] } } };
+    const c = await push({ type: "show", view: "plot", net: reordered, cid: "zCid12345", request_id: "q3" });
+    assertEquals(new Set([a.net_hash, b.net_hash, c.net_hash]).size, 1);
+    assertEquals([a.dirty, b.dirty, c.dirty], [false, false, false]);
+    assertEquals(host.calls.filter((c: any) => c[0] === "loadNet").at(-1), ["loadNet", ["p2", "p1"], "zCid12345"]);
+    await link.stop();
+});
+
+Deno.test("finding 6: net_hash is the net's content, whatever the key order or the stored @id", async () => {
+    const a = await buildReport({ model: pushed() });
+    const n = pushed();
+    const b = await buildReport({ model: { "@id": "zX", arcs: n.arcs, transitions: n.transitions, places: n.places } });
+    const flip = pushed();
+    flip.places = { p2: flip.places.p2, p1: { y: 0, x: 0, initial: [2] } };
+    const c = await buildReport({ model: flip });
+    assertEquals(new Set([a.net_hash, b.net_hash, c.net_hash]).size, 1);
+    const d = await buildReport({ model: { ...pushed(), places: { ...pushed().places, p1: { initial: [3], x: 0, y: 0 } } } });
+    assert(d.net_hash !== a.net_hash, "a different marking is a different net");
+});
+
+Deno.test("finding 7: dirty is a difference from the net last loaded or saved", async () => {
+    assertEquals((await buildReport({ model: pushed(), baseline: netKey(pushed()), dirty: true })).dirty, false);
+    const edited = pushed();
+    edited.places.p1.initial = [5];
+    assertEquals((await buildReport({ model: edited, baseline: netKey(pushed()) })).dirty, true);
+});
+
+Deno.test("finding 8: a result card counts only while open and made on the net on the canvas", () => {
+    assertEquals(liveResults({ result: { title: "Can it get stuck?" }, open: true, changed: false }), [{ title: "Can it get stuck?" }]);
+    assertEquals(liveResults({ result: { title: "Can it get stuck?" }, open: true, changed: true }), []);
+    assertEquals(liveResults({ result: { title: "Can it get stuck?" }, open: false, changed: false }), []);
+    assertEquals(liveResults(null), []);
+});
+
+Deno.test("finding 9: the reported view is the panel that has the focus, not always the canvas", async () => {
+    const { host, shell } = shellPage("math");
+    const { link, push } = await linked(host);
+    assertEquals((await push({ type: "show", view: "plot", net: pushed(), request_id: "q1" })).view, "plot");
+    assertEquals((await push({ type: "show", view: "reachability", request_id: "q2" })).view, "reachability");
+    shell.close("reachability");
+    assertEquals((await buildReport(host.snapshot())).view, "plot");
+    shell.activate("canvas");
+    assertEquals((await buildReport(host.snapshot())).view, "canvas");
+    await link.stop();
+});
+
+Deno.test("finding 2: after a private push the address names no net (no ?data=, not the old ?cid=); a stored one by its cid alone", () => {
+    const before = "https://pflow.xyz/?cid=zOldNet123&data=%7B%22places%22%3A%7B%7D%7D&shell=1#view=abc";
+    const priv = new URL(pushedAddress(before, null));
+    assertEquals([priv.searchParams.has("data"), priv.searchParams.has("cid"), priv.hash, priv.searchParams.get("shell")], [false, false, "", "1"]);
+    const stored = new URL(pushedAddress(before, "zNewNet456"));
+    assertEquals([stored.searchParams.has("data"), stored.searchParams.get("cid")], [false, "zNewNet456"]);
 });

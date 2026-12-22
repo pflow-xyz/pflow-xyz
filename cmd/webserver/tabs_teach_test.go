@@ -254,3 +254,18 @@ func TestTabPushOnByDefault(t *testing.T) {
 		}
 	}
 }
+
+// A refusal the page explains reaches the caller in its own words (finding 4: panel:nope came back as only "the page
+// refused it"; a tour step the page refused came back ok).
+func TestTabTeachPageRefusalCarriesTheReason(t *testing.T) {
+	out := map[string]any{}
+	pageAnswer(out, []byte(`{"result":{"ok":false,"error":"no open panel nope (open: canvas, plot)"}}`))
+	if note, _ := out["note"].(string); note != "Refused by the page: no open panel nope (open: canvas, plot)" {
+		t.Fatalf("note: %v", out)
+	}
+	out = map[string]any{}
+	pageAnswer(out, []byte(`{"result":{"ok":false,"step":2,"error":"step 2 was refused: Reachability is a math-level view","needs":"math","level":"model"}}`))
+	if note, _ := out["note"].(string); !strings.Contains(note, `pflow_level {"level":"math"}`) || out["result"].(map[string]any)["ok"] != false {
+		t.Fatalf("tour step refusal: %v", out)
+	}
+}
