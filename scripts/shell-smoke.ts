@@ -229,9 +229,11 @@ const noise = (p: any) => p.problems.filter((x: string) => !/\/img\/z\w+\.svg|fa
   const before = await p.eval(`Object.keys(document.querySelector('petri-view').exportJSON().places).join()`);
   await p.eval(`pflowShell.open({view:'plot', net:${JSON.stringify(PUSHED)}, request_id:'r1', params:{t_end:3}})`);
   ok(await p.waitFor(`Object.keys(document.querySelector('petri-view').exportJSON().places).includes('pushedA')`, 20000), "a pushed net lands on the canvas", before);
-  ok(await p.waitFor(`/put a net on the canvas/.test(document.querySelector('.pf-notice')?.textContent) && !!document.querySelector('.pf-notice button')`), "the push says so, with an Undo");
-  await p.eval(`document.querySelector('.pf-notice button').click()`);
-  ok(await p.waitFor(`!Object.keys(document.querySelector('petri-view').exportJSON().places).includes('pushedA')`, 10000), "Undo brings the previous net back");
+  const restore = `[...document.querySelectorAll('.pv-link-notice button')].find(b => b.textContent === 'Restore mine')`;
+  ok(await p.waitFor(`/Claude pushed a net here/.test(document.querySelector('.pv-link-notice')?.textContent) && !!${restore}`), "the push says so, with Restore mine");
+  ok(await p.eval(`!/put a net on the canvas/.test(document.querySelector('.pf-notice')?.textContent)`), "and says it once: the shell adds no notice of its own");
+  await p.eval(`${restore}.click()`);
+  ok(await p.waitFor(`Object.keys(document.querySelector('petri-view').exportJSON().places).join() === ${JSON.stringify(before)}`, 10000), "Restore mine brings the previous net back");
   ok(await p.eval(`pflowShell.close()`), "close() with no id answers true when a push had opened something");
   ok(await p.eval(`pflowShell.state().panels.every(x => x.id !== 'plot')`), "a push's panel closes with it");
   ok(await p.eval(`pflowShell.state().panels.some(x => x.id === 'outline')`), "a panel the person opened stays");
