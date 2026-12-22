@@ -9,7 +9,8 @@
 //   modals          a categorical push and an unregistered view type each open a <dialog> (the second as the generic result);
 //                   Escape closes it and pflowShell.state() agrees
 //   the palette     Ctrl+Shift+P, type, Enter opens the panel; "Tools" hands over to the editor's own palette
-//   a push          open({view, net, request_id}) puts the net on the canvas through the strict gate and says so with an Undo;
+//   a push          open({view, net, request_id}) puts the net on the canvas through the strict gate; the editor's one notice says so
+//                   and offers "Restore mine", which brings the previous net back;
 //                   close() with no id (an MCP `stop`) closes what the push opened
 //   persistence     the stored layout holds panel ids and sizes, never a net
 //   split and tabs  at 1400 px the notation panel sits beside the canvas; at 1000 px it is a tab and the canvas hides
