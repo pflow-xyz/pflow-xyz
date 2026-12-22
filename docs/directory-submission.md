@@ -272,10 +272,12 @@ and never in a tool description or the instructions. A search that stopped at it
 What was checked (2026-12-17) before writing it:
 
 - **The 20,000 ceiling is pflow.xyz's** (`maxMCPStates`), not the engine's.
-- **@pflow-xyz/engine** (npm, built from pflow-rs's `crates/pflow-artifact-engine`; 0.1.0 is the published
-  version): `analyze({net, max_states})` takes any `max_states` (default 2000). A place holds at most 1,000
-  tokens, and the caller cannot change that. It has `analyze` and `fire` only: no `verify`, no Lean. 0.1.0
-  reports `bounded: true` for a cut-short search, and 0.2.0, unpublished, fixes it.
+- **@pflow-xyz/engine** (npm, built from pflow-rs's `crates/pflow-artifact-engine`; updated 2026-12-21: 0.2.0
+  has been on npm since 2026-12-20, and pflow.xyz pins it since f46f428, in
+  `cmd/webserver/artifact/engine-cdn.lock.json`): `analyze({net, max_states})` takes any `max_states`
+  (default 2000). A place holds at most 1,000 tokens, and the caller cannot change that. It has `analyze`,
+  `fire` and, new in 0.2.0, `rewrite` and `checkRewrite`: no `verify`, no Lean. 0.1.0 reports
+  `bounded: true` for a cut-short search; 0.2.0 reports `"unknown"`.
 - **pflow-rs CLI:** `pflow verify --max-states N`, default 20,000, no ceiling, with the same 1,000-tokens-a-place
   limit. Build from source: no install line or crates.io release was confirmed.
 - **Lean:** the 64-marking / states²×places ≤ 50,000 limit on enumeration certificates is
