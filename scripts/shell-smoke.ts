@@ -249,7 +249,8 @@ const noise = (p: any) => p.problems.filter((x: string) => !/\/img\/z\w+\.svg|fa
   ok(noise(p).length === 0, "no console errors", noise(p).join(" | "));
 
   // reload: the layout comes back, panels read the live canvas
-  await p.goto(new URL("?shell=1#place=depth:built", url).href);
+  // A private push leaves the address as it was, so the same URL would be a same-document navigation: no load event.
+  await p.goto(new URL("?shell=1&reload=1#place=depth:built", url).href);
   ok(await ready(p), "after a reload the shell mounts again");
   ok(await p.waitFor(`document.querySelectorAll('.pf-panel[data-id=outline] .pf-node').length >= 5`), "the outline is back after a reload, filled from the canvas");
   await p.close();
