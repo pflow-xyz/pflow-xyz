@@ -17,7 +17,7 @@
 //   diagnostics     {set(source, items), get(), on(fn)}
 //   ready           a promise: resolves when the shell is mounted
 
-import { DOCKS, LAYOUT_KEY, LEVELS, PHONE_MAX, Shell, ViewRegistry, emptyLayout, filterCommands, firstLayout, opensOnOutcome, parseTarget } from './petri-shell.js';
+import { DOCKS, LAYOUT_KEY, LEVELS, PHONE_MAX, Shell, ViewRegistry, emptyLayout, filterCommands, firstLayout, linkCommands, opensOnOutcome, parseTarget } from './petri-shell.js';
 import { h, registerBuiltins } from './petri-shell-views.js';
 import { notationView } from './petri-shell-notation.js';
 import { placementTable, registerGuide, startBlock } from './petri-shell-guide.js';
@@ -81,6 +81,11 @@ export async function mountShell(wrapper, { storage = globalThis.localStorage, v
     // has a remembered layout, open as they always have.
     const loc = globalThis.location ?? { search: '', hash: '' };
     const shell = new Shell({ registry, layout: opensOnOutcome({ search: loc.search, hash: loc.hash, stored }) ? firstLayout() : stored });
+    // What the shell checks a target against (petri-shell.js targetProblem): the canvas's nodes, the notation's lines.
+    shell.world = {
+        hasNode: (id) => { const m = view.getModel?.() || {}; return Object.hasOwn(m.places || {}, id) || Object.hasOwn(m.transitions || {}, id); },
+        lineCount: () => (shell.panels.has('notation') && DOCKS.some((d) => shell.layout.docks[d].some((p) => p.type === 'notation')) ? shell.notationLines : null),
+    };
     // A link that carries a placement (#place=depth:built) opens at its depth, whatever is remembered.
     let placed = null;
     if (/(^|[#&])place=/.test(loc.hash)) { try { placed = placedLevel(loc.hash, await placementTable()); } catch { /* no table: the layout decides */ } }
@@ -172,9 +177,11 @@ export async function mountShell(wrapper, { storage = globalThis.localStorage, v
     wrapper.append(narration);
     function drawNarration() {
         const t = shell.tour;
-        const lines = [t?.say, ...shell.annotations.map((a) => a.text)].filter(Boolean);
+        // One line: the tour's, or the newest annotation (petri-shell.js narration); never the two stacked together.
+        const nar = shell.narration();
+        const lines = nar.text ? [nar.text] : [];
         narration.hidden = !(t || lines.length);
-        narText.textContent = lines.slice(-3).join(' ');
+        narText.textContent = nar.text + (nar.more ? ` (${nar.more} earlier note${nar.more === 1 ? '' : 's'} in the Answer panel at the outcome level)` : '');
         narCtl.replaceChildren();
         if (t) {
             narCtl.append(h('span', { class: 'pf-nar-step', text: `${t.title}: step ${t.i + 1} of ${t.steps.length}` }),
@@ -188,9 +195,12 @@ export async function mountShell(wrapper, { storage = globalThis.localStorage, v
     const phonebar = h('nav', { class: 'pf-phonebar', 'aria-label': 'Panels' });
     wrapper.append(phonebar);
 
+    let saidLabel = false; // the notice holds a highlight's caption, which goes when its highlight does
     const say = (text, action) => {
+        saidLabel = false;
         notice.hidden = !text;
         notice.replaceChildren(text || '');
+        notice.title = text || ''; // the bar may cut a long line short (petri-shell.css .pf-notice); the whole of it on hover
         if (text && action) notice.append(' ', h('button', { class: 'pf-link', type: 'button', text: action.label, on: { click: () => { action.run(); notice.hidden = true; } } }));
     };
 
@@ -224,7 +234,7 @@ export async function mountShell(wrapper, { storage = globalThis.localStorage, v
         if (!def) return;
         let m = mounted.get(id);
         if (m && payload !== undefined) {
-            if (m.inst?.update) { m.inst.update(payload); return; }
+            if (m.inst?.update) { m.inst.update(payload); showNote(m.el, shell.noteFor(id)); return; }
             unmount(id);
             m = null;
         }
@@ -234,6 +244,7 @@ export async function mountShell(wrapper, { storage = globalThis.localStorage, v
         const ctx = newCtx(id, offs);
         let inst;
         try { inst = def.render(body, payload ?? panel.payload ?? null, ctx); } catch (e) { body.replaceChildren(h('p', { class: 'pf-status pf-err', role: 'alert', text: `${def.title}: ${e?.message || e}` })); }
+        showNote(body, shell.noteFor(id));
         mounted.set(id, { el: body, inst, offs });
         docks[panelDock(id)].querySelector('.pf-bodies').append(body);
     }
@@ -330,6 +341,7 @@ export async function mountShell(wrapper, { storage = globalThis.localStorage, v
         { id: 'tools', label: 'Tools… (every editor command)', group: 'Editor', run: { tools: true } },
         { id: 'check', label: 'Open Diagnostics', group: 'Panels', run: { open: { view: 'diagnostics' } } },
         ...LEVELS.map((lv) => ({ id: `level.${lv}`, label: `Level of detail: ${lv}`, group: 'Level', run: { level: lv } })),
+        ...linkCommands({ enabled: !!view._tabEnabled, linked: !!view._tabLink }),
     ];
     const allCommands = () => {
         const seen = new Set();
@@ -352,6 +364,7 @@ export async function mountShell(wrapper, { storage = globalThis.localStorage, v
         else if (r.close) shell.close(r.close.id);
         else if (r.reset) ctxReset();
         else if (r.tools) view._openPalette?.();
+        else if (r.tabLink) view._toggleTabLink?.();
     }
     const ctxReset = () => { try { storage?.removeItem(LAYOUT_KEY); } catch { /* none */ } location.reload(); };
     pinput.addEventListener('input', () => { pcur = 0; drawPalette(); });
@@ -371,12 +384,12 @@ export async function mountShell(wrapper, { storage = globalThis.localStorage, v
         if (ev.kind === 'open') {
             const payload = ev.payload;
             const def = registry.get(ev.type);
-            // A pushed net goes on the canvas first, through the same strict gate a loaded file passes. The previous net is one Undo away.
+            // An event that still carries a net (a direct dispatch; a tab push loads it before opening, petri-tab.js
+            // _showInShell) puts it on the canvas the way a push does. The previous net is one Undo away.
             if (payload?.net && def && def.live !== false && ev.type !== 'result' && !ev.fallback) {
-                try {
-                    await execute('file.load_json', { json: payload.net });
-                    say('Claude put a net on the canvas.', { label: 'Undo', run: () => execute('edit.undo').catch(() => {}) });
-                } catch (e) { say(`The pushed net was refused: ${e?.message || e}`); }
+                const r = await loadPushed(payload.net, payload.cid);
+                if (r.ok && !view._tabLoadPushed) say('Claude put a net on the canvas.', { label: 'Undo', run: () => execute('edit.undo').catch(() => {}) });
+                if (!r.ok) say(`The pushed net was refused: ${r.error}`);
             } else if (payload?.cid && def?.live !== false && ev.type !== 'categorical' && !ev.fallback) {
                 say('A stored net (cid) was named; open it with ?cid= to load it.');
             }
@@ -385,26 +398,58 @@ export async function mountShell(wrapper, { storage = globalThis.localStorage, v
                 modalTitle.textContent = (ev.fallback ? ev.payload?.title : null) || def.title;
                 const offs = modalOffs;
                 try { modalInst = def.render(modalBody, payload, newCtx(ev.id, offs)); } catch (e) { modalBody.replaceChildren(h('p', { class: 'pf-status pf-err', role: 'alert', text: String(e?.message || e) })); }
+                showNote(modalBody, shell.noteFor(ev.id));
                 if (!dialog.open) dialog.showModal();
                 return;
             }
             if (!ev.pinned) { ensureMountedAfterLayout(ev.id, payload); }
+            else if (shell.noteFor('canvas')) say(`Claude: ${shell.noteFor('canvas')}`);
         } else if (ev.kind === 'close' && ev.modal) {
             closeModalDom();
         } else if (ev.kind === 'level') {
             // At the outcome level there is no canvas: the Answer panel is the centre.
             if (ev.level === 'outcome') { shell.open({ view: 'answer' }); mountAnswerNow(); }
-            say(`Level of detail: ${ev.level}.`);
+            // Stepping up closes the views the new level does not show: say which, so none just disappears.
+            const closed = ev.closed?.length ? ` Closed ${ev.closed.join(', ')}, which ${ev.closed.length === 1 ? 'needs' : 'need'} more detail.` : '';
+            say(`Level of detail: ${ev.level}.${closed}`);
         } else if (ev.kind === 'refused') {
             const evt = ev.evt;
-            say(`Claude wants to show ${registry.get(ev.view)?.title ?? ev.view}, which needs the ${ev.needs} level.`, { label: `Step down to ${ev.needs}`, run: () => { shell.setLevel(ev.needs); shell.dispatch(evt); } });
+            // Nothing changed (the net it carried is not loaded): stepping down is the person's choice, and then the
+            // net goes on the canvas before the view opens on it, as a push that was not refused would.
+            say(`Claude wants to show ${registry.get(ev.view)?.title ?? ev.view}, which needs the ${ev.needs} level.`, { label: `Step down to ${ev.needs}`, run: async () => {
+                shell.setLevel(ev.needs);
+                if (evt?.net && evt.view !== 'categorical') {
+                    const r = await loadPushed(evt.net, evt.cid);
+                    if (!r.ok) { say(`The pushed net was refused: ${r.error}`); return; }
+                    const { net: _n, cid: _c, ...rest } = evt;
+                    shell.dispatch(rest);
+                } else shell.dispatch(evt);
+            } });
         } else if (ev.kind === 'highlight') {
             const nodes = ev.targets.map(parseTarget).filter((t) => t?.kind === 'node').map((t) => t.id);
-            (nodes.length ? execute('view.highlight', { nodes, label: ev.label || '' }) : execute('view.clear_highlight', {})).catch(() => {});
+            // The caption is the shell's, shown while its highlight is (the editor's own label is a toast, which
+            // outlived the highlight it named).
+            (nodes.length ? execute('view.highlight', { nodes, label: '' }) : execute('view.clear_highlight', {})).catch(() => {});
+            if (ev.label) { say(ev.label); saidLabel = true; } else if (saidLabel) { say(''); saidLabel = false; }
             if (nodes.length && shell.layout.level !== 'outcome' && !canvasShown()) { /* the notation panel shows the same targets */ }
         }
         sync();
     });
+
+    /** A pushed net onto the canvas: the editor's push path when there is one (private nets stay out of the address). */
+    async function loadPushed(net, cid) {
+        try {
+            if (view._tabLoadPushed) return await view._tabLoadPushed(net, { cid: typeof cid === 'string' && cid ? cid : null });
+            await execute('file.load_json', { json: net });
+            return { ok: true };
+        } catch (e) { return { ok: false, error: e?.message || String(e) }; }
+    }
+
+    /** The note Claude sent with a view, at the top of it and labelled as Claude's (pflow_show's `note`). */
+    function showNote(host, text) {
+        host.querySelector(':scope > .pf-claude-note')?.remove();
+        if (text) host.prepend(h('p', { class: 'pf-claude-note', role: 'note' }, h('b', { text: 'Claude: ' }), text));
+    }
 
     function mountAnswerNow() { sync(); ensureMounted('answer'); sync(); }
 
@@ -426,6 +471,7 @@ export async function mountShell(wrapper, { storage = globalThis.localStorage, v
         diagnostics,
         open: (evt) => shell.dispatch(evt),
         dispatch: (evt) => shell.dispatch(evt),
+        check: (evt) => shell.check(evt),
         close: (id) => (typeof id === 'string' && (shell.modal?.id === id || shell.panels.has(id)) ? shell.close(id) : shell.stop() > 0),
         state: () => shell.state(),
         ready: Promise.resolve(),

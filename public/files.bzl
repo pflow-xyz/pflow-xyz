@@ -184,6 +184,7 @@ PUBLIC_FILES = [
     "petri-shell-notation_test.ts",
     "petri-shell-ui.js",
     "petri-shell-views.js",
+    "petri-shell-views_test.ts",
     "petri-shell.css",
     "petri-shell.js",
     "petri-shell_test.ts",

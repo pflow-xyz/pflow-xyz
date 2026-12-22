@@ -105,7 +105,8 @@ export function planOpen(registry, evt) {
         if (JSON.stringify(evt.net).length > MAX_NET_BYTES) return { ok: false, error: `net: more than ${MAX_NET_BYTES >> 10} KiB` };
     }
     if (evt.cid !== undefined && (typeof evt.cid !== 'string' || evt.cid.length > 128)) return { ok: false, error: 'cid: a string' };
-    if (evt.net !== undefined && evt.cid !== undefined) return { ok: false, error: 'net or cid, not both' };
+    // A stored net arrives with both: `net` is its bytes and `cid` names them (cmd/webserver/tabs.go mcpShow, recorded in
+    // testdata/tab-teach/show-cid.json). A cid alone is a stored composition (the categorical view).
     const params = isObj(evt.params) ? evt.params : {};
     const note = clip(evt.note, MAX_NOTE);
     // `auto`: the event asks for a result (an MCP push, or a local action with settings), so a view runs at once; a plain
@@ -286,33 +287,60 @@ export class Shell {
         this.annotations = [];
         /** @type {string[]} what is highlighted now (target ids) */
         this.highlights = [];
-        /** @type {{title: string, steps: any[], i: number, say?: string}|null} */
+        /** @type {{title: string, steps: any[], i: number, say?: string, result?: any}|null} */
         this.tour = null;
+        /** the caption of the current highlight ('' when none, or when the highlight was replaced without one) */
+        this.highlightLabel = '';
+        /**
+         * What the page can tell about targets, so a bad one is refused with a reason instead of "succeeding": set by the
+         * UI (petri-shell-ui.js). hasNode(id): a place or transition on the canvas; lineCount(): the lines of the open
+         * notation panel, null when none is open, undefined while its text is still on the way. Left unset (a headless shell), targets are checked for form only.
+         * @type {{hasNode?: (id: string) => boolean, lineCount?: () => number|null}}
+         */
+        this.world = {};
         for (const p of Object.values(this.layout.docks).flat()) this.panels.set(p.id, { id: p.id, type: p.type, payload: null });
     }
 
     subscribe(fn) { this.subs.add(fn); return () => this.subs.delete(fn); }
     emit(ev) { for (const fn of this.subs) fn(ev, this); }
 
-    open(evt) {
+    /**
+     * What open(evt) would answer, with no side effect: the plan, or the refusal (malformed, or a view above the level).
+     * A tab push asks this first, so a refused push changes nothing, the net on the canvas included.
+     */
+    check(evt) {
         const planned = planOpen(this.registry, evt);
         if (!planned.ok) return planned;
-        const { plan } = planned;
-        const { def, payload } = plan;
+        const { def } = planned.plan;
         if (levelIndex(def.level) > levelIndex(this.level)) {
-            // Not refused silently: the person is told, and the shell offers the step down (petri-shell-ui.js).
-            this.emit({ kind: 'refused', view: def.type, needs: def.level, evt });
             return { ok: false, error: `${def.title} is a ${def.level}-level view and the shell is at the ${this.level} level`, needs: def.level, level: this.level };
         }
+        return { ok: true, plan: planned.plan };
+    }
+
+    open(evt) {
+        const checked = this.check(evt);
+        if (!checked.ok) {
+            // Not refused silently: the person is told, and the shell offers the step down (petri-shell-ui.js).
+            if (checked.needs) this.emit({ kind: 'refused', view: evt.view, needs: checked.needs, evt });
+            return checked;
+        }
+        const { plan } = checked;
+        const { def, payload } = plan;
+        // The note an agent sent with the view, shown with it (labelled as Claude's) until the view closes or is replaced.
+        const noteKey = plan.kind === 'modal' ? def.type : def.pinned ? 'canvas' : null;
+        if (noteKey) this.#setNote(noteKey, payload.note);
         if (plan.kind === 'modal') {
             if (this.modal) this.emit({ kind: 'close', id: this.modal.id, modal: true, replaced: true });
             this.modal = { id: def.type, type: def.type, payload };
+            this.#focus(def.type);
             this.emit({ kind: 'open', id: def.type, type: def.type, modal: true, payload, fallback: plan.fallback });
             return { ok: true, id: def.type, type: def.type, kind: 'modal', fallback: plan.fallback };
         }
         if (def.pinned) {
             // The canvas: already on the page, never placed in a dock. Opening it reveals it.
             this.layout = { ...this.layout, phone: 'canvas', active: { ...this.layout.active, center: null } };
+            this.#focus('canvas');
             this.emit({ kind: 'open', id: def.type, type: def.type, pinned: true, payload });
             return { ok: true, id: def.type, type: def.type, kind: 'panel', dock: 'center', fallback: false };
         }
@@ -320,8 +348,35 @@ export class Shell {
         this.layout = openPanel(this.layout, { id, type: def.type, dock: plan.dock });
         const at = findPanel(this.layout, id);
         this.panels.set(id, { id, type: def.type, payload });
+        this.#setNote(id, payload.note);
+        this.#focus(id);
         this.emit({ kind: 'open', id, type: def.type, dock: at.dock, payload, fallback: plan.fallback });
         return { ok: true, id, type: def.type, kind: 'panel', dock: at.dock, fallback: plan.fallback };
+    }
+
+    #setNote(id, note) {
+        this.notes ||= new Map();
+        if (note) this.notes.set(id, clip(note, MAX_NOTE)); else this.notes.delete(id);
+    }
+
+    /** The note Claude sent with the view now open as `id` ('canvas' for the canvas), or ''. */
+    noteFor(id) { return this.notes?.get(id) || ''; }
+
+    /** The panel, window or canvas the person's attention was last sent to (most recent last). */
+    #focus(id) {
+        this.focusOrder = (this.focusOrder || []).filter((x) => x !== id);
+        this.focusOrder.push(id);
+        if (this.focusOrder.length > 30) this.focusOrder.shift();
+    }
+
+    /** The type of what has the focus now: the newest of what was opened or activated and is still open; else the canvas. */
+    get focus() {
+        for (const id of [...(this.focusOrder || [])].reverse()) {
+            if (id === 'canvas') return this.layout.level === 'outcome' ? (this.panels.has('answer') ? 'answer' : 'canvas') : 'canvas';
+            if (this.modal && this.modal.id === id) return this.modal.type;
+            if (this.panels.has(id) && findPanel(this.layout, id)) return this.panels.get(id).type;
+        }
+        return this.layout.level === 'outcome' && this.panels.has('answer') ? 'answer' : 'canvas';
     }
 
     #nextId(def) {
@@ -336,6 +391,7 @@ export class Shell {
             if (this.modal) id = this.modal.id;
             else return false;
         }
+        this.notes?.delete(id);
         if (this.modal && this.modal.id === id) {
             this.modal = null;
             this.emit({ kind: 'close', id, modal: true });
@@ -369,6 +425,7 @@ export class Shell {
         if (id !== 'canvas' && !at) return false;
         if (at) this.layout = openPanel(this.layout, { id, type: at.type, dock: at.dock });
         else this.layout = { ...this.layout, phone: 'canvas', active: { ...this.layout.active, center: null } };
+        this.#focus(id);
         this.emit({ kind: 'activate', id });
         return true;
     }
@@ -388,23 +445,54 @@ export class Shell {
         if (!LEVELS.includes(level)) return false;
         this.layout = { ...this.layout, level };
         const cut = levelIndex(level);
-        if (this.modal && levelIndex(this.registry.get(this.modal.type)?.level ?? 'model') > cut) this.close();
+        const above = (type) => levelIndex(this.registry.get(type)?.level ?? 'model') > cut;
+        /** what this closed, by title: the person is told (petri-shell-ui.js), never left to find the panels gone */
+        const closed = [];
+        if (this.modal && above(this.modal.type)) { closed.push(this.registry.get(this.modal.type)?.title ?? this.modal.type); this.close(); }
         for (const p of Object.values(this.layout.docks).flat()) {
-            if (levelIndex(this.registry.get(p.type)?.level ?? 'model') > cut) this.close(p.id);
+            if (above(p.type)) { closed.push(this.registry.get(p.type)?.title ?? p.type); this.close(p.id); }
         }
-        this.emit({ kind: 'level', level });
+        this.lastClosed = closed;
+        this.emit({ kind: 'level', level, closed });
         return true;
     }
 
-    /** Mark targets on the canvas and in the notation (see parseTarget). `[]` clears. */
+    /**
+     * Why a target cannot be shown on this page now, or '' when it can. The form always; what the page knows (the net's
+     * nodes, the notation's lines, the open panels, the view types) when it is known. `ahead` skips the checks that depend
+     * on what a later tour step may open (the notation's lines).
+     */
+    targetProblem(t, { ahead = false } = {}) {
+        const p = parseTarget(t);
+        if (!p) return `${JSON.stringify(String(t).slice(0, 60))} is not a target: node:<id>, line:<n>, range:<a>-<b>, panel:<id> or view:<type>`;
+        if (p.kind === 'node' && typeof this.world.hasNode === 'function' && !this.world.hasNode(p.id)) return `no place or transition ${p.id} in the net on the canvas`;
+        if ((p.kind === 'line' || p.kind === 'range') && !ahead && typeof this.world.lineCount === 'function') {
+            const n = this.world.lineCount(); // null: no notation panel; undefined: one is open and its text not in yet
+            if (n === null) return `no notation panel is open to show ${t} in: open it first (view:notation)`;
+            const hi = p.kind === 'line' ? p.line : p.to;
+            if (typeof n === 'number' && hi > n) return `${t} is past the end of the notation (${n} line${n === 1 ? '' : 's'})`;
+        }
+        if (p.kind === 'panel' && p.id !== 'canvas' && !findPanel(this.layout, p.id) && this.modal?.id !== p.id) {
+            const open = ['canvas', ...Object.values(this.layout.docks).flat().map((x) => x.id), ...(this.modal ? [this.modal.id] : [])];
+            return `no open panel ${p.id} (open: ${open.join(', ')})`;
+        }
+        if (p.kind === 'view' && !this.registry.has(p.type)) return `no view type ${p.type} (views: ${this.registry.types().map((v) => v.type).join(', ')})`;
+        return '';
+    }
+
+    /** Mark targets on the canvas and in the notation (see parseTarget). `[]` clears. Returns how many are marked. */
     highlight(targets, label = '') {
         const list = (Array.isArray(targets) ? targets : []).filter((t) => parseTarget(t)).slice(0, MAX_TARGETS);
         this.highlights = list;
-        this.emit({ kind: 'highlight', targets: list, label: clip(label, 200) });
+        this.highlightLabel = list.length ? clip(label, 200) : '';
+        this.emit({ kind: 'highlight', targets: list, label: this.highlightLabel });
         return list.length;
     }
 
-    /** Attach a line of narration, optionally to a target. Empty text removes the annotation with that id. */
+    /**
+     * Attach a line of narration, optionally to a target, which is then highlighted ALONG WITH what already is (an
+     * annotation adds a pointer; it does not take the others away). Empty text removes the annotation with that id.
+     */
     annotate({ id, target = null, text = '' }) {
         const key = typeof id === 'string' && id ? id.slice(0, 40) : `a${this.annotations.length + 1}`;
         const t = clip(text, MAX_NOTE);
@@ -412,7 +500,7 @@ export class Shell {
         if (t) this.annotations.push({ id: key, target: target && parseTarget(target) ? target : null, text: t });
         this.annotations = this.annotations.slice(-20);
         this.emit({ kind: 'annotate', id: key, target, text: t });
-        if (t && target && parseTarget(target)) this.highlight([target]);
+        if (t && target && parseTarget(target) && !this.highlights.includes(target)) this.highlight([...this.highlights, target], this.highlightLabel);
         return key;
     }
 
@@ -420,14 +508,43 @@ export class Shell {
      * A tour: an ordered list of events (any event dispatch() takes, but a tour), each with an optional `say` line of
      * narration. Starting one runs step 1; the person (or the agent) moves with tourGo / tourNext / tourBack / tourEnd.
      */
+    /**
+     * What would stop each step of a tour, found before it starts: a view above the level the tour has reached by then
+     * (each `level` step moves it), and targets the page can already tell are wrong. One line per refused step.
+     */
+    tourProblems(steps) {
+        const out = [];
+        let level = this.level;
+        steps.forEach((st, i) => {
+            const n = `step ${i + 1}`;
+            const type = st.type ?? (st.view !== undefined ? 'show' : null);
+            const needs = (view) => {
+                const def = this.registry.get(view);
+                if (def && levelIndex(def.level) > levelIndex(level)) out.push(`${n}: ${def.title} needs the ${def.level} level and the tour is at the ${level} level there (put a level step before it)`);
+            };
+            if (type === 'level') { if (LEVELS.includes(st.level)) level = st.level; else out.push(`${n}: level is one of ${LEVELS.join(', ')}`); return; }
+            if (type === 'show') { const c = planOpen(this.registry, st); if (!c.ok) out.push(`${n}: ${c.error}`); else needs(c.plan.def.type); return; }
+            const targets = type === 'highlight' ? (Array.isArray(st.targets) ? st.targets : []) : st.target ? [st.target] : [];
+            for (const t of targets) {
+                const why = this.targetProblem(t, { ahead: true });
+                if (why) { out.push(`${n}: ${why}`); return; }
+            }
+            if (type === 'focus') { const p = parseTarget(st.target); if (p?.kind === 'view') needs(p.type); }
+        });
+        return out;
+    }
+
     startTour({ title = 'Tour', steps }) {
         if (!Array.isArray(steps) || !steps.length || steps.length > MAX_STEPS) return { ok: false, error: `steps: 1 to ${MAX_STEPS} events` };
         for (const st of steps) {
             if (!isObj(st) || st.type === 'tour') return { ok: false, error: 'a step is an event, and not a tour' };
         }
+        const problems = this.tourProblems(steps);
+        if (problems.length) return { ok: false, error: `the tour was not started: ${problems.join('; ')}`, refused_steps: problems.length };
         this.tour = { title: clip(String(title), 80), steps: steps.map((st) => structuredClone(st)), i: -1 };
         this.tourGo(0);
-        return { ok: true, steps: steps.length };
+        const first = this.tour?.result;
+        return { ok: true, steps: steps.length, ...(first && first.ok === false ? { step_1: first.error } : {}) };
     }
 
     tourGo(i) {
@@ -438,7 +555,11 @@ export class Shell {
         t.say = clip(step.say, MAX_NOTE);
         this.emit({ kind: 'tour', title: t.title, step: i + 1, of: t.steps.length, say: clip(step.say, MAX_NOTE) });
         const { say: _say, ...evt } = step;
-        if (Object.keys(evt).length) this.dispatch(evt);
+        const res = Object.keys(evt).length ? this.dispatch(evt) : { ok: true };
+        // What the step did, for tour_control's answer: a step the page refused is reported, not passed off as done.
+        t.result = isObj(res) && res.ok === false
+            ? { ok: false, step: i + 1, error: `step ${i + 1} was refused: ${res.error || 'the page refused it'}`, ...(res.needs ? { needs: res.needs, level: res.level } : {}) }
+            : { ok: true, step: i + 1 };
         return true;
     }
 
@@ -468,12 +589,27 @@ export class Shell {
         const type = evt.type ?? 'show';
         switch (type) {
             case 'show': return this.open(evt);
-            case 'level': return LEVELS.includes(evt.level) ? { ok: this.setLevel(evt.level), level: this.level } : { ok: false, error: `level: one of ${LEVELS.join(', ')}` };
-            case 'highlight': return { ok: true, count: this.highlight(evt.targets ?? (evt.target ? [evt.target] : []), evt.label) };
-            case 'annotate': return typeof evt.text === 'string' ? { ok: true, id: this.annotate(evt) } : { ok: false, error: 'text: a string' };
+            case 'level': {
+                if (!LEVELS.includes(evt.level)) return { ok: false, error: `level: one of ${LEVELS.join(', ')}` };
+                const ok = this.setLevel(evt.level);
+                return { ok, level: this.level, ...(this.lastClosed?.length ? { closed: this.lastClosed.join(', ') } : {}) };
+            }
+            case 'highlight': {
+                const targets = evt.targets ?? (evt.target ? [evt.target] : []);
+                if (!Array.isArray(targets)) return { ok: false, error: 'targets: a list ([] clears)' };
+                // A target the page cannot show refuses the whole call, and nothing changes (the old highlight stays).
+                for (const t of targets) { const why = this.targetProblem(t); if (why) return { ok: false, error: why }; }
+                return { ok: true, count: this.highlight(targets, evt.label) };
+            }
+            case 'annotate': {
+                if (typeof evt.text !== 'string') return { ok: false, error: 'text: a string' };
+                if (evt.target) { const why = this.targetProblem(evt.target); if (why) return { ok: false, error: why }; }
+                return { ok: true, id: this.annotate(evt) };
+            }
             case 'focus': {
+                const why = this.targetProblem(evt.target);
+                if (why) return { ok: false, error: why };
                 const t = parseTarget(evt.target);
-                if (!t) return { ok: false, error: 'target: node:<id>, line:<n>, range:<a>-<b>, panel:<id> or view:<type>' };
                 if (t.kind === 'panel') return { ok: this.activate(t.id), id: t.id };
                 if (t.kind === 'view') return this.open({ view: t.type });
                 this.highlight([evt.target]);
@@ -481,18 +617,34 @@ export class Shell {
             }
             case 'tour': return this.startTour(evt);
             case 'tour_control': {
-                const ok = { next: () => this.tourNext(), back: () => this.tourBack(), end: () => this.tourEnd() }[evt.action]?.();
-                return { ok: !!ok };
+                const act = { next: () => this.tourNext(), back: () => this.tourBack(), end: () => this.tourEnd() }[evt.action];
+                if (!act) return { ok: false, error: 'action: next, back or end' };
+                if (!this.tour) return { ok: false, error: 'no tour is open' };
+                const moved = act();
+                if (!moved) return { ok: false, error: evt.action === 'next' ? 'the tour is at its last step (end it, or go back)' : evt.action === 'back' ? 'the tour is at its first step' : 'no tour is open' };
+                if (evt.action === 'end') return { ok: true, ended: true };
+                return this.tour?.result ?? { ok: true };
             }
             case 'stop': return { ok: true, closed: this.stop() };
             default: return { ok: false, error: `unknown event type ${JSON.stringify(String(type).slice(0, 40))}` };
         }
     }
 
+    /**
+     * The one line the narration strip shows: during a tour, the tour's own line (annotations are not stacked beside it;
+     * the Answer panel lists them); otherwise the newest annotation, with how many are behind it.
+     * @returns {{text: string, more: number}}
+     */
+    narration() {
+        if (this.tour) return { text: this.tour.say || '', more: 0 };
+        const last = this.annotations[this.annotations.length - 1];
+        return last ? { text: last.text, more: this.annotations.length - 1 } : { text: '', more: 0 };
+    }
+
     /** What an agent may read back (merged into a tab push's `report`): ids and types only, never payloads. */
     state() {
         const panels = Object.entries(this.layout.docks).flatMap(([dock, list]) => list.map((p) => ({ id: p.id, type: p.type, dock, active: this.layout.active[dock] === p.id })));
-        return { shell: 1, level: this.level, tour: this.tour ? { title: this.tour.title, step: this.tour.i + 1, of: this.tour.steps.length } : null, panels, modal: this.modal ? { id: this.modal.id, type: this.modal.type } : null, highlights: this.highlights.slice(), views: this.registry.types().map((v) => v.type) };
+        return { shell: 1, level: this.level, focus: this.focus, tour: this.tour ? { title: this.tour.title, step: this.tour.i + 1, of: this.tour.steps.length } : null, panels, modal: this.modal ? { id: this.modal.id, type: this.modal.type } : null, highlights: this.highlights.slice(), views: this.registry.types().map((v) => v.type) };
     }
 
     /** The layout as it may be stored: ids, types, docks, sizes. No payload is in it, so no pushed net can be. */
@@ -515,6 +667,18 @@ export class Shell {
         out.push({ id: 'view.reset', label: 'Reset layout', group: 'Layout', run: { reset: true } });
         return out;
     }
+}
+
+/**
+ * The palette's entries for the tab-push link, the same action as File > Link to Claude (petri-menu.js), so a search
+ * for "link" or "claude" finds it. Offered when the server has tab push and the person is signed in.
+ * @param {{enabled: boolean, linked: boolean}} o
+ */
+export function linkCommands({ enabled = false, linked = false } = {}) {
+    if (!enabled) return [];
+    return [linked
+        ? { id: 'tab.unlink', label: 'Unlink from Claude', group: 'Claude', run: { tabLink: true } }
+        : { id: 'tab.link', label: 'Link to Claude', group: 'Claude', run: { tabLink: true } }];
 }
 
 // ---------------------------------------------------------------------------

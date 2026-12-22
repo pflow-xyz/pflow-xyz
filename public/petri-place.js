@@ -125,10 +125,13 @@ export function place(table, given = {}) {
     };
 }
 
-/** The chip's two lines, as the design writes them. */
-export function chipText(pl) {
+/**
+ * The chip's two lines, as the design writes them. `level` is the depth the page is at now (the shell's level), which
+ * the person or an agent may have changed since the placement chose one; the chip says what is true now.
+ */
+export function chipText(pl, level = pl.level) {
     return {
-        line: `Start here: ${pl.start.join(', then ')}   ·   Path: ${pl.pathTitle}   ·   Words: ${pl.words}   ·   Depth: ${pl.level}`,
+        line: `Start here: ${pl.start.join(', then ')}   ·   Path: ${pl.pathTitle}   ·   Words: ${pl.words}   ·   Depth: ${level}`,
         because: pl.reasons.length ? `Because: ${pl.reasons.join('; ')}.` : 'Because: nothing is answered yet, so this is where everyone starts.',
     };
 }

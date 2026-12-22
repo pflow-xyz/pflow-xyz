@@ -40,3 +40,36 @@ Deno.test("bars: plain bars (no hi) run from 0 to their value", () => {
     const rows = barsModel({ bars: [{ name: "a", value: 3 }, { name: "b", value: -2 }] });
     assertEquals(rows.map((r: any) => [r.from, r.to, r.label]), [[0, 3, "3"], [-2, 0, "-2"]]);
 });
+
+Deno.test("finding 17: verdicts in a report read as sentences, not raw JSON, and the field column does not break mid-word", async () => {
+    const { verdictText } = await import("./petri-results.js");
+    assertEquals(
+        verdictText({ status: "proved", method: "exhaustive", detail: "no deadlock among all 2706 reachable states", property: { kind: "deadlock-free" } }),
+        "deadlock-free: proved · exhaustive · no deadlock among all 2,706 reachable states",
+    );
+    assertEquals(verdictText({ status: "refuted", method: "exhaustive", detail: "Done exceeds 3 after 8 firing(s)", property: { kind: "bounded", bound: 3 } }),
+        "bounded bound 3: refuted · exhaustive · Done exceeds 3 after 8 firing(s)");
+    const art = { data: { kind: "report", summary: "1 proved", verdicts: [
+        { status: "proved", method: "exhaustive", detail: "no deadlock among all 2706 reachable states", property: { kind: "deadlock-free" } },
+        { status: "refuted", method: "exhaustive", detail: "10 deadlock state(s) reachable", property: { kind: "deadlock-free" }, trace: ["a", "b"], counterexample: { trace: ["a"] } },
+    ], state_count: 2706 } };
+    const html = renderArtifact({} as any, art).html;
+    assert(html.includes("deadlock-free: proved · exhaustive · no deadlock among all 2,706 reachable states"), html);
+    assert(html.includes("trace: a → b"), html);
+    assert(!html.includes('{&quot;status&quot;') && !html.includes('{"status"'), "a verdict came out as raw JSON");
+    assert(html.includes('class="pv-analysis-table pv-field-table"'));
+    const css = await Deno.readTextFile(new URL("./petri-view.css", import.meta.url));
+    assert(/\.pv-field-table td:first-child\s*\{[^}]*white-space:\s*nowrap/.test(css), "field names must not wrap");
+    assert(/\.pv-field-table td:last-child\s*\{[^}]*overflow-wrap:\s*anywhere/.test(css), "values wrap instead");
+});
+
+Deno.test("finding 17: the Ask pane docks beside the shell on a wide screen instead of covering it", async () => {
+    const css = await Deno.readTextFile(new URL("./petri-shell.css", import.meta.url));
+    const block = /@media \(min-width: 761px\)\s*\{([\s\S]*?)\n\}/.exec(css)?.[1] ?? "";
+    assert(/body\.pv-ask-docked \.pf-shell[^{]*\{[^}]*padding-right:\s*var\(--pf-ask-w\)/.test(block), "the shell keeps a column for the pane");
+    assert(/body\.pv-ask-docked \.pv-chat \{[^}]*width:\s*var\(--pf-ask-w\)/.test(block), "the pane fills that column");
+    const ui = await Deno.readTextFile(new URL("./petri-chat-ui.js", import.meta.url));
+    for (const at of ["document.body.appendChild(panel);\n        dockAsk(true);", "document.body.appendChild(this.panel);\n            dockAsk(true);", "this.panel.remove();\n        dockAsk(false);"]) {
+        assert(ui.includes(at), `docking is set where the pane is added and removed: ${at}`);
+    }
+});

@@ -1,0 +1,62 @@
+{
+  "cid": "bafytestcid",
+  "net": {
+    "@context": "https://pflow.xyz/schema",
+    "@id": "bafytestcid",
+    "@type": "PetriNet",
+    "arcs": [
+      {
+        "source": "a",
+        "target": "t",
+        "weight": [
+          1
+        ]
+      },
+      {
+        "source": "t",
+        "target": "b",
+        "weight": [
+          1
+        ]
+      }
+    ],
+    "places": {
+      "a": {
+        "capacity": [
+          0
+        ],
+        "initial": [
+          3
+        ],
+        "x": 0,
+        "y": 0
+      },
+      "b": {
+        "capacity": [
+          0
+        ],
+        "initial": [
+          0
+        ],
+        "x": 0,
+        "y": 0
+      }
+    },
+    "token": [
+      "https://pflow.xyz/tokens/black"
+    ],
+    "transitions": {
+      "t": {
+        "rate": 0.5,
+        "x": 0,
+        "y": 0
+      }
+    }
+  },
+  "params": {
+    "max_states": 500
+  },
+  "request_id": "r1",
+  "type": "show",
+  "view": "reachability"
+}
