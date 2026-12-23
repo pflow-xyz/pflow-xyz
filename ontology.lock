@@ -1,0 +1,7 @@
+# ontology.lock: the part of the pflow ontology's release that internal/ontology/catalog.nt carries.
+#
+# DO NOT EDIT THE COPY. Change the ontology, release it, and run scripts/ontology-sync.py sync.
+# release_ns_nt_sha256 is the release's ns.nt, as https://ontology.pflow.xyz/release/manifest.json states it.
+release 0.7.0-draft
+release_ns_nt_sha256 16bee54ef32bc48c6aebc494aef301d766b16d03a3412a307d48e392542d8e1a
+copy_sha256 6604d0eea53405df419f9cfc0459313fa205876b1862ac81490fef2205e87249

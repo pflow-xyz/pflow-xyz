@@ -1,0 +1,20 @@
+load("@io_bazel_rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "ontology",
+    srcs = [
+        "find.go",
+        "ontology.go",
+    ],
+    embedsrcs = ["catalog.nt"],
+    importpath = "github.com/pflow-xyz/pflow-xyz/internal/ontology",
+    visibility = ["//:__subpackages__"],
+)
+
+go_test(
+    name = "ontology_test",
+    srcs = ["ontology_test.go"],
+    # keep: TestCopyMatchesTheLock reads the lock.
+    data = ["//:ontology.lock"],
+    embed = [":ontology"],
+)
