@@ -61,7 +61,7 @@ func partsCatalog() (map[string]any, map[string]map[string]any, error) {
 func mcpFindParts(find string) (any, error) {
 	const tool = "pflow_bundle_parts"
 	if strings.TrimSpace(find) == "" || len(find) > 200 {
-		return nil, fmt.Errorf("%s: `find` should be 1 to 200 characters of plain words, such as \"approval desk\"; with no arguments the tool returns the whole catalog", tool)
+		return nil, fmt.Errorf("%s: find: 1 to 200 characters of plain words, such as \"approval desk\"; with no arguments the tool returns the whole catalog", tool)
 	}
 	cat, err := ontology.Load()
 	if err != nil {
@@ -98,7 +98,7 @@ func mcpBundleParts(_ *Server, _ *http.Request, args map[string]any) (any, error
 	}
 	if find, ok := args["find"].(string); ok {
 		if args["instances"] != nil || args["links"] != nil {
-			return nil, fmt.Errorf("%s: `find` looks a part up and `instances` builds a composition; they are two calls. The part ids `find` returns go in `instances`", tool)
+			return nil, fmt.Errorf("%s: find: looks a part up, and instances builds a composition; they are two calls. The part ids find returns go in instances", tool)
 		}
 		return mcpFindParts(find)
 	}
