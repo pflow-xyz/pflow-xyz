@@ -1,6 +1,6 @@
 {
   "_about": "The one statement of what pflow.xyz does and which parts are live. The MCP initialize text and pflow_skill's loop are generated from this file, and it is served at https://pflow.xyz/status.json. cmd/webserver/status_test.go holds public/mcp.html, public/index.html, the Connect window (public/petri-shell-guide.js), public/llms.txt, public/llms-full.txt, README.md, docs/autoformalizer.md and the connector listing to it, and refuses a step marked live whose evidence tool is missing or whose golden call fails. Every sentence here that reaches the MCP initialize text (pitch, promise, provenance, each step's tools, start, sign_in) describes what the tools do and return, never what the assistant should do: cmd/webserver/mcp_directory_rules_test.go refuses directive wording. Change a status here first, then the surfaces the test names.",
-  "updated": "2026-12-14",
+  "updated": "2026-12-23",
   "pitch": "Describe a system in plain words and get back a model you can read, an engine's answer on whether it holds, and a Lean proof of what holds.",
   "promise": "A proof is about the model, so it is only as good as the match between the model and your system: pflow promises consistent, re-runnable results, not right ones.",
   "provenance": "Every answer carries a provenance record: the call that made it, the engine and its version, the server build and the sealing version of its CIDs.",
@@ -18,7 +18,7 @@
       "step": "Build",
       "status": "live",
       "text": "Your assistant writes the model with the pflow tools, or joins ready-made parts. The model is short enough to read line by line, which is how you check that it says what you meant.",
-      "tools": "pflow_edit builds and changes a model from a short list of edits and returns the changed net, storing nothing; pflow_bundle_parts and pflow_bundle_add_link join ready-made parts. A model is short enough to read back line by line.",
+      "tools": "pflow_edit builds and changes a model from a short list of edits and returns the changed net, storing nothing; pflow_bundle_parts finds a ready-made part by its everyday name, and with pflow_bundle_add_link joins parts. A model is short enough to read back line by line.",
       "evidence_tools": [
         "pflow_edit"
       ]
@@ -90,8 +90,14 @@
     },
     {
       "id": "library",
+      "status": "open",
+      "evidence_tool": "pflow_bundle_parts",
+      "text": "A library of ready-made parts you can look up by an everyday name, each with its model, what it conserves and a content ID to cite."
+    },
+    {
+      "id": "theorems",
       "status": "closed",
-      "text": "A library of verified parts you can look up by concept, each with its invariants and the theorems behind it."
+      "text": "The theorem or paper behind each library part."
     },
     {
       "id": "tutorial",

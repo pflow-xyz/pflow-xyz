@@ -166,6 +166,10 @@ Only `pflow_save` and the teaching tools need a sign-in. [Setup and every tool](
     App on a host that can show one; the same result as text elsewhere)
   - pflow_bundle_example: a composition to start from (an order queue, a worker
     pool and a payment saga), with its catalog and four scenarios
+  - pflow_bundle_parts: 13 ready-made parts, each with its ports, what it
+    conserves, its everyday names, its content ID and its ontology term; `find`
+    looks one up by plain words ("approval desk", "retry with backoff"), matched
+    by word, not by meaning
   - pflow_bundle_validate: check the subnets, then every link
   - pflow_bundle_candidates: the links a port could take, each with its verdict;
     only declared ports count here

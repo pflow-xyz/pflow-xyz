@@ -212,6 +212,26 @@ func TestStatusLiveStepsHaveEvidence(t *testing.T) {
 	}
 }
 
+// openGateGoldenCalls is one call per gate that is open, and what it must answer.
+var openGateGoldenCalls = map[string]func(t *testing.T){
+	"library": func(t *testing.T) { findPart(t, "approval desk", "approval") },
+}
+
+// A gate is open only while the tool it names does what the gate says.
+func TestStatusOpenGatesHaveEvidence(t *testing.T) {
+	for _, g := range readStatus(t).Gates {
+		if g.Status != statusOpen {
+			continue
+		}
+		golden, ok := openGateGoldenCalls[g.ID]
+		if !ok || g.EvidenceTool == "" {
+			t.Errorf("gate %s is open with no evidence tool or no golden call here", g.ID)
+			continue
+		}
+		t.Run(g.ID+"/"+g.EvidenceTool, golden)
+	}
+}
+
 // What needs an account is the server's scope table, and the file says the same.
 func TestStatusSignInMatchesTheServer(t *testing.T) {
 	withTabPush(t)
@@ -352,8 +372,14 @@ func TestStatusOnTheWayIsTheClosedGates(t *testing.T) {
 			t.Error("On the way still lists the proof step, which is live")
 		}
 	}
-	if n := strings.Count(page, "<li data-gate="); n != len(f.Gates) {
-		t.Errorf("On the way has %d gate lines and status.json has %d gates", n, len(f.Gates))
+	waiting := 0
+	for _, g := range f.Gates {
+		if g.Status != statusOpen {
+			waiting++
+		}
+	}
+	if n := strings.Count(page, "<li data-gate="); n != waiting {
+		t.Errorf("On the way has %d gate lines and status.json has %d gates that are not open", n, waiting)
 	}
 }
 

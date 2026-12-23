@@ -182,8 +182,9 @@ func TestDirectoryListingSegmentation(t *testing.T) {
 // A category is gated on something that has not shipped, and the listing and
 // the docs page may claim it only once the gate is open. A gate that is building
 // or open names the tool that does it, and for the canvas that tool must carry
-// the MCP App's UI link. Open is a person's call, after seeing it work in Claude,
-// so no test can set it; a test can only refuse what the server contradicts.
+// the MCP App's UI link. Opening the canvas is a person's call, after seeing it
+// work in Claude; the library's evidence is a golden call
+// (TestStatusOpenGatesHaveEvidence). A test can only refuse what the server contradicts.
 func TestDirectoryGatesMatchTheServer(t *testing.T) {
 	l := readDirectoryListing(t)
 	gates := map[string]directoryGate{}
