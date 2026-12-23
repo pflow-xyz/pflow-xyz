@@ -622,6 +622,7 @@ func (s *Server) mcpDispatch(r *http.Request, req rpcRequest) (rpcResponse, bool
 			"capabilities": map[string]any{
 				"tools":     map[string]any{},
 				"resources": map[string]any{},
+				"prompts":   map[string]any{},
 				// The MCP Apps spec asks only the client to declare this; hosts have been
 				// reported not to mount a server's UI unless the server declares it too.
 				"extensions": map[string]any{mcpUIExtension: map[string]any{"mimeTypes": []string{mcpAppMIMEType}}},
@@ -632,6 +633,22 @@ func (s *Server) mcpDispatch(r *http.Request, req rpcRequest) (rpcResponse, bool
 		}
 	case "ping":
 		resp.Result = map[string]any{}
+	case "prompts/list":
+		resp.Result = map[string]any{"prompts": []any{learnPrompt}}
+	case "prompts/get":
+		var p struct {
+			Name string `json:"name"`
+		}
+		if err := json.Unmarshal(req.Params, &p); err != nil {
+			resp.Error = &rpcError{-32602, "params: {name}"}
+			break
+		}
+		result, rerr := mcpPrompt(p.Name)
+		if rerr != nil {
+			resp.Error = rerr
+			break
+		}
+		resp.Result = result
 	case "resources/list":
 		resp.Result = map[string]any{"resources": []map[string]any{canvasResource()}}
 	case "resources/templates/list":

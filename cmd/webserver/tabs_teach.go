@@ -12,6 +12,7 @@ package main
 //	pflow_annotate   {type:"annotate", text, id?, target?}
 //	pflow_focus      {type:"focus", target}
 //	pflow_tour       {type:"tour", title?, steps} or {type:"tour_control", action}
+//	                 (its tutorial argument is data, not an event: mcp_tutorial.go)
 //
 // On the wire the verb's fields travel in the event's params (internal/tabhub's
 // Event is unchanged, so BeatScript's shared vectors still hold); the page
@@ -268,8 +269,11 @@ func teachVerb(verb string) func(*Server, *http.Request, map[string]any) (any, e
 }
 
 func mcpTour(s *Server, r *http.Request, args map[string]any) (any, error) {
+	if v, ok := args["tutorial"]; ok && v != nil {
+		return mcpTutorial(s, r, args) // data for the caller: no page and no sign-in
+	}
 	if s.tabs == nil {
-		return nil, errors.New("tab push is not turned on for this server")
+		return nil, errors.New("tab push is not turned on for this server, so there is no page to tour; the tutorial argument needs none")
 	}
 	if a, ok := args["action"]; ok && a != nil {
 		action, _ := a.(string)
@@ -283,12 +287,12 @@ func mcpTour(s *Server, r *http.Request, args map[string]any) (any, error) {
 	}
 	for k := range args {
 		if k != "steps" && k != "title" && k != "tab" {
-			return nil, fmt.Errorf("pflow_tour: no field %q (it takes steps, title, tab; or action)", k)
+			return nil, fmt.Errorf("pflow_tour: no field %q (it takes steps, title, tab; or action; or tutorial alone)", k)
 		}
 	}
 	raw, ok := args["steps"].([]any)
 	if !ok || len(raw) == 0 || len(raw) > maxTourSteps {
-		return nil, fmt.Errorf("steps: 1 to %d steps, or give action to move through an open tour", maxTourSteps)
+		return nil, fmt.Errorf("steps: 1 to %d steps, or give action to move through an open tour; the tutorial argument teaches with no page", maxTourSteps)
 	}
 	steps := make([]map[string]any, 0, len(raw))
 	for i, v := range raw {
@@ -378,12 +382,13 @@ func teachTools() []mcpTool {
 		},
 		{
 			Name:        "pflow_tour",
-			Description: "A guided tour in your linked pflow.xyz page: an ordered list of steps, each an event (show a view, set the level, highlight, annotate, focus) with a line to say. Step 1 runs now; the person moves with Back / Next / End tour, and action next, back or end moves the open tour. A step does not carry a net: the tour runs on the net already on the canvas (pflow_show puts one there). The page checks every step when the tour starts (a view above the level the tour has reached by then, a node not on the canvas) and refuses the whole tour with one line per bad step; next and back answer with what that step did, so a step the page refused is reported as refused. At most 30 steps.",
+			Description: tutorialAbout + "With `steps`, a guided tour in your linked pflow.xyz page, which needs the pflow:tabs scope: an ordered list of steps, each an event (show a view, set the level, highlight, annotate, focus) with a line to say. Step 1 runs now; the person moves with Back / Next / End tour, and action next, back or end moves the open tour. A step does not carry a net: the tour runs on the net already on the canvas (pflow_show puts one there). The page checks every step when the tour starts (a view above the level the tour has reached by then, a node not on the canvas) and refuses the whole tour with one line per bad step; next and back answer with what that step did, so a step the page refused is reported as refused. At most 30 steps.",
 			InputSchema: obj(map[string]any{
-				"steps":  map[string]any{"type": "array", "items": stepSchema, "minItems": 1, "maxItems": maxTourSteps},
-				"title":  map[string]any{"type": "string"},
-				"action": map[string]any{"type": "string", "enum": []string{"next", "back", "end"}, "description": "move through the open tour instead of starting one"},
-				"tab":    tabArg,
+				"steps":    map[string]any{"type": "array", "items": stepSchema, "minItems": 1, "maxItems": maxTourSteps},
+				"title":    map[string]any{"type": "string"},
+				"action":   map[string]any{"type": "string", "enum": []string{"next", "back", "end"}, "description": "move through the open tour instead of starting one"},
+				"tab":      tabArg,
+				"tutorial": tutorialArg(),
 			}),
 			run: mcpTour,
 		},

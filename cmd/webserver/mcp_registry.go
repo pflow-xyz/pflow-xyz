@@ -124,6 +124,7 @@ var mcpAnnotations = map[string]mcpAnnotation{
 	"pflow_rate_scan":  {"Scan one transition's rate", true, false, true},
 	"pflow_export":     {"Export a net (JSON-LD or SVG)", true, false, true},
 	"pflow_artifact":   {"Make an interactive page of a net", true, false, true},
+	"pflow_tour":       tourAnnotation,
 	"pflow_skill":      {"Get a ready-to-save pflow skill", true, false, true},
 }
 
@@ -166,7 +167,7 @@ func allMCPTools() []mcpTool {
 	if tabPushOn.Load() {
 		return append(baseMCPTools(), tabTools()...)
 	}
-	return baseMCPTools()
+	return append(baseMCPTools(), tutorialTool()) // the tutorial needs no page
 }
 
 func baseMCPTools() []mcpTool {

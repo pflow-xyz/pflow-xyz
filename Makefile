@@ -40,7 +40,7 @@ test-js:
 # Deliberate, never a build side effect: cmd/webserver/catalog_test.go fails
 # when the committed files are stale.
 catalog:
-	@PFLOW_UPDATE_CATALOG=1 go test ./cmd/webserver/ -run 'TestCatalogIsCurrent' -count=1
+	@PFLOW_UPDATE_CATALOG=1 go test ./cmd/webserver/ -run 'TestCatalogIsCurrent|TestSyllabusFileIsCurrent' -count=1
 	@echo "rewrote public/catalog/ (add new files to public/files.bzl), run 'make test' to verify"
 
 learn-goldens:

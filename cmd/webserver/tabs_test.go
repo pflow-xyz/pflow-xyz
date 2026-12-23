@@ -161,7 +161,7 @@ func TestTabPushOffChangesNothing(t *testing.T) {
 		}
 	}
 	for _, tl := range allMCPTools() {
-		if tabToolNames[tl.Name] {
+		if tabToolNames[tl.Name] && tl.Name != "pflow_tour" { // its tutorial needs no page
 			t.Fatalf("%s listed with the flag off", tl.Name)
 		}
 	}

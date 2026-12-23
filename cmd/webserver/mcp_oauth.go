@@ -112,7 +112,7 @@ const (
 	// A refusal names the next step (mcp_refusal.go). These go in a header
 	// value, so no double quotes.
 	mcpSaveWithout        = "Every other tool works without it: pflow_links gives a link that carries the net, and pflow_cid its content ID"
-	mcpTabsWithout        = "Without it, pflow_artifact gives the person a page of the model to open, and every check runs with no account"
+	mcpTabsWithout        = "Without it, pflow_artifact gives the person a page of the model to open, pflow_tour's tutorial argument teaches, and every check runs with no account"
 	mcpSignInRequired     = "Signing in to pflow.xyz is required to save a net. " + mcpSaveWithout
 	mcpTabsSignInRequired = "Signing in to pflow.xyz is required to drive a linked page. " + mcpTabsWithout
 )
@@ -520,9 +520,15 @@ func requiredScopes(body []byte) []string {
 			continue
 		}
 		var p struct {
-			Name string `json:"name"`
+			Name      string         `json:"name"`
+			Arguments map[string]any `json:"arguments"` // the type mcpDispatch reads, so both see the same call
 		}
 		if json.Unmarshal(m.Params, &p) != nil {
+			continue
+		}
+		// pflow_tour's tutorial is data for the caller; only its page delivery
+		// touches a linked page (tabCaller holds that again on the way there).
+		if p.Name == "pflow_tour" && !tutorialNeedsPage(p.Arguments) {
 			continue
 		}
 		if sc := mcpToolScope(p.Name); sc != "" {
