@@ -24,7 +24,7 @@ var directoryWriteTools = map[string]string{
 	"pflow_highlight": "changes what a linked page highlights",
 	"pflow_annotate":  "adds, replaces or removes a narration line in a linked page",
 	"pflow_focus":     "opens or brings forward a view in a linked page",
-	"pflow_tour":      "starts, steps or ends a guided tour in a linked page",
+	"pflow_tour":      "starts, steps or ends a guided tour in a linked page (its tutorial argument only returns data)",
 }
 
 // directoryDestructiveTools are the write tools that can overwrite something

@@ -31,11 +31,10 @@ var mcpDirectoryHidden = map[string]string{
 	"pflow_bundle_flatten":     "pflow_bundle_net gives the same flat net in the format the other tools read",
 	"pflow_bundle_incidence":   "the matrix behind pflow_bundle_prove",
 	"pflow_bundle_check_proof": "re-checks a pflow_bundle_prove record: for auditors",
-	"pflow_level":              "teaching verb for a linked page; the tutorial gate is closed",
-	"pflow_highlight":          "teaching verb for a linked page; the tutorial gate is closed",
-	"pflow_annotate":           "teaching verb for a linked page; the tutorial gate is closed",
-	"pflow_focus":              "teaching verb for a linked page; the tutorial gate is closed",
-	"pflow_tour":               "teaching verb for a linked page; the tutorial gate is closed",
+	"pflow_level":              "teaching verb for a linked page: nothing to do without one",
+	"pflow_highlight":          "teaching verb for a linked page: nothing to do without one",
+	"pflow_annotate":           "teaching verb for a linked page: nothing to do without one",
+	"pflow_focus":              "teaching verb for a linked page: nothing to do without one",
 }
 
 // mcpHidden is the tools PFLOW_MCP_HIDE takes out of tools/list.

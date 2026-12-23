@@ -137,7 +137,7 @@ overwrite something the person has.
 | `pflow_highlight` | Highlight nodes or notation lines in a linked page | — | — | yes | — |
 | `pflow_annotate` | Narrate a line in a linked page | — | — | — | — |
 | `pflow_focus` | Bring a node, line or panel into view in a linked page | — | — | yes | — |
-| `pflow_tour` | Run a guided tour in a linked page | — | — | — | — |
+| `pflow_tour` | Learn pflow, or tour a linked page | — | — | — | — |
 
 Changes in this pass:
 
@@ -228,7 +228,7 @@ canvas page and existing clients keep working.
   `_run`)
 - Linked page: `pflow_tabs`, `pflow_show`, `pflow_tab_get`, `pflow_tab_stop`
 
-**Hide (16), with reasons:**
+**Hide (15), with reasons:**
 
 | Tool | Why |
 |---|---|
@@ -242,7 +242,7 @@ canvas page and existing clients keep working.
 | `pflow_bundle_flatten` | pflow_bundle_net gives the same flat net in the format the other tools read |
 | `pflow_bundle_incidence` | the matrix behind pflow_bundle_prove |
 | `pflow_bundle_check_proof` | re-checks a pflow_bundle_prove record: for auditors |
-| `pflow_level, pflow_highlight, pflow_annotate, pflow_focus, pflow_tour` | teaching verbs; the tutorial gate is closed |
+| `pflow_level, pflow_highlight, pflow_annotate, pflow_focus` | teaching verbs for a linked page: nothing to do without one (`pflow_tour` stays: its tutorial needs no page) |
 
 Alternatives Matt may prefer: hide the canvas and its five callback tools too until gate 1 (seen rendering in
 Claude) is ticked, which gives 27. Or turn off all nine linked-page tools with `PFLOW_TAB_PUSH=0`. Note that this

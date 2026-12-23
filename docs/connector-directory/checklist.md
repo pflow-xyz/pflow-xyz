@@ -100,6 +100,15 @@ Split from gate 2, which used to promise it. Status: **closed**: the ontology's 
 proposed, and no part links to a theorem or a paper. Until it opens, `verified`, `theorem` and `arxiv` stay out of the
 listing and the docs page (`claim_markers`).
 
+## Gate 4: the tutorial
+
+Status: **open** (roadmap item 1.4). `pflow_tour` with its `tutorial` argument answers a caller with no account and no
+linked page; `TestStatusOpenGatesHaveEvidence` makes the first guess and reads the engine's answer back. The copy says
+what is there: small systems, one question each, a guess and then the engine's answer. It names no lesson count and no
+other path, because only path A has lessons.
+
+- [ ] See Claude run a lesson from the connector, start to finish, before submitting.
+
 ## The proof step (not a gate; live)
 
 - [x] `pflow_lean` is on `https://pflow.xyz/mcp`, with its row in `public/mcp.html`. The Prove step is marked live in

@@ -83,7 +83,7 @@ else:
     results["pflow_save"] = dict(skipped="signed in without SWEEP_SAVE=1: not saving a test net publicly")
 res("pflow_tabs", {}); res("pflow_show", {"view":"canvas","net":ring}); res("pflow_tab_get", {}); res("pflow_tab_stop", {})
 res("pflow_level", {"level":"model"}); res("pflow_highlight", {"targets":["node:p1"]}); res("pflow_annotate", {"text":"hi"})
-res("pflow_focus", {"target":"node:p1"}); res("pflow_tour", {"steps":[{"type":"level","level":"model","say":"The model level."}]})
+res("pflow_focus", {"target":"node:p1"}); res("pflow_tour", {"tutorial":{"op":"predict","lesson":"tokens","prediction":"b"}}); res("pflow_tour", {"steps":[{"type":"level","level":"model","say":"The model level."}]})
 st, raw = rpc("tools/list", token=TOKEN); names = [t["name"] for t in json.loads(raw)["result"]["tools"]]
 missing = [n for n in names if n not in results]
 print(json.dumps({"listed": len(names), "called": len(results), "missing": missing}, indent=0))

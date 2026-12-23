@@ -213,8 +213,8 @@ claude mcp add --transport http pflow https://pflow.xyz/mcp
 ```
 
 Any other client: it is stateless Streamable HTTP, so POST JSON-RPC to the URL;
-there is no event stream. Only `pflow_save` and the teaching tools (below) need
-a sign-in, and saved nets are public.
+there is no event stream. Only `pflow_save` and the tools that drive a linked
+page (below) need a sign-in, and saved nets are public.
 
 ```bash
 curl -s https://pflow.xyz/mcp -H 'Content-Type: application/json' \
@@ -233,6 +233,29 @@ the editor link `?cid=`; engine "wasm" (default, about 45 KB: the page loads @pf
 version on cdn.jsdelivr.net, to re-analyze an edited marking, and keeps the
 baked verdicts if it cannot), "baked" (about 40 KB, verdicts fixed, loads nothing) or "wasm-inline" (the engine embedded, about
 470 KB, which most chat clients truncate)).
+
+**Learning, with no page and no sign-in:** `pflow_tour` with its `tutorial`
+argument. Four ops, each a plain call with data back:
+
+```json
+{"tutorial": {"op": "place"}}
+{"tutorial": {"op": "place", "answers": {"goal": "workflow", "ai": "claude"}}}
+{"tutorial": {"op": "menu"}}
+{"tutorial": {"op": "lesson", "lesson": "tokens"}}
+{"tutorial": {"op": "predict", "lesson": "tokens", "prediction": "b"}}
+{"tutorial": {"op": "lesson", "lesson": "enabled", "progress": {"syllabus": "z4EBG9jEKFXgiVYs2TnjD5oEq1h8tF3yz9RkL4erxqfiEGLApBc", "learned": ["tokens"], "shaky": []}}}
+```
+
+`place` without answers returns the four questions. `lesson` returns a small net, a
+question and its choices, and no answer. `predict` takes the person's choice, runs
+the engine and returns `engine` (the call and its result, which re-run), `outcome`
+(hit, miss, or taught for a question no engine can check), the reveal as `tour`,
+and the new `progress`, which goes into the next call. A miss puts the lesson under
+`review`, which asks about the same system with one change. `depth` (outcome,
+model, math) changes the words and never the result. `enabled` is what the
+syllabus net enables at that progress, and `progress_cid` is the content ID of that
+marking: the same lessons give the same ID in any order. The syllabus is
+`https://pflow.xyz/catalog/syllabus.jsonld`.
 
 **Teaching, on a page the person is watching:** the IDE shell
 (`https://pflow.xyz/`, linked with its Link to Claude button) shows one

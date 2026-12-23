@@ -42,6 +42,19 @@ weight component means "this color is not involved".
   part and teaching net with its content ID and its file; `pflow_get` reads one by
   that ID with nothing saved.
 
+## Learn
+
+- To teach someone from nothing, `pflow_tour` with `{"tutorial":{"op":"place"}}` on
+  https://pflow.xyz/mcp returns four short questions; `menu`, `lesson` and `predict`
+  carry on from there. No sign-in, no page, nothing stored: progress is a record
+  the caller carries. The person guesses, then the engine answers.
+- The order of the lessons is itself a net,
+  [syllabus.jsonld](https://pflow.xyz/catalog/syllabus.jsonld): what can be learned
+  next is what that net enables. Its content ID is in every answer, and `pflow_get`
+  reads it.
+- Each lesson is a term of the [ontology](https://ontology.pflow.xyz/path/A), with the
+  concept it teaches, its net and its chapter of the book.
+
 ## Docs
 
 - [Full guide](https://pflow.xyz/llms-full.txt): model format, copy-paste
@@ -122,7 +135,7 @@ Full rules: `docs/engine-selection.md` (vendored from go-pflow,
 `https://pflow.xyz/mcp` runs these tools on the server, on the net or
 composition passed in the call. It is stateless Streamable HTTP: POST JSON-RPC,
 no event stream. `claude mcp add --transport http pflow https://pflow.xyz/mcp`.
-Only `pflow_save` and the teaching tools need a sign-in. [Setup and every tool](https://pflow.xyz/mcp.html).
+Only `pflow_save` and the tools that drive a linked page need a sign-in. [Setup and every tool](https://pflow.xyz/mcp.html).
 
 - Teaching, on a page the person is watching (the IDE shell, `https://pflow.xyz/`,
   linked with its Link to Claude button; these need a sign-in as the same account):

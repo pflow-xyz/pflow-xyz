@@ -24,11 +24,11 @@ func TestMCPHideListsLessAndStillCalls(t *testing.T) {
 	for _, raw := range out["result"].(map[string]any)["tools"].([]any) {
 		listed[raw.(map[string]any)["name"].(string)] = true
 	}
-	if listed["pflow_skill"] || listed["pflow_lineage"] || listed["pflow_tour"] {
+	if listed["pflow_skill"] || listed["pflow_lineage"] || listed["pflow_focus"] {
 		t.Errorf("hidden tools listed: %v", listed)
 	}
 	// The canvas calls these back through the host, so the preset keeps them.
-	for _, n := range []string{"pflow_canvas", "pflow_bundle_example", "pflow_bundle_validate", "pflow_bundle_add_link", "pflow_bundle_candidates", "pflow_bundle_run", "pflow_save", "pflow_edit", "pflow_verify", "pflow_lean", "pflow_artifact"} {
+	for _, n := range []string{"pflow_canvas", "pflow_bundle_example", "pflow_bundle_validate", "pflow_bundle_add_link", "pflow_bundle_candidates", "pflow_bundle_run", "pflow_save", "pflow_edit", "pflow_verify", "pflow_lean", "pflow_artifact", "pflow_tour"} {
 		if !listed[n] {
 			t.Errorf("%s is not listed", n)
 		}

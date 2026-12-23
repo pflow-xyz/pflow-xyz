@@ -218,7 +218,7 @@ back, so a refused view (`{ok:false, needs:'math'}`) reaches the agent as "send 
 | `pflow_highlight` | `highlight` | mark `node:`, `line:`, `range:` targets; `[]` clears |
 | `pflow_annotate` | `annotate` | narrate, optionally at a target |
 | `pflow_focus` | `focus` | `panel:` / `view:` open or activate, `node:` / `line:` highlight |
-| `pflow_tour` | `tour` or `tour_control` | a guided sequence (`steps`), or `action: next/back/end` |
+| `pflow_tour` | `tour` or `tour_control` | a guided sequence (`steps`), or `action: next/back/end`; its `tutorial` argument needs no page and reaches one only when asked, signed in with `pflow:tabs` |
 | `pflow_tab_stop` | `stop` | close what a push opened |
 | `pflow_tabs`, `pflow_tab_get` | | list linked pages; read one (`shell` in the report: level, tour, modal, highlights) |
 

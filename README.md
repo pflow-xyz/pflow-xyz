@@ -50,7 +50,7 @@ and Claude can drive the page while you watch:
 | `pflow_highlight` | Point at places, transitions or notation lines |
 | `pflow_annotate` | Add a line of narration, optionally at a target |
 | `pflow_focus` | Bring a node, line or panel into view |
-| `pflow_tour` | Walk through a model step by step; you move with Back / Next |
+| `pflow_tour` | Walk through a model step by step; you move with Back / Next. Its `tutorial` argument teaches pflow from nothing with no page and no sign-in |
 
 The design and contract are in [`docs/ide-shell.md`](docs/ide-shell.md); the
 notation is [`docs/pflow-notation.md`](docs/pflow-notation.md).

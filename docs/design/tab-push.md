@@ -81,7 +81,7 @@ Listed unless `PFLOW_TAB_PUSH=0`; each needs a signed-in caller and is annotated
 | `pflow_highlight` | `targets`, `label?`, `tab?` | `node:<id>`, `line:<n>`, `range:<a>-<b>`; `[]` clears. |
 | `pflow_annotate` | `text`, `target?`, `id?`, `tab?` | A line of narration; `text: ""` with an `id` removes it. |
 | `pflow_focus` | `target`, `tab?` | `panel:<id>`, `view:<type>`, `node:<id>`, `line:<n>`. |
-| `pflow_tour` | `steps` and `title?`, or `action`; `tab?` | Up to 30 steps, each a `show` (no net), `level`, `highlight`, `annotate` or `focus` with `say`; `action` is `next`, `back` or `end`. |
+| `pflow_tour` | `steps` and `title?`, or `action`; `tab?` | Up to 30 steps, each a `show` (no net), `level`, `highlight`, `annotate` or `focus` with `say`; `action` is `next`, `back` or `end`. A third form, `tutorial`, teaches with data alone: no page, no sign-in; only its page delivery (`deliver: "page"`, or a `tab`) needs `pflow:tabs`. |
 
 The teaching verbs (`cmd/webserver/tabs_teach.go`) send events whose fields are in `params`; the page spreads them into
 the event it gives `window.pflowShell.dispatch`. Every pushed event with a `request_id` (all of them but `get`'s own) is
