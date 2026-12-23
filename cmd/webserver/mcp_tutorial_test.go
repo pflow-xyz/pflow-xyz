@@ -594,6 +594,10 @@ func TestTutorialDeliversToALinkedPage(t *testing.T) {
 	if tour := out["tour"].(map[string]any); tour["delivered"] != "page" {
 		t.Errorf("the reveal did not reach the page: %v", tour["page"])
 	}
+	if steps, _ := json.Marshal(out["tour"]); strings.Contains(string(steps), "node:") {
+		t.Errorf("the outcome level has no canvas, and the reveal points at one: %s", steps)
+	}
+	call(`{"op":"predict","prediction":"b","deliver":"page","depth":"model",` + at + `}`)
 
 	page.mu.Lock()
 	seen := page.seen
@@ -603,8 +607,8 @@ func TestTutorialDeliversToALinkedPage(t *testing.T) {
 		kinds = append(kinds, ev["type"].(string))
 		ev["request_id"] = "r" + string(rune('1'+i))
 	}
-	if strings.Join(kinds, " ") != "show tour" {
-		t.Fatalf("the page saw %v, want show, then tour", kinds)
+	if strings.Join(kinds, " ") != "show tour tour" {
+		t.Fatalf("the page saw %v, want show, then a tour for each guess", kinds)
 	}
 	holdFrames(t, tutorialGolden, seen)
 }

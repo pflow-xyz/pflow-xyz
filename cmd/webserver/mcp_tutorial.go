@@ -622,13 +622,17 @@ func (c *tutorialCall) predict() (any, error) {
 		opening = fmt.Sprintf("The guess was: %s. The engine says: %s. That gap is the interesting part.", q.choices[i].Text, right.Text)
 	}
 	// The steps are what pflow_tour takes in a call, so they are typed as one.
-	targets := make([]any, len(q.targets))
-	for i, target := range q.targets {
-		targets[i] = target
+	reveal := map[string]any{"say": fillFacts(q.reveal.at(c.depth), facts)}
+	if c.depth != "outcome" { // at the outcome level a page has no canvas to point at
+		targets := make([]any, len(q.targets))
+		for i, target := range q.targets {
+			targets[i] = target
+		}
+		reveal["type"], reveal["targets"] = "highlight", targets
 	}
 	steps := []any{
 		map[string]any{"say": opening},
-		map[string]any{"type": "highlight", "targets": targets, "say": fillFacts(q.reveal.at(c.depth), facts)},
+		reveal,
 		map[string]any{"say": wordFor(l, c.depth)},
 	}
 	lesson, _, err := c.lessonOut(l, run, review)

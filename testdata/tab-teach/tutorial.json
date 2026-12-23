@@ -303,7 +303,27 @@
           "type": "level"
         },
         {
-          "say": "Yes, in two moves. If both pick up their left fork at once, each holds what the other needs, and nobody can move.",
+          "say": "Yes, in two moves. If both pick up their left fork at once, each holds what the other needs, and nobody can move."
+        },
+        {
+          "say": "People who work with these models call it: deadlock."
+        }
+      ],
+      "title": "Can it get stuck?"
+    },
+    "request_id": "r2",
+    "type": "tour"
+  },
+  {
+    "params": {
+      "steps": [
+        {
+          "level": "model",
+          "say": "The guess was: No. The engine says: Yes. That gap is the interesting part.",
+          "type": "level"
+        },
+        {
+          "say": "Yes. The firing sequence a_takes_left, then b_takes_left reaches a marking where nothing is enabled: both forks are held and both philosophers wait.",
           "targets": [
             "node:a_takes_left",
             "node:b_takes_left",
@@ -313,12 +333,12 @@
           "type": "highlight"
         },
         {
-          "say": "People who work with these models call it: deadlock."
+          "say": "The word for it is deadlock."
         }
       ],
       "title": "Can it get stuck?"
     },
-    "request_id": "r2",
+    "request_id": "r3",
     "type": "tour"
   }
 ]

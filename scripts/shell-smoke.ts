@@ -368,19 +368,21 @@ async function linkTab(p: any) {
   const lastOk = `__e2e.replies.at(-1).state.result.ok === true`;
   ok(await send(0) && await p.eval(lastOk), "tutorial: the lesson's net is taken", await p.eval(`JSON.stringify(__e2e.replies.at(-1)?.state?.result)`));
   ok(await p.waitFor(`Object.keys(document.querySelector('petri-view').exportJSON().places).includes('fork_1')`, 20000), "tutorial: the two forks are on the canvas");
-  ok(await send(1) && await p.eval(lastOk), "tutorial: the reveal is taken", await p.eval(`JSON.stringify(__e2e.replies.at(-1)?.state?.result)`));
-  ok(await p.waitFor(`document.getElementById('editor-wrapper').dataset.level === 'outcome'`), "tutorial: the page is at the depth of the lesson");
-  const steps = golden[1].params.steps.length;
-  // Next until the step that points at the forks, then to the end.
-  const lit = `pflowShell.state().highlights.includes('node:fork_1')`;
-  let pointed = false;
-  for (let i = 1; i < steps; i++) {
-    pointed = pointed || await p.eval(lit);
-    ok(await p.waitFor(`document.querySelector('.pf-narration')?.textContent.includes('step ${i} of ${steps}')`), `tutorial: step ${i} of ${steps} is narrated`, await p.eval(`document.querySelector('.pf-narration')?.textContent`));
-    await p.eval(`pflowShell.dispatch({ type: 'tour_control', params: { action: 'next' } })`);
+  const next = `(() => { const b = [...document.querySelectorAll('.pf-narration button')].find((x) => x.textContent.trim() === 'Next'); b?.click(); return !!b; })()`;
+  const canvas = `(() => { const r = document.querySelector('petri-view').getBoundingClientRect(); return r.width > 200 && r.height > 200; })()`;
+  // The reveal in plain words, then the same reveal at the model depth, where there is a canvas to point at.
+  for (const [frame, depth] of [[1, "outcome"], [2, "model"]] as const) {
+    ok(await send(frame) && await p.eval(lastOk), `tutorial: the reveal is taken at ${depth}`, await p.eval(`JSON.stringify(__e2e.replies.at(-1)?.state?.result)`));
+    ok(await p.waitFor(`document.getElementById('editor-wrapper').dataset.level === '${depth}'`), `tutorial: the page is at the ${depth} level`);
+    // deno-lint-ignore no-explicit-any
+    const steps = golden[frame].params.steps as any[];
+    for (const [i, step] of steps.entries()) {
+      ok(await p.waitFor(`(() => { const t = document.querySelector('.pf-narration')?.textContent ?? ''; return t.includes('step ${i + 1} of ${steps.length}') && t.includes(${JSON.stringify(step.say.slice(0, 60))}); })()`), `tutorial: ${depth} step ${i + 1} is narrated`, await p.eval(`document.querySelector('.pf-narration')?.textContent`));
+      if (depth === "outcome") ok(await p.eval(`document.querySelector('.pf-panel[data-id=answer]')?.textContent.includes(${JSON.stringify(step.say.slice(0, 60))})`), `tutorial: the Answer panel says step ${i + 1}`);
+      if (step.targets) ok(await p.waitFor(`pflowShell.state().highlights.join() === '${step.targets.join()}' && ${canvas}`), "tutorial: the forks are marked, on a canvas that is on screen");
+      if (i + 1 < steps.length) ok(await p.eval(next), `tutorial: ${depth} step ${i + 1} has a Next to press`);
+    }
   }
-  ok(await p.waitFor(`document.querySelector('.pf-narration')?.textContent.includes('step ${steps} of ${steps}')`), "tutorial: the last step is narrated");
-  ok(pointed || await p.eval(lit), "tutorial: a step pointed at the forks");
   ok((await p.eval(`window.__csp.length`)) === 0, "tutorial: no CSP violation", await p.eval(`window.__csp.join(' | ')`));
   ok(noise(p).length === 0, "tutorial: no console errors", noise(p).join(" | "));
   await p.eval(`__e2e.link.stop()`);

@@ -33,7 +33,7 @@ sir = json.load(open(REPO+"/parity/native/fixtures/sir.jsonld"))
 ttt = json.load(open(REPO+"/parity/native/fixtures/game-tic-tac-toe.jsonld"))
 game = {"sides":{"x_":1,"o_":-1},"reward":{"win_x":1,"win_o":-1},"auto":["x_win_","o_win_"]}
 results = {}
-def res(name, args, token=None):
+def res(name, args, token=None, label=None):
     st, raw, dt = call(name, args, token or TOKEN)
     try: j = json.loads(raw)
     except Exception: j = {"raw": raw[:300].decode(errors="replace")}
@@ -41,7 +41,7 @@ def res(name, args, token=None):
     err = j.get("error")
     text = ""
     if r.get("content"): text = r["content"][0].get("text","")
-    results[name] = dict(http=st, isError=bool(r.get("isError")) or bool(err), bytes=len(raw), secs=round(dt,2), msg=(err or {}).get("message") if err else (text[:240] if r.get("isError") else ""))
+    results[label or name] = dict(http=st, isError=bool(r.get("isError")) or bool(err), bytes=len(raw), secs=round(dt,2), msg=(err or {}).get("message") if err else (text[:240] if r.get("isError") else ""))
     return r.get("structuredContent") or {}
 ex = res("pflow_bundle_example", {})
 bundle = ex.get("bundle")
@@ -83,7 +83,7 @@ else:
     results["pflow_save"] = dict(skipped="signed in without SWEEP_SAVE=1: not saving a test net publicly")
 res("pflow_tabs", {}); res("pflow_show", {"view":"canvas","net":ring}); res("pflow_tab_get", {}); res("pflow_tab_stop", {})
 res("pflow_level", {"level":"model"}); res("pflow_highlight", {"targets":["node:p1"]}); res("pflow_annotate", {"text":"hi"})
-res("pflow_focus", {"target":"node:p1"}); res("pflow_tour", {"tutorial":{"op":"predict","lesson":"tokens","prediction":"b"}}); res("pflow_tour", {"steps":[{"type":"level","level":"model","say":"The model level."}]})
+res("pflow_focus", {"target":"node:p1"}); res("pflow_tour", {"tutorial":{"op":"predict","lesson":"tokens","prediction":"b"}}, label="pflow_tour (tutorial)"); res("pflow_tour", {"steps":[{"type":"level","level":"model","say":"The model level."}]})
 st, raw = rpc("tools/list", token=TOKEN); names = [t["name"] for t in json.loads(raw)["result"]["tools"]]
 missing = [n for n in names if n not in results]
 print(json.dumps({"listed": len(names), "called": len(results), "missing": missing}, indent=0))
