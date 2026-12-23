@@ -1,0 +1,324 @@
+[
+  {
+    "net": {
+      "@context": "https://pflow.xyz/schema",
+      "@type": "PetriNet",
+      "@version": "1.1",
+      "arcs": [
+        {
+          "@type": "Arrow",
+          "inhibitTransition": false,
+          "source": "a_thinking",
+          "target": "a_takes_left",
+          "weight": [
+            1
+          ]
+        },
+        {
+          "@type": "Arrow",
+          "inhibitTransition": false,
+          "source": "fork_1",
+          "target": "a_takes_left",
+          "weight": [
+            1
+          ]
+        },
+        {
+          "@type": "Arrow",
+          "inhibitTransition": false,
+          "source": "a_takes_left",
+          "target": "a_waiting",
+          "weight": [
+            1
+          ]
+        },
+        {
+          "@type": "Arrow",
+          "inhibitTransition": false,
+          "source": "a_waiting",
+          "target": "a_takes_right",
+          "weight": [
+            1
+          ]
+        },
+        {
+          "@type": "Arrow",
+          "inhibitTransition": false,
+          "source": "fork_2",
+          "target": "a_takes_right",
+          "weight": [
+            1
+          ]
+        },
+        {
+          "@type": "Arrow",
+          "inhibitTransition": false,
+          "source": "a_takes_right",
+          "target": "a_eating",
+          "weight": [
+            1
+          ]
+        },
+        {
+          "@type": "Arrow",
+          "inhibitTransition": false,
+          "source": "a_eating",
+          "target": "a_puts_down",
+          "weight": [
+            1
+          ]
+        },
+        {
+          "@type": "Arrow",
+          "inhibitTransition": false,
+          "source": "a_puts_down",
+          "target": "a_thinking",
+          "weight": [
+            1
+          ]
+        },
+        {
+          "@type": "Arrow",
+          "inhibitTransition": false,
+          "source": "a_puts_down",
+          "target": "fork_1",
+          "weight": [
+            1
+          ]
+        },
+        {
+          "@type": "Arrow",
+          "inhibitTransition": false,
+          "source": "a_puts_down",
+          "target": "fork_2",
+          "weight": [
+            1
+          ]
+        },
+        {
+          "@type": "Arrow",
+          "inhibitTransition": false,
+          "source": "b_thinking",
+          "target": "b_takes_left",
+          "weight": [
+            1
+          ]
+        },
+        {
+          "@type": "Arrow",
+          "inhibitTransition": false,
+          "source": "fork_2",
+          "target": "b_takes_left",
+          "weight": [
+            1
+          ]
+        },
+        {
+          "@type": "Arrow",
+          "inhibitTransition": false,
+          "source": "b_takes_left",
+          "target": "b_waiting",
+          "weight": [
+            1
+          ]
+        },
+        {
+          "@type": "Arrow",
+          "inhibitTransition": false,
+          "source": "b_waiting",
+          "target": "b_takes_right",
+          "weight": [
+            1
+          ]
+        },
+        {
+          "@type": "Arrow",
+          "inhibitTransition": false,
+          "source": "fork_1",
+          "target": "b_takes_right",
+          "weight": [
+            1
+          ]
+        },
+        {
+          "@type": "Arrow",
+          "inhibitTransition": false,
+          "source": "b_takes_right",
+          "target": "b_eating",
+          "weight": [
+            1
+          ]
+        },
+        {
+          "@type": "Arrow",
+          "inhibitTransition": false,
+          "source": "b_eating",
+          "target": "b_puts_down",
+          "weight": [
+            1
+          ]
+        },
+        {
+          "@type": "Arrow",
+          "inhibitTransition": false,
+          "source": "b_puts_down",
+          "target": "b_thinking",
+          "weight": [
+            1
+          ]
+        },
+        {
+          "@type": "Arrow",
+          "inhibitTransition": false,
+          "source": "b_puts_down",
+          "target": "fork_1",
+          "weight": [
+            1
+          ]
+        },
+        {
+          "@type": "Arrow",
+          "inhibitTransition": false,
+          "source": "b_puts_down",
+          "target": "fork_2",
+          "weight": [
+            1
+          ]
+        }
+      ],
+      "name": "Two philosophers",
+      "places": {
+        "a_eating": {
+          "@type": "Place",
+          "initial": [
+            0
+          ],
+          "x": 200,
+          "y": 280
+        },
+        "a_thinking": {
+          "@type": "Place",
+          "initial": [
+            1
+          ],
+          "x": 60,
+          "y": 200
+        },
+        "a_waiting": {
+          "@type": "Place",
+          "initial": [
+            0
+          ],
+          "x": 200,
+          "y": 120
+        },
+        "b_eating": {
+          "@type": "Place",
+          "initial": [
+            0
+          ],
+          "x": 480,
+          "y": 120
+        },
+        "b_thinking": {
+          "@type": "Place",
+          "initial": [
+            1
+          ],
+          "x": 620,
+          "y": 200
+        },
+        "b_waiting": {
+          "@type": "Place",
+          "initial": [
+            0
+          ],
+          "x": 480,
+          "y": 280
+        },
+        "fork_1": {
+          "@type": "Place",
+          "initial": [
+            1
+          ],
+          "x": 340,
+          "y": 60
+        },
+        "fork_2": {
+          "@type": "Place",
+          "initial": [
+            1
+          ],
+          "x": 340,
+          "y": 340
+        }
+      },
+      "token": [
+        "https://pflow.xyz/tokens/black"
+      ],
+      "transitions": {
+        "a_puts_down": {
+          "@type": "Transition",
+          "x": 130,
+          "y": 280
+        },
+        "a_takes_left": {
+          "@type": "Transition",
+          "x": 130,
+          "y": 120
+        },
+        "a_takes_right": {
+          "@type": "Transition",
+          "x": 200,
+          "y": 200
+        },
+        "b_puts_down": {
+          "@type": "Transition",
+          "x": 550,
+          "y": 120
+        },
+        "b_takes_left": {
+          "@type": "Transition",
+          "x": 550,
+          "y": 280
+        },
+        "b_takes_right": {
+          "@type": "Transition",
+          "x": 480,
+          "y": 200
+        }
+      }
+    },
+    "note": "Can it get stuck?",
+    "request_id": "r1",
+    "type": "show",
+    "view": "canvas"
+  },
+  {
+    "params": {
+      "steps": [
+        {
+          "level": "outcome",
+          "say": "The guess was: No. The engine says: Yes. That gap is the interesting part.",
+          "type": "level"
+        },
+        {
+          "say": "Yes, in two moves. If both pick up their left fork at once, each holds what the other needs, and nobody can move.",
+          "targets": [
+            "node:a_takes_left",
+            "node:b_takes_left",
+            "node:fork_1",
+            "node:fork_2"
+          ],
+          "type": "highlight"
+        },
+        {
+          "say": "People who work with these models call it: deadlock."
+        }
+      ],
+      "title": "Can it get stuck?"
+    },
+    "request_id": "r2",
+    "type": "tour"
+  }
+]

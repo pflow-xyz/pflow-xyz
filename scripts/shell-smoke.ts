@@ -19,6 +19,8 @@
 //                   a good edit applied, the advisor's verdicts as line diagnostics
 //   e2e             the frames the Go server sent for real MCP calls (testdata/tab-teach/frames.json) through the page's
 //                   TabLink: a net push, level math, a notation push, a highlight, a two-step tour and its next step
+//   tutorial        the frames the Go server sent for one tutorial lesson (testdata/tab-teach/tutorial.json): its net,
+//                   then the reveal, stepped through to the end
 //   CSP             with script-src-attr and style-src-attr set to 'none' while all of the above runs, the shell's own elements
 //                   cause no violation (it uses no inline handler and no style attribute)
 //
@@ -285,16 +287,9 @@ const noise = (p: any) => p.problems.filter((x: string) => !/\/img\/z\w+\.svg|fa
   await p.close();
 }
 
-// ---------------------------------------------------------------- an MCP push, end to end
-// testdata/tab-teach/frames.json is what the Go server's stream sent for real MCP calls (pflow_show of a net,
-// pflow_level math, pflow_show notation, pflow_highlight of a transition, a two-step pflow_tour and its next step:
-// cmd/webserver/tabs_teach_test.go). The page's real TabLink and editor host take those exact frames here, so this
-// checks the page half of the same recording the Go test checks the server half of.
-{
-  const golden = JSON.parse(await Deno.readTextFile(new URL("../testdata/tab-teach/frames.json", import.meta.url)));
-  const p = await open("?shell=1#place=depth:built");
-  await ready(p);
-  await p.eval(`window.__strict()`);
+// The page's real TabLink on a stream this script writes to: __e2e.send plays a frame, __e2e.replies holds the answers.
+// deno-lint-ignore no-explicit-any
+async function linkTab(p: any) {
   await p.eval(`(async () => {
     const T = await import('/petri-tab.js');
     const view = document.querySelector('petri-view');
@@ -312,6 +307,19 @@ const noise = (p: any) => p.problems.filter((x: string) => !/\/img\/z\w+\.svg|fa
     for (let i = 0; i < 100 && !push; i++) await new Promise((r) => setTimeout(r, 20));
     window.__e2e = { replies, send: (ev) => push('event: ' + ev.type + '\\ndata: ' + JSON.stringify(ev) + '\\n\\n'), link };
   })()`);
+}
+
+// ---------------------------------------------------------------- an MCP push, end to end
+// testdata/tab-teach/frames.json is what the Go server's stream sent for real MCP calls (pflow_show of a net,
+// pflow_level math, pflow_show notation, pflow_highlight of a transition, a two-step pflow_tour and its next step:
+// cmd/webserver/tabs_teach_test.go). The page's real TabLink and editor host take those exact frames here, so this
+// checks the page half of the same recording the Go test checks the server half of.
+{
+  const golden = JSON.parse(await Deno.readTextFile(new URL("../testdata/tab-teach/frames.json", import.meta.url)));
+  const p = await open("?shell=1#place=depth:built");
+  await ready(p);
+  await p.eval(`window.__strict()`);
+  await linkTab(p);
   ok(await p.eval(`!!window.__e2e`), "e2e: the page's TabLink is streaming");
   const send = async (i: number) => {
     await p.eval(`__e2e.send(${JSON.stringify(golden[i])})`);
@@ -340,6 +348,41 @@ const noise = (p: any) => p.problems.filter((x: string) => !/\/img\/z\w+\.svg|fa
   ok(await p.eval(`__e2e.replies.every(r => r.state.result.ok === true && !JSON.stringify(r.state).includes('pushedB":{'))`), "e2e: every push was answered ok, and no answer carries the net");
   ok((await p.eval(`window.__csp.length`)) === 0, "e2e: no CSP violation", await p.eval(`window.__csp.join(' | ')`));
   ok(noise(p).length === 0, "e2e: no console errors", noise(p).join(" | "));
+  await p.eval(`__e2e.link.stop()`);
+  await p.close();
+}
+
+// ---------------------------------------------------------------- the tutorial on a linked page
+// testdata/tab-teach/tutorial.json is what the Go server sent for the lesson "stuck" (pflow_tour's tutorial argument,
+// deliver "page"): the lesson's net, then the reveal after the guess (cmd/webserver/mcp_tutorial_test.go).
+{
+  const golden = JSON.parse(await Deno.readTextFile(new URL("../testdata/tab-teach/tutorial.json", import.meta.url)));
+  const p = await open("?shell=1#place=depth:built");
+  await ready(p);
+  await p.eval(`window.__strict()`);
+  await linkTab(p);
+  const send = async (i: number) => {
+    await p.eval(`__e2e.send(${JSON.stringify(golden[i])})`);
+    return await p.waitFor(`__e2e.replies.length === ${i + 1}`, 15000);
+  };
+  const lastOk = `__e2e.replies.at(-1).state.result.ok === true`;
+  ok(await send(0) && await p.eval(lastOk), "tutorial: the lesson's net is taken", await p.eval(`JSON.stringify(__e2e.replies.at(-1)?.state?.result)`));
+  ok(await p.waitFor(`Object.keys(document.querySelector('petri-view').exportJSON().places).includes('fork_1')`, 20000), "tutorial: the two forks are on the canvas");
+  ok(await send(1) && await p.eval(lastOk), "tutorial: the reveal is taken", await p.eval(`JSON.stringify(__e2e.replies.at(-1)?.state?.result)`));
+  ok(await p.waitFor(`document.getElementById('editor-wrapper').dataset.level === 'outcome'`), "tutorial: the page is at the depth of the lesson");
+  const steps = golden[1].params.steps.length;
+  // Next until the step that points at the forks, then to the end.
+  const lit = `pflowShell.state().highlights.includes('node:fork_1')`;
+  let pointed = false;
+  for (let i = 1; i < steps; i++) {
+    pointed = pointed || await p.eval(lit);
+    ok(await p.waitFor(`document.querySelector('.pf-narration')?.textContent.includes('step ${i} of ${steps}')`), `tutorial: step ${i} of ${steps} is narrated`, await p.eval(`document.querySelector('.pf-narration')?.textContent`));
+    await p.eval(`pflowShell.dispatch({ type: 'tour_control', params: { action: 'next' } })`);
+  }
+  ok(await p.waitFor(`document.querySelector('.pf-narration')?.textContent.includes('step ${steps} of ${steps}')`), "tutorial: the last step is narrated");
+  ok(pointed || await p.eval(lit), "tutorial: a step pointed at the forks");
+  ok((await p.eval(`window.__csp.length`)) === 0, "tutorial: no CSP violation", await p.eval(`window.__csp.join(' | ')`));
+  ok(noise(p).length === 0, "tutorial: no console errors", noise(p).join(" | "));
   await p.eval(`__e2e.link.stop()`);
   await p.close();
 }

@@ -560,3 +560,51 @@ func ownerOf(t *testing.T, s *Server, token string) string {
 	}
 	return owner
 }
+
+// tutorialGolden is what a linked page receives for one lesson: the net, then
+// the reveal. scripts/shell-smoke.ts replays it into the real page.
+const tutorialGolden = "../../testdata/tab-teach/tutorial.json"
+
+func TestTutorialDeliversToALinkedPage(t *testing.T) {
+	_, srv := tabServer(t)
+	id := newTab(t, srv, "alice")
+	ch, closeStream := frames(t, srv, "alice", id)
+	defer closeStream()
+	next(t, ch, "hello")
+	page := &fakeShellPage{level: "model", answer: func(map[string]any) map[string]any { return map[string]any{"ok": true} }}
+	page.run(t, srv.URL, "alice", id, ch)
+
+	call := func(args string) map[string]any {
+		t.Helper()
+		out, isErr := tabTool(t, srv, "alice", "pflow_tour", `{"tutorial":`+args+`}`)
+		if isErr {
+			t.Fatalf("%s: %v", args, out)
+		}
+		return out
+	}
+	const at = `"lesson":"stuck","progress":{"learned":["tokens","enabled"]}`
+	call(`{"op":"lesson","deliver":"page",` + at + `}`)
+	page.mu.Lock()
+	sent, _ := json.Marshal(page.seen)
+	page.mu.Unlock()
+	if strings.Contains(string(sent), "two moves") {
+		t.Errorf("the page was shown the answer before the guess: %s", sent)
+	}
+	out := call(`{"op":"predict","prediction":"b","deliver":"page",` + at + `}`)
+	if tour := out["tour"].(map[string]any); tour["delivered"] != "page" {
+		t.Errorf("the reveal did not reach the page: %v", tour["page"])
+	}
+
+	page.mu.Lock()
+	seen := page.seen
+	page.mu.Unlock()
+	kinds := []string{}
+	for i, ev := range seen {
+		kinds = append(kinds, ev["type"].(string))
+		ev["request_id"] = "r" + string(rune('1'+i))
+	}
+	if strings.Join(kinds, " ") != "show tour" {
+		t.Fatalf("the page saw %v, want show, then tour", kinds)
+	}
+	holdFrames(t, tutorialGolden, seen)
+}

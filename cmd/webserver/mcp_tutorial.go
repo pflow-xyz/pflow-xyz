@@ -701,7 +701,9 @@ func (c *tutorialCall) deliverTour(title string, steps []any) map[string]any {
 		return tour
 	}
 	push := func(steps []any) map[string]any {
-		leveled := append([]any{map[string]any{"type": "level", "level": c.depth}}, steps...)
+		// the first line only speaks, so it also sets the depth: no step is without words
+		first := map[string]any{"type": "level", "level": c.depth, "say": steps[0].(map[string]any)["say"]}
+		leveled := append([]any{first}, steps[1:]...)
 		out, err := mcpTour(c.s, c.r, c.withTab(map[string]any{"title": title, "steps": leveled}))
 		if err != nil {
 			return map[string]any{"sent": false, "note": err.Error()}
