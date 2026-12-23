@@ -41,7 +41,7 @@
 <https://ontology.pflow.xyz/lesson/rates> <https://ontology.pflow.xyz/ns#coveredInChapter> "3"^^<http://www.w3.org/2001/XMLSchema#integer> .
 <https://ontology.pflow.xyz/lesson/rates> <https://ontology.pflow.xyz/ns#exampleNet> <https://pflow.xyz/o/z4EBG9jEDV8cLrLKtgrikBNHzrR9gdruUvxocdyXrK63SnJ322x> .
 <https://ontology.pflow.xyz/lesson/rates> <https://ontology.pflow.xyz/ns#inPath> <https://ontology.pflow.xyz/path/A> .
-<https://ontology.pflow.xyz/lesson/rates> <https://ontology.pflow.xyz/ns#tool> "pflow_what_if" .
+<https://ontology.pflow.xyz/lesson/rates> <https://ontology.pflow.xyz/ns#tool> "pflow_simulate" .
 <https://ontology.pflow.xyz/lesson/rates> <https://schema.org/competencyRequired> <https://ontology.pflow.xyz/lesson/conserved> .
 <https://ontology.pflow.xyz/lesson/rates> <https://schema.org/competencyRequired> <https://ontology.pflow.xyz/lesson/weights> .
 <https://ontology.pflow.xyz/lesson/rates> <https://schema.org/description> "You can change one speed and see what it does to the whole."@en .
