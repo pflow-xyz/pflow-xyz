@@ -82,7 +82,8 @@ func TestPartsCatalogCarriesTheTerms(t *testing.T) {
 	chapters := 0
 	for _, raw := range parts {
 		p := raw.(map[string]any)
-		if term, _ := p["term"].(string); term != "https://ontology.pflow.xyz/part/"+p["part"].(string) {
+		// a term's IRI spells the id with hyphens: token_bucket is part/token-bucket
+		if term, _ := p["term"].(string); term != "https://ontology.pflow.xyz/part/"+strings.ReplaceAll(p["part"].(string), "_", "-") {
 			t.Errorf("%v: term %q", p["part"], term)
 		}
 		if len(texts(p["names"])) == 0 || p["net_cid"] == "" || p["laws"] == nil || p["ports"] == nil || p["joins"] == nil {
