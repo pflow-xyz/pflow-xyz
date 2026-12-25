@@ -3,5 +3,5 @@
 # DO NOT EDIT THE COPY. Change the ontology, release it, and run scripts/ontology-sync.py sync.
 # release_ns_nt_sha256 is the release's ns.nt, as https://ontology.pflow.xyz/release/manifest.json states it.
 release 0.7.0
-release_ns_nt_sha256 4613af3da8add3e2a277a7efe362504bdd431768eca6fae4cac112b7e0c9dee1
-copy_sha256 89fb3ba515f1ee6a5189cdd9d88efd833da6b45af9ffed49535e5d5c1c45687f
+release_ns_nt_sha256 789c6f5a46d044f65fe0cd9e00e2080d65c135f8f6412f3948318e443399f2db
+copy_sha256 fd65736dba4b3ac4dceb30b6885a977052a80906f1f915b15ec78aecfbc42038
