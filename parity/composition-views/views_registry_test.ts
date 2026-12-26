@@ -106,6 +106,7 @@ Deno.test("every module view has a summary, marked judgment and provenance", asy
 
 const STORED = {
   id: "sketch", short: "Sketch", title: "A sketch", kind: "image", src: "views/stored/sketch.svg", aliases: [], parity: false,
+  level: "math",
   source: "drawn by hand, 2026-10-30",
   consumes: [],
   convention: { summary: "A sketch of a pushout.", honesty: ["Drawn by hand: judgment, not the registry's output."], bib: ["baez-master"] },
@@ -125,6 +126,8 @@ Deno.test("a stored entry needs a source, a summary, marked judgment, and a plac
   assert(entryProblems({ ...STORED, kind: "nope" }).length > 0);
   for (const src of ["https://evil.example/x.svg", "../../secret", "/etc/passwd", "http://cdn.stackdump.com/ipfs/a"]) assert(entryProblems({ ...STORED, src }).length > 0, src);
   assertEquals(entryProblems({ ...STORED, src: "https://cdn.stackdump.com/ipfs/bafy/sketch.svg" }), []);
+  assert(entryProblems({ ...STORED, level: undefined }).some((p) => p.includes("level")), "every entry says how deep it is");
+  assert(entryProblems({ ...STORED, level: "expert" }).some((p) => p.includes("level")));
   assert(entryProblems({ ...STORED, id: "Bad Id" }).length > 0);
   assert(entryProblems({ ...STORED, id: "index" }).length > 0);
   assert(entryProblems({ ...VIEW_META.cospan, src: "https://cdn.stackdump.com/ipfs/bafy/x.js" }).length > 0, "a module runs in the page, so it comes from this repository");

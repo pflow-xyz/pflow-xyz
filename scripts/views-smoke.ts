@@ -4,6 +4,9 @@
 //
 // In headless Chrome, with nothing but what a visitor has (the URL, clicks, keys):
 //
+//   - a first visit opens on the parts in plain words (no modelling term on screen), on a desktop and on a phone;
+//     a port picked lights the legal joins, a failed run is told in the server's words, its replay is one click away,
+//     and a depth chosen is remembered (roadmap item 2.4);
 //   - every view's permalink, on each example, opens that view and it draws, with no console problem;
 //   - tabs, number keys, [ and ], V, the index and its links, back and forward;
 //   - link state: instances, links and a plan in a URL open on the registry and round-trip through a
@@ -54,6 +57,137 @@ const params = (h: string) => Object.fromEntries(new URLSearchParams(h.replace(/
 try {
   console.log(`views smoke: ${url}`);
 
+  console.log("a first visit, in plain words");
+  const TERMS = `import('/petri-place.js').then((m) => m.modelTerms(document.body.innerText))`;
+  const PAGE_TERMS = /\b(registry|bundle|wasm|cospan|operad|functor|categorical|schema|saga|subnet|guard|fused|flatten|composite|verdict|legal|\w+Net)\b/i;
+  const plain = async (p: Page, where: string) => {
+    const terms = await p.eval(TERMS);
+    ok(Array.isArray(terms) && terms.length === 0, `${where}: no modelling term is on screen`, JSON.stringify(terms));
+    const page = PAGE_TERMS.exec(await p.eval(`document.body.innerText`));
+    ok(!page, `${where}: nor one of the page's own`, page?.[0]);
+  };
+  const LEVEL = `document.body.dataset.level`;
+  const LIT = `document.querySelectorAll('#stage .port[data-lit]').length`;
+  const port = (key: string) => `document.querySelector('#stage .port[data-port="${key}"]')`;
+  const at = (p: Page, el: string) => p.eval(`(() => { const e = ${el}; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2, w: r.width, h: r.height }; })()`);
+  for (const [name, w, h] of [["desktop", 1280, 800], ["phone", 390, 844]] as const) {
+    const phone = name === "phone";
+    const p = await newPage(w, h);
+    if (phone) {
+      await p.send("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 2, mobile: true });
+      await p.send("Emulation.setTouchEmulationEnabled", { enabled: true });
+    }
+    const press = async (el: string) => {
+      const c = await at(p, el);
+      if (!phone) return p.click(c.x, c.y);
+      await p.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: c.x, y: c.y }] });
+      await p.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+      await sleep(150);
+    };
+    await p.goto(url);
+    await p.eval(`localStorage.clear()`); // pages of one run share a profile: this one is a first visit
+    await p.goto("about:blank");
+    await p.goto(url);
+    ok(await p.waitFor(READY, 45000), `${name}: the page is ready`, p.problems.join(" | "));
+    ok((await p.eval(`${LEVEL} + ' ' + ${SHOWN}`)) === "outcome parts", `${name}: a first visit opens on the parts, at the outcome level`, await p.eval(`${LEVEL} + ' ' + ${SHOWN}`));
+    ok(await p.eval(`document.documentElement.scrollWidth <= innerWidth`), `${name}: nothing runs off the side`, await p.eval(`document.documentElement.scrollWidth + ' of ' + innerWidth`));
+    ok(await p.eval(`[...document.querySelectorAll('#stage button')].every((b) => { const r = b.getBoundingClientRect(); return r.width >= 44 && r.height >= 44; })`), `${name}: every button is big enough for a finger`);
+    ok(await p.eval(`document.querySelectorAll('#stage .wires path').length === 3 && [...document.querySelectorAll('#stage .wires path')].every((w) => w.getTotalLength() > 20)`), `${name}: the three joins are drawn`);
+    await plain(p, `${name}, first open`);
+    await press(port("orders:dequeue"));
+    ok(await p.waitFor(`${LIT} > 0`, 3000), `${name}: a port picked lights its joins`);
+    const legal = await p.eval(`__pv.registry.engines.live.call('bundle.candidates', { from: 'orders:dequeue' }).candidates.filter((c) => c.ok).map((c) => c.key).sort().join()`);
+    ok((await p.eval(`[...document.querySelectorAll('#stage .port[data-lit]')].map((b) => b.dataset.port).sort().join()`)) === legal, `${name}: exactly the ones the registry allows`);
+    await plain(p, `${name}, a port picked`);
+    await press(port("workers:available"));
+    ok(await p.waitFor(`__pv.state.orders.links.length === 4 && ${LIT} === 0`, 3000), `${name}: a lit port picked is joined`);
+    ok(await p.eval(`/^Joined orders dequeue and workers available/.test(document.querySelector('#parts-status').textContent)`), `${name}: and it says so`, await p.eval(`document.querySelector('#parts-status').textContent`));
+    await press(`document.querySelector('#first-joins')`);
+    ok(await p.waitFor(`__pv.state.orders.links.length === 3 && !document.querySelector('#first-joins')`, 3000), `${name}: the first joins come back`);
+    // a run that stops: the server's read-back, word for word, and the replay
+    const answers = p.eval(`new Promise((done) => { const real = window.fetch; window.fetch = async (...a) => { const r = await real(...a); if (String(a[0]).includes('/api/notation')) { window.fetch = real; r.clone().json().then((j) => done(j.read_back)); } return r; }; setTimeout(() => done(null), 15000); })`);
+    await press(`document.querySelector('[data-scenario="second-order"]')`);
+    const back = await answers;
+    ok(back?.scenario?.failed_at === 4 || back?.scenario?.failed_at === 3, `${name}: the server was given the run, and found where it stops`, JSON.stringify(back?.scenario));
+    ok(await p.waitFor(`!!document.querySelector('#stage .told')`, 5000), `${name}: a failed run is told in words`);
+    const told = await p.eval(`[...document.querySelectorAll('#stage .told p')].map((n) => n.textContent)`);
+    ok(told.length > 0 && told.every((t: string) => back.text.includes(t)) && told.some((t: string) => t.includes("stops at step 4")), `${name}: the server's own words, unchanged`, JSON.stringify(told));
+    ok(await p.eval(`document.querySelector('#result').textContent.includes(${JSON.stringify(back?.note ?? "?")})`), `${name}: with what those words are`);
+    ok(!/\b(correct|your model is right|wrong)\b/i.test(await p.eval(`document.querySelector('#result').textContent`)), `${name}: it says what happened, and judges nothing`);
+    await plain(p, `${name}, a failed run`);
+    await press(`document.querySelector('#replay')`);
+    ok(await p.waitFor(`/^Step 1 of 4: orders dequeue/.test(document.querySelector('#replaying')?.textContent || '')`, 3000), `${name}: the replay is one click away`);
+    ok(await p.eval(`document.querySelectorAll('#stage .port[data-marked]').length === 3`), `${name}: the step's ports are marked`);
+    for (let i = 0; i < 3; i++) await press(`document.querySelector('[data-key="replay-next"]')`);
+    ok(await p.eval(`/^Step 4 of 4: .* could not happen/.test(document.querySelector('#replaying').textContent)`), `${name}: and ends where the run stopped`, await p.eval(`document.querySelector('#replaying').textContent`));
+    await plain(p, `${name}, the replay`);
+    ok(p.problems.length === 0, `${name}: no console problems`, p.problems.join(" | "));
+    if (phone) {
+      // a finger that starts on a port scrolls the page, as anywhere else
+      const c = await at(p, port("workers:available"));
+      const before = await p.eval(`scrollY`);
+      await p.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: c.x, y: c.y }] });
+      for (let i = 1; i <= 12; i++) { await p.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: c.x, y: c.y - 20 * i }] }); await sleep(16); }
+      await p.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+      await sleep(300);
+      const moved = (await p.eval(`scrollY`)) - before;
+      ok(moved > 100, "phone: a finger on a port scrolls the page", String(moved));
+      ok((await p.eval(LIT)) === 0, "phone: and picks nothing");
+    }
+    await p.close();
+  }
+
+  console.log("levels");
+  {
+    const p = await open("");
+    await p.press("3");
+    ok((await p.eval(SHOWN)) === "parts", "the number keys belong to the math level");
+    ok(await p.eval(`document.querySelector('#tabs').offsetParent === null`), "and so do the tabs");
+    await p.eval(`document.querySelector('#go-deeper').click()`);
+    ok(await p.waitFor(`${LEVEL} === 'model' && document.querySelector('#rules').offsetParent !== null`, 3000), "going deeper shows the rules, on the same parts");
+    ok((await p.eval(SHOWN)) === "parts", "the model level opens on the parts too");
+    await p.goto("about:blank");
+    await p.goto(url);
+    await p.waitFor(READY, 45000);
+    ok((await p.eval(LEVEL)) === "model", "a depth chosen here is remembered");
+    await p.eval(`document.querySelector('.depth [data-level=math]').click()`);
+    ok(await p.waitFor(`${LEVEL} === 'math' && document.querySelectorAll('#tabs .tab').length === ${VIEWS.length + 1}`, 3000), "the math level has every view");
+    await p.press("3");
+    ok(await shownIs(p, VIEWS[2].id), "and the number keys");
+    await p.eval(`document.querySelector('.depth [data-level=outcome]').click()`);
+    ok(await shownIs(p, "parts"), "back to the outcome level is back to the parts");
+    ok(await p.eval(`localStorage.getItem('pflow_shell_layout') === null`), "the editor's own first visit is left alone");
+    // the depth a link names wins over the one remembered, and choosing another takes it out of the link
+    await p.goto("about:blank");
+    await p.goto(`${url}#place=goal:prove,depth:math`);
+    await p.waitFor(READY, 45000);
+    ok((await p.eval(`${LEVEL} + ' ' + ${SHOWN}`)) === `math ${VIEWS[0].id}`, "a link that places the person at math opens there", await p.eval(`${LEVEL} + ' ' + ${SHOWN}`));
+    await p.eval(`document.querySelector('.depth [data-level=model]').click()`);
+    ok(await p.waitFor(`location.hash.includes('place=goal:prove') && !location.hash.includes('depth:')`, 3000), "a depth chosen here replaces the link's", await hashIs(p));
+    ok(p.problems.length === 0, "no console problems", p.problems.join(" | "));
+    // the editor's remembered level, for someone who has chosen none here
+    await p.eval(`localStorage.clear(); localStorage.setItem('pflow_shell_layout', JSON.stringify({ v: 1, level: 'math' }))`);
+    await p.goto("about:blank");
+    await p.goto(url);
+    await p.waitFor(READY, 45000);
+    ok((await p.eval(`${LEVEL} + ' ' + ${SHOWN}`)) === `math ${VIEWS[0].id}`, "the level the editor was left at is the level here");
+    await p.eval(`localStorage.clear()`);
+    await p.close();
+  }
+  {
+    // the words come from the server: without it the run is still told, from what the engine in the page did
+    const p = await newPage(1280, 800);
+    await p.hold(["*/mcp", "*/api/notation"]);
+    p.failAll = true;
+    await p.goto(url);
+    await p.waitFor(READY, 45000);
+    await p.eval(`document.querySelector('[data-scenario="second-order"]').click()`);
+    ok(await p.waitFor(`/could not be fetched/.test(document.querySelector('#told')?.textContent || '')`, 5000), "no server: it says the words could not be fetched");
+    ok(await p.eval(`/stopped at step 4/.test(document.querySelector('#result').textContent) && !!document.querySelector('#replay')`), "no server: where it stopped and the replay are still there");
+    await plain(p, "no server");
+    await p.close();
+  }
+
   console.log("every permalink opens its view, and the view draws");
   for (const { id } of VIEWS) {
     for (const ex of EXAMPLES) {
@@ -72,7 +206,7 @@ try {
 
   console.log("tabs, keys and history");
   {
-    const p = await open("");
+    const p = await open("#view=cospan&ex=orders");
     ok((await p.eval(`document.querySelectorAll('#tabs .tab').length`)) === VIEWS.length + 1, "one tab per view, and the index");
     for (let i = 0; i < Math.min(VIEWS.length, 10); i++) {
       await p.press(i === 9 ? "0" : String(i + 1));
@@ -192,8 +326,8 @@ try {
   {
     // an unknown view
     const p = await open("#view=nope&ex=orders");
-    ok((await p.eval(SHOWN)) === "cospan", "an unknown view leaves the default");
-    ok(params(await hashIs(p)).view === "cospan", "and is written back");
+    ok((await p.eval(SHOWN)) === "parts", "an unknown view leaves the default");
+    ok(params(await hashIs(p)).view === "parts", "and is written back");
     // an old or informal name
     await p.eval(`location.hash = '#view=runs&ex=orders'`);
     ok(await shownIs(p, "process"), "#view=runs opens Processes");
@@ -246,8 +380,8 @@ try {
   {
     const META = await Deno.readTextFile(new URL("../public/compose/views-meta.js", import.meta.url));
     const added = `
-  { id: 'smoke-module', short: 'Smoke module', title: 'A module added for this check', src: 'views/smoke-module.js', aliases: ['smoke'] },
-  { id: 'smoke-image', short: 'Smoke image', title: 'A stored image added for this check', kind: 'image', src: 'views/stored/smoke.svg', alt: 'a circle', examples: ['orders'], source: 'views-smoke.ts, in flight', consumes: [], convention: { summary: 'A circle.', honesty: ['Written by the check: judgment.'] } },
+  { id: 'smoke-module', short: 'Smoke module', title: 'A module added for this check', src: 'views/smoke-module.js', level: 'math', aliases: ['smoke'] },
+  { id: 'smoke-image', short: 'Smoke image', title: 'A stored image added for this check', kind: 'image', src: 'views/stored/smoke.svg', alt: 'a circle', level: 'math', examples: ['orders'], source: 'views-smoke.ts, in flight', consumes: [], convention: { summary: 'A circle.', honesty: ['Written by the check: judgment.'] } },
 ];`;
     const patched = META.replace(/\n\];\n\n\/\*\* How a stored view/, `${added}\n\n/** How a stored view`);
     ok(patched !== META, "the registry's list can be extended");

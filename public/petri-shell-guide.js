@@ -32,7 +32,7 @@ export const LINKS = Object.freeze([
     { href: 'https://blog.stackdump.com', title: 'The blog', text: 'Technical notes on Petri nets and the systems built on them.' },
     { href: 'https://ontology.pflow.xyz', title: 'The ontology', text: 'The terms, patterns and definitions behind the models, as open data (CC0) you can browse and query.' },
     { href: 'https://github.com/pflow-xyz/pflow-xyz', title: 'GitHub', text: 'The editor, the engines and the checks you can re-run yourself. MIT.' },
-    { href: '/compose.html', title: 'Compose', text: 'Snap parts together into one system and see it in ten categorical views.' },
+    { href: '/compose.html', title: 'Compose', text: 'Join ready-made parts into one system and see what happens when it runs.' },
 ]);
 
 /** The loop pflow runs, in the order a person meets it. The words are public/status.json's, held there by cmd/webserver/status_test.go: change that file first. */

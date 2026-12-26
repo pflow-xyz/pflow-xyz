@@ -11,12 +11,22 @@ package main
 // load there, and this page declares no CSP exceptions because it needs none.
 //
 // A client that cannot show the page gets the same result as text.
+//
+// The canvas itself (drawing, picking a port, running a scenario) is
+// public/compose/parts-canvas.js, the module compose.html draws as its parts view.
+// The page must be one document, so the module is written into it here; there is
+// no second copy to keep in step.
 
 import (
 	_ "embed"
 	"errors"
 	"fmt"
+	"io/fs"
 	"net/http"
+	"regexp"
+	"strings"
+
+	"github.com/pflow-xyz/pflow-xyz/internal/static"
 )
 
 const (
@@ -26,7 +36,42 @@ const (
 )
 
 //go:embed mcpapp/canvas.html
-var canvasHTML string
+var canvasTemplate string
+
+const (
+	canvasModule = "compose/parts-canvas.js"
+	canvasMarker = "/*@parts-canvas.js@*/"
+)
+
+// canvasHTML is the page as a host gets it: the template with the module in it.
+var canvasHTML = func() string {
+	public, err := static.Public()
+	if err != nil {
+		panic(err)
+	}
+	module, err := fs.ReadFile(public, canvasModule)
+	if err != nil {
+		panic(err)
+	}
+	page, err := assembleCanvas(canvasTemplate, string(module))
+	if err != nil {
+		panic(err)
+	}
+	return page
+}()
+
+var moduleExport = regexp.MustCompile(`(?m)^export `)
+
+// assembleCanvas writes an ES module that imports nothing into the page's classic script.
+func assembleCanvas(page, module string) (string, error) {
+	if strings.Count(page, canvasMarker) != 1 {
+		return "", fmt.Errorf("mcpapp/canvas.html must hold %s once", canvasMarker)
+	}
+	if regexp.MustCompile(`(?m)^\s*import\b`).MatchString(module) || strings.Contains(strings.ToLower(module), "</script") {
+		return "", fmt.Errorf("%s must import nothing and close no script: it is written into a self-contained page", canvasModule)
+	}
+	return strings.Replace(page, canvasMarker, moduleExport.ReplaceAllString(module, ""), 1), nil
+}
 
 var canvasKinds = map[string]argKind{"bundle": argAny, "instances": argStrList, "links": argAny}
 

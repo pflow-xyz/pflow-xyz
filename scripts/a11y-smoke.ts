@@ -18,7 +18,7 @@
 //
 // It is not part of `make test` (it needs Chrome and a running server). Exit status 1 on any failure.
 
-import { sleep, startChrome } from "./cdp.ts";
+import { type Page, sleep, startChrome } from "./cdp.ts";
 import { VIEWS as ALL_VIEWS } from "../public/compose/views-meta.js";
 
 const args = Deno.args;
@@ -125,7 +125,7 @@ async function keyboardLinking(p: Page, view: string, ex: string) {
   await p.press("Tab"); await sleep(60);
   await p.press("Enter"); await sleep(500);
   const log: string[] = await p.eval(LOG);
-  ok(log.some((s) => /Link created|placed in the/.test(s)), "Enter on a lit target links, and it is announced", log.slice(-2).join(" / "));
+  ok(log.some((s) => /Link created|Joined|placed in the/.test(s)), "Enter on a lit target links, and it is announced", log.slice(-2).join(" / "));
   ok((await p.eval(LIT)) === 0, "link mode has ended after the link");
   ok((await p.eval(ACTIVE))?.group === group, `focus is back on a ${group} after the link`, JSON.stringify(await p.eval(ACTIVE)));
 }
@@ -138,7 +138,9 @@ try {
       const p = await open(view, ex);
       for (const v of await p.eval(INVARIANTS)) ok(false, "invariant", v);
       ok(p.problems.length === 0, "no console problems on load", p.problems.join(" | "));
-      ok(await p.eval(`document.querySelectorAll('[data-a11y-group]').length > 0`), "the page made things reachable");
+      // The parts view has nothing to draw of a search plan, and says so instead.
+      if (view === "parts" && ex === "connect4") ok(await p.eval(`/no parts to join/.test(document.querySelector('#stage').textContent)`), "a plan has no parts: the view says so");
+      else ok(await p.eval(`document.querySelectorAll('[data-a11y-group]').length > 0`), "the page made things reachable");
       await keyboardLinking(p, view, ex);
       ok(p.problems.length === 0, "no console problems after the keys", p.problems.join(" | "));
       await p.close();
