@@ -6,6 +6,7 @@ import { replayViewSpec, sandboxRegistry } from "../../public/petri-viewspec.js"
 import { footerHtml, recordFromSpec } from "../../public/petri-provenance.js";
 import { loadEngine } from "../../public/petri-wasm.js";
 import { SEAL_VERSION } from "../../public/seal-cid.mjs";
+import { modelTerms } from "../../public/petri-place.js";
 
 const read = (p: string) => Deno.readTextFile(new URL(`../../${p}`, import.meta.url));
 const gz = await Deno.readFile(new URL("../../public/vendor/pflow-native-wasm/pflow_native_wasm_bg.wasm.gz", import.meta.url));
@@ -41,4 +42,15 @@ Deno.test("gap V4.page: a result's footer does not say the sealing version", () 
         assert(SEAL_VERSION >= 2);
         assert(!/seal/i.test(html), `${e.id}: the footer says something about sealing now: read it, and close V4.page`);
     }
+});
+
+Deno.test("gap D3.page: no term on the page links to its definition", async () => {
+    let terms = 0;
+    for await (const f of Deno.readDir(new URL("../../public/", import.meta.url))) {
+        if (!f.isFile || !(f.name === "index.html" || /^petri-.*\.js$/.test(f.name))) continue;
+        const text = await read(`public/${f.name}`);
+        if (/^petri-results/.test(f.name)) terms += modelTerms(text).length;
+        assert(!/ontology\.pflow\.xyz\/term\//.test(text), `public/${f.name} links a term now: read it, and close D3.page`);
+    }
+    assert(terms > 0, "the results name no modelling term any more, so there is nothing to link: close D3.page");
 });

@@ -52,9 +52,15 @@
       "go:cmd/webserver:TestEveryPartHasItsTerm",
       "go:cmd/webserver:TestCatalogNetsSealToTheirCIDs",
       "go:cmd/webserver:TestTutorialTeachesOntologyTerms"]},
-    {"id": "D3.links", "says": "a term above the outcome level links to its definition and its net", "waits": ["2.2"]},
+    {"id": "D3.answers", "says": "a tool answer that uses a modelling term names it, with the term's page in the ontology", "tests": [
+      "go:cmd/webserver:TestMCPAnswersNameTheirTerms",
+      "go:cmd/webserver:TestMCPArtifactSummaryNamesItsTerms",
+      "go:cmd/webserver:TestGlossaryTablesAreWhole"]},
+    {"id": "D3.page", "says": "a modelling term on the page links to its definition and its net", "gap": "the editor's results use terms such as deadlock, and none is a link", "tests": [
+      "deno:internal/rubric/gaps_test.ts:gap D3.page: no term on the page links to its definition"]},
+    {"id": "D3.served", "says": "a term's page gives its definition and a net that shows it", "elsewhere": "the live site ontology.pflow.xyz"},
     {"id": "D3.ask", "says": "the ontology has a plain-words way in", "waits": ["2.3"]},
-    {"id": "D3.book", "says": "a chapter's terms open a net, and a tool answer names the chapter", "waits": ["2.2"]},
+    {"id": "D3.book", "says": "a chapter's terms open a net", "elsewhere": "book-pflow-xyz, its generated links (trylinks.py)"},
     {"id": "D4.answers", "says": "an engine answer carries its provenance, and a refusal does not", "tests": [
       "go:cmd/webserver:TestMCPAnswersCarryProvenance",
       "go:cmd/webserver:TestMCPArtifactSummaryCarriesProvenance",
@@ -89,8 +95,23 @@
       "smoke:canvas:picking a port lights its targets",
       "smoke:canvas:the legal targets come from pflow_bundle_candidates",
       "go:cmd/webserver:TestFindReturnsAModelWithACID"]},
-    {"id": "P1.plain", "says": "the composition page opens on parts and joins, with no categorical term", "waits": ["2.4"]},
-    {"id": "P2.words", "says": "a failed run is told in plain words with the replay one click away", "waits": ["2.1", "2.4"]},
+    {"id": "P1.plain", "says": "the composition page opens on parts and joins, with no categorical term", "tests": [
+      "smoke:views:desktop: a first visit opens on the parts, at the outcome level",
+      "smoke:views:desktop, first open: no modelling term is on screen",
+      "smoke:views:desktop, first open: nor one of the page's own",
+      "smoke:views:desktop, a port picked: no modelling term is on screen",
+      "smoke:views:phone: a first visit opens on the parts, at the outcome level",
+      "smoke:views:phone, first open: no modelling term is on screen",
+      "smoke:views:phone, first open: nor one of the page's own"]},
+    {"id": "P2.words", "says": "a failed run is told in plain words with the replay one click away", "tests": [
+      "smoke:views:desktop: a failed run is told in words",
+      "smoke:views:desktop: the server's own words, unchanged",
+      "smoke:views:desktop, a failed run: no modelling term is on screen",
+      "smoke:views:desktop: the replay is one click away",
+      "smoke:views:phone: a failed run is told in words",
+      "smoke:views:phone: the replay is one click away",
+      "go:internal/notation:TestReadBackWords",
+      "go:internal/notation:TestReadBackAgreesWithTheEngine"]},
     {"id": "P2.lessons", "says": "the systems path has lessons", "waits": ["2.5"]},
     {"id": "P3.find", "says": "an everyday name returns a net with a CID in one call", "tests": [
       "go:cmd/webserver:TestFindReturnsAModelWithACID",
@@ -150,7 +171,10 @@
     {"id": "A1.depth", "says": "the agent is told the depth its person was placed at", "tests": [
       "go:cmd/webserver:TestTutorialPlace",
       "go:internal/tutorial:TestPlacementAgreesWithThePage"]},
-    {"id": "A1.book", "says": "a tool answer cites the chapter that explains it", "waits": ["2.2"]},
+    {"id": "A1.book", "says": "a part's answer names its chapters, and an engine's answer names the term whose page does", "tests": [
+      "go:cmd/webserver:TestPartsCatalogCarriesTheTerms",
+      "go:cmd/webserver:TestMCPAnswersNameTheirTerms"]},
+    {"id": "A1.chapters", "says": "a term's page names its chapter, and the book's llms.txt lists the links back", "elsewhere": "the live site ontology.pflow.xyz and book-pflow-xyz"},
     {"id": "A2.answers", "says": "each step's evidence tool answers with provenance", "tests": [
       "go:cmd/webserver:TestStatusLiveStepsHaveEvidence",
       "go:cmd/webserver:TestMCPAnswersCarryProvenance"]},
@@ -176,9 +200,9 @@
   "cells": {
     "D/Landing": ["D1.words", "D1.cold", "D1.verdict", "D1.moves"],
     "D/Connector": ["D2.chain", "D2.meant", "D4.answers", "D5.keep"],
-    "D/Editor": ["D3.nets", "D3.links", "D4.page", "D5.keep"],
+    "D/Editor": ["D3.nets", "D3.answers", "D3.page", "D4.page", "D5.keep"],
     "D/Tutorial": ["D2.lessons", "D5.class"],
-    "D/Ontology": ["D3.nets", "D3.links", "D3.ask"],
+    "D/Ontology": ["D3.nets", "D3.served", "D3.ask"],
     "D/Book": ["D3.book"],
     "C/Landing": ["C1.first", "C4.words"],
     "C/Connector": ["C1.supply", "C1.kernel", "C3.path", "C4.promise"],
@@ -209,6 +233,6 @@
     "A/Editor": ["A1.depth", "A3.next"],
     "A/Tutorial": ["A1.lessons", "A3.next"],
     "A/Ontology": ["A2.terms"],
-    "A/Book": ["A1.book"]
+    "A/Book": ["A1.book", "A1.chapters"]
   }
 }
