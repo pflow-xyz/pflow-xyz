@@ -123,6 +123,8 @@ var refusalCases = []refusalCase{
 	{tool: "pflow_get", why: "nothing stored under the CID", args: `{"cid":"zNothingHere"}`, want: []string{"zNothingHere", "pflow_save", "pflow_cid"}},
 	{tool: "pflow_lineage", why: "nothing stored under the CID", args: `{"cid":"z4EBG9jDW9ike1HD1r1Ghp4YbKm5ZRbxj3V5k4w6r2eYqVQ6XoS"}`, want: []string{"pflow_save"}},
 	{tool: "pflow_fire", why: "a transition the net does not have", args: `{"net":` + refusalTestNet + `,"sequence":["stop"]}`, want: []string{`"stop"`, "the net has go"}},
+	{tool: "pflow_info", why: "a scenario with a transition the net does not have", args: `{"net":` + refusalTestNet + `,"scenario":["stop"]}`, want: []string{`"stop"`, "the net has go"}},
+	{tool: "pflow_info", why: "read_back is not a boolean", args: `{"net":` + refusalTestNet + `,"read_back":"yes"}`, want: []string{"read_back", "true or false"}},
 	{tool: "pflow_rate_scan", why: "a transition the net does not have", args: `{"net":` + refusalTestNet + `,"transition":"stop","from":1,"to":2}`, want: []string{`"stop"`, "the net has go"}},
 	{tool: "pflow_show", why: "a CID with nothing stored", args: `{"view":"canvas","cid":"z4EBG9jDW9ike1HD1r1Ghp4YbKm5ZRbxj3V5k4w6r2eYqVQ6XoS"}`, token: "tabs", want: []string{"pflow_save"}},
 	{tool: "pflow_skill", why: "a client it does not know", args: `{"client":"emacs"}`, want: []string{"one of", "generic"}},

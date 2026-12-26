@@ -12,6 +12,12 @@ package main
 // deadlock, boundedness, liveness, P-invariants), bounded at notationAdviseStates
 // states, with each verdict on the line of the text it is about.
 //
+// "read_back": true also returns read_back, the net in plain words with what can
+// happen and one replayed run (internal/notation/readback.go: the same function,
+// so the same words, as pflow_info and pflow_edit), and "scenario": ["step id",
+// ...] has it replay that run and say where and why it stops. For a text with an
+// error it is null, as net is. A page shows read_back.text and read_back.note.
+//
 // nodes maps each place and transition id to the 1-based line that declares it,
 // so a node:<id> target can scroll there. A diagnostic is {severity
 // (error|warn|info), message, source (syntax|check|analysis), line, col,
@@ -106,9 +112,11 @@ func (s *Server) handleNotation(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var in struct {
-		Net    json.RawMessage `json:"net"`
-		Text   *string         `json:"text"`
-		Advise bool            `json:"advise"`
+		Net      json.RawMessage `json:"net"`
+		Text     *string         `json:"text"`
+		Advise   bool            `json:"advise"`
+		ReadBack bool            `json:"read_back"`
+		Scenario []string        `json:"scenario"`
 	}
 	if json.Unmarshal(body, &in) != nil || (len(in.Net) == 0) == (in.Text == nil) {
 		filesError(w, http.StatusBadRequest, `send {"net": {...}} or {"text": "..."}`, nil)
@@ -125,6 +133,29 @@ func (s *Server) handleNotation(w http.ResponseWriter, r *http.Request) {
 		return notationDiags(src, ds, bySpan)
 	}
 
+	// addWords puts the read-back on an answer; false means it was refused (a
+	// net in another shape, or a scenario naming a step the net does not have).
+	addWords := func(out map[string]any, net []byte) bool {
+		if !in.ReadBack && in.Scenario == nil {
+			return true
+		}
+		var doc map[string]any
+		err := json.Unmarshal(net, &doc)
+		if err == nil {
+			err = netShape(doc)
+		}
+		var rb *notation.ReadBack
+		if err == nil {
+			rb, err = readBack(doc, in.Scenario)
+		}
+		if err != nil {
+			filesError(w, http.StatusBadRequest, err.Error(), nil)
+			return false
+		}
+		out["read_back"] = rb
+		return true
+	}
+
 	if in.Text != nil {
 		src := *in.Text
 		f, ds := notation.Parse(src)
@@ -135,13 +166,20 @@ func (s *Server) handleNotation(w http.ResponseWriter, r *http.Request) {
 		for _, d := range ds {
 			bad = bad || d.IsError()
 		}
+		if in.ReadBack || in.Scenario != nil {
+			out["read_back"] = nil
+		}
 		diags := notationDiags(src, ds, bySpan)
 		if !bad {
 			doc, err := notation.Compile(f)
 			if err != nil {
 				diags = append(diags, notationDiag{Severity: "error", Message: err.Error(), Source: "check", Line: 1, Col: 1, EndLine: 1, EndCol: 1})
 			} else {
-				out["net"] = json.RawMessage(notation.MarshalJSON(doc))
+				net := notation.MarshalJSON(doc)
+				out["net"] = json.RawMessage(net)
+				if !addWords(out, net) {
+					return
+				}
 				if cid, err := notation.CID(doc); err == nil {
 					out["cid"] = cid
 				}
@@ -172,5 +210,9 @@ func (s *Server) handleNotation(w http.ResponseWriter, r *http.Request) {
 	if lossy == nil {
 		lossy = []string{}
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"text": strings.TrimRight(text, "\n") + "\n", "lossy": lossy, "nodes": nodes, "diagnostics": diags})
+	out := map[string]any{"text": strings.TrimRight(text, "\n") + "\n", "lossy": lossy, "nodes": nodes, "diagnostics": diags}
+	if !addWords(out, in.Net) {
+		return
+	}
+	writeJSON(w, http.StatusOK, out)
 }
