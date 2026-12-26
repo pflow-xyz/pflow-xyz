@@ -68,6 +68,11 @@ func run(record string) error {
 		if err != nil {
 			return err
 		}
+		// The Go tests embed internal/static/public, a copy of public/ that git
+		// ignores: left from another commit it would be the wrong pages' results.
+		if out, err := exec.Command("make", "build").CombinedOutput(); err != nil {
+			return fmt.Errorf("make build: %v: %s", err, tail(out))
+		}
 		for _, kind := range strings.Split(record, ",") {
 			runKind, ok := map[string]func(map[string][]string) (map[string]string, error){"go": runGo, "deno": runDeno, "smoke": runSmokes}[kind]
 			if !ok {
