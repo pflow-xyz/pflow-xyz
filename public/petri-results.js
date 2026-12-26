@@ -18,6 +18,7 @@
 //   data-goto-step="<index>"  sim.goto {id, step}            (load a trace step)
 //   data-goto-node="<id>"     sim.goto {id, node}            (load a graph state)
 // wireArtifact(container, art, execute) does that wiring.
+import { fieldTerm, kindTerm, termLinker } from './petri-term-links.js';
 
 const escHtml = (s) => String(s)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -141,7 +142,7 @@ export function odeCapacityCaveat(net, art) {
 }
 
 /** A report artifact (analysis.validate's shape, or any object) as HTML. */
-export function reportHtml(art) {
+export function reportHtml(art, link = termLinker()) {
     const d = art.data;
     if (Array.isArray(d.errors) && Array.isArray(d.warnings)) {
         const rows = (issues) => issues.map((i) => [i.path || '(net)', i.message]);
@@ -152,12 +153,12 @@ export function reportHtml(art) {
             + (d.errors.length ? `<h3>Errors (${d.errors.length})</h3>${tableHtml(['Where', 'What'], rows(d.errors), { numeric: false })}` : '')
             + (d.warnings.length ? `<h3>Warnings (${d.warnings.length})</h3>${tableHtml(['Where', 'What'], rows(d.warnings), { numeric: false })}` : '');
     }
-    return genericReportHtml(d);
+    return genericReportHtml(d, art.source?.command, link);
 }
 
 // A report from any producer: its headline fields first (summary, verdict,
 // answer), then every scalar as a row, and lists and objects as compact JSON.
-function genericReportHtml(d) {
+function genericReportHtml(d, command, link) {
     const head = ['summary', 'verdict', 'answer', 'reads'].filter((k) => typeof d[k] === 'string');
     const rows = [];
     for (const [k, v] of Object.entries(d)) {
@@ -166,7 +167,7 @@ function genericReportHtml(d) {
     }
     return head.map((k) => `<p><strong>${escHtml(k)}:</strong> ${escHtml(d[k])}</p>`).join('')
         + `<table class="pv-analysis-table pv-field-table"><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody>${
-            rows.map(([k, v]) => `<tr><td>${escHtml(k)}</td><td>${fieldValueHtml(v)}</td></tr>`).join('')}</tbody></table>`;
+            rows.map(([k, v]) => `<tr><td>${link(v === null || v === undefined ? null : fieldTerm(command, k), k)}</td><td>${fieldValueHtml(v, link)}</td></tr>`).join('')}</tbody></table>`;
 }
 
 /** A whole number in a sentence with its thousands grouped: "among all 2706 states" reads "among all 2,706 states". */
@@ -180,19 +181,26 @@ export function verdictText(v) {
     return prop ? `${prop}: ${body}` : body;
 }
 
+// The same line with its property kind, which it starts with, linked to the term it is about.
+function verdictHtml(v, link) {
+    const line = verdictText(v);
+    const kind = v.property?.kind;
+    return typeof kind === 'string' && kind && line.startsWith(kind) ? link(kindTerm(kind), kind) + escHtml(line.slice(kind.length)) : escHtml(line);
+}
+
 /** A verify verdict, by its shape: what pflow-native's analysis.verify returns in `verdicts`. */
 export const isVerdict = (v) => !!v && typeof v === 'object' && typeof v.status === 'string' && ('property' in v || 'method' in v);
 
 // One report value as HTML. A missing value says so (a blank cell reads as a rendering bug), booleans print as
 // true/false, a list of strings is a list rather than raw JSON, verdicts read as sentences, anything else nested is
 // compact JSON.
-function fieldValueHtml(v) {
+function fieldValueHtml(v, link) {
     if (v === null || v === undefined || v === '') return '<span class="pv-result-dim">unknown</span>';
     if (typeof v === 'boolean') return v ? 'true' : 'false';
     if (Array.isArray(v)) {
         if (!v.length) return '<span class="pv-result-dim">none</span>';
         if (v.every(isVerdict)) {
-            return `<ul class="pv-result-list pv-verdicts">${v.map((x) => `<li data-status="${escHtml(x.status)}">${escHtml(verdictText(x))}${
+            return `<ul class="pv-result-list pv-verdicts">${v.map((x) => `<li data-status="${escHtml(x.status)}">${verdictHtml(x, link)}${
                 x.evidence ? ` <span class="pv-result-dim">(${escHtml(groupNumbers(x.evidence))})</span>` : ''}${
                 Array.isArray(x.trace) && x.trace.length ? ` <span class="pv-result-dim">trace: ${escHtml(x.trace.join(' → '))}</span>` : ''}</li>`).join('')}</ul>`;
         }
@@ -388,7 +396,8 @@ function jsonHtml(v) {
  * Any artifact as {svg?, plotData?, html}: the default view of its kind.
  * @param {Object} solver petri-solver.js (needed for timeseries)
  * @param {Object} art
- * @param {any} [o]  sizes for a plot; `net`, the net the artifact came from, gives a trace its transitions' labels
+ * @param {any} [o]  sizes for a plot; `net`, the net the artifact came from, gives a trace its transitions' labels; `link`, a
+ *   termLinker (petri-term-links.js) shared by the artifacts of one result
  */
 export function renderArtifact(solver, art, o = {}) {
     const d = art.data;
@@ -396,7 +405,7 @@ export function renderArtifact(solver, art, o = {}) {
         const plot = plotTimeSeries(solver, art, o);
         return { ...plot, html: '' };
     }
-    if (d.kind === 'report') return { html: reportHtml(art) };
+    if (d.kind === 'report') return { html: reportHtml(art, o.link) };
     if (d.kind === 'table') return { html: tableHtml(d.columns, d.rows) };
     if (d.kind === 'matrix') return { html: matrixHtml(d) };
     if (d.kind === 'sets') return { html: setsHtml(d) };

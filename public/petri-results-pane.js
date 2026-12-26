@@ -41,6 +41,7 @@
 import { footerHtml, mcpCallText, versionHtml, wireFooter } from './petri-provenance.js';
 import { renderMarkdown } from './petri-markdown.js';
 import { announcement, cardModel, editSettings, isStaleResult, patchForChange, patchFromEdit, sameEvidence, withChange } from './petri-ask-pane.js';
+import { termLinker, titleHtml } from './petri-term-links.js';
 import { readForm, renderFormHtml, showFormErrors } from './petri-schema-form.js';
 import { netRevision } from './petri-chat.js';
 import { Registry, createHeadlessHost } from './petri-commands.js';
@@ -227,11 +228,13 @@ export class ResultsList {
         if (!arts.length) { box.innerHTML = ''; return; }
         box.innerHTML = '<div class="pv-ask-line"><span class="pv-prov-chip pv-ask-eng" title="Produced by a command the engine ran, not by the model">engine</span></div>';
         const net = result.registry?.host?.getModel();
+        const link = termLinker(); // one for the card: a term links where it is first used
         for (const art of arts) {
             const part = document.createElement('div');
             part.className = 'pv-ask-art';
-            const r = this.R.renderArtifact(this.solver, art, { width: 520, height: 300, net });
-            part.innerHTML = `<div class="pv-result-dim">${esc(art.title)} · ${esc(art.id)}</div>${r.svg || ''}${r.html}`;
+            const title = titleHtml(art, link); // before the artifact: it is drawn above it
+            const r = this.R.renderArtifact(this.solver, art, { width: 520, height: 300, net, link });
+            part.innerHTML = `<div class="pv-art-title">${title} · ${esc(art.id)}</div>${r.svg || ''}${r.html}`;
             box.appendChild(part);
             if (r.plotData) this.solver.SVGPlotter.setupInteractivity(r.plotData);
             this.R.wireArtifact(part, art, (id, a) => evidenceRegistry(this.env.live, art).execute(id, a), (m) => this.env.toast?.(m, 'error'));

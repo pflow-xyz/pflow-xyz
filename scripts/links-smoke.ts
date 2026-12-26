@@ -274,6 +274,15 @@ for (const e of examples) {
     const at = [];
     for (const step of [1, 2, 0]) { await p.eval(`${card}.querySelector('[data-goto-step="${step}"]').click()`); await sleep(300); at.push(await forks()); }
     same(at, [[1, 0, 0, 1], [1, 1, 0, 0], [0, 0, 1, 1]], `${label}: Go replays each move on the canvas, and goes back to the start`);
+    // The terms link to their pages, at the depths that use terms.
+    const terms = () => p.eval(`[...${card}.querySelectorAll('a.pv-term')].map((a) => [a.textContent, a.getAttribute('href'), a.target, a.rel, a.tabIndex])`);
+    same(await terms(), [["deadlock-free", "https://ontology.pflow.xyz/term/deadlock", "_blank", "noopener", 0]], `${label}: the first use of a term links to the page that explains it`);
+    ok(await p.eval(`(() => { const a = ${card}.querySelector('a.pv-term'); a.focus(); return document.activeElement === a; })()`), `${label}: the keyboard reaches the term's link`);
+    await p.eval(`pflowShell.shell.setLevel('outcome')`); await sleep(200);
+    ok(await p.eval(`[...document.querySelectorAll('a.pv-term')].every((a) => !a.hasAttribute('href'))`), `${label}: at the outcome level a term is plain text`);
+    await p.eval(`pflowShell.shell.setLevel('math')`); await sleep(200);
+    same((await terms()).map((t: any) => t[1]), ["https://ontology.pflow.xyz/term/deadlock"], `${label}: at the math level it links again`);
+    await p.eval(`pflowShell.shell.setLevel('model')`);
     await shot(p, "result-two-philosophers-1280");
   }
   same(await viewWorkers(p), 1, `${label}: one replay worker, off the page's thread`);

@@ -54,7 +54,8 @@ Deno.test("finding 17: verdicts in a report read as sentences, not raw JSON, and
         { status: "refuted", method: "exhaustive", detail: "10 deadlock state(s) reachable", property: { kind: "deadlock-free" }, trace: ["a", "b"], counterexample: { trace: ["a"] } },
     ], state_count: 2706 } };
     const html = renderArtifact({} as any, art).html;
-    assert(html.includes("deadlock-free: proved · exhaustive · no deadlock among all 2,706 reachable states"), html);
+    const read = html.replace(/<a class="pv-term"[^>]*>([^<]*)<\/a>/g, "$1"); // the kind may be a link (petri-term-links_test.ts); the sentence is what is read
+    assert(read.includes("deadlock-free: proved · exhaustive · no deadlock among all 2,706 reachable states"), html);
     assert(html.includes("trace: a → b"), html);
     assert(!html.includes('{&quot;status&quot;') && !html.includes('{"status"'), "a verdict came out as raw JSON");
     assert(html.includes('class="pv-analysis-table pv-field-table"'));
