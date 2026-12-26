@@ -2,6 +2,9 @@
 # rendering) and as fixtures elsewhere.
 filegroup(
     name = "examples",
-    srcs = glob(["*.jsonld"]),
+    srcs = glob([
+        "*.jsonld",
+        "landing/*.jsonld",
+    ]),
     visibility = ["//visibility:public"],
 )

@@ -1,0 +1,19 @@
+load("@io_bazel_rules_go//go:def.bzl", "go_binary", "go_library")
+
+go_library(
+    name = "gocheck_lib",
+    srcs = ["main.go"],
+    importpath = "github.com/pflow-xyz/pflow-xyz/examples/showcase/gocheck",
+    visibility = ["//visibility:private"],
+    deps = [
+        "@com_github_pflow_xyz_go_pflow//metamodel",
+        "@com_github_pflow_xyz_go_pflow//parser",
+        "@com_github_pflow_xyz_go_pflow//stochastic",
+    ],
+)
+
+go_binary(
+    name = "gocheck",
+    embed = [":gocheck_lib"],
+    visibility = ["//visibility:public"],
+)

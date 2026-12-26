@@ -1,5 +1,8 @@
 load("@io_bazel_rules_go//go:def.bzl", "go_library", "go_test")
 
+# cmd/webserver/mcp_lean_test.go runs the same cases through the tool.
+exports_files(["testdata/cases.json"])
+
 go_library(
     name = "leancert",
     srcs = [
@@ -28,11 +31,16 @@ go_library(
 go_test(
     name = "leancert_test",
     srcs = [
+        "arcs_test.go",
         "leancert_test.go",
         "remote_test.go",
     ],
     # keep: the cases and the golden .lean/.json files they are held to.
     data = glob(["testdata/**"]),
     embed = [":leancert"],
-    deps = ["@com_github_pflow_xyz_go_pflow//verify"],
+    deps = [
+        "@com_github_pflow_xyz_go_pflow//parser",
+        "@com_github_pflow_xyz_go_pflow//reachability",
+        "@com_github_pflow_xyz_go_pflow//verify",
+    ],
 )
