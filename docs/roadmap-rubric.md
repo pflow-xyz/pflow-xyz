@@ -216,6 +216,12 @@ and the L2 composer's row.
   copy says "here is what your model says" and never "your model is right". The person compares; the mechanism
   shows. The ontology roadmap's Phase 4 item 4.5 proposes the semantic check as a second model call; that conflicts
   with bring your own AI, so the comparison is the person's (or their own AI's, labelled as its judgment).
+  Built: `internal/notation/readback.go` (the words, the vacuity check on the search behind `live`, one run by
+  `pflow_fire`'s rule), pinned word for word over the catalog, landing and notation nets in
+  `internal/notation/testdata/readback.txt`; `cmd/webserver/mcp_readback.go` puts it on `pflow_info` (`read_back`,
+  and `scenario` for a run of the caller's own, which says where and why it stops), on every `pflow_edit` answer that
+  has the room, and on `POST /api/notation` for a page (2.4). A step the finished search never reached "can never
+  happen"; one an unfinished search did not see is "unknown". The offline twin does not have it yet (3.4).
 - **Cells.** `P/Editor` (P2, with 2.4). It removes the Describer's last "Loses" line (not knowing whether the model
   says what they meant) without changing a cell.
 - **Personas.** Describer (D4), Process owner (P2), Verifier.
