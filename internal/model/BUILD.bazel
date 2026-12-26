@@ -27,6 +27,7 @@ go_test(
     # data below puts in the runfiles.
     data = [
         "//examples",
+        "//examples/showcase",
         "//parity:golden",
         "//parity:model",
     ],

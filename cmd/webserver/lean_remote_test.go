@@ -97,3 +97,139 @@ func TestLeanRemoteFlow(t *testing.T) {
 		t.Fatalf("cached: %v", out.(map[string]any)["checked"])
 	}
 }
+
+// leanReply is a pflow_lean or pflow_lean_status answer as a client reads it.
+func leanReply(t *testing.T, out any, err error) (map[string]any, string) {
+	t.Helper()
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := json.Marshal(out)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var m map[string]any
+	if err := json.Unmarshal(b, &m); err != nil {
+		t.Fatal(err)
+	}
+	return m, string(b)
+}
+
+// An answer says proved or refuted only when the kernel accepted the file:
+// pending, skipped and failed checks through the tool, and the job's status.
+func TestLeanAnswerFollowsTheCheck(t *testing.T) {
+	old := leanQueue
+	defer func() { leanQueue = old }()
+	mutex, mutexProps := leanCase(t, "mutex")
+	open, openProps := leanCase(t, "mutex-nolock")
+	certified := func(m map[string]any) (out []map[string]any) {
+		for _, p := range m["properties"].([]any) {
+			if p := p.(map[string]any); p["certificate"] != nil {
+				out = append(out, p)
+			}
+		}
+		if len(out) == 0 {
+			t.Fatal("no certificate to judge")
+		}
+		return out
+	}
+	for _, c := range []struct {
+		name  string
+		net   map[string]any
+		props []any
+		holds string // what the first property is once the kernel accepts the file
+	}{{"proved", mutex, mutexProps, leancert.Proved}, {"refuted", open, openProps, leancert.Refuted}} {
+		args := map[string]any{"net": c.net, "properties": c.props}
+		for _, verdict := range []string{leancert.CheckPass, leancert.CheckFail, leancert.CheckSkipped} {
+			t.Run(c.name+"/"+verdict, func(t *testing.T) {
+				leanQueue = &leancert.Queue{}
+				unchecked := func(m map[string]any, checked string) {
+					t.Helper()
+					if m["checked"] != checked {
+						t.Fatalf("checked %v, want %s", m["checked"], checked)
+					}
+					for _, p := range certified(m) {
+						if p["status"] != leancert.Unchecked || (p["if_lean_passes"] != leancert.Proved && p["if_lean_passes"] != leancert.Refuted) {
+							t.Errorf("checked %s: status %v, if_lean_passes %v", checked, p["status"], p["if_lean_passes"])
+						}
+					}
+					if note, _ := m["check_note"].(string); !strings.Contains(note, "nothing in it is proved") {
+						t.Errorf("checked %s: check_note %q", checked, note)
+					}
+				}
+				// No time left in the call, so it answers pending.
+				ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+				defer cancel()
+				out, err := mcpLean(nil, httptest.NewRequest(http.MethodPost, "/mcp", nil).WithContext(ctx), args)
+				m, _ := leanReply(t, out, err)
+				unchecked(m, leancert.CheckPending)
+				job := m["job"].(string)
+				status := func() (map[string]any, string) {
+					out, err := mcpLeanStatus(nil, nil, map[string]any{"job": job})
+					m, _ := leanReply(t, out, err)
+					note, _ := m["note"].(string)
+					return m, note
+				}
+				if m, note := status(); m["checked"] != leancert.CheckPending || !strings.Contains(note, "nothing in it is proved") {
+					t.Errorf("pending status: %v", m)
+				}
+
+				// A worker takes the job and answers.
+				cl := leanQueue.Claim(context.Background(), "w", nil, nil)
+				if err := leanQueue.Complete(cl.Key, cl.Lease, "w", leancert.Outcome{Checked: verdict}, time.Second); err != nil {
+					t.Fatal(err)
+				}
+				want := map[string]string{leancert.CheckPass: "certificates hold", leancert.CheckFail: "none of its certificates hold",
+					leancert.CheckSkipped: "nothing in it is proved"}[verdict]
+				if m, note := status(); m["checked"] != verdict || !strings.Contains(note, want) {
+					t.Errorf("%s status: %v", verdict, m)
+				}
+				if verdict == leancert.CheckSkipped {
+					return // not an answer: the same call would queue it again
+				}
+				out, err = mcpLean(nil, httptest.NewRequest(http.MethodPost, "/mcp", nil), args)
+				m, _ = leanReply(t, out, err)
+				if m["checked"] != verdict || m["check_note"] != nil {
+					t.Fatalf("after %s: checked %v, check_note %v", verdict, m["checked"], m["check_note"])
+				}
+				for i, p := range certified(m) {
+					if p["if_lean_passes"] != nil {
+						t.Errorf("after %s: if_lean_passes %v", verdict, p["if_lean_passes"])
+					}
+					switch {
+					case verdict == leancert.CheckFail && p["status"] != leancert.Unknown:
+						t.Errorf("a rejected file still says %v", p["status"])
+					case verdict == leancert.CheckPass && i == 0 && p["status"] != c.holds:
+						t.Errorf("an accepted file says %v, want %s", p["status"], c.holds)
+					}
+				}
+			})
+		}
+		// Skipped in the call itself: check:false, and a full queue.
+		for name, setup := range map[string]func(map[string]any){
+			"check:false": func(a map[string]any) { leanQueue = nil; a["check"] = false },
+			"full queue": func(map[string]any) {
+				leanQueue = &leancert.Queue{MaxPending: 1}
+				other, _ := leanCase(t, "mutex-nolock")
+				if c.name == "refuted" {
+					other, _ = leanCase(t, "mutex")
+				}
+				ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+				defer cancel()
+				if _, err := mcpLean(nil, httptest.NewRequest(http.MethodPost, "/mcp", nil).WithContext(ctx),
+					map[string]any{"net": other, "properties": []any{map[string]any{"kind": "bounded"}}}); err != nil {
+					t.Fatal(err)
+				}
+			},
+		} {
+			a := map[string]any{"net": c.net, "properties": c.props}
+			setup(a)
+			out, err := mcpLean(nil, httptest.NewRequest(http.MethodPost, "/mcp", nil), a)
+			m, body := leanReply(t, out, err)
+			if m["checked"] != leancert.CheckSkipped || !strings.Contains(body, `"status":"unchecked"`) ||
+				strings.Contains(body, `"status":"proved"`) || strings.Contains(body, `"status":"refuted"`) {
+				t.Errorf("%s, %s: %v", c.name, name, m["properties"])
+			}
+		}
+	}
+}

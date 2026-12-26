@@ -1,4 +1,4 @@
-// Browser check of the Ask pane (public/petri-chat-ui.js, public/petri-results-pane.js; docs/design/agent-first-analysis.md
+// Browser check of the Find a check pane (public/petri-chat-ui.js, public/petri-results-pane.js; docs/design/agent-first-analysis.md
 // sections 3, 4, 6 and 9), as it is since the page stopped asking a model (2026-12-06).
 //
 //   deno run -A scripts/ask-smoke.ts http://127.0.0.1:8080/ [--chrome /path/to/chrome]
@@ -93,7 +93,7 @@ try {
   {
     const p = await open();
     await openPane(p);
-    ok(await p.eval(`document.querySelector('.pv-chat').getAttribute('aria-label') === 'Ask'`), "the pane is called Ask");
+    ok(await p.eval(`document.querySelector('.pv-chat').getAttribute('aria-label') === 'Find a check' && document.querySelector('.pv-chat-head strong').textContent === 'Find a check'`), "the pane is called Find a check");
     ok(await p.eval(`!document.querySelector('.pv-ask-intent, .pv-ask-notmeant, .pv-chat-quota')`), "no intent chip, no 'Not what I meant', no quota line");
     ok(await p.eval(`!document.querySelector('.pv-ask-state').hidden && /connect pflow in your AI client/.test(${text(".pv-ask-state")})`), "one line says to connect pflow in your AI client", await p.eval(text(".pv-ask-state")));
     ok(await p.eval(`!!document.querySelector('.pv-ask-state [data-ask="connect"]')`), "with a How to connect button");

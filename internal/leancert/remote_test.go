@@ -253,3 +253,41 @@ func TestQueueLeaseExpiry(t *testing.T) {
 		t.Fatal("skipped result served from cache")
 	}
 }
+
+// Only a pass leaves a certificate proved or refuted: a fail voids it, and
+// anything else (pending, skipped, a word not known here) is unchecked.
+func TestSettle(t *testing.T) {
+	for checked, want := range map[string][3]string{ // the status of a proved, a refuted and an uncertified property
+		CheckPass:    {Proved, Refuted, Unknown},
+		CheckFail:    {Unknown, Unknown, Unknown},
+		CheckPending: {Unchecked, Unchecked, Unknown},
+		CheckSkipped: {Unchecked, Unchecked, Unknown},
+		"":           {Unchecked, Unchecked, Unknown},
+		"new-word":   {Unchecked, Unchecked, Unknown},
+	} {
+		r := &Result{Properties: []PropResult{
+			{Status: Proved, Certificate: CertInvariant},
+			{Status: Refuted, Certificate: CertWitness},
+			{Status: Unknown, Note: "too big"},
+		}}
+		unchecked := r.Settle(checked)
+		if unchecked != (want[0] == Unchecked) {
+			t.Errorf("%q: unchecked %v", checked, unchecked)
+		}
+		for i, was := range []string{Proved, Refuted, ""} {
+			p := r.Properties[i]
+			if p.Status != want[i] {
+				t.Errorf("%q: property %d is %q, want %q", checked, i, p.Status, want[i])
+			}
+			if p.Status != Unchecked {
+				was = ""
+			}
+			if p.IfPasses != was {
+				t.Errorf("%q: property %d: if_lean_passes %q, want %q", checked, i, p.IfPasses, was)
+			}
+		}
+		if r.Properties[2].Note != "too big" {
+			t.Errorf("%q: the uncertified property lost its note", checked)
+		}
+	}
+}

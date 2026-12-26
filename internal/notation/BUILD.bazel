@@ -12,12 +12,14 @@ go_library(
         "ojson.go",
         "parse.go",
         "print.go",
+        "readback.go",
     ],
     importpath = "github.com/pflow-xyz/pflow-xyz/internal/notation",
     visibility = ["//:__subpackages__"],
     deps = [
         "//internal/seal",
         "@com_github_pflow_xyz_go_pflow//parser",
+        "@com_github_pflow_xyz_go_pflow//petri",
         "@com_github_pflow_xyz_go_pflow//reachability",
         "@com_github_pflow_xyz_go_pflow//verify",
     ],
@@ -30,17 +32,29 @@ go_test(
         "composition_test.go",
         "coverage_test.go",
         "diagnostics_test.go",
+        "doc_test.go",
         "examples_test.go",
         "grammar_test.go",
+        "readback_test.go",
     ],
-    # keep: the tests read docs/notation (the grammar and the examples), parity/golden.json and its
-    # fixtures, and walk the repository for pflow.xyz JSON-LD, which under Bazel is what the data
-    # below puts in the runfiles.
+    # keep: the tests read docs/pflow-notation.md, docs/notation (the grammar and the examples),
+    # parity/golden.json and its fixtures, and walk the repository for pflow.xyz JSON-LD, which
+    # under Bazel is what the data below puts in the runfiles. examples_test.go runs the
+    # editor's check (scripts/check-nets.mjs, public/petri-validate.js) when node is there. readback_test.go
+    # reads the catalog's nets, the landing examples and testdata/readback.txt.
     data = [
+        "//:docs/pflow-notation.md",
+        "//:scripts/check-nets.mjs",
         "//docs/notation",
         "//examples",
         "//parity:golden",
-    ],
+        "//public:public_files",
+    ] + glob(["testdata/*"]),
     embed = [":notation"],
-    deps = ["//internal/model"],
+    deps = [
+        "//internal/model",
+        "@com_github_pflow_xyz_go_pflow//parser",
+        "@com_github_pflow_xyz_go_pflow//reachability",
+        "@com_github_pflow_xyz_go_pflow//verify",
+    ],
 )
