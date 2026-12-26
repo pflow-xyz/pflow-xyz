@@ -1,8 +1,8 @@
-// petri-ask.js — the Ask's pure half: what the input offers and how it degrades, no DOM and no model.
+// petri-ask.js — the Find a check's pure half: what the input offers and how it degrades, no DOM and no model.
 // (docs/design/agent-first-analysis.md sections 4.1, 4.2, 4.5, 9 and R3; the loop that runs the model's goal tools is
 // petri-chat.js, the pane that shows the results is built on both.)
 //
-//   askState         which of six states the Ask input is in (section 9's table). The page asks no model since
+//   askState         which of six states the Find a check input is in (section 9's table). The page asks no model since
 //                    2026-12-06, so the pane always passes no status and gets 'off': the router and the cards, with the
 //                    line that says to connect pflow in your AI client. The other states are kept for the table's sake
 //   INTENTS, intentChip, otherIntents, normalizeIntent
@@ -35,7 +35,7 @@ function resetClock(reset) {
 }
 
 /**
- * What a failed model call means for the Ask: a 401 means the sign-in is gone, a 403 that the account may not ask,
+ * What a failed model call means for the pane: a 401 means the sign-in is gone, a 403 that the account may not ask,
  * a 429 that advises more than the wait ChatSession is willing to spend (the daily limit) that the quota is used up;
  * anything else (a 5xx, a timeout, no connection) is the upstream being down.
  * @param {{status?: number, retryAfter?: number}} [error]
@@ -63,7 +63,7 @@ const WORDS = {
 };
 
 /**
- * The Ask input's state (section 9). The agent needs a model that answers: signed in, allowed, quota left, upstream up.
+ * The Find a check input's state (section 9). The agent needs a model that answers: signed in, allowed, quota left, upstream up.
  * Everything else is the router and the cards, which need none (`router`), and only the signed-out state invites a
  * sign-in (`signIn`): not being on the allow list is not a thing to nag about.
  * @param {Object} [status]  a model's status ({enabled, chat, signed_in, allowed, remaining_today, reset, toolsets}); none since 2026-12-06

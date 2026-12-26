@@ -1,6 +1,6 @@
 // petri-landing_test.ts — the names a chat session starts under, and the words kept across a sign-in. The landing page
 // and its hero chat are gone (/ opens straight into the IDE: docs/ide-shell.md section 9); what is left of
-// petri-landing.js is what the Ask pane still imports.
+// petri-landing.js is what the Find a check pane still imports.
 import { assert, assertEquals, assertFalse } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import { keepPending, routeById, ROUTES, routeFromSearch, takePending } from "./petri-landing.js";
 

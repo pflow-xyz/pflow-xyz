@@ -1334,18 +1334,18 @@ PetriView = class PetriView extends HTMLElement {
         return this._filesStatusPromise;
     }
 
-    // ---------------- the Ask pane ----------------
+    // ---------------- the Find a check pane ----------------
     // The page asks no model: people bring their own AI and drive this canvas
-    // through the pflow MCP connector. The Ask pane runs the goal catalogue and
+    // through the pflow MCP connector. The Find a check pane runs the goal catalogue and
     // the keyword router, which need none.
 
-    // Resolves to false when the pane could not be opened (the Ask bar then keeps the person's words).
+    // Resolves to false when the pane could not be opened (the Find a check bar then keeps the person's words).
     async _openChat(opts) {
         try {
             const ui = await import('./petri-chat-ui.js');
             await ui.openChat(this, opts);
         } catch (e) {
-            this._toast('The Ask pane is not available: ' + e.message, 'error');
+            this._toast('Find a check is not available: ' + e.message, 'error');
             return false;
         }
     }
@@ -1459,9 +1459,9 @@ PetriView = class PetriView extends HTMLElement {
     }
 
     // ---------------- the top bar, the Tools palette and the problems chip ----------------
-    // petri-menu.js decides what the menus hold and petri-menu-ui.js draws the bar (Ask, File, View, Help, Tools, the
+    // petri-menu.js decides what the menus hold and petri-menu-ui.js draws the bar (Find a check, File, View, Help, Tools, the
     // problems chip). The old hamburger (_createHamburgerMenu) stays behind ?ui=classic for one release, and is what a
-    // component with no data-backend always has: the bar needs the server's Ask pane and results pane.
+    // component with no data-backend always has: the bar needs the server's Find a check pane and results pane.
 
     // 'bar' or 'classic': petri-menu.js uiMode in three lines (this file cannot import it before the page has chosen a menu).
     _uiMode() {
@@ -1587,14 +1587,14 @@ PetriView = class PetriView extends HTMLElement {
     }
 
     // What an Apply does about problems in the net it would apply (petri-problems.js applyGate): {block: false, warn,
-    // message}. The Ask pane calls it with its pending net; with no net it checks the one on the canvas.
+    // message}. The Find a check pane calls it with its pending net; with no net it checks the one on the canvas.
     async _problemsGate(model) {
         const mod = this._problemsMod || await import('./petri-problems.js');
         return mod.applyGate(await mod.checkModel(model ?? this._model));
     }
 
     /**
-     * Open the Tools palette (Cmd-K, the Tools button). A run lands in the results pane, as an Ask result does; pass
+     * Open the Tools palette (Cmd-K, the Tools button). A run lands in the results pane, as a Find a check result does; pass
      * onResult to take it yourself, and `open: {id, args}` to open straight on a form with its arguments filled in.
      */
     async _openPalette(opts = {}) {
@@ -1638,7 +1638,7 @@ PetriView = class PetriView extends HTMLElement {
         return this._registry;
     }
 
-    /** Show a result (the shape is documented in petri-results-pane.js): the Ask pane, the Tools palette and an opened link all end here. */
+    /** Show a result (the shape is documented in petri-results-pane.js): the Find a check pane, the Tools palette and an opened link all end here. */
     async _showResult(result) {
         const ui = await import('./petri-results-pane.js');
         const handle = await ui.showResult(this, result);
@@ -5918,13 +5918,13 @@ PetriView = class PetriView extends HTMLElement {
         const content = document.createElement('div');
         content.className = 'pv-help-content';
 
-        // Where things are depends on the menu: the bar (File, View, Help, Ask, Tools) or the old hamburger.
+        // Where things are depends on the menu: the bar (File, View, Help, Find a check, Tools) or the old hamburger.
         const bar = this._uiMode() === 'bar';
         const where = bar ? `
             <h3>Finding your way around</h3>
             <ul>
-                <li><strong>Ask</strong> (the box at the top): say what you want to know about this net, and it finds the
-                questions from the goal catalogue that fit; each runs on this net and says how it was computed. No model is
+                <li><strong>Find a check</strong> (the box at the top): say what you want to know about this net, and it finds the
+                questions from the goal catalogue that fit, by keyword; each runs on this net and says how it was computed. No model is
                 involved. To build or change a net in your own words, connect pflow to your own AI client (Claude, with the
                 pflow MCP connector at <code>https://pflow.xyz/mcp</code>): it drives this canvas.</li>
                 <li><strong>Tools</strong> (<strong>Ctrl K</strong>, or <strong>⌘K</strong> on a Mac): every command the editor has,
@@ -6213,7 +6213,7 @@ PetriView = class PetriView extends HTMLElement {
                 </button>`).join('')}</section>`).join('');
             })()}</div>`
                 : `<p>No results yet. ${this._uiMode() === 'bar'
-                    ? 'Ask a question in the Ask box, run something from Tools (Ctrl K, or ⌘K), or call a command with el.execute().'
+                    ? 'Use Find a check at the top, run something from Tools (Ctrl K, or ⌘K), or call a command with el.execute().'
                     : 'Run an analysis (🧮) or a check (✅), or call a command with el.execute().'}</p>`}
             <div class="pv-results-view"></div>
             <div class="pv-btn-container">

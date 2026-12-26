@@ -1,10 +1,10 @@
-// petri-menu-ui.js — the editor's top bar: the Ask input, the File / View / Help menus, the Tools button and the host
+// petri-menu-ui.js — the editor's top bar: the Find a check input, the File / View / Help menus, the Tools button and the host
 // of the problems chip (docs/design/agent-first-analysis.md sections 3 and 8, Step 5). It replaces the hamburger's 25
 // entries; the hamburger itself stays behind ?ui=classic for one release and in a standalone component (petri-view.js
 // _createHamburgerMenu decides, petri-menu.js uiMode).
 //
 // What is in the bar, left to right:
-//   Ask        one input. Enter (or the button) hands the words to view._openChat({mode: 'auto', message}); the Ask pane
+//   Find a check  one input. Enter (or the button) hands the words to view._openChat({mode: 'auto', message}); the Find a check pane
 //              (petri-chat-ui.js) routes them to goal cards, with no model (to ask in your own words, connect pflow in
 //              your AI client). Focusing the input opens nothing, and nothing is sent from here. The input lets go of
 //              the words once the pane has them; if the pane did not open they stay where they were typed.
@@ -24,12 +24,12 @@
 // nothing for the layout and everything for the Tab order, where Ace (which keeps Tab for indenting) would otherwise stand
 // between the start of the page and every control in it.
 //
-// The popovers hang off <body>, not the bar: the Ask pane and the dialogs are stacked above the bar, and a menu opened
+// The popovers hang off <body>, not the bar: the Find a check pane and the dialogs are stacked above the bar, and a menu opened
 // from it must be above them. They are fixed to the viewport and placed from the button's rectangle on open.
 //
 // Thin on purpose: what the menus hold, how the arrow keys step and what Enter hands on are petri-menu.js, with tests.
 
-import { ASK_PLACEHOLDER, MENU_LABELS, MENU_ORDER, askSubmit, classicHref, flattenMenus, isFocusable, menuModel, menuStep, triggerKey, typeahead } from './petri-menu.js';
+import { ASK_PLACEHOLDER, FIND_CHECK_LABEL, MENU_LABELS, MENU_ORDER, askSubmit, classicHref, flattenMenus, isFocusable, menuModel, menuStep, triggerKey, typeahead } from './petri-menu.js';
 import { bindPaletteKey, toolsButton } from './petri-palette-ui.js';
 import { isPaletteChord } from './petri-palette.js';
 
@@ -88,18 +88,18 @@ let popSeq = 0;
  * @param {any} view the <petri-view> (its _root, _openChat, _user, _authInitialized, _filesStatus, ...)
  */
 export function mountAppBar(view) {
-    const bar = el('div', 'pv-appbar', { role: 'group', 'aria-label': 'Ask, menus and tools' });
+    const bar = el('div', 'pv-appbar', { role: 'group', 'aria-label': 'Find a check, menus and tools' });
 
-    // ---- Ask ----
-    const form = el('form', 'pv-ask', { role: 'search', 'aria-label': 'Ask' });
+    // ---- Find a check ----
+    const form = el('form', 'pv-ask', { role: 'search', 'aria-label': FIND_CHECK_LABEL });
     form.noValidate = true;
     const input = el('input', 'pv-ask-input', {
         type: 'text', autocomplete: 'off', spellcheck: 'false', enterkeyhint: 'send',
-        placeholder: ASK_PLACEHOLDER, 'aria-label': 'Ask about this net',
+        placeholder: ASK_PLACEHOLDER, 'aria-label': `${FIND_CHECK_LABEL} for this net`, title: 'Say what you want to know; it finds the questions that fit by keyword. No AI is asked',
         'data-palette-key': 'ok', // Cmd-K here still opens Tools (petri-palette-ui.js isTextFieldTarget)
     });
-    const go = el('button', 'pv-ask-go', { type: 'submit', 'aria-label': 'Ask' });
-    go.innerHTML = '<span class="pv-ask-go-text">Ask</span><span class="pv-ask-go-icon" aria-hidden="true">→</span>';
+    const go = el('button', 'pv-ask-go', { type: 'submit', 'aria-label': FIND_CHECK_LABEL, title: FIND_CHECK_LABEL });
+    go.innerHTML = '<span class="pv-ask-go-text">Find</span><span class="pv-ask-go-icon" aria-hidden="true">→</span>';
     form.append(input, go);
     let asking = false;
     form.addEventListener('submit', async (e) => {

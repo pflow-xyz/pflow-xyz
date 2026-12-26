@@ -100,7 +100,7 @@ export function isTextFieldTarget(e) {
         t = e?.target || null;
     }
     if (!t) return false;
-    // A field that wants the chord (the editor's Ask input) says so: Cmd-K there still opens Tools.
+    // A field that wants the chord (the editor's Find a check input) says so: Cmd-K there still opens Tools.
     if (t.dataset?.paletteKey === 'ok') return false;
     if (t.tagName === 'TEXTAREA' || t.isContentEditable === true) return true;
     return t.tagName === 'INPUT' && !NON_TEXT_INPUT.has(String(t.type || 'text').toLowerCase());

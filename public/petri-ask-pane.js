@@ -1,4 +1,4 @@
-// petri-ask-pane.js — the Ask pane's decisions, with no DOM (docs/design/agent-first-analysis.md sections 3, 4, 6, 9).
+// petri-ask-pane.js — the Find a check pane's decisions, with no DOM (docs/design/agent-first-analysis.md sections 3, 4, 6, 9).
 //
 // petri-chat-ui.js is the pane and petri-results-pane.js is its list of results; both are thin: they draw what this
 // module decides and call what it computes. Everything here is plain data in and out, so deno tests it directly, with

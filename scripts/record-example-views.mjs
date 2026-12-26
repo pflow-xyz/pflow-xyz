@@ -7,7 +7,7 @@
 //
 // For each card: the net's file (examples/landing/<name>.jsonld, fetched from https://pflow.xyz/o/<cid> and kept
 // byte for byte; its sha256 is pinned in examples.json), the goal's plan run headless on a sandbox through the
-// engine guard (the same runGoal the Ask uses), the calls that ran with every argument resolved, the engine
+// engine guard (the same runGoal Find a check uses), the calls that ran with every argument resolved, the engine
 // versions, and the digest of every artifact. That is a ViewSpec; a card opens it with
 // /?cid=<cid>#view=<payload> (scripts/gen-example-cards.mjs writes the payload into public/index.html).
 //

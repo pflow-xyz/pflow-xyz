@@ -1,7 +1,7 @@
 // petri-landing.js — the names a chat session can start under, and the words kept across a sign-in.
 //
 // pflow.xyz no longer has a landing page: / opens straight into the IDE (docs/ide-shell.md), and the page's hero chat,
-// which sent a first message to the server's Gemini proxy, is gone with it. What stays is what the Ask pane
+// which sent a first message to the server's Gemini proxy, is gone with it. What stays is what the Find a check pane
 // (petri-chat-ui.js) still imports: the route ids and their modes, and keepPending/takePending, which carry typed
 // words across the GitHub round trip in this tab only.
 
@@ -11,7 +11,7 @@
  * as an alias because /?route=design links exist in the wild.
  */
 export const ROUTES = [
-  { id: 'auto', label: 'Ask', mode: 'auto' },
+  { id: 'auto', label: 'Find a check', mode: 'auto' },
   { id: 'build', label: 'Build', mode: 'build' },
   { id: 'design', alias: 'build' },
   { id: 'analyse', label: 'Analyse', mode: 'analyse' },
