@@ -45,6 +45,7 @@
 
     "token": {
       "@id": "https://pflow.xyz/schema#token",
+      "@container": "@list",
       "@type": "@id"
     },
     "ticker": {
