@@ -32,6 +32,7 @@ td:first-child{white-space:nowrap}nav a{margin-right:1rem}.lede{font-size:1.1rem
 </ol>
 <p>A proof is about the model, so it is only as good as the match between the model and your system: pflow promises consistent, re-runnable results, not right ones. The engine is <a href="https://github.com/pflow-xyz/pflow-xyz">open source</a>, so anyone can run the same check and get the same answer. What is live and what is not, in one file: <a href="/status.json">status.json</a>.</p>
 <p>Every answer carries a provenance record: the call that made it, the engine and its version, the server build and the sealing version of its CIDs. It is the <code>provenance</code> object on a tool's answer, so a verdict your assistant quotes can be told from a sentence your assistant wrote, and re-run by someone else.</p>
+<p>An answer that uses a modelling term, such as deadlock or P-invariant, also lists it under <code>glossary</code> with a link. The page behind the link says what the term means and, where there is one, links a small net that shows it.</p>
 
 <h2>What else it does</h2>
 <ul>

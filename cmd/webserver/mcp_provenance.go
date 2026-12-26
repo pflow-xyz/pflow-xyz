@@ -117,34 +117,54 @@ func mcpProvenance(tool string, args map[string]any) map[string]any {
 	return prov
 }
 
-// withProvenance adds prov to an answer that is a JSON object. Anything else
-// (no tool answers one today) is returned as it is, with ok false.
-func withProvenance(out any, prov map[string]any) (any, bool) {
+// answerObject is an answer as the JSON object a client reads. Anything else (no
+// tool answers one today) is ok false.
+func answerObject(out any) (map[string]any, bool) {
 	m, ok := out.(map[string]any)
 	if !ok {
 		// A struct or a typed map: read it the way a client would. UseNumber
 		// keeps every number's digits.
 		text, err := json.Marshal(out)
 		if err != nil {
-			return out, false
+			return nil, false
 		}
 		dec := json.NewDecoder(bytes.NewReader(text))
 		dec.UseNumber()
 		if err := dec.Decode(&m); err != nil || m == nil {
-			return out, false
+			return nil, false
 		}
 	}
-	withProv := make(map[string]any, len(m)+1)
-	for k, v := range m {
-		withProv[k] = v
-	}
-	withProv["provenance"] = prov
-	return withProv, true
+	return m, true
 }
 
-// artifactWithProvenance adds prov to pflow_artifact's summary, the first
-// block of its answer (the page is the second and is not touched).
+// withField is a copy of an answer with one more field.
+func withField(m map[string]any, key string, value any) map[string]any {
+	with := make(map[string]any, len(m)+1)
+	for k, v := range m {
+		with[k] = v
+	}
+	with[key] = value
+	return with
+}
+
+// withProvenance adds prov to an answer that is a JSON object. Anything else
+// is returned as it is, with ok false.
+func withProvenance(out any, prov map[string]any) (any, bool) {
+	m, ok := answerObject(out)
+	if !ok {
+		return out, false
+	}
+	return withField(m, "provenance", prov), true
+}
+
+// artifactWithProvenance adds prov to pflow_artifact's summary.
 func artifactWithProvenance(page artifactResult, prov map[string]any) artifactResult {
+	return page.withSummary(func(summary map[string]any) { summary["provenance"] = prov })
+}
+
+// withSummary is the answer with its summary changed: the first block of
+// pflow_artifact's answer (the page is the second and is not touched).
+func (page artifactResult) withSummary(change func(map[string]any)) artifactResult {
 	blocks, ok := page["content"].([]map[string]any)
 	if !ok || len(blocks) == 0 {
 		return page
@@ -156,7 +176,7 @@ func artifactWithProvenance(page artifactResult, prov map[string]any) artifactRe
 	if dec.Decode(&summary) != nil || summary == nil {
 		return page
 	}
-	summary["provenance"] = prov
+	change(summary)
 	sj, err := json.Marshal(summary)
 	if err != nil {
 		return page

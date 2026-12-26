@@ -703,6 +703,7 @@ func (s *Server) mcpDispatch(r *http.Request, req rpcRequest) (rpcResponse, bool
 			break
 		}
 		prov := mcpProvenance(tool.Name, p.Arguments)
+		out = withGlossary(tool.Name, p.Arguments, out)
 		if page, ok := out.(artifactResult); ok {
 			resp.Result = map[string]any(artifactWithProvenance(page, prov)) // already an MCP result; its own size bound
 			break

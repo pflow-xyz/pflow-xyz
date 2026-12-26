@@ -1,6 +1,6 @@
 // Package ontology reads the part of the pflow ontology this repo carries: the
 // catalog's parts (everyday names, conservation laws, book chapters, the net
-// each is at its defaults) and the tutorial's lessons. The file is cut from one
+// each is at its defaults), the tutorial's lessons and the glossary's names. The file is cut from one
 // ontology release by scripts/ontology-sync.py and held to ontology.lock; it is
 // never edited here, so the connector cannot say something about a part that
 // https://ontology.pflow.xyz does not.
@@ -61,7 +61,7 @@ type Lesson struct {
 	Minutes  int
 }
 
-// Concept is the glossary concept a lesson teaches.
+// Concept is a glossary concept.
 type Concept struct{ IRI, Label, Definition string }
 
 // Level is an adoption level, in the order of its notation.
@@ -76,6 +76,19 @@ type Catalog struct {
 	Lessons []Lesson // by position
 	Levels  []Level
 	Paths   []Path
+	// Concepts is every glossary concept, by IRI: its label, and its definition
+	// for one a lesson teaches.
+	Concepts []Concept
+}
+
+// Concept is a glossary concept by the last part of its IRI ("deadlock").
+func (c *Catalog) Concept(slug string) (Concept, bool) {
+	iri := base + "term/" + slug
+	i := sort.Search(len(c.Concepts), func(i int) bool { return c.Concepts[i].IRI >= iri })
+	if i < len(c.Concepts) && c.Concepts[i].IRI == iri {
+		return c.Concepts[i], true
+	}
+	return Concept{}, false
 }
 
 // Part is the term of one part, by its id.
@@ -161,6 +174,12 @@ func parse(nt []byte) (*Catalog, error) {
 
 	for iri, n := range graph {
 		switch {
+		case strings.HasPrefix(iri, base+"term/"):
+			t := Concept{IRI: iri, Label: one(iri, skos+"prefLabel")}
+			if d := n[skos+"definition"]; len(d) == 1 {
+				t.Definition = d[0]
+			}
+			c.Concepts = append(c.Concepts, t)
 		case is(iri, "NetPattern"):
 			net := one(iri, ns+"defaultInstance")
 			p := Part{
@@ -209,6 +228,7 @@ func parse(nt []byte) (*Catalog, error) {
 	sort.Slice(c.Parts, func(i, j int) bool { return c.Parts[i].ID < c.Parts[j].ID })
 	sort.Slice(c.Lessons, func(i, j int) bool { return c.Lessons[i].Position < c.Lessons[j].Position })
 	sort.Slice(c.Levels, func(i, j int) bool { return c.Levels[i].ID < c.Levels[j].ID })
+	sort.Slice(c.Concepts, func(i, j int) bool { return c.Concepts[i].IRI < c.Concepts[j].IRI })
 	sort.Slice(c.Paths, func(i, j int) bool { return c.Paths[i].ID < c.Paths[j].ID })
 	at := map[string]int{}
 	for i, l := range c.Lessons {
