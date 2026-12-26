@@ -86,7 +86,8 @@ const noise = (p: any) => p.problems.filter((x: string) => !/\/img\/z\w+\.svg|fa
   ok(await p.eval(`!document.getElementById('landing') && getComputedStyle(document.getElementById('editor-wrapper')).display === 'grid'`), "there is no landing page; the IDE is the page");
   ok(await p.eval(`!/sim\\.pflow\\.xyz|gemini|model calls left/i.test(document.body.innerText)`), "no sim, Gemini or quota text on the page");
   await p.eval(`document.querySelector('.pf-guide[data-view=examples]').click()`);
-  ok(await p.waitFor(`document.querySelectorAll('dialog.pf-modal[open] .model-card').length === 6`), "the Examples button opens six example cards");
+  const { examples } = await fetch(new URL("examples.json", url)).then((r) => r.json());
+  ok(examples.length > 0 && await p.waitFor(`document.querySelectorAll('dialog.pf-modal[open] .model-card').length === ${examples.length}`), "the Examples button opens a card for every example");
   ok(await p.eval(`[...document.querySelectorAll('dialog.pf-modal[open] .model-card-main')].every((a) => a.getAttribute('href').startsWith('/?cid=') && a.getAttribute('href').includes('#view='))`), "each card is a plain link to its net and recorded view");
   await p.press("Escape");
   await p.eval(`document.querySelector('.pf-guide[data-view=connect]').click()`);
