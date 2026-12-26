@@ -38,7 +38,7 @@
       "go:cmd/webserver:TestNoModelRoutes"]},
     {"id": "D1.verdict", "says": "each example shows what the engine answers today, not a stored picture of it", "tests": [
       "deno:public/examples_test.ts:examples.json: every curated view replays to the digests it was recorded with"]},
-    {"id": "D1.moves", "says": "an example shows the move sequence that produced its verdict", "gap": "none of the six examples ends in a sequence of moves: each verdict is a proof, a search value or a curve", "tests": [
+    {"id": "D1.moves", "says": "an example shows the move sequence that produced its verdict", "gap": "no example ends in a sequence of moves: each verdict is a proof, a search value or a curve", "tests": [
       "deno:internal/rubric/gaps_test.ts:gap D1.moves: no example shows the moves behind its verdict"]},
     {"id": "D2.chain", "says": "build, check, link and CID answer a caller with no sign-in, and the refuted property comes with its moves", "tests": [
       "go:cmd/webserver:TestRubricOwnSystemNeedsNoSignIn"]},
@@ -77,10 +77,10 @@
       "go:cmd/webserver:TestRubricTokenNetConservesSupply"]},
     {"id": "C1.kernel", "says": "the Lean kernel accepts that file", "tests": [
       "go:internal/leancert:TestGoldenSupplyChecksInLean"]},
-    {"id": "C1.first", "says": "the contract goal opens on a supply net and its Lean file", "waits": ["2.6"]},
+    {"id": "C1.first", "says": "the contract goal opens on a supply net and its Lean file", "tests": ["smoke:shell:the contract goal opens at the model level", "smoke:shell:the contract goal offers the token supply, and its link keeps the placement", "smoke:shell:its Lean file is served, and the page says what accepted it"]},
     {"id": "C2.hosted", "says": "the contract path has hosted lessons", "waits": ["2.5"]},
     {"id": "C2.install", "says": "a generated contract passes its vectors from a registry install", "waits": ["3.1"]},
-    {"id": "C2.book", "says": "chapter 14's listing builds", "waits": ["3.1"]},
+    {"id": "C2.book", "says": "chapter 14's listing builds", "elsewhere": "book-pflow-xyz, chapter 14"},
     {"id": "C3.path", "says": "a refused guard or data place names the path that handles it", "tests": [
       "go:cmd/webserver:TestMCPEveryRefusalNamesTheNextStep",
       "go:cmd/webserver:TestMCPBundleNetGuardRefusalNamesThePath",
@@ -88,8 +88,8 @@
     {"id": "C4.promise", "says": "the connector promises consistent results, not right ones", "tests": [
       "go:cmd/webserver:TestStatusFileIsWellFormed",
       "go:cmd/webserver:TestStatusSurfacesAgree"]},
-    {"id": "C4.words", "says": "a word list refuses \"correct\" in contract copy", "waits": ["2.6"]},
-    {"id": "C4.terms", "says": "each contract term has a net and a certificate", "waits": ["2.6"]},
+    {"id": "C4.words", "says": "a word list refuses \"correct\" in contract copy", "tests": ["go:cmd/webserver:TestContractCopyNeverSaysCorrect"]},
+    {"id": "C4.terms", "says": "each token standard that states a supply law has a net and a certificate", "tests": ["go:cmd/webserver:TestCertificatesAreCurrent", "go:cmd/webserver:TestSupplyNetsKeepTheirLaw"]},
 
     {"id": "P1.joins", "says": "picking a port shows the joins the server allows, and a part can be found and composed", "tests": [
       "smoke:canvas:picking a port lights its targets",
