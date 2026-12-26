@@ -2,14 +2,15 @@ name: Lean
 
 # The pflow_lean golden certificates (internal/leancert/testdata/*.lean),
 # checked by the Lean kernel against the pflow-lean release the codegen
-# targets (leancert.LibraryVersion). Separate from `test`, which gates deploys.
+# targets (leancert.LibraryVersion), and the catalog's stored certificates
+# (public/catalog/certs) with them. Separate from `test`, which gates deploys.
 
 on:
   push:
     branches: [main]
-    paths: ["internal/leancert/**", "cmd/webserver/mcp_lean.go", ".github/workflows/lean.yml"]
+    paths: ["internal/leancert/**", "public/catalog/**", "cmd/webserver/catalog_certs*.go", "cmd/webserver/mcp_lean.go", ".github/workflows/lean.yml"]
   pull_request:
-    paths: ["internal/leancert/**", "cmd/webserver/mcp_lean.go", ".github/workflows/lean.yml"]
+    paths: ["internal/leancert/**", "public/catalog/**", "cmd/webserver/catalog_certs*.go", "cmd/webserver/mcp_lean.go", ".github/workflows/lean.yml"]
 
 permissions:
   contents: read
@@ -46,3 +47,7 @@ jobs:
         run: |
           mkdir -p internal/static && cp -r public internal/static/
           PFLOW_LEAN_DIR="$RUNNER_TEMP/pflow-lean" PFLOW_LEAN_VERIFY_DIR="$RUNNER_TEMP/pflow-lean/verify" go test ./internal/leancert -run 'TestGolden|TestRefusals|TestLeanNames' -v
+
+      - name: The catalog's certificates are what the kernel accepts
+        run: |
+          PFLOW_LEAN_DIR="$RUNNER_TEMP/pflow-lean" go test ./cmd/webserver -run 'TestCertificates' -v

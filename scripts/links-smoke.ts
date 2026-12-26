@@ -3,7 +3,7 @@
 //
 //   deno run -A scripts/links-smoke.ts http://127.0.0.1:8080/ [--chrome /path/to/chrome]
 //
-// In headless Chrome: the six example cards open into their recorded views (a real click on each card, so the #view= the
+// In headless Chrome: the example cards open into their recorded views (a real click on each card, so the #view= the
 // card carries must survive the navigation) and reproduce with no model call, as a result CARD in the docked Find a check pane
 // (petri-results-pane.js: `.pv-ask-card` in `.pv-chat`, with the link's status strip on top; there is no result dialog and
 // no modal over the page); a tampered digest says it differs, with both engine versions; a link that asks for an edit is
@@ -168,13 +168,14 @@ async function noModel(p: any, label: string, baseline: string[], { pane = true 
 
 {
   const html = await (await fetch(url)).text();
-  const cards = [...html.matchAll(/<div class="model-card" data-example="([^"]+)"[\s\S]*?<\/div>\s*<\/a>\s*<a class="model-card-canvas"[^>]*>Open the canvas<\/a>\s*<\/div>/g)];
-  same(cards.map((m) => m[1]), examples.map((e) => e.id), "the static HTML has the six cards, each with its view link and 'Open the canvas'");
+  const cards = [...html.matchAll(/<div class="model-card" data-example="([^"]+)"[\s\S]*?<\/div>\s*<\/a>\s*<a class="model-card-canvas"[^>]*>Open the canvas<\/a>\s*(?:<a class="model-card-canvas model-card-proof"[^>]*>[^<]*<\/a>\s*)?<\/div>/g)];
+  same(cards.map((m) => m[1]), examples.map((e) => e.id), "the static HTML has a card for every example, each with its view link and 'Open the canvas'");
   for (const e of examples) {
     const card = cards.find((m) => m[1] === e.id)?.[0] ?? "";
     ok(card.includes(`Opens to: ${e.opensTo.replaceAll("&", "&amp;")}`), `${e.id}: 'Opens to' is in the HTML, not drawn by a script`);
     ok(/<a class="model-card-main" href="\/\?cid=[^"]*#view=[A-Za-z0-9_-]+"/.test(card), `${e.id}: the card is a plain link carrying #view=`);
     ok(/<img alt="[^"]+" src="\/img\/z\w+\.svg"/.test(card), `${e.id}: the thumbnail is kept`);
+    same(card.match(/model-card-proof" href="([^"]+)"/)?.[1], e.certificate && `/${e.certificate.file}`, `${e.id}: a Lean file is linked only where the catalog has one the kernel accepted`);
   }
 }
 

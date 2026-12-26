@@ -1,0 +1,323 @@
+{
+  "@context": "https://pflow.xyz/schema",
+  "@type": "PetriNet",
+  "@version": "1.1",
+  "arcs": [
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "mint_to_alice",
+      "target": "alice",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "mint_to_alice",
+      "target": "total_supply",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "alice",
+      "target": "burn_from_alice",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "total_supply",
+      "target": "burn_from_alice",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "mint_to_bob",
+      "target": "bob",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "mint_to_bob",
+      "target": "total_supply",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "bob",
+      "target": "burn_from_bob",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "total_supply",
+      "target": "burn_from_bob",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "mint_to_carol",
+      "target": "carol",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "mint_to_carol",
+      "target": "total_supply",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "carol",
+      "target": "burn_from_carol",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "total_supply",
+      "target": "burn_from_carol",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "alice",
+      "target": "alice_pays_bob",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "alice_pays_bob",
+      "target": "bob",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "bob",
+      "target": "bob_pays_alice",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "bob_pays_alice",
+      "target": "alice",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "bob",
+      "target": "bob_pays_carol",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "bob_pays_carol",
+      "target": "carol",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "carol",
+      "target": "carol_pays_bob",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "carol_pays_bob",
+      "target": "bob",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "alice",
+      "target": "alice_pays_carol",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "alice_pays_carol",
+      "target": "carol",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "carol",
+      "target": "carol_pays_alice",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "carol_pays_alice",
+      "target": "alice",
+      "weight": [
+        1
+      ]
+    }
+  ],
+  "name": "Token supply",
+  "places": {
+    "alice": {
+      "@type": "Place",
+      "initial": [
+        5
+      ],
+      "x": 120,
+      "y": 340
+    },
+    "bob": {
+      "@type": "Place",
+      "initial": [
+        3
+      ],
+      "x": 480,
+      "y": 340
+    },
+    "carol": {
+      "@type": "Place",
+      "initial": [
+        2
+      ],
+      "x": 840,
+      "y": 340
+    },
+    "total_supply": {
+      "@type": "Place",
+      "initial": [
+        10
+      ],
+      "x": 480,
+      "y": 80
+    }
+  },
+  "token": [
+    "https://pflow.xyz/tokens/black"
+  ],
+  "transitions": {
+    "alice_pays_bob": {
+      "@type": "Transition",
+      "x": 300,
+      "y": 310
+    },
+    "alice_pays_carol": {
+      "@type": "Transition",
+      "x": 480,
+      "y": 460
+    },
+    "bob_pays_alice": {
+      "@type": "Transition",
+      "x": 300,
+      "y": 380
+    },
+    "bob_pays_carol": {
+      "@type": "Transition",
+      "x": 660,
+      "y": 310
+    },
+    "burn_from_alice": {
+      "@type": "Transition",
+      "x": 170,
+      "y": 200
+    },
+    "burn_from_bob": {
+      "@type": "Transition",
+      "x": 530,
+      "y": 200
+    },
+    "burn_from_carol": {
+      "@type": "Transition",
+      "x": 890,
+      "y": 200
+    },
+    "carol_pays_alice": {
+      "@type": "Transition",
+      "x": 480,
+      "y": 530
+    },
+    "carol_pays_bob": {
+      "@type": "Transition",
+      "x": 660,
+      "y": 380
+    },
+    "mint_to_alice": {
+      "@type": "Transition",
+      "x": 70,
+      "y": 200
+    },
+    "mint_to_bob": {
+      "@type": "Transition",
+      "x": 430,
+      "y": 200
+    },
+    "mint_to_carol": {
+      "@type": "Transition",
+      "x": 790,
+      "y": 200
+    }
+  }
+}

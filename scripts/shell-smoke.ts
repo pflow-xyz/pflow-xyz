@@ -86,7 +86,8 @@ const noise = (p: any) => p.problems.filter((x: string) => !/\/img\/z\w+\.svg|fa
   ok(await p.eval(`!document.getElementById('landing') && getComputedStyle(document.getElementById('editor-wrapper')).display === 'grid'`), "there is no landing page; the IDE is the page");
   ok(await p.eval(`!/sim\\.pflow\\.xyz|gemini|model calls left/i.test(document.body.innerText)`), "no sim, Gemini or quota text on the page");
   await p.eval(`document.querySelector('.pf-guide[data-view=examples]').click()`);
-  ok(await p.waitFor(`document.querySelectorAll('dialog.pf-modal[open] .model-card').length === 6`), "the Examples button opens six example cards");
+  const { examples } = await fetch(new URL("examples.json", url)).then((r) => r.json());
+  ok(examples.length > 0 && await p.waitFor(`document.querySelectorAll('dialog.pf-modal[open] .model-card').length === ${examples.length}`), "the Examples button opens a card for every example");
   ok(await p.eval(`[...document.querySelectorAll('dialog.pf-modal[open] .model-card-main')].every((a) => a.getAttribute('href').startsWith('/?cid=') && a.getAttribute('href').includes('#view='))`), "each card is a plain link to its net and recorded view");
   await p.press("Escape");
   await p.eval(`document.querySelector('.pf-guide[data-view=connect]').click()`);
@@ -111,6 +112,11 @@ const noise = (p: any) => p.problems.filter((x: string) => !/\/img\/z\w+\.svg|fa
   ok(await p.waitFor(`/Path: Systems/.test(document.querySelector('.pf-chip-line').textContent) && location.hash === '#place=goal:workflow'`), "a goal moves the chip and goes in the link", await p.eval(`location.hash`));
   ok(await p.waitFor(`fetch('/status.json').then((r) => r.json()).then((s) => document.querySelector('.pf-first').textContent.includes(s.paths.find((x) => x.id === 'mining').text))`), "the workflow goal says where mining stands, in the status file's words");
   ok(await p.eval(`!Object.keys(localStorage).some((k) => /place|goal/.test(k + localStorage.getItem(k)))`), "no answer is stored in the browser");
+  // the contract goal opens on the token supply at the model level, with the Lean file beside it
+  await pick("goal", "contract");
+  ok(await p.waitFor(`${wrap}.dataset.level === 'model' && /Depth: model$/.test(document.querySelector('.pf-chip-line').textContent)`), "the contract goal opens at the model level");
+  ok(await p.waitFor(`/title=Token\\+Supply.*#view=.*&place=goal:contract$/.test(document.querySelector('.pf-first a.pf-first-card')?.getAttribute('href') || '')`), "the contract goal offers the token supply, and its link keeps the placement", await p.eval(`document.querySelector('.pf-first a.pf-first-card')?.getAttribute('href')`));
+  ok(await p.eval(`(async () => { const a = document.querySelector('.pf-first-proof a'); const r = await fetch(a.getAttribute('href')); return r.ok && (await r.text()).includes('theorem prop0') && /accepted by the Lean kernel/.test(a.parentElement.textContent); })()`), "its Lean file is served, and the page says what accepted it");
   await pick("goal", "music");
   ok(await p.waitFor(`!document.querySelector('.pf-first a.pf-first-card') && /not built yet/.test(document.querySelector('.pf-first').textContent)`), "the music goal gets one honest line and no card");
   await pick("depth", "built");
@@ -125,6 +131,14 @@ const noise = (p: any) => p.problems.filter((x: string) => !/\/img\/z\w+\.svg|fa
   ok(await ready(p), "a placed link mounts the shell");
   ok(await p.waitFor(`document.getElementById('editor-wrapper').dataset.level === 'math'`), "#place=depth:math opens at the math level");
   await p.close();
+  // the contract goal's own link: the example, proved, at the model level, with nothing installed
+  const { examples } = await fetch(new URL("examples.json", url)).then((r) => r.json());
+  const supply = examples.find((e: { id: string }) => e.id === "token-supply");
+  const c = await open(`?cid=${supply.cid}&title=Token+Supply#view=${supply.payload}&place=goal:contract`);
+  ok(await ready(c), "the contract example mounts the shell");
+  ok(await c.waitFor(`document.getElementById('editor-wrapper').dataset.level === 'model'`), "the contract example opens at the model level");
+  ok(await c.waitFor(`/proved/i.test(document.body.innerText) && /alice \\+ bob \\+ carol == total_supply/.test(document.body.innerText)`), "it shows the law and that it is proved");
+  await c.close();
   // a link that names a model opens the model, first visit or not
   const m = await open("?cid=zNotStoredAnywhere");
   ok(await ready(m), "a model link mounts the shell");

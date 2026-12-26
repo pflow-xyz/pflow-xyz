@@ -1,0 +1,139 @@
+{
+  "@context": "https://pflow.xyz/schema",
+  "@type": "PetriNet",
+  "@version": "1.1",
+  "arcs": [
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "fund_creator",
+      "target": "creator",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "fund_creator",
+      "target": "payout_supply",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "creator",
+      "target": "create_grant",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "create_grant",
+      "target": "locked",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "locked",
+      "target": "revoke_unvested",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "revoke_unvested",
+      "target": "creator",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "locked",
+      "target": "claim_vested",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "claim_vested",
+      "target": "holder",
+      "weight": [
+        1
+      ]
+    }
+  ],
+  "name": "Vesting grant",
+  "places": {
+    "creator": {
+      "@type": "Place",
+      "initial": [
+        4
+      ],
+      "x": 140,
+      "y": 240
+    },
+    "holder": {
+      "@type": "Place",
+      "initial": [
+        0
+      ],
+      "x": 780,
+      "y": 240
+    },
+    "locked": {
+      "@type": "Place",
+      "initial": [
+        2
+      ],
+      "x": 460,
+      "y": 240
+    },
+    "payout_supply": {
+      "@type": "Place",
+      "initial": [
+        6
+      ],
+      "x": 460,
+      "y": 60
+    }
+  },
+  "token": [
+    "https://pflow.xyz/tokens/black"
+  ],
+  "transitions": {
+    "claim_vested": {
+      "@type": "Transition",
+      "x": 620,
+      "y": 240
+    },
+    "create_grant": {
+      "@type": "Transition",
+      "x": 300,
+      "y": 190
+    },
+    "fund_creator": {
+      "@type": "Transition",
+      "x": 220,
+      "y": 100
+    },
+    "revoke_unvested": {
+      "@type": "Transition",
+      "x": 300,
+      "y": 300
+    }
+  }
+}

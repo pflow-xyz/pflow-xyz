@@ -906,6 +906,72 @@
       "title": "Coffee recipe"
     },
     {
+      "id": "guarded-transfer",
+      "net": {
+        "arcs": 4,
+        "cid": "z4EBG9jB3aAnQuEQtEEs3wKimrFzQ1WqqyRS1gBWAG7x6ss1wWj",
+        "file": "catalog/nets/teach-guarded-transfer.jsonld",
+        "places": 2,
+        "transitions": 2
+      },
+      "title": "Payments of a fixed amount"
+    },
+    {
+      "id": "multi-token-supply",
+      "net": {
+        "arcs": 28,
+        "cid": "z4EBG9j7bRFbt1P3KwqyL5SzytqSPXyaMRaGgp5mhxzN58VH9K1",
+        "file": "catalog/nets/teach-multi-token-supply.jsonld",
+        "places": 6,
+        "transitions": 13
+      },
+      "title": "Two tokens, two supplies"
+    },
+    {
+      "id": "order-payment",
+      "net": {
+        "arcs": 40,
+        "cid": "z4EBG9j1qU2XaDD1FYHHmCE2NhMQ4k5hkhJs5hKomZvd6r9batP",
+        "file": "catalog/nets/teach-order-payment.jsonld",
+        "places": 21,
+        "transitions": 9
+      },
+      "title": "An order, a worker and a payment"
+    },
+    {
+      "id": "repair-shop",
+      "net": {
+        "arcs": 6,
+        "cid": "z4EBG9j61VJLsSWJcrzxYHibpRyT2jojUHFomAAVBTP4kk6abzN",
+        "file": "catalog/nets/teach-repair-shop.jsonld",
+        "places": 4,
+        "transitions": 2
+      },
+      "title": "Bike repair shop"
+    },
+    {
+      "id": "token-owners",
+      "net": {
+        "arcs": 40,
+        "cid": "z4EBG9jEmqddiV9UwEyxMBckTsg9AwsUS2eLm4Xm2iACqzymXzi",
+        "file": "catalog/nets/teach-token-owners.jsonld",
+        "places": 8,
+        "transitions": 12
+      },
+      "title": "Tokens with one owner each"
+    },
+    {
+      "id": "token-supply",
+      "net": {
+        "arcs": 24,
+        "cid": "z4EBG9jDBswhYt71gjeNQaqdbDwYGmH43vXor5gPkgCYxF9HQiv",
+        "file": "catalog/nets/teach-token-supply.jsonld",
+        "places": 4,
+        "transitions": 12
+      },
+      "title": "Token supply"
+    },
+    {
       "id": "two-philosophers",
       "net": {
         "arcs": 20,
@@ -917,6 +983,17 @@
       "title": "Two philosophers"
     },
     {
+      "id": "vault-shares",
+      "net": {
+        "arcs": 24,
+        "cid": "z4EBG9jGPSLk6JGxoZ4FaTDLRgKwKJZiDBuzHo3LdyRCtJrjXk8",
+        "file": "catalog/nets/teach-vault-shares.jsonld",
+        "places": 7,
+        "transitions": 8
+      },
+      "title": "Vault with shares"
+    },
+    {
       "id": "vending-machine",
       "net": {
         "arcs": 5,
@@ -926,6 +1003,17 @@
         "transitions": 2
       },
       "title": "Vending machine"
+    },
+    {
+      "id": "vesting-grant",
+      "net": {
+        "arcs": 8,
+        "cid": "z4EBG9j84W9GdCxxqZPrbDJ4NLEXKLJgtRwjLXdUC6jSG6dBRhZ",
+        "file": "catalog/nets/teach-vesting-grant.jsonld",
+        "places": 4,
+        "transitions": 4
+      },
+      "title": "Vesting grant"
     }
   ]
 }

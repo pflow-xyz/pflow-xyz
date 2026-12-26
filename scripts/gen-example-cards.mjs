@@ -44,6 +44,7 @@ export function renderCard(e, payload, indent = '            ') {
         `${i}        </div>`,
         `${i}    </a>`,
         `${i}    <a class="model-card-canvas" href="${esc(canvasHref(e))}">Open the canvas</a>`,
+        ...(e.certificate ? [`${i}    <a class="model-card-canvas model-card-proof" href="/${esc(e.certificate.file)}" data-note="${esc(e.certificate.note)}">The proof as a Lean file</a>`] : []),
         `${i}</div>`,
     ].join('\n');
 }
