@@ -44,6 +44,7 @@ export const CANVAS_WORDS = {
   cannot: (ref) => `${ref} has no legal link in this composition.`,
   joining: (link) => `Linking ${link}…`,
   changing: 'Changing the parts…',
+  title: (text) => text,
   running: (title) => `Running: ${title}…`,
   ran: 'It ran to the end.',
   stopped: (r) => `It stopped at step ${r.stopped_at + 1}, ${r.stopped_step}${r.why ? `: ${r.why}` : '.'}`,
@@ -188,7 +189,7 @@ export function partsCanvas(host, words = CANVAS_WORDS) {
     show(box.scenarios.node, scenarios.length > 0);
     box.scenarios.items.replaceChildren(...scenarios.map((x) => el('button', {
       type: 'button', dataset: { key: `scenario:${x.id}`, scenario: x.id }, onclick: () => run(x),
-    }, x.title || x.id)));
+    }, w.title(x.title || x.id))));
 
     drawResult(w);
     wire();
@@ -228,7 +229,7 @@ export function partsCanvas(host, words = CANVAS_WORDS) {
     if (!r) { box.result.replaceChildren(); return; }
     const note = r.note ? w.note(r.note) : '';
     box.result.replaceChildren(
-      el('h3', {}, r.title),
+      el('h3', {}, w.title(r.title)),
       el('p', {}, r.completed ? w.ran : w.stopped(r)),
       ...(r.expect || []).map((e) => el('p', { class: e.pass ? 'pass' : 'fail' }, w.expect(e))),
       ...(note ? [el('p', { class: 'note' }, note)] : []),

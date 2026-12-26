@@ -71,6 +71,7 @@ export function eventText(ev) {
     case 'piece-moved': return `Piece moved in the ${ev.slot} slot.`;
     case 'mode': return `Plan mode ${ev.mode}.`;
     case 'plan-reset': return 'Plan reset to plan connect4 exact.';
+    case 'level': return `Depth: ${ev.level}.`;
     case 'refused': return `Refused: ${ev.error && ev.error.message || 'the registry refused the edit'}`;
     default: return '';
   }

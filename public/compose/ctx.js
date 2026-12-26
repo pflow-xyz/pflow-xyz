@@ -34,6 +34,8 @@ export function makeCtx(root, o) {
       text: (id) => content().text(id),
     },
     example: state.example,
+    /** The level of detail the page is at (levels.js): 'outcome' speaks plainly. */
+    level: state.level,
     event: state.event,
     orders: {
       subnets: activeSubnets(), byId, links: orderLinks(), flat: flatOrders(),

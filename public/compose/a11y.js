@@ -172,7 +172,7 @@ function moveWithin(t, g, key) {
 
 // --- the pass after each render -----------------------------------------------------------------------
 
-const keyOf = (el) => (el && el.dataset && el.dataset.a11yKey) || null;
+const keyOf = (el) => (el && el.dataset && (el.dataset.a11yKey || el.dataset.key)) || null; // data-key: a plain button of a view's own (parts-canvas.js)
 
 function containerKey(el) {
   // Buttons the page rebuilds on every render: the toolbar, the tabs, the link list's remove buttons.
@@ -218,10 +218,13 @@ export function afterRender({ view, event }) {
   const idx = VIEW_IDS.indexOf(state.view) + 1;
   const key = `${state.view}|${state.example}`;
   // A broken view says what is wrong where a working one would say its name: "View 7 of 10: ..." would be a lie.
-  if (viewNews({ lastKey, drawn, key, broken: !!view.broken })) announce(view.broken ? brokenViewText(view) : viewLabel(view, state.example, idx, VIEW_IDS.length));
+  if (viewNews({ lastKey, drawn, key, broken: !!view.broken })) announce(view.broken ? brokenViewText(view) : nameOf(view, idx));
   lastKey = key; drawn = true;
-  announce(eventText(event));
+  announce(view.says?.(event) ?? eventText(event)); // a view may have plainer words for a change
 }
+
+/** A view's name, with its place among the tabs where the tabs are shown (the math level). */
+const nameOf = (view, idx) => (state.level === 'math' ? viewLabel(view, state.example, idx, VIEW_IDS.length) : view.title);
 
 /** The stage is the panel of the selected tab: also while the shell stands in for a view that is still loading. */
 export function labelStage() {
@@ -384,6 +387,7 @@ export function tabsAndToggles() {
   // The Laws view's own buttons mark the one shown by a class only: the tabs (theories) and chips (rules, rewrites).
   for (const b of document.querySelectorAll('.examples .seg, #toolbar .chip, #stage button.lw-tab, #stage button.lw-chip')) b.setAttribute('aria-pressed', String(b.classList.contains('active')));
   for (const b of document.querySelectorAll('.examples .seg')) b.setAttribute('aria-keyshortcuts', 'e');
+  for (const b of document.querySelectorAll('.depth .seg')) b.setAttribute('aria-pressed', String(b.dataset.level === state.level));
   for (const g of document.querySelectorAll('.rule-glyph, .tb-sep')) g.setAttribute('aria-hidden', 'true');
 }
 
@@ -415,10 +419,10 @@ function restoreFocus(stage) {
   const wanted = asked || (lost ? lastFocusKey : null);
   lastFocusKey = null;
   if (!wanted) return;
-  const byKey = (k) => document.querySelector(`[data-a11y-key="${CSS.escape(k)}"]`);
+  const byKey = (k) => document.querySelector(`[data-a11y-key="${CSS.escape(k)}"], #stage [data-key="${CSS.escape(k)}"]`);
   // the thing itself; else, if it was a second drawing the redraw dropped, its first drawing; else a rebuilt button
   const found = byKey(wanted) || (firstDrawing(wanted) !== wanted ? byKey(firstDrawing(wanted)) : null) || byContainerKey(wanted);
   if (found) { found.focus(); return; }
   // The thing is gone (another view): keep the person in the diagram, not back at the top of the page.
-  if (/^(port|piece|slot|item|action)/.test(wanted)) stage.focus();
+  if (/^(port|piece|slot|item|action|part|remove|scenario|replay|first-joins|go-deeper)/.test(wanted)) stage.focus();
 }

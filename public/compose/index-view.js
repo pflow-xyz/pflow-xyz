@@ -38,7 +38,7 @@ export function makeIndexView({ views, load, linkTo, copy }) {
         const src = v?.source ? [`Source: ${v.source}`, ...sources(c)] : sources(c);
         return el('tr', { id: `index-${m.id}`, class: v?.broken ? 'broken' : '' },
           el('td', { class: 'num' }, String(i + 1), viewKey(i) ? el('kbd', {}, viewKey(i)) : null),
-          el('th', { scope: 'row' }, m.title, ' ', el('span', { class: 'muted' }, `(${m.kind === 'module' ? `#view=${m.id}` : `${m.kind} file, #view=${m.id}`})`),
+          el('th', { scope: 'row' }, m.title, ' ', el('span', { class: 'muted' }, `(${m.kind === 'module' ? `#view=${m.id}` : `${m.kind} file, #view=${m.id}`}, ${m.level} level)`),
             v?.broken ? el('p', { class: 'warn' }, c.summary) : el('p', { class: 'muted' }, v ? c.summary : 'Loading…')),
           el('td', { class: 'links' }, examples.map((ex) => el('div', {},
             anchor(m.id, ex.id, ex.label), ' ',
