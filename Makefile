@@ -1,4 +1,4 @@
-.PHONY: all build run clean test test-js test-parity ode-expected catalog learn-goldens native-goldens game-goldens sync-native-wasm sync-chyp-wasm sync-composition-goldens test-publish test-npm-pack test-theme test-version test-smoke-gate smoke-gate publish
+.PHONY: all build run clean test test-js test-parity ode-expected catalog catalog-certs learn-goldens native-goldens game-goldens sync-native-wasm sync-chyp-wasm sync-composition-goldens test-publish test-npm-pack test-theme test-version test-smoke-gate smoke-gate publish
 
 # Build the webserver
 build:
@@ -42,6 +42,13 @@ test-js:
 catalog:
 	@PFLOW_UPDATE_CATALOG=1 go test ./cmd/webserver/ -run 'TestCatalogIsCurrent|TestSyllabusFileIsCurrent' -count=1
 	@echo "rewrote public/catalog/ (add new files to public/files.bzl), run 'make test' to verify"
+
+# Rewrite the catalog's Lean certificates (public/catalog/certs/ and
+# certificates.json). Needs PFLOW_LEAN_DIR, a built pflow-lean checkout: a file
+# is written only when the Lean kernel accepts it.
+catalog-certs:
+	@PFLOW_UPDATE_CERTS=1 go test ./cmd/webserver/ -run 'TestCertificatesAreCurrent' -count=1 -v
+	@echo "rewrote public/catalog/certificates.json and certs/ (add new files to public/files.bzl)"
 
 learn-goldens:
 	@go run ./parity/learn/gen

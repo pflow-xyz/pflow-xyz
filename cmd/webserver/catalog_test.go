@@ -302,32 +302,14 @@ func forksAndJoins(t *testing.T, net, fork, join, left, right string) string {
 	return ""
 }
 
-// supplyNets are the catalog's plain supply nets, each with the token standard
-// it is drawn from and the law that standard states about supply. A step moves
-// one unit, so an amount is that many steps. The laws are the standard's own
-// constraint written over the net's accounts.
-var supplyNets = []struct {
-	net, standard, constraint string
-	laws                      []string
-	supply                    map[string]string // for each place that counts a supply: the steps that may move it start with one of these
-}{
-	{"token-supply", "ERC-20", "sum(balances) == totalSupply",
-		[]string{"alice + bob + carol == total_supply"},
-		map[string]string{"total_supply": "mint_to_|burn_from_"}},
-	{"token-owners", "ERC-721", "count(owners) == sum(balances)",
-		[]string{"cat_owned_by_alice + cat_owned_by_bob + dog_owned_by_alice + dog_owned_by_bob == alice_count + bob_count",
-			"cat_unminted + cat_owned_by_alice + cat_owned_by_bob == 1",
-			"dog_unminted + dog_owned_by_alice + dog_owned_by_bob == 1"},
-		map[string]string{"cat_unminted": "mint_cat_|alice_burns_cat|bob_burns_cat", "dog_unminted": "mint_dog_|alice_burns_dog|bob_burns_dog"}},
-	{"multi-token-supply", "ERC-1155", "forall t: sum(balances[t]) == tokenSupply[t]",
-		[]string{"alice_gold + bob_gold == gold_supply", "alice_silver + bob_silver == silver_supply"},
-		map[string]string{"gold_supply": "mint_gold_|alice_burns_gold|bob_burns_gold", "silver_supply": "mint_silver_|alice_burns_silver|bob_burns_silver"}},
-	{"vault-shares", "ERC-4626", "sum(assetBalances) + totalAssets == assetSupply; sum(balances) == totalSupply",
-		[]string{"alice_assets + bob_assets + vault_assets == asset_supply", "alice_shares + bob_shares == share_supply"},
-		map[string]string{"asset_supply": "fund_", "share_supply": "alice_deposits|bob_deposits|alice_redeems|bob_redeems"}},
-	{"vesting-grant", "ERC-5725", "sum(payoutBalances) + totalLocked == payoutSupply",
-		[]string{"creator + holder + locked == payout_supply"},
-		map[string]string{"payout_supply": "fund_creator"}},
+// supplySteps are the steps that may move each place that counts a supply: the
+// step's name starts with one of these.
+var supplySteps = map[string]string{
+	"total_supply": "mint_to_|burn_from_",                                                                                // ERC-20
+	"cat_unminted": "mint_cat_|alice_burns_cat|bob_burns_cat", "dog_unminted": "mint_dog_|alice_burns_dog|bob_burns_dog", // ERC-721
+	"gold_supply": "mint_gold_|alice_burns_gold|bob_burns_gold", "silver_supply": "mint_silver_|alice_burns_silver|bob_burns_silver", // ERC-1155
+	"asset_supply": "fund_", "share_supply": "alice_deposits|bob_deposits|alice_redeems|bob_redeems", // ERC-4626
+	"payout_supply": "fund_creator", // ERC-5725
 }
 
 func lawProperties(laws []string) []any {
@@ -366,7 +348,7 @@ func TestSupplyNetsKeepTheirLaw(t *testing.T) {
 		for _, raw := range arcs {
 			arc := raw.(map[string]any)
 			source, target := arc["source"].(string), arc["target"].(string)
-			for place, steps := range s.supply {
+			for place, steps := range supplySteps {
 				step := ""
 				if source == place {
 					step = target

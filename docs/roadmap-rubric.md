@@ -303,6 +303,15 @@ and the L2 composer's row.
   manifest (already in the graph). The placement chip's contract goal opens on that example at model level: supply
   cannot change, and a Lean file passes, with nothing installed. Copy says the contract conforms to the net and the
   net's properties are proved; a word-list test refuses "correct".
+  Built, with one correction to the sentence above: the ontology's 5 `ns:Contract` terms are contracts of game-search
+  pieces (what a pruning step may change), and none has a supply, so none got a net. What states a supply law is the
+  token standard (`ns:ContractStandard`), and five state one of their own: ERC-20, 721, 1155, 4626 and 5725. Each has a
+  plain net in `public/catalog/nets` (a step moves one unit) and a certificate in `public/catalog/certs`, written by
+  `make catalog-certs` only when the Lean kernel accepts it (`cmd/webserver/catalog_certs.go`; `lean.yml` asks the
+  kernel again). Each entry of `certificates.json` says what its net leaves out. The other standards inherit one of
+  these laws or have none. The placement table's `level` lets a starting point name its depth; the contract goal's is
+  the model, and its card shows the Lean file. The law allows minting, so the copy says the balances always add up to
+  the supply, not that the supply cannot change.
 - **Cells.** `C/Landing` partial to pass. `C/Ontology` partial to pass.
 - **Personas.** Contract builder (C1, C4).
 - **Imperatives.** North star; consistent not right; auto-formalizer pitch.

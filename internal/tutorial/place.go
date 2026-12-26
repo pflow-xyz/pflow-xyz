@@ -44,6 +44,7 @@ type Persona struct {
 	Entry   string `json:"entry"`
 	Path    string `json:"path"`
 	Words   string `json:"words"`
+	Level   string `json:"level"` // the depth it opens at when the person named none
 	Example string `json:"example"`
 	Note    string `json:"note"`
 }
@@ -135,6 +136,7 @@ func (t *Table) Place(given map[string]string) (Placement, error) {
 			return Placement{}, fmt.Errorf("answers.%s: no answer %q; the answers are %s", id, a, strings.Join(ids, ", "))
 		}
 	}
+	askedDepth := false
 	p := Placement{Answers: map[string]string{}, Given: []string{}, Reasons: []string{}, Depth: "outcome", Start: []string{t.Levels["L0"]}}
 	score := map[string]int{}
 	for _, q := range t.Questions {
@@ -154,7 +156,7 @@ func (t *Table) Place(given map[string]string) (Placement, error) {
 			score[persona] += w
 		}
 		if a.Level != "" {
-			p.Depth = a.Level
+			p.Depth, askedDepth = a.Level, said
 		}
 		if a.Toolchain != "" {
 			p.Toolchain = a.Toolchain
@@ -180,5 +182,8 @@ func (t *Table) Place(given map[string]string) (Placement, error) {
 	who := t.Personas[p.Persona]
 	p.Name, p.Entry, p.Path, p.PathTitle = who.Name, who.Entry, who.Path, t.Paths[who.Path]
 	p.Words, p.Example, p.Note = who.Words, who.Example, who.Note
+	if !askedDepth && who.Level != "" {
+		p.Depth = who.Level
+	}
 	return p, nil
 }

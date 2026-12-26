@@ -190,9 +190,10 @@
       "entry": "L1",
       "path": "B",
       "words": "build",
-      "example": "usdc-bridge",
+      "level": "model",
+      "example": "token-supply",
       "status": "contracts",
-      "offer": "Money moving between two chains. Open it and see why none is created or lost on the way."
+      "offer": "Pay, mint and burn in any order: the balances always add up to the supply. Open it and see why, with nothing to install."
     },
     "P3": {
       "name": "Systems and process architect",
