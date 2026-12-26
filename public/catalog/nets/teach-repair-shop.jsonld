@@ -1,0 +1,111 @@
+{
+  "@context": "https://pflow.xyz/schema",
+  "@type": "PetriNet",
+  "@version": "1.1",
+  "arcs": [
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "bikes_waiting",
+      "target": "start_repair",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "mechanics_free",
+      "target": "start_repair",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "start_repair",
+      "target": "being_fixed",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "being_fixed",
+      "target": "finish_repair",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "finish_repair",
+      "target": "bikes_done",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "finish_repair",
+      "target": "mechanics_free",
+      "weight": [
+        1
+      ]
+    }
+  ],
+  "name": "Bike repair shop",
+  "places": {
+    "being_fixed": {
+      "@type": "Place",
+      "initial": [
+        0
+      ],
+      "x": 520,
+      "y": 200
+    },
+    "bikes_done": {
+      "@type": "Place",
+      "initial": [
+        0
+      ],
+      "x": 900,
+      "y": 200
+    },
+    "bikes_waiting": {
+      "@type": "Place",
+      "initial": [
+        30
+      ],
+      "x": 120,
+      "y": 200
+    },
+    "mechanics_free": {
+      "@type": "Place",
+      "initial": [
+        1
+      ],
+      "x": 380,
+      "y": 60
+    }
+  },
+  "token": [
+    "https://pflow.xyz/tokens/black"
+  ],
+  "transitions": {
+    "finish_repair": {
+      "@type": "Transition",
+      "x": 720,
+      "y": 200
+    },
+    "start_repair": {
+      "@type": "Transition",
+      "x": 320,
+      "y": 200
+    }
+  }
+}

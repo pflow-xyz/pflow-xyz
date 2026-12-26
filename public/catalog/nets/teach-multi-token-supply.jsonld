@@ -1,0 +1,380 @@
+{
+  "@context": "https://pflow.xyz/schema",
+  "@type": "PetriNet",
+  "@version": "1.1",
+  "arcs": [
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "mint_gold_to_alice",
+      "target": "alice_gold",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "mint_gold_to_alice",
+      "target": "gold_supply",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "alice_gold",
+      "target": "alice_burns_gold",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "gold_supply",
+      "target": "alice_burns_gold",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "mint_gold_to_bob",
+      "target": "bob_gold",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "mint_gold_to_bob",
+      "target": "gold_supply",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "bob_gold",
+      "target": "bob_burns_gold",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "gold_supply",
+      "target": "bob_burns_gold",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "alice_gold",
+      "target": "alice_sends_gold_to_bob",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "alice_sends_gold_to_bob",
+      "target": "bob_gold",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "bob_gold",
+      "target": "bob_sends_gold_to_alice",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "bob_sends_gold_to_alice",
+      "target": "alice_gold",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "mint_silver_to_alice",
+      "target": "alice_silver",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "mint_silver_to_alice",
+      "target": "silver_supply",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "alice_silver",
+      "target": "alice_burns_silver",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "silver_supply",
+      "target": "alice_burns_silver",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "mint_silver_to_bob",
+      "target": "bob_silver",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "mint_silver_to_bob",
+      "target": "silver_supply",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "bob_silver",
+      "target": "bob_burns_silver",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "silver_supply",
+      "target": "bob_burns_silver",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "alice_silver",
+      "target": "alice_sends_silver_to_bob",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "alice_sends_silver_to_bob",
+      "target": "bob_silver",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "bob_silver",
+      "target": "bob_sends_silver_to_alice",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "bob_sends_silver_to_alice",
+      "target": "alice_silver",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "alice_gold",
+      "target": "alice_sends_both_to_bob",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "alice_sends_both_to_bob",
+      "target": "bob_gold",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "alice_silver",
+      "target": "alice_sends_both_to_bob",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "alice_sends_both_to_bob",
+      "target": "bob_silver",
+      "weight": [
+        1
+      ]
+    }
+  ],
+  "name": "Two tokens, two supplies",
+  "places": {
+    "alice_gold": {
+      "@type": "Place",
+      "initial": [
+        2
+      ],
+      "x": 160,
+      "y": 220
+    },
+    "alice_silver": {
+      "@type": "Place",
+      "initial": [
+        1
+      ],
+      "x": 160,
+      "y": 560
+    },
+    "bob_gold": {
+      "@type": "Place",
+      "initial": [
+        1
+      ],
+      "x": 800,
+      "y": 220
+    },
+    "bob_silver": {
+      "@type": "Place",
+      "initial": [
+        3
+      ],
+      "x": 800,
+      "y": 560
+    },
+    "gold_supply": {
+      "@type": "Place",
+      "initial": [
+        3
+      ],
+      "x": 480,
+      "y": 100
+    },
+    "silver_supply": {
+      "@type": "Place",
+      "initial": [
+        4
+      ],
+      "x": 480,
+      "y": 440
+    }
+  },
+  "token": [
+    "https://pflow.xyz/tokens/black"
+  ],
+  "transitions": {
+    "alice_burns_gold": {
+      "@type": "Transition",
+      "x": 340,
+      "y": 160
+    },
+    "alice_burns_silver": {
+      "@type": "Transition",
+      "x": 340,
+      "y": 500
+    },
+    "alice_sends_both_to_bob": {
+      "@type": "Transition",
+      "x": 480,
+      "y": 380
+    },
+    "alice_sends_gold_to_bob": {
+      "@type": "Transition",
+      "x": 480,
+      "y": 210
+    },
+    "alice_sends_silver_to_bob": {
+      "@type": "Transition",
+      "x": 480,
+      "y": 550
+    },
+    "bob_burns_gold": {
+      "@type": "Transition",
+      "x": 620,
+      "y": 160
+    },
+    "bob_burns_silver": {
+      "@type": "Transition",
+      "x": 620,
+      "y": 500
+    },
+    "bob_sends_gold_to_alice": {
+      "@type": "Transition",
+      "x": 480,
+      "y": 270
+    },
+    "bob_sends_silver_to_alice": {
+      "@type": "Transition",
+      "x": 480,
+      "y": 610
+    },
+    "mint_gold_to_alice": {
+      "@type": "Transition",
+      "x": 260,
+      "y": 100
+    },
+    "mint_gold_to_bob": {
+      "@type": "Transition",
+      "x": 700,
+      "y": 100
+    },
+    "mint_silver_to_alice": {
+      "@type": "Transition",
+      "x": 260,
+      "y": 440
+    },
+    "mint_silver_to_bob": {
+      "@type": "Transition",
+      "x": 700,
+      "y": 440
+    }
+  }
+}

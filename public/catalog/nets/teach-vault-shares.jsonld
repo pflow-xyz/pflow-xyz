@@ -1,0 +1,327 @@
+{
+  "@context": "https://pflow.xyz/schema",
+  "@type": "PetriNet",
+  "@version": "1.1",
+  "arcs": [
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "fund_alice",
+      "target": "alice_assets",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "fund_alice",
+      "target": "asset_supply",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "alice_assets",
+      "target": "alice_deposits",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "alice_deposits",
+      "target": "vault_assets",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "alice_deposits",
+      "target": "alice_shares",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "alice_deposits",
+      "target": "share_supply",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "alice_shares",
+      "target": "alice_redeems",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "share_supply",
+      "target": "alice_redeems",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "vault_assets",
+      "target": "alice_redeems",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "alice_redeems",
+      "target": "alice_assets",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "fund_bob",
+      "target": "bob_assets",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "fund_bob",
+      "target": "asset_supply",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "bob_assets",
+      "target": "bob_deposits",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "bob_deposits",
+      "target": "vault_assets",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "bob_deposits",
+      "target": "bob_shares",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "bob_deposits",
+      "target": "share_supply",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "bob_shares",
+      "target": "bob_redeems",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "share_supply",
+      "target": "bob_redeems",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "vault_assets",
+      "target": "bob_redeems",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "bob_redeems",
+      "target": "bob_assets",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "alice_shares",
+      "target": "alice_sends_share_to_bob",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "alice_sends_share_to_bob",
+      "target": "bob_shares",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "bob_shares",
+      "target": "bob_sends_share_to_alice",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "bob_sends_share_to_alice",
+      "target": "alice_shares",
+      "weight": [
+        1
+      ]
+    }
+  ],
+  "name": "Vault with shares",
+  "places": {
+    "alice_assets": {
+      "@type": "Place",
+      "initial": [
+        3
+      ],
+      "x": 140,
+      "y": 200
+    },
+    "alice_shares": {
+      "@type": "Place",
+      "initial": [
+        1
+      ],
+      "x": 140,
+      "y": 440
+    },
+    "asset_supply": {
+      "@type": "Place",
+      "initial": [
+        6
+      ],
+      "x": 480,
+      "y": 60
+    },
+    "bob_assets": {
+      "@type": "Place",
+      "initial": [
+        1
+      ],
+      "x": 820,
+      "y": 200
+    },
+    "bob_shares": {
+      "@type": "Place",
+      "initial": [
+        1
+      ],
+      "x": 820,
+      "y": 440
+    },
+    "share_supply": {
+      "@type": "Place",
+      "initial": [
+        2
+      ],
+      "x": 480,
+      "y": 560
+    },
+    "vault_assets": {
+      "@type": "Place",
+      "initial": [
+        2
+      ],
+      "x": 480,
+      "y": 320
+    }
+  },
+  "token": [
+    "https://pflow.xyz/tokens/black"
+  ],
+  "transitions": {
+    "alice_deposits": {
+      "@type": "Transition",
+      "x": 280,
+      "y": 280
+    },
+    "alice_redeems": {
+      "@type": "Transition",
+      "x": 340,
+      "y": 380
+    },
+    "alice_sends_share_to_bob": {
+      "@type": "Transition",
+      "x": 480,
+      "y": 460
+    },
+    "bob_deposits": {
+      "@type": "Transition",
+      "x": 680,
+      "y": 280
+    },
+    "bob_redeems": {
+      "@type": "Transition",
+      "x": 620,
+      "y": 380
+    },
+    "bob_sends_share_to_alice": {
+      "@type": "Transition",
+      "x": 480,
+      "y": 510
+    },
+    "fund_alice": {
+      "@type": "Transition",
+      "x": 240,
+      "y": 100
+    },
+    "fund_bob": {
+      "@type": "Transition",
+      "x": 720,
+      "y": 100
+    }
+  }
+}
