@@ -342,6 +342,10 @@ First aha: `supply`. "The total can't change, and no check does that: it falls o
 
 ### 6.10 Paths C to F (sketch only; each is a lesson list generated from the same ontology)
 
+Built since (roadmap item 2.5): B's hosted half, C, D and E. Where they differ from the sketch: `what-if` adds one of
+something rather than changing a rate, because that is the tool's own question; C has no lesson that counts toward a
+level past L0; D has no `zk` lesson; and E is the whole of path A plus `classroom`. F is still blocked.
+
 - **C Systems** (P3): `compose` (queue + pool + saga from `pflow_bundle_example`), `legal-links` (`pflow_bundle_candidates`), `failure` (`pflow_bundle_run` failed-payment), `whatif` (rates). Ends at L1; L2 hands to Go `eventlog` and `mining`.
 - **D Prove it** (P4): `verdicts` (proved / refuted / unknown and the method), `counterexample` (replay a refutation), `reproduce` (same seed, same doubles in Go, JS and Rust), `lean` (generate the Lean file and read `invariant_lift`), `zk` (one transition, 128 bytes).
 - **E Teach it** (P5): path A at L0 only, plus a `classroom` lesson whose artifact is a `progress_cid` the whole class can compare.

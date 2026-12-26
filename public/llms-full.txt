@@ -252,11 +252,22 @@ question and its choices, and no answer. `predict` takes the person's choice, ru
 the engine and returns `engine` (the call and its result, which re-run), `outcome`
 (hit, miss, or taught for a question no engine can check), the reveal as `tour`,
 and the new `progress`, which goes into the next call. A miss puts the lesson under
-`review`, which asks about the same system with one change. `depth` (outcome,
+`review`, which asks another question about the same system. `depth` (outcome,
 model, math) changes the words and never the result. `enabled` is what the
 syllabus net enables at that progress, and `progress_cid` is the content ID of that
-marking: the same lessons give the same ID in any order. The syllabus is
-`https://pflow.xyz/catalog/syllabus.jsonld`.
+marking: the same lessons give the same ID in any order, so a class can compare
+one string.
+
+`path` picks one of five paths: A First verdict (the default), B Contracts, C Systems,
+D Prove it, E Teach it. Each is a net of its own, `https://pflow.xyz/catalog/syllabus.jsonld`
+for A and `syllabus-b.jsonld` to `syllabus-e.jsonld` beside it for the others. After the
+first call the `progress` says which path it is; give another `path` with it to move over,
+and the lessons the two share stay learned. Path B teaches what a contract's model
+promises. Its two lessons on a contract's code (make it, check that it conforms) run on
+your own machine and are not here yet; the answer says so under `not_here_yet`. Some
+lessons rest on two engine calls: `engine` then also has `compared_with` or
+`replayed_with`, each a call that re-runs. Lessons on path C are about a composition, and
+carry it as `bundle` beside the net it flattens to.
 
 **Teaching, on a page the person is watching:** the IDE shell
 (`https://pflow.xyz/`, linked with its Link to Claude button) shows one
