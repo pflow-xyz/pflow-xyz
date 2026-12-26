@@ -85,6 +85,7 @@ PUBLIC_FILES = [
     "compose/model.js",
     "compose/motion.js",
     "compose/motion_test.ts",
+    "compose/parts-canvas.js",
     "compose/registry.js",
     "compose/snap.js",
     "compose/sources.js",
