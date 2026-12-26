@@ -34,6 +34,7 @@ go_test(
         "arcs_test.go",
         "leancert_test.go",
         "remote_test.go",
+        "supply_test.go",
     ],
     # keep: the cases and the golden .lean/.json files they are held to.
     data = glob(["testdata/**"]),
