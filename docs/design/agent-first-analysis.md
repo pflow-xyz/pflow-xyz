@@ -1,5 +1,9 @@
 # Agent-first analysis: one Ask, views the agent opens
 
+> Since 2026-12-26 the editor's input and pane are called **Find a check**: they match words to questions and ask no
+> model. "Ask" now means only the person's own AI (docs/roadmap-rubric.md, item 2.3). This design keeps the name it was
+> written with.
+
 > **Superseded 2026-12-06.** pflow.xyz no longer calls a language model: the Gemini proxy (`/api/llm/*`), the Describe dialog and the Assistant's model turns were removed. People bring their own AI and drive the page through the pflow MCP connector. What follows is the record of what was built and why.
 
 Status: implemented on branch `val/run-e68c5b30` through Step 5, L1/L2 (minimal), H0 to H4 and the problems chip; see [section 17](#17-implementation-status). Written as a design with no code changes first. Mockup: [agent-first-analysis-mockup.html](agent-first-analysis-mockup.html) (static, open it in a browser).
