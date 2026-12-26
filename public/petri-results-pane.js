@@ -43,7 +43,7 @@ import { renderMarkdown } from './petri-markdown.js';
 import { announcement, cardModel, editSettings, isStaleResult, patchForChange, patchFromEdit, sameEvidence, withChange } from './petri-ask-pane.js';
 import { readForm, renderFormHtml, showFormErrors } from './petri-schema-form.js';
 import { netRevision } from './petri-chat.js';
-import { createHeadlessHost } from './petri-commands.js';
+import { Registry, createHeadlessHost } from './petri-commands.js';
 
 function esc(s) {
     return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -52,6 +52,17 @@ function esc(s) {
 /** The revision of a net as the sessions' sandboxes hold it (normalized the way createHeadlessHost does), so a fresh result is not "stale" on sight. Layout is not part of it (petri-chat.js netRevision). */
 export function netKey(model) {
     return netRevision(createHeadlessHost(structuredClone(model)).getModel());
+}
+
+/**
+ * What a result's own buttons (a trace's Go, a set's Show) run on: the live net, with this one artifact. A result's
+ * artifacts are in the sandbox that made them, numbered from a1, so the live registry has no artifact by that id, or has
+ * another one.
+ * @param {any} live  the editor's Registry
+ * @param {any} art
+ */
+export function evidenceRegistry(live, art) {
+    return new Registry(live.host, undefined, { store: { items: [art], next: 1 } });
 }
 
 let cardSeq = 0;
@@ -214,15 +225,15 @@ export class ResultsList {
         const arts = result.artifacts || [];
         if (!arts.length) { box.innerHTML = ''; return; }
         box.innerHTML = '<div class="pv-ask-line"><span class="pv-prov-chip pv-ask-eng" title="Produced by a command the engine ran, not by the model">engine</span></div>';
+        const net = result.registry?.host?.getModel();
         for (const art of arts) {
             const part = document.createElement('div');
             part.className = 'pv-ask-art';
-            const r = this.R.renderArtifact(this.solver, art, { width: 520, height: 300 });
+            const r = this.R.renderArtifact(this.solver, art, { width: 520, height: 300, net });
             part.innerHTML = `<div class="pv-result-dim">${esc(art.title)} · ${esc(art.id)}</div>${r.svg || ''}${r.html}`;
             box.appendChild(part);
             if (r.plotData) this.solver.SVGPlotter.setupInteractivity(r.plotData);
-            // (view commands act on the canvas: the live registry, as the Assistant's own view tools do)
-            this.R.wireArtifact(part, art, (id, a) => this.env.live.execute(id, a), (m) => this.env.toast?.(m, 'error'));
+            this.R.wireArtifact(part, art, (id, a) => evidenceRegistry(this.env.live, art).execute(id, a), (m) => this.env.toast?.(m, 'error'));
         }
     }
 

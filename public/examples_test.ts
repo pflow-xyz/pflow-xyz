@@ -14,7 +14,7 @@ await loadEngine({ bytes: new Uint8Array(await new Response(new Blob([gz as Buff
 const file = JSON.parse(await Deno.readTextFile(new URL("./examples.json", import.meta.url)));
 const examples: any[] = file.examples;
 const html = await Deno.readTextFile(new URL("./index.html", import.meta.url));
-const IDS = ["coffee-shop", "tic-tac-toe", "enzyme-kinetics", "predator-prey", "producer-consumer", "usdc-bridge", "token-supply"];
+const IDS = ["coffee-shop", "tic-tac-toe", "enzyme-kinetics", "predator-prey", "producer-consumer", "usdc-bridge", "token-supply", "two-philosophers"];
 
 const sha256 = async (bytes: Uint8Array) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", bytes as BufferSource))].map((b) => b.toString(16).padStart(2, "0")).join("");
 const bytesOf = (e: any) => Deno.readFile(new URL(`../${e.file}`, import.meta.url));

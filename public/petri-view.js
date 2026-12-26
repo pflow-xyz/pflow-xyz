@@ -6234,7 +6234,7 @@ PetriView = class PetriView extends HTMLElement {
                 b.classList.toggle('pv-active', on);
                 b.setAttribute('aria-pressed', on ? 'true' : 'false');
             });
-            const out = R.renderArtifact(this._solverModule, current);
+            const out = R.renderArtifact(this._solverModule, current, { net: this._model });
             view.innerHTML = (out.svg || '') + out.html;
             if (out.plotData) this._solverModule.SVGPlotter.setupInteractivity(out.plotData);
             R.wireArtifact(view, current, (id, a) => reg.execute(id, a), (m) => this._toast(m, 'error'));

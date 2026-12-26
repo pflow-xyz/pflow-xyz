@@ -219,10 +219,25 @@ function setsHtml(d) {
 
 const markingText = (m) => Object.entries(m || {}).map(([p, v]) => `${p}=${[].concat(v).join('/')}`).join(' ');
 
-function traceHtml(d) {
+/**
+ * A step of a trace in words: the transition's label when the net gives one, else its id read as words ("a_takes_left" is
+ * "a takes left"). Two transitions with one label are told apart by their ids.
+ * @param {string} id
+ * @param {any} [net]  the pflow JSON-LD net the trace came from
+ */
+export function stepWords(id, net) {
+    const ts = net && typeof net.transitions === 'object' && net.transitions ? net.transitions : {};
+    const labelOf = (t) => (Object.hasOwn(ts, t) && typeof ts[t]?.label === 'string' ? ts[t].label.trim() : '');
+    const label = labelOf(id);
+    if (!label) return String(id).replace(/_+/g, ' ').trim() || String(id);
+    return Object.keys(ts).some((t) => t !== id && labelOf(t) === label) ? `${label} (${id})` : label;
+}
+
+// The steps in order. The words are the net's own; the id, which the canvas shows, is the title of each.
+function traceHtml(d, net) {
     return `<ol class="pv-result-trace" start="0">${d.steps.map((st, i) => `
         <li><button type="button" class="pv-btn" data-goto-step="${i}" title="Load this marking onto the net">Go</button>
-            ${i === 0 && !st.transition ? '<em>start</em>' : `fire <strong>${escHtml(st.transition)}</strong>`}
+            ${i === 0 && !st.transition ? '<em>start</em>' : `<strong title="${escHtml(st.transition)}">${escHtml(stepWords(st.transition, net))}</strong>`}
             <span class="pv-result-dim">${escHtml(markingText(st.marking))}</span></li>`).join('')}</ol>`;
 }
 
@@ -372,6 +387,8 @@ function jsonHtml(v) {
 /**
  * Any artifact as {svg?, plotData?, html}: the default view of its kind.
  * @param {Object} solver petri-solver.js (needed for timeseries)
+ * @param {Object} art
+ * @param {any} [o]  sizes for a plot; `net`, the net the artifact came from, gives a trace its transitions' labels
  */
 export function renderArtifact(solver, art, o = {}) {
     const d = art.data;
@@ -383,7 +400,7 @@ export function renderArtifact(solver, art, o = {}) {
     if (d.kind === 'table') return { html: tableHtml(d.columns, d.rows) };
     if (d.kind === 'matrix') return { html: matrixHtml(d) };
     if (d.kind === 'sets') return { html: setsHtml(d) };
-    if (d.kind === 'trace') return { html: traceHtml(d) };
+    if (d.kind === 'trace') return { html: traceHtml(d, o.net) };
     if (d.kind === 'graph') return { html: graphHtml(d) };
     if (d.kind === 'bars') return { html: barsHtml(d) };
     if (d.kind === 'heatmap') return { html: heatmapHtml(d) };

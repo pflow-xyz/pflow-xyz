@@ -285,7 +285,7 @@ async function build(view, { onResult, initialQuery, open }) {
         if (arts.length && !view._solverModule) view._solverModule = await import('./petri-solver.js');
         for (const [sec, art] of arts) {
             const box = document.createElement('div');
-            const r = R.renderArtifact(view._solverModule, art);
+            const r = R.renderArtifact(view._solverModule, art, { net: reg.host.getModel() });
             box.innerHTML = `<div class="pv-result-dim">${esc(art.title)} · ${esc(art.id)}</div>${r.svg || ''}${r.html}`;
             sec.appendChild(box);
             if (r.plotData) view._solverModule.SVGPlotter.setupInteractivity(r.plotData);

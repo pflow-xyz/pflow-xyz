@@ -27,6 +27,9 @@ const { fileURLToPath } = await import(`node:${'url'}`);
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const read = (p) => readFileSync(`${ROOT}${p}`);
 
+// The words the result itself uses for a move, so the card and what it opens to read the same.
+const { stepWords } = await import('../public/petri-results.js');
+
 const n = (x) => Number(x).toLocaleString('en-US');
 const sig = (x, d = 2) => String(+Number(x).toPrecision(d));
 
@@ -132,6 +135,23 @@ export const PLAN = [
             const v = f.step('analysis.verify').result.verdicts[0];
             need(v.status === 'proved' && v.method === 'structural', 'token-supply: the law is not proved from the arcs', v);
             return 'the balances always add up to the supply: proved from how the arcs are drawn, whatever the amounts';
+        },
+    },
+    {
+        // The one card whose answer is "no", with the moves that lead there (docs/personas.md D1). The stuck goal's own plan adds
+        // two tables that point at where it could stick; the moves already say so, and the card opens to them alone.
+        id: 'two-philosophers', title: 'Two Philosophers', net: 'two-philosophers', cid: 'z4EBG9jCPCvLajA8Wsndp6kksaSNHsNDVfmbPnHoCn4Q5UmFoSf',
+        blurb: 'Two people share two forks, and each needs both to eat. Each picks up the fork on their left first.',
+        goal: 'stuck', inputs: {},
+        plan: [{ command: 'analysis.verify', args: { properties: [{ kind: 'deadlock-free' }] } }],
+        opens(f) {
+            const v = f.step('analysis.verify').result.verdicts[0];
+            need(v.status === 'refuted' && v.method === 'exhaustive', 'two-philosophers: stuck is not shown by a search of every state', v);
+            const { steps } = f.artifact('analysis.verify').data;
+            const moves = steps.filter((s) => s.transition).map((s) => stepWords(s.transition));
+            const end = Object.fromEntries(Object.entries(steps.at(-1).marking).map(([p, k]) => [p, [].concat(k)[0]]));
+            need(end.a_waiting === 1 && end.b_waiting === 1 && end.fork_1 === 0 && end.fork_2 === 0, 'two-philosophers: the last step does not leave both waiting with no fork free', end);
+            return `it can get stuck, in ${n(moves.length)} moves: ${moves.join(', then ')}, and each waits for the fork the other holds`;
         },
     },
 ];

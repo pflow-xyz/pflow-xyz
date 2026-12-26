@@ -647,7 +647,7 @@ class AskPane {
         li.querySelectorAll('[data-show]').forEach((b) => b.addEventListener('click', () => {
             const art = this.live.artifact(b.dataset.show);
             const box = li.querySelector('.pv-chat-art');
-            const r = R.renderArtifact(this.view._solverModule, art, { width: 520, height: 300 });
+            const r = R.renderArtifact(this.view._solverModule, art, { width: 520, height: 300, net: this.live.host.getModel() });
             box.innerHTML = `<div class="pv-result-dim">${esc(art.title)}</div>${r.svg || ''}${r.html}`;
             if (r.plotData) this.view._solverModule.SVGPlotter.setupInteractivity(r.plotData);
             R.wireArtifact(box, art, (cid, cargs) => this.live.execute(cid, cargs), (m) => this.say('note', m));

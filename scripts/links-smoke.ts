@@ -260,6 +260,17 @@ for (const e of examples) {
     if (e.spec.calls.some((c: any) => c.command === "sim.ode")) ok(r.svgs >= 1, `${label}: the curve is drawn`);
   }
   same(placeIds(JSON.parse(await model(p))), placeIds(nets[e.cid]), `${label}: the net is open in the editor`);
+  if (e.id === "two-philosophers") {
+    // The answer is "it can get stuck": the moves are shown in order, in words, and Go puts each on the canvas.
+    const card = `[...document.querySelectorAll('.pv-chat .pv-ask-card')].at(-1)`;
+    same(await p.eval(`[...${card}.querySelectorAll('.pv-result-trace li')].map((li) => li.querySelector('em, strong').textContent)`), ["start", "a takes left", "b takes left"], `${label}: the moves behind the verdict are shown in order`);
+    const forks = async () => { const m = JSON.parse(await model(p)).places; return ["a_waiting", "b_waiting", "fork_1", "fork_2"].map((id) => m[id].initial[0]); };
+    same(await forks(), [0, 0, 1, 1], `${label}: the canvas starts with both forks free`);
+    const at = [];
+    for (const step of [1, 2, 0]) { await p.eval(`${card}.querySelector('[data-goto-step="${step}"]').click()`); await sleep(300); at.push(await forks()); }
+    same(at, [[1, 0, 0, 1], [1, 1, 0, 0], [0, 0, 1, 1]], `${label}: Go replays each move on the canvas, and goes back to the start`);
+    await shot(p, "result-two-philosophers-1280");
+  }
   same(await viewWorkers(p), 1, `${label}: one replay worker, off the page's thread`);
   await noModel(p, label, baseline);
   same(problemsOf(p), [], `${label}: no page errors`);

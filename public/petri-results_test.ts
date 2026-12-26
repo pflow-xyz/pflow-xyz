@@ -63,6 +63,18 @@ Deno.test("finding 17: verdicts in a report read as sentences, not raw JSON, and
     assert(/\.pv-field-table td:last-child\s*\{[^}]*overflow-wrap:\s*anywhere/.test(css), "values wrap instead");
 });
 
+Deno.test("a trace reads as the moves in order, in the net's own words: a label when there is one, else the id read as words", async () => {
+    const { stepWords } = await import("./petri-results.js");
+    const net = { transitions: { a_takes_left: {}, pay: { label: "Pay the bill" }, t1: { label: "Go" }, t2: { label: "Go" }, x: { label: "<b>x</b>" } } };
+    assertEquals(["a_takes_left", "pay", "t1", "gone", "__"].map((t) => stepWords(t, net)), ["a takes left", "Pay the bill", "Go (t1)", "gone", "__"]);
+    assertEquals(stepWords("a_takes_left"), "a takes left", "a net is not needed");
+    assertEquals(stepWords("toString", net), "toString");
+    const art = { id: "a1", data: { kind: "trace", steps: [{ marking: { p: 1 } }, { transition: "pay", marking: { p: 0 } }, { transition: "x", marking: { p: 0 } }] } };
+    const html = renderArtifact({} as any, art, { net }).html;
+    assertEquals([...html.matchAll(/data-goto-step="(\d)"[\s\S]*?<(?:em|strong)[^>]*>([^<]*)</g)].map((m) => [m[1], m[2]]), [["0", "start"], ["1", "Pay the bill"], ["2", "&lt;b&gt;x&lt;/b&gt;"]]);
+    assert(html.includes('title="pay"'), "the id the canvas shows is kept");
+});
+
 Deno.test("finding 17: the Find a check pane docks beside the shell on a wide screen instead of covering it", async () => {
     const css = await Deno.readTextFile(new URL("./petri-shell.css", import.meta.url));
     const block = /@media \(min-width: 761px\)\s*\{([\s\S]*?)\n\}/.exec(css)?.[1] ?? "";

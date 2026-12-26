@@ -399,3 +399,16 @@ Deno.test("announcement", async () => {
     assert(a.startsWith(`Result: ${result.goal.question}.`) && a.includes("Engine: SSA.") && a.includes("Warning: ran ODE"), a);
     assertEquals(announcement({ title: "Run ODE" }), "Result: Run ODE.");
 });
+
+Deno.test("a result's Go acts on the live net with the result's own artifact, whatever the live registry holds under that id", async () => {
+    const { evidenceRegistry } = await import("./petri-results-pane.js");
+    const live: any = new Registry(createHeadlessHost(sir()));
+    const art = { id: "a1", title: "Counterexample", data: { kind: "trace", steps: [{ marking: { susceptible: [9], infected: [1], recovered: [0] } }, { transition: "recover", marking: { susceptible: [9], infected: [0], recovered: [1] } }] } };
+    const go = () => evidenceRegistry(live, art).execute("sim.goto", { id: "a1", step: 1 });
+    assertEquals((await go()).fired, "recover");
+    assertEquals([live.host.getModel().places.infected.initial, live.host.getModel().places.recovered.initial], [[0], [1]]);
+    assertEquals(live.artifacts(), [], "nothing is added to the live registry");
+    await live.execute("analysis.incidence", {}); // the live registry's own a1 is a matrix
+    assertEquals(live.artifact("a1").data.kind, "matrix");
+    assertEquals((await go()).fired, "recover");
+});
