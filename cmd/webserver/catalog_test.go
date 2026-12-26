@@ -222,6 +222,86 @@ func TestCatalogTeachingNetsTeachTheirFact(t *testing.T) {
 	}
 }
 
+// The breakfast order is the catalog's example of a fork and a join, which the
+// ontology's workflow-fork-join pattern names. go-pflow's own lowering of
+// Builder.ForkJoin makes the branches compete for one token, so this holds the
+// net to the real thing: one firing starts both branches, neither branch takes
+// anything from the other, and the join waits for both.
+func TestBreakfastOrderForksAndJoins(t *testing.T) {
+	raw := teachingNets(t)["teach-breakfast-order.jsonld"]
+	if raw == nil {
+		t.Fatal("no teach-breakfast-order.jsonld")
+	}
+	if why := forksAndJoins(t, string(raw), "take_order", "serve", "make_toast", "cook_eggs"); why != "" {
+		t.Errorf("breakfast order: %s", why)
+	}
+	// The same words over a choice, which is what the lowering makes of them: the
+	// order is one token on one place and either dish may take it.
+	var choice map[string]any
+	if err := json.Unmarshal(raw, &choice); err != nil {
+		t.Fatal(err)
+	}
+	for _, a := range choice["arcs"].([]any) {
+		arc := a.(map[string]any)
+		if arc["source"] == "eggs_to_cook" {
+			arc["source"] = "toast_to_make"
+		}
+	}
+	if why := forksAndJoins(t, mustArgs(t, choice), "take_order", "serve", "make_toast", "cook_eggs"); why == "" {
+		t.Error("a net whose branches compete for one token passes as a fork: the check is empty")
+	}
+}
+
+// forksAndJoins says why a net does not fork at one step into two branches and
+// join them at another, or "" when the engine shows that it does.
+func forksAndJoins(t *testing.T, net, fork, join, left, right string) string {
+	t.Helper()
+	after := func(steps ...string) (map[string]any, []string) {
+		seq, _ := json.Marshal(steps)
+		fired := call(t, "pflow_fire", `{"net":`+net+`,"sequence":`+string(seq)+`}`)
+		if fired["ok"] == false {
+			return nil, nil
+		}
+		m := markingOf(t, fired)
+		info := call(t, "pflow_info", mustArgs(t, map[string]any{"net": netWithMarking(t, net, m)}))
+		var enabled []string
+		text, _ := json.Marshal(info["enabled"])
+		for _, name := range []string{fork, join, left, right} {
+			if strings.Contains(string(text), `"`+name+`"`) {
+				enabled = append(enabled, name)
+			}
+		}
+		return m, enabled
+	}
+	want := func(have []string, names ...string) bool {
+		sort.Strings(have)
+		sort.Strings(names)
+		return strings.Join(have, ",") == strings.Join(names, ",")
+	}
+	if _, on := after(fork); !want(on, left, right) {
+		return "after " + fork + " the steps that can fire are " + strings.Join(on, ", ") + ", want both branches and nothing else"
+	}
+	if _, on := after(fork, left); !want(on, right) {
+		return left + " leaves " + strings.Join(on, ", ") + ": the other branch must still be free and the join must wait"
+	}
+	if _, on := after(fork, right); !want(on, left) {
+		return right + " leaves " + strings.Join(on, ", ") + ": the other branch must still be free and the join must wait"
+	}
+	one, on := after(fork, left, right)
+	other, _ := after(fork, right, left)
+	if !want(on, join) {
+		return "with both branches done the join should be the one step left, not " + strings.Join(on, ", ")
+	}
+	if a, b := mustArgs(t, one), mustArgs(t, other); a != b {
+		return "the order of the branches changes the outcome: " + a + " and " + b
+	}
+	reach := call(t, "pflow_reachability", `{"net":`+net+`}`)
+	if reach["complete"] != true || reach["bounded"] != true {
+		return "the engine did not explore the whole net"
+	}
+	return ""
+}
+
 // markingOf reads the marking a pflow_fire answer ends in.
 func markingOf(t *testing.T, fired map[string]any) map[string]any {
 	t.Helper()

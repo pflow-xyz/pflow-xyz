@@ -26,6 +26,7 @@ PUBLIC_FILES = [
     "catalog/nets/part-sir.jsonld",
     "catalog/nets/part-token-bucket.jsonld",
     "catalog/nets/part-traffic-light.jsonld",
+    "catalog/nets/teach-breakfast-order.jsonld",
     "catalog/nets/teach-coffee-recipe.jsonld",
     "catalog/nets/teach-two-philosophers.jsonld",
     "catalog/nets/teach-vending-machine.jsonld",

@@ -1,0 +1,173 @@
+{
+  "@context": "https://pflow.xyz/schema",
+  "@type": "PetriNet",
+  "@version": "1.1",
+  "arcs": [
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "ordered",
+      "target": "take_order",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "take_order",
+      "target": "toast_to_make",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "take_order",
+      "target": "eggs_to_cook",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "toast_to_make",
+      "target": "make_toast",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "make_toast",
+      "target": "toast_ready",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "eggs_to_cook",
+      "target": "cook_eggs",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "cook_eggs",
+      "target": "eggs_ready",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "toast_ready",
+      "target": "serve",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "eggs_ready",
+      "target": "serve",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "serve",
+      "target": "served",
+      "weight": [
+        1
+      ]
+    }
+  ],
+  "name": "Breakfast order",
+  "places": {
+    "eggs_ready": {
+      "@type": "Place",
+      "initial": [
+        0
+      ],
+      "x": 500,
+      "y": 240
+    },
+    "eggs_to_cook": {
+      "@type": "Place",
+      "initial": [
+        0
+      ],
+      "x": 280,
+      "y": 240
+    },
+    "ordered": {
+      "@type": "Place",
+      "initial": [
+        1
+      ],
+      "x": 60,
+      "y": 160
+    },
+    "served": {
+      "@type": "Place",
+      "initial": [
+        0
+      ],
+      "x": 720,
+      "y": 160
+    },
+    "toast_ready": {
+      "@type": "Place",
+      "initial": [
+        0
+      ],
+      "x": 500,
+      "y": 80
+    },
+    "toast_to_make": {
+      "@type": "Place",
+      "initial": [
+        0
+      ],
+      "x": 280,
+      "y": 80
+    }
+  },
+  "token": [
+    "https://pflow.xyz/tokens/black"
+  ],
+  "transitions": {
+    "cook_eggs": {
+      "@type": "Transition",
+      "x": 390,
+      "y": 240
+    },
+    "make_toast": {
+      "@type": "Transition",
+      "x": 390,
+      "y": 80
+    },
+    "serve": {
+      "@type": "Transition",
+      "x": 610,
+      "y": 160
+    },
+    "take_order": {
+      "@type": "Transition",
+      "x": 170,
+      "y": 160
+    }
+  }
+}
