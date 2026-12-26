@@ -5,6 +5,8 @@ import { assert, assertEquals, assertNotEquals, assertStringIncludes } from "htt
 import { DEFAULT_ROUNDING, decodeView, replayAllowed, replayViewSpec, sandboxRegistry, validateViewSpec } from "./petri-viewspec.js";
 import { defaultVersions } from "./petri-provenance.js";
 import { loadEngine } from "./petri-wasm.js";
+import { renderArtifact, stepWords } from "./petri-results.js";
+import { modelTerms } from "./petri-place.js";
 import { BEGIN, END, canvasHref, patch, payloadsFor, renderBlock, viewHref } from "../scripts/gen-example-cards.mjs";
 import { PLAN, record } from "../scripts/record-example-views.mjs";
 
@@ -72,6 +74,35 @@ Deno.test("examples.json: every curated view replays to the digests it was recor
         assertEquals(run.drift.matched.length, e.spec.expect.artifacts.length, e.id);
         assertEquals([run.ok, run.mutated, run.partial], [true, false, false], e.id);
     }
+});
+
+Deno.test("examples.json: an example shows the moves behind its verdict, in order and in plain words, and the net can make them", async () => {
+    const shown: string[] = [];
+    for (const e of examples) {
+        const net = JSON.parse(new TextDecoder().decode(await bytesOf(e)));
+        const run: any = await replayViewSpec(e.spec, sandboxRegistry(net));
+        const verdicts = run.steps.flatMap((s: any) => s.result?.verdicts ?? []);
+        const refuted = verdicts.filter((v: any) => v.status === "refuted");
+        const traces = run.artifactData.map((a: any) => a.data).filter((d: any) => d.kind === "trace" && d.steps.length > 1);
+        assertEquals(traces.length, refuted.length, `${e.id}: a refuted property comes with its moves`);
+        for (const d of traces) {
+            shown.push(e.id);
+            const moves: string[] = d.steps.slice(1).map((s: any) => s.transition);
+            const html = renderArtifact({} as any, { id: "a1", data: d }, { net }).html;
+            const words = [...html.matchAll(/data-goto-step="\d+"[\s\S]*?<(?:em|strong)[^>]*>([^<]*)</g)].map((m) => m[1]);
+            assertEquals(words, ["start", ...moves.map((m) => stepWords(m, net))], `${e.id}: the result lists the moves in order`);
+            for (const w of words.slice(1)) assertStringIncludes(e.opensTo, w, `${e.id}: the card uses the same words`);
+            assertEquals(modelTerms(`${e.title} ${e.blurb} ${e.opensTo} ${words.join(" ")}`), [], `${e.id}: plain words`);
+            // the net makes these moves from its own start, each to the state the result says, and then nothing can move
+            const reg = sandboxRegistry(net);
+            for (const [i, m] of moves.entries()) {
+                await reg.execute("sim.fire", { id: m });
+                assertEquals((await reg.execute("sim.marking", {})).marking, d.steps[i + 1].marking, `${e.id}: after ${m}`);
+            }
+            assertEquals((await reg.execute("sim.enabled", {})).enabled, [], `${e.id}: stuck`);
+        }
+    }
+    assertEquals(shown, ["two-philosophers"]);
 });
 
 Deno.test("examples.json: the check has teeth: one flipped digest is caught, naming the result", async () => {
