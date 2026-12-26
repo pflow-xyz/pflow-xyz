@@ -1,0 +1,1113 @@
+<https://ontology.pflow.xyz/lesson/bounded> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#Lesson> .
+<https://ontology.pflow.xyz/lesson/bounded> <http://www.w3.org/2000/01/rdf-schema#label> "Can it overflow?"@en .
+<https://ontology.pflow.xyz/lesson/bounded> <http://www.w3.org/2004/02/skos/core#notation> "bounded" .
+<https://ontology.pflow.xyz/lesson/bounded> <https://ontology.pflow.xyz/ns#coveredInChapter> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/lesson/bounded> <https://ontology.pflow.xyz/ns#exampleNet> <https://pflow.xyz/o/z4EBG9jEwvL7DqFsavgsvY74VhbVZZsAAo1y7zwC5TrW54f8Jrz> .
+<https://ontology.pflow.xyz/lesson/bounded> <https://ontology.pflow.xyz/ns#inPath> <https://ontology.pflow.xyz/path/A> .
+<https://ontology.pflow.xyz/lesson/bounded> <https://ontology.pflow.xyz/ns#tool> "pflow_verify" .
+<https://ontology.pflow.xyz/lesson/bounded> <https://schema.org/competencyRequired> <https://ontology.pflow.xyz/lesson/stuck> .
+<https://ontology.pflow.xyz/lesson/bounded> <https://schema.org/description> "You can ask for a limit and be told whether anything can ever pass it."@en .
+<https://ontology.pflow.xyz/lesson/bounded> <https://schema.org/position> "6"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/lesson/bounded> <https://schema.org/teaches> <https://ontology.pflow.xyz/term/bounded> .
+<https://ontology.pflow.xyz/lesson/bounded> <https://schema.org/timeRequired> "PT2M"^^<http://www.w3.org/2001/XMLSchema#duration> .
+<https://ontology.pflow.xyz/lesson/conserved> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#Lesson> .
+<https://ontology.pflow.xyz/lesson/conserved> <http://www.w3.org/2000/01/rdf-schema#label> "What never changes"@en .
+<https://ontology.pflow.xyz/lesson/conserved> <http://www.w3.org/2004/02/skos/core#notation> "conserved" .
+<https://ontology.pflow.xyz/lesson/conserved> <https://ontology.pflow.xyz/ns#coveredInChapter> "2"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/lesson/conserved> <https://ontology.pflow.xyz/ns#exampleNet> <https://pflow.xyz/o/z4EBG9jEDV8cLrLKtgrikBNHzrR9gdruUvxocdyXrK63SnJ322x> .
+<https://ontology.pflow.xyz/lesson/conserved> <https://ontology.pflow.xyz/ns#inPath> <https://ontology.pflow.xyz/path/A> .
+<https://ontology.pflow.xyz/lesson/conserved> <https://ontology.pflow.xyz/ns#tool> "pflow_invariants" .
+<https://ontology.pflow.xyz/lesson/conserved> <https://schema.org/competencyRequired> <https://ontology.pflow.xyz/lesson/enabled> .
+<https://ontology.pflow.xyz/lesson/conserved> <https://schema.org/description> "You can find a total that no step can change, whatever order things happen in."@en .
+<https://ontology.pflow.xyz/lesson/conserved> <https://schema.org/position> "4"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/lesson/conserved> <https://schema.org/teaches> <https://ontology.pflow.xyz/term/conservation-law> .
+<https://ontology.pflow.xyz/lesson/conserved> <https://schema.org/timeRequired> "PT3M"^^<http://www.w3.org/2001/XMLSchema#duration> .
+<https://ontology.pflow.xyz/lesson/enabled> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#Lesson> .
+<https://ontology.pflow.xyz/lesson/enabled> <http://www.w3.org/2000/01/rdf-schema#label> "What can happen next"@en .
+<https://ontology.pflow.xyz/lesson/enabled> <http://www.w3.org/2004/02/skos/core#notation> "enabled" .
+<https://ontology.pflow.xyz/lesson/enabled> <https://ontology.pflow.xyz/ns#adoptionLevel> <https://ontology.pflow.xyz/level/L0> .
+<https://ontology.pflow.xyz/lesson/enabled> <https://ontology.pflow.xyz/ns#coveredInChapter> "2"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/lesson/enabled> <https://ontology.pflow.xyz/ns#exampleNet> <https://pflow.xyz/o/z4EBG9jEwvL7DqFsavgsvY74VhbVZZsAAo1y7zwC5TrW54f8Jrz> .
+<https://ontology.pflow.xyz/lesson/enabled> <https://ontology.pflow.xyz/ns#inPath> <https://ontology.pflow.xyz/path/A> .
+<https://ontology.pflow.xyz/lesson/enabled> <https://ontology.pflow.xyz/ns#tool> "pflow_info" .
+<https://ontology.pflow.xyz/lesson/enabled> <https://schema.org/competencyRequired> <https://ontology.pflow.xyz/lesson/tokens> .
+<https://ontology.pflow.xyz/lesson/enabled> <https://schema.org/description> "You can tell which steps are possible now, and why the others are not."@en .
+<https://ontology.pflow.xyz/lesson/enabled> <https://schema.org/position> "2"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/lesson/enabled> <https://schema.org/teaches> <https://ontology.pflow.xyz/term/enabled> .
+<https://ontology.pflow.xyz/lesson/enabled> <https://schema.org/timeRequired> "PT2M"^^<http://www.w3.org/2001/XMLSchema#duration> .
+<https://ontology.pflow.xyz/lesson/rates> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#Lesson> .
+<https://ontology.pflow.xyz/lesson/rates> <http://www.w3.org/2000/01/rdf-schema#label> "How fast"@en .
+<https://ontology.pflow.xyz/lesson/rates> <http://www.w3.org/2004/02/skos/core#notation> "rates" .
+<https://ontology.pflow.xyz/lesson/rates> <https://ontology.pflow.xyz/ns#coveredInChapter> "3"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/lesson/rates> <https://ontology.pflow.xyz/ns#exampleNet> <https://pflow.xyz/o/z4EBG9jEDV8cLrLKtgrikBNHzrR9gdruUvxocdyXrK63SnJ322x> .
+<https://ontology.pflow.xyz/lesson/rates> <https://ontology.pflow.xyz/ns#inPath> <https://ontology.pflow.xyz/path/A> .
+<https://ontology.pflow.xyz/lesson/rates> <https://ontology.pflow.xyz/ns#tool> "pflow_simulate" .
+<https://ontology.pflow.xyz/lesson/rates> <https://schema.org/competencyRequired> <https://ontology.pflow.xyz/lesson/conserved> .
+<https://ontology.pflow.xyz/lesson/rates> <https://schema.org/competencyRequired> <https://ontology.pflow.xyz/lesson/weights> .
+<https://ontology.pflow.xyz/lesson/rates> <https://schema.org/description> "You can change one speed and see what it does to the whole."@en .
+<https://ontology.pflow.xyz/lesson/rates> <https://schema.org/position> "7"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/lesson/rates> <https://schema.org/teaches> <https://ontology.pflow.xyz/term/mass-action-kinetics> .
+<https://ontology.pflow.xyz/lesson/rates> <https://schema.org/timeRequired> "PT3M"^^<http://www.w3.org/2001/XMLSchema#duration> .
+<https://ontology.pflow.xyz/lesson/stuck> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#Lesson> .
+<https://ontology.pflow.xyz/lesson/stuck> <http://www.w3.org/2000/01/rdf-schema#label> "Can it get stuck?"@en .
+<https://ontology.pflow.xyz/lesson/stuck> <http://www.w3.org/2004/02/skos/core#notation> "stuck" .
+<https://ontology.pflow.xyz/lesson/stuck> <https://ontology.pflow.xyz/ns#adoptionLevel> <https://ontology.pflow.xyz/level/L1> .
+<https://ontology.pflow.xyz/lesson/stuck> <https://ontology.pflow.xyz/ns#coveredInChapter> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/lesson/stuck> <https://ontology.pflow.xyz/ns#exampleNet> <https://pflow.xyz/o/z4EBG9jCPCvLajA8Wsndp6kksaSNHsNDVfmbPnHoCn4Q5UmFoSf> .
+<https://ontology.pflow.xyz/lesson/stuck> <https://ontology.pflow.xyz/ns#inPath> <https://ontology.pflow.xyz/path/A> .
+<https://ontology.pflow.xyz/lesson/stuck> <https://ontology.pflow.xyz/ns#tool> "pflow_reachability" .
+<https://ontology.pflow.xyz/lesson/stuck> <https://schema.org/competencyRequired> <https://ontology.pflow.xyz/lesson/enabled> .
+<https://ontology.pflow.xyz/lesson/stuck> <https://schema.org/description> "You can ask whether a system can jam, and get the exact steps that jam it."@en .
+<https://ontology.pflow.xyz/lesson/stuck> <https://schema.org/position> "5"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/lesson/stuck> <https://schema.org/teaches> <https://ontology.pflow.xyz/term/deadlock> .
+<https://ontology.pflow.xyz/lesson/stuck> <https://schema.org/timeRequired> "PT3M"^^<http://www.w3.org/2001/XMLSchema#duration> .
+<https://ontology.pflow.xyz/lesson/tokens> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#Lesson> .
+<https://ontology.pflow.xyz/lesson/tokens> <http://www.w3.org/2000/01/rdf-schema#label> "Counting what is there"@en .
+<https://ontology.pflow.xyz/lesson/tokens> <http://www.w3.org/2004/02/skos/core#notation> "tokens" .
+<https://ontology.pflow.xyz/lesson/tokens> <https://ontology.pflow.xyz/ns#adoptionLevel> <https://ontology.pflow.xyz/level/L0> .
+<https://ontology.pflow.xyz/lesson/tokens> <https://ontology.pflow.xyz/ns#coveredInChapter> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/lesson/tokens> <https://ontology.pflow.xyz/ns#exampleNet> <https://pflow.xyz/o/z4EBG9j7oV6PPveaRnhmytyTyMNYBLX1L64o8r3EzBWKtF1viDW> .
+<https://ontology.pflow.xyz/lesson/tokens> <https://ontology.pflow.xyz/ns#inPath> <https://ontology.pflow.xyz/path/A> .
+<https://ontology.pflow.xyz/lesson/tokens> <https://ontology.pflow.xyz/ns#tool> "pflow_fire" .
+<https://ontology.pflow.xyz/lesson/tokens> <https://schema.org/description> "You can read what a model holds, and say what one step changes."@en .
+<https://ontology.pflow.xyz/lesson/tokens> <https://schema.org/position> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/lesson/tokens> <https://schema.org/teaches> <https://ontology.pflow.xyz/term/token> .
+<https://ontology.pflow.xyz/lesson/tokens> <https://schema.org/timeRequired> "PT2M"^^<http://www.w3.org/2001/XMLSchema#duration> .
+<https://ontology.pflow.xyz/lesson/weights> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#Lesson> .
+<https://ontology.pflow.xyz/lesson/weights> <http://www.w3.org/2000/01/rdf-schema#label> "Recipes"@en .
+<https://ontology.pflow.xyz/lesson/weights> <http://www.w3.org/2004/02/skos/core#notation> "weights" .
+<https://ontology.pflow.xyz/lesson/weights> <https://ontology.pflow.xyz/ns#coveredInChapter> "5"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/lesson/weights> <https://ontology.pflow.xyz/ns#exampleNet> <https://pflow.xyz/o/z4EBG9j274ATFfvpqx4TroGoM1tZ55oBKU117BzCgapPRHq5TfZ> .
+<https://ontology.pflow.xyz/lesson/weights> <https://ontology.pflow.xyz/ns#inPath> <https://ontology.pflow.xyz/path/A> .
+<https://ontology.pflow.xyz/lesson/weights> <https://ontology.pflow.xyz/ns#tool> "pflow_fire" .
+<https://ontology.pflow.xyz/lesson/weights> <https://schema.org/competencyRequired> <https://ontology.pflow.xyz/lesson/enabled> .
+<https://ontology.pflow.xyz/lesson/weights> <https://schema.org/description> "You can write how much a step needs, and see that it never runs short by accident."@en .
+<https://ontology.pflow.xyz/lesson/weights> <https://schema.org/position> "3"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/lesson/weights> <https://schema.org/teaches> <https://ontology.pflow.xyz/term/weight> .
+<https://ontology.pflow.xyz/lesson/weights> <https://schema.org/timeRequired> "PT2M"^^<http://www.w3.org/2001/XMLSchema#duration> .
+<https://ontology.pflow.xyz/lesson/yours> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#Lesson> .
+<https://ontology.pflow.xyz/lesson/yours> <http://www.w3.org/2000/01/rdf-schema#label> "Your own system"@en .
+<https://ontology.pflow.xyz/lesson/yours> <http://www.w3.org/2004/02/skos/core#notation> "yours" .
+<https://ontology.pflow.xyz/lesson/yours> <https://ontology.pflow.xyz/ns#adoptionLevel> <https://ontology.pflow.xyz/level/L1> .
+<https://ontology.pflow.xyz/lesson/yours> <https://ontology.pflow.xyz/ns#coveredInChapter> "18"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/lesson/yours> <https://ontology.pflow.xyz/ns#inPath> <https://ontology.pflow.xyz/path/A> .
+<https://ontology.pflow.xyz/lesson/yours> <https://ontology.pflow.xyz/ns#tool> "pflow_edit" .
+<https://ontology.pflow.xyz/lesson/yours> <https://ontology.pflow.xyz/ns#tool> "pflow_verify" .
+<https://ontology.pflow.xyz/lesson/yours> <https://schema.org/competencyRequired> <https://ontology.pflow.xyz/lesson/conserved> .
+<https://ontology.pflow.xyz/lesson/yours> <https://schema.org/competencyRequired> <https://ontology.pflow.xyz/lesson/stuck> .
+<https://ontology.pflow.xyz/lesson/yours> <https://schema.org/description> "You have a model of something you know, and an engine's verdict on it."@en .
+<https://ontology.pflow.xyz/lesson/yours> <https://schema.org/position> "8"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/lesson/yours> <https://schema.org/teaches> <https://ontology.pflow.xyz/term/petri-net> .
+<https://ontology.pflow.xyz/lesson/yours> <https://schema.org/timeRequired> "PT10M"^^<http://www.w3.org/2001/XMLSchema#duration> .
+<https://ontology.pflow.xyz/level/L0> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#AdoptionLevel> .
+<https://ontology.pflow.xyz/level/L0> <http://www.w3.org/2004/02/skos/core#definition> "Open an example and get a true answer about it from the engine. Needs a browser and nothing else."@en .
+<https://ontology.pflow.xyz/level/L0> <http://www.w3.org/2004/02/skos/core#inScheme> <https://ontology.pflow.xyz/scheme/adoption-levels> .
+<https://ontology.pflow.xyz/level/L0> <http://www.w3.org/2004/02/skos/core#notation> "L0" .
+<https://ontology.pflow.xyz/level/L0> <http://www.w3.org/2004/02/skos/core#prefLabel> "Explore"@en .
+<https://ontology.pflow.xyz/level/L1> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#AdoptionLevel> .
+<https://ontology.pflow.xyz/level/L1> <http://www.w3.org/2004/02/skos/core#definition> "Describe a system of your own to an assistant that has the pflow tools, and get it back as a model with an engine's verdict."@en .
+<https://ontology.pflow.xyz/level/L1> <http://www.w3.org/2004/02/skos/core#inScheme> <https://ontology.pflow.xyz/scheme/adoption-levels> .
+<https://ontology.pflow.xyz/level/L1> <http://www.w3.org/2004/02/skos/core#notation> "L1" .
+<https://ontology.pflow.xyz/level/L1> <http://www.w3.org/2004/02/skos/core#prefLabel> "Converse"@en .
+<https://ontology.pflow.xyz/level/L2> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#AdoptionLevel> .
+<https://ontology.pflow.xyz/level/L2> <http://www.w3.org/2004/02/skos/core#definition> "Take the model into code: run the engine in a program, or generate code whose behaviour is checked against the net."@en .
+<https://ontology.pflow.xyz/level/L2> <http://www.w3.org/2004/02/skos/core#inScheme> <https://ontology.pflow.xyz/scheme/adoption-levels> .
+<https://ontology.pflow.xyz/level/L2> <http://www.w3.org/2004/02/skos/core#notation> "L2" .
+<https://ontology.pflow.xyz/level/L2> <http://www.w3.org/2004/02/skos/core#prefLabel> "Build"@en .
+<https://ontology.pflow.xyz/level/L3> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#AdoptionLevel> .
+<https://ontology.pflow.xyz/level/L3> <http://www.w3.org/2004/02/skos/core#definition> "Hold a claim that a stranger can check again without trusting its author."@en .
+<https://ontology.pflow.xyz/level/L3> <http://www.w3.org/2004/02/skos/core#inScheme> <https://ontology.pflow.xyz/scheme/adoption-levels> .
+<https://ontology.pflow.xyz/level/L3> <http://www.w3.org/2004/02/skos/core#notation> "L3" .
+<https://ontology.pflow.xyz/level/L3> <http://www.w3.org/2004/02/skos/core#prefLabel> "Prove"@en .
+<https://ontology.pflow.xyz/level/L4> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#AdoptionLevel> .
+<https://ontology.pflow.xyz/level/L4> <http://www.w3.org/2004/02/skos/core#definition> "Join parts into a composition, publish it by its CID and propose it for the catalog."@en .
+<https://ontology.pflow.xyz/level/L4> <http://www.w3.org/2004/02/skos/core#inScheme> <https://ontology.pflow.xyz/scheme/adoption-levels> .
+<https://ontology.pflow.xyz/level/L4> <http://www.w3.org/2004/02/skos/core#notation> "L4" .
+<https://ontology.pflow.xyz/level/L4> <http://www.w3.org/2004/02/skos/core#prefLabel> "Compose and propose"@en .
+<https://ontology.pflow.xyz/part/approval-law-1> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternInvariant> .
+<https://ontology.pflow.xyz/part/approval-law-1> <http://www.w3.org/2000/01/rdf-schema#comment> "The law the catalog states for the part at its default parameters."@en .
+<https://ontology.pflow.xyz/part/approval-law-1> <https://ontology.pflow.xyz/ns#assertedBy> "editor" .
+<https://ontology.pflow.xyz/part/approval-law-1> <https://ontology.pflow.xyz/ns#constraintExpr> "tokens(\"requests\") + tokens(\"approved\") + tokens(\"rejected\") == 2" .
+<https://ontology.pflow.xyz/part/approval-law-1> <https://ontology.pflow.xyz/ns#constraintId> "law-1" .
+<https://ontology.pflow.xyz/part/approval-law-1> <https://ontology.pflow.xyz/ns#invariantKind> "conservation" .
+<https://ontology.pflow.xyz/part/approval-param-requests> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternParameter> .
+<https://ontology.pflow.xyz/part/approval-param-requests> <http://www.w3.org/2000/01/rdf-schema#comment> "requests waiting at the start"@en .
+<https://ontology.pflow.xyz/part/approval-param-requests> <http://www.w3.org/2004/02/skos/core#notation> "requests" .
+<https://ontology.pflow.xyz/part/approval-param-requests> <https://ontology.pflow.xyz/ns#paramDefault> "2" .
+<https://ontology.pflow.xyz/part/approval-param-requests> <https://ontology.pflow.xyz/ns#paramMax> "50"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/part/approval-param-requests> <https://ontology.pflow.xyz/ns#paramMin> "0"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/part/approval-param-requests> <https://ontology.pflow.xyz/ns#paramName> "requests" .
+<https://ontology.pflow.xyz/part/approval-param-requests> <https://ontology.pflow.xyz/ns#paramRequired> "false"^^<http://www.w3.org/2001/XMLSchema#boolean> .
+<https://ontology.pflow.xyz/part/approval-param-requests> <https://ontology.pflow.xyz/ns#paramType> "int" .
+<https://ontology.pflow.xyz/part/approval-port-approve> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternPort> .
+<https://ontology.pflow.xyz/part/approval-port-approve> <http://www.w3.org/2004/02/skos/core#notation> "approve" .
+<https://ontology.pflow.xyz/part/approval-port-approve> <https://ontology.pflow.xyz/ns#cardinality> "one" .
+<https://ontology.pflow.xyz/part/approval-port-approve> <https://ontology.pflow.xyz/ns#portId> "approve" .
+<https://ontology.pflow.xyz/part/approval-port-approve> <https://ontology.pflow.xyz/ns#portKind> "out" .
+<https://ontology.pflow.xyz/part/approval-port-approve> <https://ontology.pflow.xyz/ns#portTarget> "transition" .
+<https://ontology.pflow.xyz/part/approval-port-approved> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternPort> .
+<https://ontology.pflow.xyz/part/approval-port-approved> <http://www.w3.org/2004/02/skos/core#notation> "approved" .
+<https://ontology.pflow.xyz/part/approval-port-approved> <https://ontology.pflow.xyz/ns#cardinality> "one" .
+<https://ontology.pflow.xyz/part/approval-port-approved> <https://ontology.pflow.xyz/ns#portId> "approved" .
+<https://ontology.pflow.xyz/part/approval-port-approved> <https://ontology.pflow.xyz/ns#portKind> "out" .
+<https://ontology.pflow.xyz/part/approval-port-approved> <https://ontology.pflow.xyz/ns#portSchema> "queue:items" .
+<https://ontology.pflow.xyz/part/approval-port-approved> <https://ontology.pflow.xyz/ns#portTarget> "place" .
+<https://ontology.pflow.xyz/part/approval-port-reject> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternPort> .
+<https://ontology.pflow.xyz/part/approval-port-reject> <http://www.w3.org/2004/02/skos/core#notation> "reject" .
+<https://ontology.pflow.xyz/part/approval-port-reject> <https://ontology.pflow.xyz/ns#cardinality> "one" .
+<https://ontology.pflow.xyz/part/approval-port-reject> <https://ontology.pflow.xyz/ns#portId> "reject" .
+<https://ontology.pflow.xyz/part/approval-port-reject> <https://ontology.pflow.xyz/ns#portKind> "out" .
+<https://ontology.pflow.xyz/part/approval-port-reject> <https://ontology.pflow.xyz/ns#portTarget> "transition" .
+<https://ontology.pflow.xyz/part/approval-port-rejected> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternPort> .
+<https://ontology.pflow.xyz/part/approval-port-rejected> <http://www.w3.org/2004/02/skos/core#notation> "rejected" .
+<https://ontology.pflow.xyz/part/approval-port-rejected> <https://ontology.pflow.xyz/ns#cardinality> "one" .
+<https://ontology.pflow.xyz/part/approval-port-rejected> <https://ontology.pflow.xyz/ns#portId> "rejected" .
+<https://ontology.pflow.xyz/part/approval-port-rejected> <https://ontology.pflow.xyz/ns#portKind> "out" .
+<https://ontology.pflow.xyz/part/approval-port-rejected> <https://ontology.pflow.xyz/ns#portSchema> "queue:items" .
+<https://ontology.pflow.xyz/part/approval-port-rejected> <https://ontology.pflow.xyz/ns#portTarget> "place" .
+<https://ontology.pflow.xyz/part/approval-port-requests> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternPort> .
+<https://ontology.pflow.xyz/part/approval-port-requests> <http://www.w3.org/2004/02/skos/core#notation> "requests" .
+<https://ontology.pflow.xyz/part/approval-port-requests> <https://ontology.pflow.xyz/ns#cardinality> "one" .
+<https://ontology.pflow.xyz/part/approval-port-requests> <https://ontology.pflow.xyz/ns#portId> "requests" .
+<https://ontology.pflow.xyz/part/approval-port-requests> <https://ontology.pflow.xyz/ns#portKind> "in" .
+<https://ontology.pflow.xyz/part/approval-port-requests> <https://ontology.pflow.xyz/ns#portSchema> "queue:items" .
+<https://ontology.pflow.xyz/part/approval-port-requests> <https://ontology.pflow.xyz/ns#portTarget> "place" .
+<https://ontology.pflow.xyz/part/approval> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#NetPattern> .
+<https://ontology.pflow.xyz/part/approval> <http://www.w3.org/2000/01/rdf-schema#comment> "Origin, as the catalog states it: textbook decision step"@en .
+<https://ontology.pflow.xyz/part/approval> <http://www.w3.org/2004/02/skos/core#altLabel> "approve or reject"@en .
+<https://ontology.pflow.xyz/part/approval> <http://www.w3.org/2004/02/skos/core#altLabel> "manager's decision"@en .
+<https://ontology.pflow.xyz/part/approval> <http://www.w3.org/2004/02/skos/core#altLabel> "review step"@en .
+<https://ontology.pflow.xyz/part/approval> <http://www.w3.org/2004/02/skos/core#altLabel> "sign-off"@en .
+<https://ontology.pflow.xyz/part/approval> <http://www.w3.org/2004/02/skos/core#altLabel> "yes or no request"@en .
+<https://ontology.pflow.xyz/part/approval> <http://www.w3.org/2004/02/skos/core#notation> "approval" .
+<https://ontology.pflow.xyz/part/approval> <http://www.w3.org/2004/02/skos/core#prefLabel> "Approval desk"@en .
+<https://ontology.pflow.xyz/part/approval> <https://ontology.pflow.xyz/ns#composesWith> <https://ontology.pflow.xyz/part/queue> .
+<https://ontology.pflow.xyz/part/approval> <https://ontology.pflow.xyz/ns#coveredInChapter> "12"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/part/approval> <https://ontology.pflow.xyz/ns#defaultInstance> <https://pflow.xyz/o/z4EBG9j5Wqs7Dp1yDURGYRQbiAPzJyBLXu7f3BPAxZymmqyyDjX> .
+<https://ontology.pflow.xyz/part/approval> <https://ontology.pflow.xyz/ns#hasInvariant> <https://ontology.pflow.xyz/part/approval-law-1> .
+<https://ontology.pflow.xyz/part/approval> <https://ontology.pflow.xyz/ns#hasParameter> <https://ontology.pflow.xyz/part/approval-param-requests> .
+<https://ontology.pflow.xyz/part/approval> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/approval-port-approve> .
+<https://ontology.pflow.xyz/part/approval> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/approval-port-approved> .
+<https://ontology.pflow.xyz/part/approval> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/approval-port-reject> .
+<https://ontology.pflow.xyz/part/approval> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/approval-port-rejected> .
+<https://ontology.pflow.xyz/part/approval> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/approval-port-requests> .
+<https://ontology.pflow.xyz/part/approval> <https://ontology.pflow.xyz/ns#intent> "Each request is approved or rejected, never both: requests + approved + rejected is conserved."@en .
+<https://ontology.pflow.xyz/part/approval> <https://ontology.pflow.xyz/ns#sourceFile> "public/catalog/catalog.json" .
+<https://ontology.pflow.xyz/part/approval> <https://ontology.pflow.xyz/ns#sourceRevision> "pflow-xyz origin/main bea3e34" .
+<https://ontology.pflow.xyz/part/batcher-param-capacity> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternParameter> .
+<https://ontology.pflow.xyz/part/batcher-param-capacity> <http://www.w3.org/2000/01/rdf-schema#comment> "buffer slots"@en .
+<https://ontology.pflow.xyz/part/batcher-param-capacity> <http://www.w3.org/2004/02/skos/core#notation> "capacity" .
+<https://ontology.pflow.xyz/part/batcher-param-capacity> <https://ontology.pflow.xyz/ns#paramDefault> "4" .
+<https://ontology.pflow.xyz/part/batcher-param-capacity> <https://ontology.pflow.xyz/ns#paramMax> "50"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/part/batcher-param-capacity> <https://ontology.pflow.xyz/ns#paramMin> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/part/batcher-param-capacity> <https://ontology.pflow.xyz/ns#paramName> "capacity" .
+<https://ontology.pflow.xyz/part/batcher-param-capacity> <https://ontology.pflow.xyz/ns#paramRequired> "false"^^<http://www.w3.org/2001/XMLSchema#boolean> .
+<https://ontology.pflow.xyz/part/batcher-param-capacity> <https://ontology.pflow.xyz/ns#paramType> "int" .
+<https://ontology.pflow.xyz/part/batcher-param-size> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternParameter> .
+<https://ontology.pflow.xyz/part/batcher-param-size> <http://www.w3.org/2000/01/rdf-schema#comment> "items per batch"@en .
+<https://ontology.pflow.xyz/part/batcher-param-size> <http://www.w3.org/2004/02/skos/core#notation> "size" .
+<https://ontology.pflow.xyz/part/batcher-param-size> <https://ontology.pflow.xyz/ns#paramDefault> "2" .
+<https://ontology.pflow.xyz/part/batcher-param-size> <https://ontology.pflow.xyz/ns#paramMax> "20"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/part/batcher-param-size> <https://ontology.pflow.xyz/ns#paramMin> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/part/batcher-param-size> <https://ontology.pflow.xyz/ns#paramName> "size" .
+<https://ontology.pflow.xyz/part/batcher-param-size> <https://ontology.pflow.xyz/ns#paramRequired> "false"^^<http://www.w3.org/2001/XMLSchema#boolean> .
+<https://ontology.pflow.xyz/part/batcher-param-size> <https://ontology.pflow.xyz/ns#paramType> "int" .
+<https://ontology.pflow.xyz/part/batcher-port-batches> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternPort> .
+<https://ontology.pflow.xyz/part/batcher-port-batches> <http://www.w3.org/2004/02/skos/core#notation> "batches" .
+<https://ontology.pflow.xyz/part/batcher-port-batches> <https://ontology.pflow.xyz/ns#cardinality> "one" .
+<https://ontology.pflow.xyz/part/batcher-port-batches> <https://ontology.pflow.xyz/ns#portId> "batches" .
+<https://ontology.pflow.xyz/part/batcher-port-batches> <https://ontology.pflow.xyz/ns#portKind> "out" .
+<https://ontology.pflow.xyz/part/batcher-port-batches> <https://ontology.pflow.xyz/ns#portSchema> "queue:items" .
+<https://ontology.pflow.xyz/part/batcher-port-batches> <https://ontology.pflow.xyz/ns#portTarget> "place" .
+<https://ontology.pflow.xyz/part/batcher-port-flush> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternPort> .
+<https://ontology.pflow.xyz/part/batcher-port-flush> <http://www.w3.org/2004/02/skos/core#notation> "flush" .
+<https://ontology.pflow.xyz/part/batcher-port-flush> <https://ontology.pflow.xyz/ns#cardinality> "one" .
+<https://ontology.pflow.xyz/part/batcher-port-flush> <https://ontology.pflow.xyz/ns#portId> "flush" .
+<https://ontology.pflow.xyz/part/batcher-port-flush> <https://ontology.pflow.xyz/ns#portKind> "out" .
+<https://ontology.pflow.xyz/part/batcher-port-flush> <https://ontology.pflow.xyz/ns#portTarget> "transition" .
+<https://ontology.pflow.xyz/part/batcher-port-in> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternPort> .
+<https://ontology.pflow.xyz/part/batcher-port-in> <http://www.w3.org/2004/02/skos/core#notation> "in" .
+<https://ontology.pflow.xyz/part/batcher-port-in> <https://ontology.pflow.xyz/ns#cardinality> "one" .
+<https://ontology.pflow.xyz/part/batcher-port-in> <https://ontology.pflow.xyz/ns#portId> "in" .
+<https://ontology.pflow.xyz/part/batcher-port-in> <https://ontology.pflow.xyz/ns#portKind> "in" .
+<https://ontology.pflow.xyz/part/batcher-port-in> <https://ontology.pflow.xyz/ns#portSchema> "queue:items" .
+<https://ontology.pflow.xyz/part/batcher-port-in> <https://ontology.pflow.xyz/ns#portTarget> "place" .
+<https://ontology.pflow.xyz/part/batcher> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#NetPattern> .
+<https://ontology.pflow.xyz/part/batcher> <http://www.w3.org/2000/01/rdf-schema#comment> "Origin, as the catalog states it: textbook aggregator"@en .
+<https://ontology.pflow.xyz/part/batcher> <http://www.w3.org/2004/02/skos/core#altLabel> "collect into batches"@en .
+<https://ontology.pflow.xyz/part/batcher> <http://www.w3.org/2004/02/skos/core#altLabel> "fill a box then ship it"@en .
+<https://ontology.pflow.xyz/part/batcher> <http://www.w3.org/2004/02/skos/core#altLabel> "group items before sending"@en .
+<https://ontology.pflow.xyz/part/batcher> <http://www.w3.org/2004/02/skos/core#altLabel> "minimum batch size"@en .
+<https://ontology.pflow.xyz/part/batcher> <http://www.w3.org/2004/02/skos/core#notation> "batcher" .
+<https://ontology.pflow.xyz/part/batcher> <http://www.w3.org/2004/02/skos/core#prefLabel> "Batcher"@en .
+<https://ontology.pflow.xyz/part/batcher> <https://ontology.pflow.xyz/ns#composesWith> <https://ontology.pflow.xyz/part/kanban> .
+<https://ontology.pflow.xyz/part/batcher> <https://ontology.pflow.xyz/ns#composesWith> <https://ontology.pflow.xyz/part/queue> .
+<https://ontology.pflow.xyz/part/batcher> <https://ontology.pflow.xyz/ns#defaultInstance> <https://pflow.xyz/o/z4EBG9jCeWp5kkt7ybWbaQUKx5BiKHUwZjNqc84x6u9D8sxtt6f> .
+<https://ontology.pflow.xyz/part/batcher> <https://ontology.pflow.xyz/ns#hasParameter> <https://ontology.pflow.xyz/part/batcher-param-capacity> .
+<https://ontology.pflow.xyz/part/batcher> <https://ontology.pflow.xyz/ns#hasParameter> <https://ontology.pflow.xyz/part/batcher-param-size> .
+<https://ontology.pflow.xyz/part/batcher> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/batcher-port-batches> .
+<https://ontology.pflow.xyz/part/batcher> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/batcher-port-flush> .
+<https://ontology.pflow.xyz/part/batcher> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/batcher-port-in> .
+<https://ontology.pflow.xyz/part/batcher> <https://ontology.pflow.xyz/ns#intent> "Collects `size` items and emits one batch. Joined to a queue it consumes the queue's items, which changes the queue's own law (a worked 'explained' case)."@en .
+<https://ontology.pflow.xyz/part/batcher> <https://ontology.pflow.xyz/ns#sourceFile> "public/catalog/catalog.json" .
+<https://ontology.pflow.xyz/part/batcher> <https://ontology.pflow.xyz/ns#sourceRevision> "pflow-xyz origin/main bea3e34" .
+<https://ontology.pflow.xyz/part/circuit-breaker-law-1> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternInvariant> .
+<https://ontology.pflow.xyz/part/circuit-breaker-law-1> <http://www.w3.org/2000/01/rdf-schema#comment> "The law the catalog states for the part at its default parameters."@en .
+<https://ontology.pflow.xyz/part/circuit-breaker-law-1> <https://ontology.pflow.xyz/ns#assertedBy> "editor" .
+<https://ontology.pflow.xyz/part/circuit-breaker-law-1> <https://ontology.pflow.xyz/ns#constraintExpr> "tokens(\"closed\") + tokens(\"open\") + tokens(\"half_open\") == 1" .
+<https://ontology.pflow.xyz/part/circuit-breaker-law-1> <https://ontology.pflow.xyz/ns#constraintId> "law-1" .
+<https://ontology.pflow.xyz/part/circuit-breaker-law-1> <https://ontology.pflow.xyz/ns#invariantKind> "conservation" .
+<https://ontology.pflow.xyz/part/circuit-breaker-port-call> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternPort> .
+<https://ontology.pflow.xyz/part/circuit-breaker-port-call> <http://www.w3.org/2004/02/skos/core#notation> "call" .
+<https://ontology.pflow.xyz/part/circuit-breaker-port-call> <https://ontology.pflow.xyz/ns#cardinality> "one" .
+<https://ontology.pflow.xyz/part/circuit-breaker-port-call> <https://ontology.pflow.xyz/ns#portId> "call" .
+<https://ontology.pflow.xyz/part/circuit-breaker-port-call> <https://ontology.pflow.xyz/ns#portKind> "in" .
+<https://ontology.pflow.xyz/part/circuit-breaker-port-call> <https://ontology.pflow.xyz/ns#portTarget> "transition" .
+<https://ontology.pflow.xyz/part/circuit-breaker-port-closed> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternPort> .
+<https://ontology.pflow.xyz/part/circuit-breaker-port-closed> <http://www.w3.org/2004/02/skos/core#notation> "closed" .
+<https://ontology.pflow.xyz/part/circuit-breaker-port-closed> <https://ontology.pflow.xyz/ns#cardinality> "one" .
+<https://ontology.pflow.xyz/part/circuit-breaker-port-closed> <https://ontology.pflow.xyz/ns#portId> "closed" .
+<https://ontology.pflow.xyz/part/circuit-breaker-port-closed> <https://ontology.pflow.xyz/ns#portKind> "observe" .
+<https://ontology.pflow.xyz/part/circuit-breaker-port-closed> <https://ontology.pflow.xyz/ns#portSchema> "breaker" .
+<https://ontology.pflow.xyz/part/circuit-breaker-port-closed> <https://ontology.pflow.xyz/ns#portTarget> "place" .
+<https://ontology.pflow.xyz/part/circuit-breaker-port-open> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternPort> .
+<https://ontology.pflow.xyz/part/circuit-breaker-port-open> <http://www.w3.org/2004/02/skos/core#notation> "open" .
+<https://ontology.pflow.xyz/part/circuit-breaker-port-open> <https://ontology.pflow.xyz/ns#cardinality> "one" .
+<https://ontology.pflow.xyz/part/circuit-breaker-port-open> <https://ontology.pflow.xyz/ns#portId> "open" .
+<https://ontology.pflow.xyz/part/circuit-breaker-port-open> <https://ontology.pflow.xyz/ns#portKind> "observe" .
+<https://ontology.pflow.xyz/part/circuit-breaker-port-open> <https://ontology.pflow.xyz/ns#portSchema> "breaker" .
+<https://ontology.pflow.xyz/part/circuit-breaker-port-open> <https://ontology.pflow.xyz/ns#portTarget> "place" .
+<https://ontology.pflow.xyz/part/circuit-breaker-port-trip> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternPort> .
+<https://ontology.pflow.xyz/part/circuit-breaker-port-trip> <http://www.w3.org/2004/02/skos/core#notation> "trip" .
+<https://ontology.pflow.xyz/part/circuit-breaker-port-trip> <https://ontology.pflow.xyz/ns#cardinality> "one" .
+<https://ontology.pflow.xyz/part/circuit-breaker-port-trip> <https://ontology.pflow.xyz/ns#portId> "trip" .
+<https://ontology.pflow.xyz/part/circuit-breaker-port-trip> <https://ontology.pflow.xyz/ns#portKind> "in" .
+<https://ontology.pflow.xyz/part/circuit-breaker-port-trip> <https://ontology.pflow.xyz/ns#portTarget> "transition" .
+<https://ontology.pflow.xyz/part/circuit-breaker> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#NetPattern> .
+<https://ontology.pflow.xyz/part/circuit-breaker> <http://www.w3.org/2000/01/rdf-schema#comment> "Origin, as the catalog states it: textbook closed / open / half-open breaker"@en .
+<https://ontology.pflow.xyz/part/circuit-breaker> <http://www.w3.org/2004/02/skos/core#altLabel> "back off after errors"@en .
+<https://ontology.pflow.xyz/part/circuit-breaker> <http://www.w3.org/2004/02/skos/core#altLabel> "outage protection"@en .
+<https://ontology.pflow.xyz/part/circuit-breaker> <http://www.w3.org/2004/02/skos/core#altLabel> "stop retrying a failing service"@en .
+<https://ontology.pflow.xyz/part/circuit-breaker> <http://www.w3.org/2004/02/skos/core#altLabel> "trip on failure and try again later"@en .
+<https://ontology.pflow.xyz/part/circuit-breaker> <http://www.w3.org/2004/02/skos/core#notation> "circuit_breaker" .
+<https://ontology.pflow.xyz/part/circuit-breaker> <http://www.w3.org/2004/02/skos/core#prefLabel> "Circuit breaker"@en .
+<https://ontology.pflow.xyz/part/circuit-breaker> <https://ontology.pflow.xyz/ns#composesWith> <https://ontology.pflow.xyz/part/queue> .
+<https://ontology.pflow.xyz/part/circuit-breaker> <https://ontology.pflow.xyz/ns#defaultInstance> <https://pflow.xyz/o/z4EBG9jBUJuK3JKicWuChjYLcw1LTYcVAiiLBcH4XpuPtxzVSmt> .
+<https://ontology.pflow.xyz/part/circuit-breaker> <https://ontology.pflow.xyz/ns#hasInvariant> <https://ontology.pflow.xyz/part/circuit-breaker-law-1> .
+<https://ontology.pflow.xyz/part/circuit-breaker> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/circuit-breaker-port-call> .
+<https://ontology.pflow.xyz/part/circuit-breaker> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/circuit-breaker-port-closed> .
+<https://ontology.pflow.xyz/part/circuit-breaker> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/circuit-breaker-port-open> .
+<https://ontology.pflow.xyz/part/circuit-breaker> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/circuit-breaker-port-trip> .
+<https://ontology.pflow.xyz/part/circuit-breaker> <https://ontology.pflow.xyz/ns#intent> "Calls pass only while closed; trips on failure, probes, then recovers or reopens. Exactly one of the three states is marked."@en .
+<https://ontology.pflow.xyz/part/circuit-breaker> <https://ontology.pflow.xyz/ns#sourceFile> "public/catalog/catalog.json" .
+<https://ontology.pflow.xyz/part/circuit-breaker> <https://ontology.pflow.xyz/ns#sourceRevision> "pflow-xyz origin/main bea3e34" .
+<https://ontology.pflow.xyz/part/failover-law-1> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternInvariant> .
+<https://ontology.pflow.xyz/part/failover-law-1> <http://www.w3.org/2000/01/rdf-schema#comment> "The law the catalog states for the part at its default parameters."@en .
+<https://ontology.pflow.xyz/part/failover-law-1> <https://ontology.pflow.xyz/ns#assertedBy> "editor" .
+<https://ontology.pflow.xyz/part/failover-law-1> <https://ontology.pflow.xyz/ns#constraintExpr> "tokens(\"up\") + tokens(\"down\") == 2" .
+<https://ontology.pflow.xyz/part/failover-law-1> <https://ontology.pflow.xyz/ns#constraintId> "law-1" .
+<https://ontology.pflow.xyz/part/failover-law-1> <https://ontology.pflow.xyz/ns#invariantKind> "conservation" .
+<https://ontology.pflow.xyz/part/failover-param-machines> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternParameter> .
+<https://ontology.pflow.xyz/part/failover-param-machines> <http://www.w3.org/2000/01/rdf-schema#comment> "machines in service or in repair"@en .
+<https://ontology.pflow.xyz/part/failover-param-machines> <http://www.w3.org/2004/02/skos/core#notation> "machines" .
+<https://ontology.pflow.xyz/part/failover-param-machines> <https://ontology.pflow.xyz/ns#paramDefault> "2" .
+<https://ontology.pflow.xyz/part/failover-param-machines> <https://ontology.pflow.xyz/ns#paramMax> "50"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/part/failover-param-machines> <https://ontology.pflow.xyz/ns#paramMin> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/part/failover-param-machines> <https://ontology.pflow.xyz/ns#paramName> "machines" .
+<https://ontology.pflow.xyz/part/failover-param-machines> <https://ontology.pflow.xyz/ns#paramRequired> "false"^^<http://www.w3.org/2001/XMLSchema#boolean> .
+<https://ontology.pflow.xyz/part/failover-param-machines> <https://ontology.pflow.xyz/ns#paramType> "int" .
+<https://ontology.pflow.xyz/part/failover-port-down> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternPort> .
+<https://ontology.pflow.xyz/part/failover-port-down> <http://www.w3.org/2004/02/skos/core#notation> "down" .
+<https://ontology.pflow.xyz/part/failover-port-down> <https://ontology.pflow.xyz/ns#cardinality> "one" .
+<https://ontology.pflow.xyz/part/failover-port-down> <https://ontology.pflow.xyz/ns#portId> "down" .
+<https://ontology.pflow.xyz/part/failover-port-down> <https://ontology.pflow.xyz/ns#portKind> "observe" .
+<https://ontology.pflow.xyz/part/failover-port-down> <https://ontology.pflow.xyz/ns#portSchema> "resource" .
+<https://ontology.pflow.xyz/part/failover-port-down> <https://ontology.pflow.xyz/ns#portTarget> "place" .
+<https://ontology.pflow.xyz/part/failover-port-fail> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternPort> .
+<https://ontology.pflow.xyz/part/failover-port-fail> <http://www.w3.org/2004/02/skos/core#notation> "fail" .
+<https://ontology.pflow.xyz/part/failover-port-fail> <https://ontology.pflow.xyz/ns#cardinality> "one" .
+<https://ontology.pflow.xyz/part/failover-port-fail> <https://ontology.pflow.xyz/ns#portId> "fail" .
+<https://ontology.pflow.xyz/part/failover-port-fail> <https://ontology.pflow.xyz/ns#portKind> "out" .
+<https://ontology.pflow.xyz/part/failover-port-fail> <https://ontology.pflow.xyz/ns#portTarget> "transition" .
+<https://ontology.pflow.xyz/part/failover-port-repair> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternPort> .
+<https://ontology.pflow.xyz/part/failover-port-repair> <http://www.w3.org/2004/02/skos/core#notation> "repair" .
+<https://ontology.pflow.xyz/part/failover-port-repair> <https://ontology.pflow.xyz/ns#cardinality> "one" .
+<https://ontology.pflow.xyz/part/failover-port-repair> <https://ontology.pflow.xyz/ns#portId> "repair" .
+<https://ontology.pflow.xyz/part/failover-port-repair> <https://ontology.pflow.xyz/ns#portKind> "in" .
+<https://ontology.pflow.xyz/part/failover-port-repair> <https://ontology.pflow.xyz/ns#portTarget> "transition" .
+<https://ontology.pflow.xyz/part/failover-port-up> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternPort> .
+<https://ontology.pflow.xyz/part/failover-port-up> <http://www.w3.org/2004/02/skos/core#notation> "up" .
+<https://ontology.pflow.xyz/part/failover-port-up> <https://ontology.pflow.xyz/ns#cardinality> "one" .
+<https://ontology.pflow.xyz/part/failover-port-up> <https://ontology.pflow.xyz/ns#portId> "up" .
+<https://ontology.pflow.xyz/part/failover-port-up> <https://ontology.pflow.xyz/ns#portKind> "inout" .
+<https://ontology.pflow.xyz/part/failover-port-up> <https://ontology.pflow.xyz/ns#portSchema> "resource" .
+<https://ontology.pflow.xyz/part/failover-port-up> <https://ontology.pflow.xyz/ns#portTarget> "place" .
+<https://ontology.pflow.xyz/part/failover> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#NetPattern> .
+<https://ontology.pflow.xyz/part/failover> <http://www.w3.org/2000/01/rdf-schema#comment> "Origin, as the catalog states it: textbook availability model (two-state repairable machines)"@en .
+<https://ontology.pflow.xyz/part/failover> <http://www.w3.org/2004/02/skos/core#altLabel> "break down and get repaired"@en .
+<https://ontology.pflow.xyz/part/failover> <http://www.w3.org/2004/02/skos/core#altLabel> "machine maintenance"@en .
+<https://ontology.pflow.xyz/part/failover> <http://www.w3.org/2004/02/skos/core#altLabel> "outage and repair"@en .
+<https://ontology.pflow.xyz/part/failover> <http://www.w3.org/2004/02/skos/core#altLabel> "server up or down"@en .
+<https://ontology.pflow.xyz/part/failover> <http://www.w3.org/2004/02/skos/core#altLabel> "uptime"@en .
+<https://ontology.pflow.xyz/part/failover> <http://www.w3.org/2004/02/skos/core#notation> "failover" .
+<https://ontology.pflow.xyz/part/failover> <http://www.w3.org/2004/02/skos/core#prefLabel> "Machines that fail"@en .
+<https://ontology.pflow.xyz/part/failover> <https://ontology.pflow.xyz/ns#composesWith> <https://ontology.pflow.xyz/part/resource-pool> .
+<https://ontology.pflow.xyz/part/failover> <https://ontology.pflow.xyz/ns#defaultInstance> <https://pflow.xyz/o/z4EBG9j2nKF5WKCwc9dicDaHgmV56TKdzsFKrwDgJokdr7yXsi5> .
+<https://ontology.pflow.xyz/part/failover> <https://ontology.pflow.xyz/ns#hasInvariant> <https://ontology.pflow.xyz/part/failover-law-1> .
+<https://ontology.pflow.xyz/part/failover> <https://ontology.pflow.xyz/ns#hasParameter> <https://ontology.pflow.xyz/part/failover-param-machines> .
+<https://ontology.pflow.xyz/part/failover> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/failover-port-down> .
+<https://ontology.pflow.xyz/part/failover> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/failover-port-fail> .
+<https://ontology.pflow.xyz/part/failover> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/failover-port-repair> .
+<https://ontology.pflow.xyz/part/failover> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/failover-port-up> .
+<https://ontology.pflow.xyz/part/failover> <https://ontology.pflow.xyz/ns#intent> "Of `machines`, some are up and some down: up + down is conserved. Joined to a pool's `available` it makes the pool's size a moving target, which breaks the pool's own law."@en .
+<https://ontology.pflow.xyz/part/failover> <https://ontology.pflow.xyz/ns#sourceFile> "public/catalog/catalog.json" .
+<https://ontology.pflow.xyz/part/failover> <https://ontology.pflow.xyz/ns#sourceRevision> "pflow-xyz origin/main bea3e34" .
+<https://ontology.pflow.xyz/part/inventory-param-stock> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternParameter> .
+<https://ontology.pflow.xyz/part/inventory-param-stock> <http://www.w3.org/2000/01/rdf-schema#comment> "stock level (the cap on hand and on order)"@en .
+<https://ontology.pflow.xyz/part/inventory-param-stock> <http://www.w3.org/2004/02/skos/core#notation> "stock" .
+<https://ontology.pflow.xyz/part/inventory-param-stock> <https://ontology.pflow.xyz/ns#paramDefault> "3" .
+<https://ontology.pflow.xyz/part/inventory-param-stock> <https://ontology.pflow.xyz/ns#paramMax> "50"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/part/inventory-param-stock> <https://ontology.pflow.xyz/ns#paramMin> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/part/inventory-param-stock> <https://ontology.pflow.xyz/ns#paramName> "stock" .
+<https://ontology.pflow.xyz/part/inventory-param-stock> <https://ontology.pflow.xyz/ns#paramRequired> "false"^^<http://www.w3.org/2001/XMLSchema#boolean> .
+<https://ontology.pflow.xyz/part/inventory-param-stock> <https://ontology.pflow.xyz/ns#paramType> "int" .
+<https://ontology.pflow.xyz/part/inventory-port-arrive> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternPort> .
+<https://ontology.pflow.xyz/part/inventory-port-arrive> <http://www.w3.org/2004/02/skos/core#notation> "arrive" .
+<https://ontology.pflow.xyz/part/inventory-port-arrive> <https://ontology.pflow.xyz/ns#cardinality> "one" .
+<https://ontology.pflow.xyz/part/inventory-port-arrive> <https://ontology.pflow.xyz/ns#portId> "arrive" .
+<https://ontology.pflow.xyz/part/inventory-port-arrive> <https://ontology.pflow.xyz/ns#portKind> "out" .
+<https://ontology.pflow.xyz/part/inventory-port-arrive> <https://ontology.pflow.xyz/ns#portTarget> "transition" .
+<https://ontology.pflow.xyz/part/inventory-port-consume> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternPort> .
+<https://ontology.pflow.xyz/part/inventory-port-consume> <http://www.w3.org/2004/02/skos/core#notation> "consume" .
+<https://ontology.pflow.xyz/part/inventory-port-consume> <https://ontology.pflow.xyz/ns#cardinality> "one" .
+<https://ontology.pflow.xyz/part/inventory-port-consume> <https://ontology.pflow.xyz/ns#portId> "consume" .
+<https://ontology.pflow.xyz/part/inventory-port-consume> <https://ontology.pflow.xyz/ns#portKind> "in" .
+<https://ontology.pflow.xyz/part/inventory-port-consume> <https://ontology.pflow.xyz/ns#portTarget> "transition" .
+<https://ontology.pflow.xyz/part/inventory-port-on-hand> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternPort> .
+<https://ontology.pflow.xyz/part/inventory-port-on-hand> <http://www.w3.org/2004/02/skos/core#notation> "on_hand" .
+<https://ontology.pflow.xyz/part/inventory-port-on-hand> <https://ontology.pflow.xyz/ns#cardinality> "one" .
+<https://ontology.pflow.xyz/part/inventory-port-on-hand> <https://ontology.pflow.xyz/ns#portId> "on_hand" .
+<https://ontology.pflow.xyz/part/inventory-port-on-hand> <https://ontology.pflow.xyz/ns#portKind> "inout" .
+<https://ontology.pflow.xyz/part/inventory-port-on-hand> <https://ontology.pflow.xyz/ns#portSchema> "stock" .
+<https://ontology.pflow.xyz/part/inventory-port-on-hand> <https://ontology.pflow.xyz/ns#portTarget> "place" .
+<https://ontology.pflow.xyz/part/inventory> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#NetPattern> .
+<https://ontology.pflow.xyz/part/inventory> <http://www.w3.org/2000/01/rdf-schema#comment> "Origin, as the catalog states it: textbook inventory control"@en .
+<https://ontology.pflow.xyz/part/inventory> <http://www.w3.org/2004/02/skos/core#altLabel> "reorder supplies"@en .
+<https://ontology.pflow.xyz/part/inventory> <http://www.w3.org/2004/02/skos/core#altLabel> "restocking"@en .
+<https://ontology.pflow.xyz/part/inventory> <http://www.w3.org/2004/02/skos/core#altLabel> "stock on hand"@en .
+<https://ontology.pflow.xyz/part/inventory> <http://www.w3.org/2004/02/skos/core#altLabel> "supplies on order"@en .
+<https://ontology.pflow.xyz/part/inventory> <http://www.w3.org/2004/02/skos/core#altLabel> "warehouse shelf"@en .
+<https://ontology.pflow.xyz/part/inventory> <http://www.w3.org/2004/02/skos/core#notation> "inventory" .
+<https://ontology.pflow.xyz/part/inventory> <http://www.w3.org/2004/02/skos/core#prefLabel> "Stock with reordering"@en .
+<https://ontology.pflow.xyz/part/inventory> <https://ontology.pflow.xyz/ns#composesWith> <https://ontology.pflow.xyz/part/queue> .
+<https://ontology.pflow.xyz/part/inventory> <https://ontology.pflow.xyz/ns#coveredInChapter> "5"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/part/inventory> <https://ontology.pflow.xyz/ns#defaultInstance> <https://pflow.xyz/o/z4EBG9jBj1rkjQvYgM8HnTbS46STgGJ5TCUH37duJPS6URCpbhR> .
+<https://ontology.pflow.xyz/part/inventory> <https://ontology.pflow.xyz/ns#hasParameter> <https://ontology.pflow.xyz/part/inventory-param-stock> .
+<https://ontology.pflow.xyz/part/inventory> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/inventory-port-arrive> .
+<https://ontology.pflow.xyz/part/inventory> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/inventory-port-consume> .
+<https://ontology.pflow.xyz/part/inventory> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/inventory-port-on-hand> .
+<https://ontology.pflow.xyz/part/inventory> <https://ontology.pflow.xyz/ns#intent> "On hand and on order are both capped by the stock level; consumption is a sink, ordering a source. Bounded by capacity alone."@en .
+<https://ontology.pflow.xyz/part/inventory> <https://ontology.pflow.xyz/ns#sourceFile> "public/catalog/catalog.json" .
+<https://ontology.pflow.xyz/part/inventory> <https://ontology.pflow.xyz/ns#sourceRevision> "pflow-xyz origin/main bea3e34" .
+<https://ontology.pflow.xyz/part/kanban-law-1> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternInvariant> .
+<https://ontology.pflow.xyz/part/kanban-law-1> <http://www.w3.org/2000/01/rdf-schema#comment> "The law the catalog states for the part at its default parameters."@en .
+<https://ontology.pflow.xyz/part/kanban-law-1> <https://ontology.pflow.xyz/ns#assertedBy> "editor" .
+<https://ontology.pflow.xyz/part/kanban-law-1> <https://ontology.pflow.xyz/ns#constraintExpr> "tokens(\"ready\") + tokens(\"doing\") + tokens(\"done\") == 2" .
+<https://ontology.pflow.xyz/part/kanban-law-1> <https://ontology.pflow.xyz/ns#constraintId> "law-1" .
+<https://ontology.pflow.xyz/part/kanban-law-1> <https://ontology.pflow.xyz/ns#invariantKind> "conservation" .
+<https://ontology.pflow.xyz/part/kanban-param-ready> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternParameter> .
+<https://ontology.pflow.xyz/part/kanban-param-ready> <http://www.w3.org/2000/01/rdf-schema#comment> "items ready at the start"@en .
+<https://ontology.pflow.xyz/part/kanban-param-ready> <http://www.w3.org/2004/02/skos/core#notation> "ready" .
+<https://ontology.pflow.xyz/part/kanban-param-ready> <https://ontology.pflow.xyz/ns#paramDefault> "2" .
+<https://ontology.pflow.xyz/part/kanban-param-ready> <https://ontology.pflow.xyz/ns#paramMax> "50"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/part/kanban-param-ready> <https://ontology.pflow.xyz/ns#paramMin> "0"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/part/kanban-param-ready> <https://ontology.pflow.xyz/ns#paramName> "ready" .
+<https://ontology.pflow.xyz/part/kanban-param-ready> <https://ontology.pflow.xyz/ns#paramRequired> "false"^^<http://www.w3.org/2001/XMLSchema#boolean> .
+<https://ontology.pflow.xyz/part/kanban-param-ready> <https://ontology.pflow.xyz/ns#paramType> "int" .
+<https://ontology.pflow.xyz/part/kanban-param-wip> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternParameter> .
+<https://ontology.pflow.xyz/part/kanban-param-wip> <http://www.w3.org/2000/01/rdf-schema#comment> "most items in progress"@en .
+<https://ontology.pflow.xyz/part/kanban-param-wip> <http://www.w3.org/2004/02/skos/core#notation> "wip" .
+<https://ontology.pflow.xyz/part/kanban-param-wip> <https://ontology.pflow.xyz/ns#paramDefault> "2" .
+<https://ontology.pflow.xyz/part/kanban-param-wip> <https://ontology.pflow.xyz/ns#paramMax> "20"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/part/kanban-param-wip> <https://ontology.pflow.xyz/ns#paramMin> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/part/kanban-param-wip> <https://ontology.pflow.xyz/ns#paramName> "wip" .
+<https://ontology.pflow.xyz/part/kanban-param-wip> <https://ontology.pflow.xyz/ns#paramRequired> "false"^^<http://www.w3.org/2001/XMLSchema#boolean> .
+<https://ontology.pflow.xyz/part/kanban-param-wip> <https://ontology.pflow.xyz/ns#paramType> "int" .
+<https://ontology.pflow.xyz/part/kanban-port-doing> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternPort> .
+<https://ontology.pflow.xyz/part/kanban-port-doing> <http://www.w3.org/2004/02/skos/core#notation> "doing" .
+<https://ontology.pflow.xyz/part/kanban-port-doing> <https://ontology.pflow.xyz/ns#cardinality> "one" .
+<https://ontology.pflow.xyz/part/kanban-port-doing> <https://ontology.pflow.xyz/ns#portId> "doing" .
+<https://ontology.pflow.xyz/part/kanban-port-doing> <https://ontology.pflow.xyz/ns#portKind> "observe" .
+<https://ontology.pflow.xyz/part/kanban-port-doing> <https://ontology.pflow.xyz/ns#portSchema> "queue:items" .
+<https://ontology.pflow.xyz/part/kanban-port-doing> <https://ontology.pflow.xyz/ns#portTarget> "place" .
+<https://ontology.pflow.xyz/part/kanban-port-done> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternPort> .
+<https://ontology.pflow.xyz/part/kanban-port-done> <http://www.w3.org/2004/02/skos/core#notation> "done" .
+<https://ontology.pflow.xyz/part/kanban-port-done> <https://ontology.pflow.xyz/ns#cardinality> "one" .
+<https://ontology.pflow.xyz/part/kanban-port-done> <https://ontology.pflow.xyz/ns#portId> "done" .
+<https://ontology.pflow.xyz/part/kanban-port-done> <https://ontology.pflow.xyz/ns#portKind> "out" .
+<https://ontology.pflow.xyz/part/kanban-port-done> <https://ontology.pflow.xyz/ns#portSchema> "queue:items" .
+<https://ontology.pflow.xyz/part/kanban-port-done> <https://ontology.pflow.xyz/ns#portTarget> "place" .
+<https://ontology.pflow.xyz/part/kanban-port-finish> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternPort> .
+<https://ontology.pflow.xyz/part/kanban-port-finish> <http://www.w3.org/2004/02/skos/core#notation> "finish" .
+<https://ontology.pflow.xyz/part/kanban-port-finish> <https://ontology.pflow.xyz/ns#cardinality> "one" .
+<https://ontology.pflow.xyz/part/kanban-port-finish> <https://ontology.pflow.xyz/ns#portId> "finish" .
+<https://ontology.pflow.xyz/part/kanban-port-finish> <https://ontology.pflow.xyz/ns#portKind> "out" .
+<https://ontology.pflow.xyz/part/kanban-port-finish> <https://ontology.pflow.xyz/ns#portTarget> "transition" .
+<https://ontology.pflow.xyz/part/kanban-port-ready> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternPort> .
+<https://ontology.pflow.xyz/part/kanban-port-ready> <http://www.w3.org/2004/02/skos/core#notation> "ready" .
+<https://ontology.pflow.xyz/part/kanban-port-ready> <https://ontology.pflow.xyz/ns#cardinality> "one" .
+<https://ontology.pflow.xyz/part/kanban-port-ready> <https://ontology.pflow.xyz/ns#portId> "ready" .
+<https://ontology.pflow.xyz/part/kanban-port-ready> <https://ontology.pflow.xyz/ns#portKind> "in" .
+<https://ontology.pflow.xyz/part/kanban-port-ready> <https://ontology.pflow.xyz/ns#portSchema> "queue:items" .
+<https://ontology.pflow.xyz/part/kanban-port-ready> <https://ontology.pflow.xyz/ns#portTarget> "place" .
+<https://ontology.pflow.xyz/part/kanban-port-start> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternPort> .
+<https://ontology.pflow.xyz/part/kanban-port-start> <http://www.w3.org/2004/02/skos/core#notation> "start" .
+<https://ontology.pflow.xyz/part/kanban-port-start> <https://ontology.pflow.xyz/ns#cardinality> "one" .
+<https://ontology.pflow.xyz/part/kanban-port-start> <https://ontology.pflow.xyz/ns#portId> "start" .
+<https://ontology.pflow.xyz/part/kanban-port-start> <https://ontology.pflow.xyz/ns#portKind> "in" .
+<https://ontology.pflow.xyz/part/kanban-port-start> <https://ontology.pflow.xyz/ns#portTarget> "transition" .
+<https://ontology.pflow.xyz/part/kanban> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#NetPattern> .
+<https://ontology.pflow.xyz/part/kanban> <http://www.w3.org/2000/01/rdf-schema#comment> "Origin, as the catalog states it: kanban / work-in-progress limit"@en .
+<https://ontology.pflow.xyz/part/kanban> <http://www.w3.org/2004/02/skos/core#altLabel> "limit on work in progress"@en .
+<https://ontology.pflow.xyz/part/kanban> <http://www.w3.org/2004/02/skos/core#altLabel> "task board"@en .
+<https://ontology.pflow.xyz/part/kanban> <http://www.w3.org/2004/02/skos/core#altLabel> "to do, doing, done"@en .
+<https://ontology.pflow.xyz/part/kanban> <http://www.w3.org/2004/02/skos/core#altLabel> "work in progress limit"@en .
+<https://ontology.pflow.xyz/part/kanban> <http://www.w3.org/2004/02/skos/core#notation> "kanban" .
+<https://ontology.pflow.xyz/part/kanban> <http://www.w3.org/2004/02/skos/core#prefLabel> "WIP-limited stage"@en .
+<https://ontology.pflow.xyz/part/kanban> <https://ontology.pflow.xyz/ns#composesWith> <https://ontology.pflow.xyz/part/batcher> .
+<https://ontology.pflow.xyz/part/kanban> <https://ontology.pflow.xyz/ns#composesWith> <https://ontology.pflow.xyz/part/queue> .
+<https://ontology.pflow.xyz/part/kanban> <https://ontology.pflow.xyz/ns#defaultInstance> <https://pflow.xyz/o/z4EBG9jAAbsCosB9H8GfF9L17d38eDqXEsYSdB5ocGJS4B5Kkwa> .
+<https://ontology.pflow.xyz/part/kanban> <https://ontology.pflow.xyz/ns#hasInvariant> <https://ontology.pflow.xyz/part/kanban-law-1> .
+<https://ontology.pflow.xyz/part/kanban> <https://ontology.pflow.xyz/ns#hasParameter> <https://ontology.pflow.xyz/part/kanban-param-ready> .
+<https://ontology.pflow.xyz/part/kanban> <https://ontology.pflow.xyz/ns#hasParameter> <https://ontology.pflow.xyz/part/kanban-param-wip> .
+<https://ontology.pflow.xyz/part/kanban> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/kanban-port-doing> .
+<https://ontology.pflow.xyz/part/kanban> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/kanban-port-done> .
+<https://ontology.pflow.xyz/part/kanban> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/kanban-port-finish> .
+<https://ontology.pflow.xyz/part/kanban> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/kanban-port-ready> .
+<https://ontology.pflow.xyz/part/kanban> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/kanban-port-start> .
+<https://ontology.pflow.xyz/part/kanban> <https://ontology.pflow.xyz/ns#intent> "Work moves ready, doing, done; `doing` is capped so the stage never holds more than `wip`."@en .
+<https://ontology.pflow.xyz/part/kanban> <https://ontology.pflow.xyz/ns#sourceFile> "public/catalog/catalog.json" .
+<https://ontology.pflow.xyz/part/kanban> <https://ontology.pflow.xyz/ns#sourceRevision> "pflow-xyz origin/main bea3e34" .
+<https://ontology.pflow.xyz/part/mutex-law-1> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternInvariant> .
+<https://ontology.pflow.xyz/part/mutex-law-1> <http://www.w3.org/2000/01/rdf-schema#comment> "The law the catalog states for the part at its default parameters."@en .
+<https://ontology.pflow.xyz/part/mutex-law-1> <https://ontology.pflow.xyz/ns#assertedBy> "editor" .
+<https://ontology.pflow.xyz/part/mutex-law-1> <https://ontology.pflow.xyz/ns#constraintExpr> "tokens(\"free\") + tokens(\"held\") == 1" .
+<https://ontology.pflow.xyz/part/mutex-law-1> <https://ontology.pflow.xyz/ns#constraintId> "law-1" .
+<https://ontology.pflow.xyz/part/mutex-law-1> <https://ontology.pflow.xyz/ns#invariantKind> "conservation" .
+<https://ontology.pflow.xyz/part/mutex-port-free> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternPort> .
+<https://ontology.pflow.xyz/part/mutex-port-free> <http://www.w3.org/2004/02/skos/core#notation> "free" .
+<https://ontology.pflow.xyz/part/mutex-port-free> <https://ontology.pflow.xyz/ns#cardinality> "one" .
+<https://ontology.pflow.xyz/part/mutex-port-free> <https://ontology.pflow.xyz/ns#portId> "free" .
+<https://ontology.pflow.xyz/part/mutex-port-free> <https://ontology.pflow.xyz/ns#portKind> "inout" .
+<https://ontology.pflow.xyz/part/mutex-port-free> <https://ontology.pflow.xyz/ns#portSchema> "resource" .
+<https://ontology.pflow.xyz/part/mutex-port-free> <https://ontology.pflow.xyz/ns#portTarget> "place" .
+<https://ontology.pflow.xyz/part/mutex-port-held> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternPort> .
+<https://ontology.pflow.xyz/part/mutex-port-held> <http://www.w3.org/2004/02/skos/core#notation> "held" .
+<https://ontology.pflow.xyz/part/mutex-port-held> <https://ontology.pflow.xyz/ns#cardinality> "one" .
+<https://ontology.pflow.xyz/part/mutex-port-held> <https://ontology.pflow.xyz/ns#portId> "held" .
+<https://ontology.pflow.xyz/part/mutex-port-held> <https://ontology.pflow.xyz/ns#portKind> "observe" .
+<https://ontology.pflow.xyz/part/mutex-port-held> <https://ontology.pflow.xyz/ns#portSchema> "resource" .
+<https://ontology.pflow.xyz/part/mutex-port-held> <https://ontology.pflow.xyz/ns#portTarget> "place" .
+<https://ontology.pflow.xyz/part/mutex-port-lock> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternPort> .
+<https://ontology.pflow.xyz/part/mutex-port-lock> <http://www.w3.org/2004/02/skos/core#notation> "lock" .
+<https://ontology.pflow.xyz/part/mutex-port-lock> <https://ontology.pflow.xyz/ns#cardinality> "one" .
+<https://ontology.pflow.xyz/part/mutex-port-lock> <https://ontology.pflow.xyz/ns#portId> "lock" .
+<https://ontology.pflow.xyz/part/mutex-port-lock> <https://ontology.pflow.xyz/ns#portKind> "in" .
+<https://ontology.pflow.xyz/part/mutex-port-lock> <https://ontology.pflow.xyz/ns#portTarget> "transition" .
+<https://ontology.pflow.xyz/part/mutex-port-unlock> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternPort> .
+<https://ontology.pflow.xyz/part/mutex-port-unlock> <http://www.w3.org/2004/02/skos/core#notation> "unlock" .
+<https://ontology.pflow.xyz/part/mutex-port-unlock> <https://ontology.pflow.xyz/ns#cardinality> "one" .
+<https://ontology.pflow.xyz/part/mutex-port-unlock> <https://ontology.pflow.xyz/ns#portId> "unlock" .
+<https://ontology.pflow.xyz/part/mutex-port-unlock> <https://ontology.pflow.xyz/ns#portKind> "out" .
+<https://ontology.pflow.xyz/part/mutex-port-unlock> <https://ontology.pflow.xyz/ns#portTarget> "transition" .
+<https://ontology.pflow.xyz/part/mutex> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#NetPattern> .
+<https://ontology.pflow.xyz/part/mutex> <http://www.w3.org/2000/01/rdf-schema#comment> "Origin, as the catalog states it: textbook mutual exclusion"@en .
+<https://ontology.pflow.xyz/part/mutex> <http://www.w3.org/2004/02/skos/core#altLabel> "exclusive access"@en .
+<https://ontology.pflow.xyz/part/mutex> <http://www.w3.org/2004/02/skos/core#altLabel> "exclusive lock"@en .
+<https://ontology.pflow.xyz/part/mutex> <http://www.w3.org/2004/02/skos/core#altLabel> "mutual exclusion"@en .
+<https://ontology.pflow.xyz/part/mutex> <http://www.w3.org/2004/02/skos/core#altLabel> "one key for the room"@en .
+<https://ontology.pflow.xyz/part/mutex> <http://www.w3.org/2004/02/skos/core#altLabel> "only one at a time"@en .
+<https://ontology.pflow.xyz/part/mutex> <http://www.w3.org/2004/02/skos/core#notation> "mutex" .
+<https://ontology.pflow.xyz/part/mutex> <http://www.w3.org/2004/02/skos/core#prefLabel> "Lock"@en .
+<https://ontology.pflow.xyz/part/mutex> <https://ontology.pflow.xyz/ns#composesWith> <https://ontology.pflow.xyz/part/queue> .
+<https://ontology.pflow.xyz/part/mutex> <https://ontology.pflow.xyz/ns#composesWith> <https://ontology.pflow.xyz/part/resource-pool> .
+<https://ontology.pflow.xyz/part/mutex> <https://ontology.pflow.xyz/ns#coveredInChapter> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/part/mutex> <https://ontology.pflow.xyz/ns#defaultInstance> <https://pflow.xyz/o/z4EBG9j8V9c5wScKwgoRKKysF7Ea1TfdV8drjMwHNh344jKWNkj> .
+<https://ontology.pflow.xyz/part/mutex> <https://ontology.pflow.xyz/ns#hasInvariant> <https://ontology.pflow.xyz/part/mutex-law-1> .
+<https://ontology.pflow.xyz/part/mutex> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/mutex-port-free> .
+<https://ontology.pflow.xyz/part/mutex> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/mutex-port-held> .
+<https://ontology.pflow.xyz/part/mutex> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/mutex-port-lock> .
+<https://ontology.pflow.xyz/part/mutex> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/mutex-port-unlock> .
+<https://ontology.pflow.xyz/part/mutex> <https://ontology.pflow.xyz/ns#intent> "One holder at a time. The `held` port is what a guard link reads to keep another part out."@en .
+<https://ontology.pflow.xyz/part/mutex> <https://ontology.pflow.xyz/ns#sourceFile> "public/catalog/catalog.json" .
+<https://ontology.pflow.xyz/part/mutex> <https://ontology.pflow.xyz/ns#sourceRevision> "pflow-xyz origin/main bea3e34" .
+<https://ontology.pflow.xyz/part/queue-law-1> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternInvariant> .
+<https://ontology.pflow.xyz/part/queue-law-1> <http://www.w3.org/2000/01/rdf-schema#comment> "The law the catalog states for the part at its default parameters."@en .
+<https://ontology.pflow.xyz/part/queue-law-1> <https://ontology.pflow.xyz/ns#assertedBy> "editor" .
+<https://ontology.pflow.xyz/part/queue-law-1> <https://ontology.pflow.xyz/ns#constraintExpr> "tokens(\"items\") + tokens(\"slots\") == 3" .
+<https://ontology.pflow.xyz/part/queue-law-1> <https://ontology.pflow.xyz/ns#constraintId> "law-1" .
+<https://ontology.pflow.xyz/part/queue-law-1> <https://ontology.pflow.xyz/ns#invariantKind> "conservation" .
+<https://ontology.pflow.xyz/part/queue-param-capacity> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternParameter> .
+<https://ontology.pflow.xyz/part/queue-param-capacity> <http://www.w3.org/2000/01/rdf-schema#comment> "slots"@en .
+<https://ontology.pflow.xyz/part/queue-param-capacity> <http://www.w3.org/2004/02/skos/core#notation> "capacity" .
+<https://ontology.pflow.xyz/part/queue-param-capacity> <https://ontology.pflow.xyz/ns#paramDefault> "3" .
+<https://ontology.pflow.xyz/part/queue-param-capacity> <https://ontology.pflow.xyz/ns#paramMax> "50"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/part/queue-param-capacity> <https://ontology.pflow.xyz/ns#paramMin> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/part/queue-param-capacity> <https://ontology.pflow.xyz/ns#paramName> "capacity" .
+<https://ontology.pflow.xyz/part/queue-param-capacity> <https://ontology.pflow.xyz/ns#paramRequired> "false"^^<http://www.w3.org/2001/XMLSchema#boolean> .
+<https://ontology.pflow.xyz/part/queue-param-capacity> <https://ontology.pflow.xyz/ns#paramType> "int" .
+<https://ontology.pflow.xyz/part/queue-param-initial> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternParameter> .
+<https://ontology.pflow.xyz/part/queue-param-initial> <http://www.w3.org/2000/01/rdf-schema#comment> "items waiting at the start"@en .
+<https://ontology.pflow.xyz/part/queue-param-initial> <http://www.w3.org/2004/02/skos/core#notation> "initial" .
+<https://ontology.pflow.xyz/part/queue-param-initial> <https://ontology.pflow.xyz/ns#paramDefault> "0" .
+<https://ontology.pflow.xyz/part/queue-param-initial> <https://ontology.pflow.xyz/ns#paramMax> "50"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/part/queue-param-initial> <https://ontology.pflow.xyz/ns#paramMin> "0"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/part/queue-param-initial> <https://ontology.pflow.xyz/ns#paramName> "initial" .
+<https://ontology.pflow.xyz/part/queue-param-initial> <https://ontology.pflow.xyz/ns#paramRequired> "false"^^<http://www.w3.org/2001/XMLSchema#boolean> .
+<https://ontology.pflow.xyz/part/queue-param-initial> <https://ontology.pflow.xyz/ns#paramType> "int" .
+<https://ontology.pflow.xyz/part/queue-port-depth> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternPort> .
+<https://ontology.pflow.xyz/part/queue-port-depth> <http://www.w3.org/2004/02/skos/core#notation> "depth" .
+<https://ontology.pflow.xyz/part/queue-port-depth> <https://ontology.pflow.xyz/ns#cardinality> "one" .
+<https://ontology.pflow.xyz/part/queue-port-depth> <https://ontology.pflow.xyz/ns#portId> "depth" .
+<https://ontology.pflow.xyz/part/queue-port-depth> <https://ontology.pflow.xyz/ns#portKind> "observe" .
+<https://ontology.pflow.xyz/part/queue-port-depth> <https://ontology.pflow.xyz/ns#portSchema> "queue:items" .
+<https://ontology.pflow.xyz/part/queue-port-depth> <https://ontology.pflow.xyz/ns#portTarget> "place" .
+<https://ontology.pflow.xyz/part/queue-port-dequeue> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternPort> .
+<https://ontology.pflow.xyz/part/queue-port-dequeue> <http://www.w3.org/2004/02/skos/core#notation> "dequeue" .
+<https://ontology.pflow.xyz/part/queue-port-dequeue> <https://ontology.pflow.xyz/ns#cardinality> "one" .
+<https://ontology.pflow.xyz/part/queue-port-dequeue> <https://ontology.pflow.xyz/ns#portId> "dequeue" .
+<https://ontology.pflow.xyz/part/queue-port-dequeue> <https://ontology.pflow.xyz/ns#portKind> "out" .
+<https://ontology.pflow.xyz/part/queue-port-dequeue> <https://ontology.pflow.xyz/ns#portTarget> "transition" .
+<https://ontology.pflow.xyz/part/queue-port-enqueue> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternPort> .
+<https://ontology.pflow.xyz/part/queue-port-enqueue> <http://www.w3.org/2004/02/skos/core#notation> "enqueue" .
+<https://ontology.pflow.xyz/part/queue-port-enqueue> <https://ontology.pflow.xyz/ns#cardinality> "one" .
+<https://ontology.pflow.xyz/part/queue-port-enqueue> <https://ontology.pflow.xyz/ns#portId> "enqueue" .
+<https://ontology.pflow.xyz/part/queue-port-enqueue> <https://ontology.pflow.xyz/ns#portKind> "in" .
+<https://ontology.pflow.xyz/part/queue-port-enqueue> <https://ontology.pflow.xyz/ns#portTarget> "transition" .
+<https://ontology.pflow.xyz/part/queue-port-in> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternPort> .
+<https://ontology.pflow.xyz/part/queue-port-in> <http://www.w3.org/2004/02/skos/core#notation> "in" .
+<https://ontology.pflow.xyz/part/queue-port-in> <https://ontology.pflow.xyz/ns#cardinality> "one" .
+<https://ontology.pflow.xyz/part/queue-port-in> <https://ontology.pflow.xyz/ns#portId> "in" .
+<https://ontology.pflow.xyz/part/queue-port-in> <https://ontology.pflow.xyz/ns#portKind> "in" .
+<https://ontology.pflow.xyz/part/queue-port-in> <https://ontology.pflow.xyz/ns#portSchema> "queue:items" .
+<https://ontology.pflow.xyz/part/queue-port-in> <https://ontology.pflow.xyz/ns#portTarget> "place" .
+<https://ontology.pflow.xyz/part/queue-port-out> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternPort> .
+<https://ontology.pflow.xyz/part/queue-port-out> <http://www.w3.org/2004/02/skos/core#notation> "out" .
+<https://ontology.pflow.xyz/part/queue-port-out> <https://ontology.pflow.xyz/ns#cardinality> "one" .
+<https://ontology.pflow.xyz/part/queue-port-out> <https://ontology.pflow.xyz/ns#portId> "out" .
+<https://ontology.pflow.xyz/part/queue-port-out> <https://ontology.pflow.xyz/ns#portKind> "out" .
+<https://ontology.pflow.xyz/part/queue-port-out> <https://ontology.pflow.xyz/ns#portSchema> "queue:items" .
+<https://ontology.pflow.xyz/part/queue-port-out> <https://ontology.pflow.xyz/ns#portTarget> "place" .
+<https://ontology.pflow.xyz/part/queue> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#NetPattern> .
+<https://ontology.pflow.xyz/part/queue> <http://www.w3.org/2000/01/rdf-schema#comment> "Origin, as the catalog states it: pflow-compose pattern (go-pflow `metamodel.Queue`)"@en .
+<https://ontology.pflow.xyz/part/queue> <http://www.w3.org/2004/02/skos/core#altLabel> "backlog"@en .
+<https://ontology.pflow.xyz/part/queue> <http://www.w3.org/2004/02/skos/core#altLabel> "buffer with a limit"@en .
+<https://ontology.pflow.xyz/part/queue> <http://www.w3.org/2004/02/skos/core#altLabel> "customers in line"@en .
+<https://ontology.pflow.xyz/part/queue> <http://www.w3.org/2004/02/skos/core#altLabel> "inbox"@en .
+<https://ontology.pflow.xyz/part/queue> <http://www.w3.org/2004/02/skos/core#altLabel> "jobs waiting to be done"@en .
+<https://ontology.pflow.xyz/part/queue> <http://www.w3.org/2004/02/skos/core#altLabel> "waiting line"@en .
+<https://ontology.pflow.xyz/part/queue> <http://www.w3.org/2004/02/skos/core#notation> "queue" .
+<https://ontology.pflow.xyz/part/queue> <http://www.w3.org/2004/02/skos/core#prefLabel> "Bounded queue"@en .
+<https://ontology.pflow.xyz/part/queue> <http://www.w3.org/2004/02/skos/core#related> <https://ontology.pflow.xyz/pattern/queue> .
+<https://ontology.pflow.xyz/part/queue> <https://ontology.pflow.xyz/ns#composesWith> <https://ontology.pflow.xyz/part/approval> .
+<https://ontology.pflow.xyz/part/queue> <https://ontology.pflow.xyz/ns#composesWith> <https://ontology.pflow.xyz/part/batcher> .
+<https://ontology.pflow.xyz/part/queue> <https://ontology.pflow.xyz/ns#composesWith> <https://ontology.pflow.xyz/part/circuit-breaker> .
+<https://ontology.pflow.xyz/part/queue> <https://ontology.pflow.xyz/ns#composesWith> <https://ontology.pflow.xyz/part/inventory> .
+<https://ontology.pflow.xyz/part/queue> <https://ontology.pflow.xyz/ns#composesWith> <https://ontology.pflow.xyz/part/kanban> .
+<https://ontology.pflow.xyz/part/queue> <https://ontology.pflow.xyz/ns#composesWith> <https://ontology.pflow.xyz/part/mutex> .
+<https://ontology.pflow.xyz/part/queue> <https://ontology.pflow.xyz/ns#composesWith> <https://ontology.pflow.xyz/part/resource-pool> .
+<https://ontology.pflow.xyz/part/queue> <https://ontology.pflow.xyz/ns#composesWith> <https://ontology.pflow.xyz/part/saga> .
+<https://ontology.pflow.xyz/part/queue> <https://ontology.pflow.xyz/ns#composesWith> <https://ontology.pflow.xyz/part/token-bucket> .
+<https://ontology.pflow.xyz/part/queue> <https://ontology.pflow.xyz/ns#composesWith> <https://ontology.pflow.xyz/part/traffic-light> .
+<https://ontology.pflow.xyz/part/queue> <https://ontology.pflow.xyz/ns#coveredInChapter> "2"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/part/queue> <https://ontology.pflow.xyz/ns#defaultInstance> <https://pflow.xyz/o/z4EBG9jEwvL7DqFsavgsvY74VhbVZZsAAo1y7zwC5TrW54f8Jrz> .
+<https://ontology.pflow.xyz/part/queue> <https://ontology.pflow.xyz/ns#hasInvariant> <https://ontology.pflow.xyz/part/queue-law-1> .
+<https://ontology.pflow.xyz/part/queue> <https://ontology.pflow.xyz/ns#hasParameter> <https://ontology.pflow.xyz/part/queue-param-capacity> .
+<https://ontology.pflow.xyz/part/queue> <https://ontology.pflow.xyz/ns#hasParameter> <https://ontology.pflow.xyz/part/queue-param-initial> .
+<https://ontology.pflow.xyz/part/queue> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/queue-port-depth> .
+<https://ontology.pflow.xyz/part/queue> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/queue-port-dequeue> .
+<https://ontology.pflow.xyz/part/queue> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/queue-port-enqueue> .
+<https://ontology.pflow.xyz/part/queue> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/queue-port-in> .
+<https://ontology.pflow.xyz/part/queue> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/queue-port-out> .
+<https://ontology.pflow.xyz/part/queue> <https://ontology.pflow.xyz/ns#intent> "Work waiting to be taken; capacity makes the slots a conserved resource."@en .
+<https://ontology.pflow.xyz/part/queue> <https://ontology.pflow.xyz/ns#sourceFile> "public/catalog/catalog.json" .
+<https://ontology.pflow.xyz/part/queue> <https://ontology.pflow.xyz/ns#sourceRevision> "pflow-xyz origin/main bea3e34" .
+<https://ontology.pflow.xyz/part/resource-pool-law-1> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternInvariant> .
+<https://ontology.pflow.xyz/part/resource-pool-law-1> <http://www.w3.org/2000/01/rdf-schema#comment> "The law the catalog states for the part at its default parameters."@en .
+<https://ontology.pflow.xyz/part/resource-pool-law-1> <https://ontology.pflow.xyz/ns#assertedBy> "editor" .
+<https://ontology.pflow.xyz/part/resource-pool-law-1> <https://ontology.pflow.xyz/ns#constraintExpr> "tokens(\"available\") + tokens(\"in_use\") == 2" .
+<https://ontology.pflow.xyz/part/resource-pool-law-1> <https://ontology.pflow.xyz/ns#constraintId> "law-1" .
+<https://ontology.pflow.xyz/part/resource-pool-law-1> <https://ontology.pflow.xyz/ns#invariantKind> "conservation" .
+<https://ontology.pflow.xyz/part/resource-pool-param-capacity> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternParameter> .
+<https://ontology.pflow.xyz/part/resource-pool-param-capacity> <http://www.w3.org/2000/01/rdf-schema#comment> "units"@en .
+<https://ontology.pflow.xyz/part/resource-pool-param-capacity> <http://www.w3.org/2004/02/skos/core#notation> "capacity" .
+<https://ontology.pflow.xyz/part/resource-pool-param-capacity> <https://ontology.pflow.xyz/ns#paramDefault> "2" .
+<https://ontology.pflow.xyz/part/resource-pool-param-capacity> <https://ontology.pflow.xyz/ns#paramMax> "50"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/part/resource-pool-param-capacity> <https://ontology.pflow.xyz/ns#paramMin> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/part/resource-pool-param-capacity> <https://ontology.pflow.xyz/ns#paramName> "capacity" .
+<https://ontology.pflow.xyz/part/resource-pool-param-capacity> <https://ontology.pflow.xyz/ns#paramRequired> "false"^^<http://www.w3.org/2001/XMLSchema#boolean> .
+<https://ontology.pflow.xyz/part/resource-pool-param-capacity> <https://ontology.pflow.xyz/ns#paramType> "int" .
+<https://ontology.pflow.xyz/part/resource-pool-port-acquire> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternPort> .
+<https://ontology.pflow.xyz/part/resource-pool-port-acquire> <http://www.w3.org/2004/02/skos/core#notation> "acquire" .
+<https://ontology.pflow.xyz/part/resource-pool-port-acquire> <https://ontology.pflow.xyz/ns#cardinality> "one" .
+<https://ontology.pflow.xyz/part/resource-pool-port-acquire> <https://ontology.pflow.xyz/ns#portId> "acquire" .
+<https://ontology.pflow.xyz/part/resource-pool-port-acquire> <https://ontology.pflow.xyz/ns#portKind> "in" .
+<https://ontology.pflow.xyz/part/resource-pool-port-acquire> <https://ontology.pflow.xyz/ns#portTarget> "transition" .
+<https://ontology.pflow.xyz/part/resource-pool-port-available> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternPort> .
+<https://ontology.pflow.xyz/part/resource-pool-port-available> <http://www.w3.org/2004/02/skos/core#notation> "available" .
+<https://ontology.pflow.xyz/part/resource-pool-port-available> <https://ontology.pflow.xyz/ns#cardinality> "one" .
+<https://ontology.pflow.xyz/part/resource-pool-port-available> <https://ontology.pflow.xyz/ns#portId> "available" .
+<https://ontology.pflow.xyz/part/resource-pool-port-available> <https://ontology.pflow.xyz/ns#portKind> "inout" .
+<https://ontology.pflow.xyz/part/resource-pool-port-available> <https://ontology.pflow.xyz/ns#portSchema> "resource" .
+<https://ontology.pflow.xyz/part/resource-pool-port-available> <https://ontology.pflow.xyz/ns#portTarget> "place" .
+<https://ontology.pflow.xyz/part/resource-pool-port-in-use> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternPort> .
+<https://ontology.pflow.xyz/part/resource-pool-port-in-use> <http://www.w3.org/2004/02/skos/core#notation> "in_use" .
+<https://ontology.pflow.xyz/part/resource-pool-port-in-use> <https://ontology.pflow.xyz/ns#cardinality> "one" .
+<https://ontology.pflow.xyz/part/resource-pool-port-in-use> <https://ontology.pflow.xyz/ns#portId> "in_use" .
+<https://ontology.pflow.xyz/part/resource-pool-port-in-use> <https://ontology.pflow.xyz/ns#portKind> "out" .
+<https://ontology.pflow.xyz/part/resource-pool-port-in-use> <https://ontology.pflow.xyz/ns#portSchema> "resource" .
+<https://ontology.pflow.xyz/part/resource-pool-port-in-use> <https://ontology.pflow.xyz/ns#portTarget> "place" .
+<https://ontology.pflow.xyz/part/resource-pool-port-release> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternPort> .
+<https://ontology.pflow.xyz/part/resource-pool-port-release> <http://www.w3.org/2004/02/skos/core#notation> "release" .
+<https://ontology.pflow.xyz/part/resource-pool-port-release> <https://ontology.pflow.xyz/ns#cardinality> "one" .
+<https://ontology.pflow.xyz/part/resource-pool-port-release> <https://ontology.pflow.xyz/ns#portId> "release" .
+<https://ontology.pflow.xyz/part/resource-pool-port-release> <https://ontology.pflow.xyz/ns#portKind> "out" .
+<https://ontology.pflow.xyz/part/resource-pool-port-release> <https://ontology.pflow.xyz/ns#portTarget> "transition" .
+<https://ontology.pflow.xyz/part/resource-pool> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#NetPattern> .
+<https://ontology.pflow.xyz/part/resource-pool> <http://www.w3.org/2000/01/rdf-schema#comment> "Origin, as the catalog states it: pflow-compose pattern (go-pflow `metamodel.ResourcePool`)"@en .
+<https://ontology.pflow.xyz/part/resource-pool> <http://www.w3.org/2004/02/skos/core#altLabel> "connection pool"@en .
+<https://ontology.pflow.xyz/part/resource-pool> <http://www.w3.org/2004/02/skos/core#altLabel> "fixed number of machines"@en .
+<https://ontology.pflow.xyz/part/resource-pool> <http://www.w3.org/2004/02/skos/core#altLabel> "parking spaces"@en .
+<https://ontology.pflow.xyz/part/resource-pool> <http://www.w3.org/2004/02/skos/core#altLabel> "seats"@en .
+<https://ontology.pflow.xyz/part/resource-pool> <http://www.w3.org/2004/02/skos/core#altLabel> "semaphore"@en .
+<https://ontology.pflow.xyz/part/resource-pool> <http://www.w3.org/2004/02/skos/core#altLabel> "workers on shift"@en .
+<https://ontology.pflow.xyz/part/resource-pool> <http://www.w3.org/2004/02/skos/core#notation> "resource-pool" .
+<https://ontology.pflow.xyz/part/resource-pool> <http://www.w3.org/2004/02/skos/core#prefLabel> "Resource pool"@en .
+<https://ontology.pflow.xyz/part/resource-pool> <http://www.w3.org/2004/02/skos/core#related> <https://ontology.pflow.xyz/pattern/resource-pool> .
+<https://ontology.pflow.xyz/part/resource-pool> <https://ontology.pflow.xyz/ns#composesWith> <https://ontology.pflow.xyz/part/failover> .
+<https://ontology.pflow.xyz/part/resource-pool> <https://ontology.pflow.xyz/ns#composesWith> <https://ontology.pflow.xyz/part/mutex> .
+<https://ontology.pflow.xyz/part/resource-pool> <https://ontology.pflow.xyz/ns#composesWith> <https://ontology.pflow.xyz/part/queue> .
+<https://ontology.pflow.xyz/part/resource-pool> <https://ontology.pflow.xyz/ns#composesWith> <https://ontology.pflow.xyz/part/saga> .
+<https://ontology.pflow.xyz/part/resource-pool> <https://ontology.pflow.xyz/ns#composesWith> <https://ontology.pflow.xyz/part/token-bucket> .
+<https://ontology.pflow.xyz/part/resource-pool> <https://ontology.pflow.xyz/ns#coveredInChapter> "18"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/part/resource-pool> <https://ontology.pflow.xyz/ns#coveredInChapter> "2"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/part/resource-pool> <https://ontology.pflow.xyz/ns#defaultInstance> <https://pflow.xyz/o/z4EBG9j86zmCW6FvhPkqJzLmowthj3bN8QBczwfum272SDWJvCh> .
+<https://ontology.pflow.xyz/part/resource-pool> <https://ontology.pflow.xyz/ns#hasInvariant> <https://ontology.pflow.xyz/part/resource-pool-law-1> .
+<https://ontology.pflow.xyz/part/resource-pool> <https://ontology.pflow.xyz/ns#hasParameter> <https://ontology.pflow.xyz/part/resource-pool-param-capacity> .
+<https://ontology.pflow.xyz/part/resource-pool> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/resource-pool-port-acquire> .
+<https://ontology.pflow.xyz/part/resource-pool> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/resource-pool-port-available> .
+<https://ontology.pflow.xyz/part/resource-pool> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/resource-pool-port-in-use> .
+<https://ontology.pflow.xyz/part/resource-pool> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/resource-pool-port-release> .
+<https://ontology.pflow.xyz/part/resource-pool> <https://ontology.pflow.xyz/ns#intent> "A fixed number of interchangeable workers, machines or seats."@en .
+<https://ontology.pflow.xyz/part/resource-pool> <https://ontology.pflow.xyz/ns#sourceFile> "public/catalog/catalog.json" .
+<https://ontology.pflow.xyz/part/resource-pool> <https://ontology.pflow.xyz/ns#sourceRevision> "pflow-xyz origin/main bea3e34" .
+<https://ontology.pflow.xyz/part/saga-law-1> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternInvariant> .
+<https://ontology.pflow.xyz/part/saga-law-1> <http://www.w3.org/2000/01/rdf-schema#comment> "The law the catalog states for the part at its default parameters."@en .
+<https://ontology.pflow.xyz/part/saga-law-1> <https://ontology.pflow.xyz/ns#assertedBy> "editor" .
+<https://ontology.pflow.xyz/part/saga-law-1> <https://ontology.pflow.xyz/ns#constraintExpr> "tokens(\"next_reserve\") + tokens(\"next_charge\") + tokens(\"committing\") + tokens(\"unwind_charge\") + tokens(\"unwind_reserve\") + tokens(\"completed\") + tokens(\"rolled_back\") == 1" .
+<https://ontology.pflow.xyz/part/saga-law-1> <https://ontology.pflow.xyz/ns#constraintId> "law-1" .
+<https://ontology.pflow.xyz/part/saga-law-1> <https://ontology.pflow.xyz/ns#invariantKind> "conservation" .
+<https://ontology.pflow.xyz/part/saga-law-2> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternInvariant> .
+<https://ontology.pflow.xyz/part/saga-law-2> <http://www.w3.org/2000/01/rdf-schema#comment> "The law the catalog states for the part at its default parameters."@en .
+<https://ontology.pflow.xyz/part/saga-law-2> <https://ontology.pflow.xyz/ns#assertedBy> "editor" .
+<https://ontology.pflow.xyz/part/saga-law-2> <https://ontology.pflow.xyz/ns#constraintExpr> "tokens(\"reserve_pending\") + tokens(\"reserve_done\") + tokens(\"reserve_failed\") + tokens(\"reserve_compensated\") == 1" .
+<https://ontology.pflow.xyz/part/saga-law-2> <https://ontology.pflow.xyz/ns#constraintId> "law-2" .
+<https://ontology.pflow.xyz/part/saga-law-2> <https://ontology.pflow.xyz/ns#invariantKind> "conservation" .
+<https://ontology.pflow.xyz/part/saga-law-3> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternInvariant> .
+<https://ontology.pflow.xyz/part/saga-law-3> <http://www.w3.org/2000/01/rdf-schema#comment> "The law the catalog states for the part at its default parameters."@en .
+<https://ontology.pflow.xyz/part/saga-law-3> <https://ontology.pflow.xyz/ns#assertedBy> "editor" .
+<https://ontology.pflow.xyz/part/saga-law-3> <https://ontology.pflow.xyz/ns#constraintExpr> "tokens(\"charge_pending\") + tokens(\"charge_done\") + tokens(\"charge_failed\") + tokens(\"charge_compensated\") == 1" .
+<https://ontology.pflow.xyz/part/saga-law-3> <https://ontology.pflow.xyz/ns#constraintId> "law-3" .
+<https://ontology.pflow.xyz/part/saga-law-3> <https://ontology.pflow.xyz/ns#invariantKind> "conservation" .
+<https://ontology.pflow.xyz/part/saga-law-4> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternInvariant> .
+<https://ontology.pflow.xyz/part/saga-law-4> <http://www.w3.org/2000/01/rdf-schema#comment> "The law the catalog states for the part at its default parameters."@en .
+<https://ontology.pflow.xyz/part/saga-law-4> <https://ontology.pflow.xyz/ns#assertedBy> "editor" .
+<https://ontology.pflow.xyz/part/saga-law-4> <https://ontology.pflow.xyz/ns#constraintExpr> "tokens(\"customer\") + tokens(\"merchant\") == 1" .
+<https://ontology.pflow.xyz/part/saga-law-4> <https://ontology.pflow.xyz/ns#constraintId> "law-4" .
+<https://ontology.pflow.xyz/part/saga-law-4> <https://ontology.pflow.xyz/ns#invariantKind> "conservation" .
+<https://ontology.pflow.xyz/part/saga-param-customer> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternParameter> .
+<https://ontology.pflow.xyz/part/saga-param-customer> <http://www.w3.org/2000/01/rdf-schema#comment> "tokens in the customer account"@en .
+<https://ontology.pflow.xyz/part/saga-param-customer> <http://www.w3.org/2004/02/skos/core#notation> "customer" .
+<https://ontology.pflow.xyz/part/saga-param-customer> <https://ontology.pflow.xyz/ns#paramDefault> "1" .
+<https://ontology.pflow.xyz/part/saga-param-customer> <https://ontology.pflow.xyz/ns#paramMax> "50"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/part/saga-param-customer> <https://ontology.pflow.xyz/ns#paramMin> "0"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/part/saga-param-customer> <https://ontology.pflow.xyz/ns#paramName> "customer" .
+<https://ontology.pflow.xyz/part/saga-param-customer> <https://ontology.pflow.xyz/ns#paramRequired> "false"^^<http://www.w3.org/2001/XMLSchema#boolean> .
+<https://ontology.pflow.xyz/part/saga-param-customer> <https://ontology.pflow.xyz/ns#paramType> "int" .
+<https://ontology.pflow.xyz/part/saga-port-account-customer> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternPort> .
+<https://ontology.pflow.xyz/part/saga-port-account-customer> <http://www.w3.org/2004/02/skos/core#notation> "account:customer" .
+<https://ontology.pflow.xyz/part/saga-port-account-customer> <https://ontology.pflow.xyz/ns#cardinality> "one" .
+<https://ontology.pflow.xyz/part/saga-port-account-customer> <https://ontology.pflow.xyz/ns#portId> "account:customer" .
+<https://ontology.pflow.xyz/part/saga-port-account-customer> <https://ontology.pflow.xyz/ns#portKind> "inout" .
+<https://ontology.pflow.xyz/part/saga-port-account-customer> <https://ontology.pflow.xyz/ns#portSchema> "account" .
+<https://ontology.pflow.xyz/part/saga-port-account-customer> <https://ontology.pflow.xyz/ns#portTarget> "place" .
+<https://ontology.pflow.xyz/part/saga-port-account-merchant> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternPort> .
+<https://ontology.pflow.xyz/part/saga-port-account-merchant> <http://www.w3.org/2004/02/skos/core#notation> "account:merchant" .
+<https://ontology.pflow.xyz/part/saga-port-account-merchant> <https://ontology.pflow.xyz/ns#cardinality> "one" .
+<https://ontology.pflow.xyz/part/saga-port-account-merchant> <https://ontology.pflow.xyz/ns#portId> "account:merchant" .
+<https://ontology.pflow.xyz/part/saga-port-account-merchant> <https://ontology.pflow.xyz/ns#portKind> "inout" .
+<https://ontology.pflow.xyz/part/saga-port-account-merchant> <https://ontology.pflow.xyz/ns#portSchema> "account" .
+<https://ontology.pflow.xyz/part/saga-port-account-merchant> <https://ontology.pflow.xyz/ns#portTarget> "place" .
+<https://ontology.pflow.xyz/part/saga-port-commit> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternPort> .
+<https://ontology.pflow.xyz/part/saga-port-commit> <http://www.w3.org/2004/02/skos/core#notation> "commit" .
+<https://ontology.pflow.xyz/part/saga-port-commit> <https://ontology.pflow.xyz/ns#cardinality> "one" .
+<https://ontology.pflow.xyz/part/saga-port-commit> <https://ontology.pflow.xyz/ns#portId> "commit" .
+<https://ontology.pflow.xyz/part/saga-port-commit> <https://ontology.pflow.xyz/ns#portKind> "in" .
+<https://ontology.pflow.xyz/part/saga-port-commit> <https://ontology.pflow.xyz/ns#portTarget> "transition" .
+<https://ontology.pflow.xyz/part/saga-port-completed> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternPort> .
+<https://ontology.pflow.xyz/part/saga-port-completed> <http://www.w3.org/2004/02/skos/core#notation> "completed" .
+<https://ontology.pflow.xyz/part/saga-port-completed> <https://ontology.pflow.xyz/ns#cardinality> "one" .
+<https://ontology.pflow.xyz/part/saga-port-completed> <https://ontology.pflow.xyz/ns#portId> "completed" .
+<https://ontology.pflow.xyz/part/saga-port-completed> <https://ontology.pflow.xyz/ns#portKind> "out" .
+<https://ontology.pflow.xyz/part/saga-port-completed> <https://ontology.pflow.xyz/ns#portSchema> "saga:outcome" .
+<https://ontology.pflow.xyz/part/saga-port-completed> <https://ontology.pflow.xyz/ns#portTarget> "place" .
+<https://ontology.pflow.xyz/part/saga-port-do-charge> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternPort> .
+<https://ontology.pflow.xyz/part/saga-port-do-charge> <http://www.w3.org/2004/02/skos/core#notation> "do:charge" .
+<https://ontology.pflow.xyz/part/saga-port-do-charge> <https://ontology.pflow.xyz/ns#cardinality> "one" .
+<https://ontology.pflow.xyz/part/saga-port-do-charge> <https://ontology.pflow.xyz/ns#portId> "do:charge" .
+<https://ontology.pflow.xyz/part/saga-port-do-charge> <https://ontology.pflow.xyz/ns#portKind> "in" .
+<https://ontology.pflow.xyz/part/saga-port-do-charge> <https://ontology.pflow.xyz/ns#portTarget> "transition" .
+<https://ontology.pflow.xyz/part/saga-port-do-reserve> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternPort> .
+<https://ontology.pflow.xyz/part/saga-port-do-reserve> <http://www.w3.org/2004/02/skos/core#notation> "do:reserve" .
+<https://ontology.pflow.xyz/part/saga-port-do-reserve> <https://ontology.pflow.xyz/ns#cardinality> "one" .
+<https://ontology.pflow.xyz/part/saga-port-do-reserve> <https://ontology.pflow.xyz/ns#portId> "do:reserve" .
+<https://ontology.pflow.xyz/part/saga-port-do-reserve> <https://ontology.pflow.xyz/ns#portKind> "in" .
+<https://ontology.pflow.xyz/part/saga-port-do-reserve> <https://ontology.pflow.xyz/ns#portTarget> "transition" .
+<https://ontology.pflow.xyz/part/saga-port-fail-charge> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternPort> .
+<https://ontology.pflow.xyz/part/saga-port-fail-charge> <http://www.w3.org/2004/02/skos/core#notation> "fail:charge" .
+<https://ontology.pflow.xyz/part/saga-port-fail-charge> <https://ontology.pflow.xyz/ns#cardinality> "one" .
+<https://ontology.pflow.xyz/part/saga-port-fail-charge> <https://ontology.pflow.xyz/ns#portId> "fail:charge" .
+<https://ontology.pflow.xyz/part/saga-port-fail-charge> <https://ontology.pflow.xyz/ns#portKind> "in" .
+<https://ontology.pflow.xyz/part/saga-port-fail-charge> <https://ontology.pflow.xyz/ns#portTarget> "transition" .
+<https://ontology.pflow.xyz/part/saga-port-fail-commit> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternPort> .
+<https://ontology.pflow.xyz/part/saga-port-fail-commit> <http://www.w3.org/2004/02/skos/core#notation> "fail_commit" .
+<https://ontology.pflow.xyz/part/saga-port-fail-commit> <https://ontology.pflow.xyz/ns#cardinality> "one" .
+<https://ontology.pflow.xyz/part/saga-port-fail-commit> <https://ontology.pflow.xyz/ns#portId> "fail_commit" .
+<https://ontology.pflow.xyz/part/saga-port-fail-commit> <https://ontology.pflow.xyz/ns#portKind> "in" .
+<https://ontology.pflow.xyz/part/saga-port-fail-commit> <https://ontology.pflow.xyz/ns#portTarget> "transition" .
+<https://ontology.pflow.xyz/part/saga-port-fail-reserve> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternPort> .
+<https://ontology.pflow.xyz/part/saga-port-fail-reserve> <http://www.w3.org/2004/02/skos/core#notation> "fail:reserve" .
+<https://ontology.pflow.xyz/part/saga-port-fail-reserve> <https://ontology.pflow.xyz/ns#cardinality> "one" .
+<https://ontology.pflow.xyz/part/saga-port-fail-reserve> <https://ontology.pflow.xyz/ns#portId> "fail:reserve" .
+<https://ontology.pflow.xyz/part/saga-port-fail-reserve> <https://ontology.pflow.xyz/ns#portKind> "in" .
+<https://ontology.pflow.xyz/part/saga-port-fail-reserve> <https://ontology.pflow.xyz/ns#portTarget> "transition" .
+<https://ontology.pflow.xyz/part/saga-port-rolled-back> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternPort> .
+<https://ontology.pflow.xyz/part/saga-port-rolled-back> <http://www.w3.org/2004/02/skos/core#notation> "rolled_back" .
+<https://ontology.pflow.xyz/part/saga-port-rolled-back> <https://ontology.pflow.xyz/ns#cardinality> "one" .
+<https://ontology.pflow.xyz/part/saga-port-rolled-back> <https://ontology.pflow.xyz/ns#portId> "rolled_back" .
+<https://ontology.pflow.xyz/part/saga-port-rolled-back> <https://ontology.pflow.xyz/ns#portKind> "out" .
+<https://ontology.pflow.xyz/part/saga-port-rolled-back> <https://ontology.pflow.xyz/ns#portSchema> "saga:outcome" .
+<https://ontology.pflow.xyz/part/saga-port-rolled-back> <https://ontology.pflow.xyz/ns#portTarget> "place" .
+<https://ontology.pflow.xyz/part/saga-port-undo-charge> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternPort> .
+<https://ontology.pflow.xyz/part/saga-port-undo-charge> <http://www.w3.org/2004/02/skos/core#notation> "undo:charge" .
+<https://ontology.pflow.xyz/part/saga-port-undo-charge> <https://ontology.pflow.xyz/ns#cardinality> "one" .
+<https://ontology.pflow.xyz/part/saga-port-undo-charge> <https://ontology.pflow.xyz/ns#portId> "undo:charge" .
+<https://ontology.pflow.xyz/part/saga-port-undo-charge> <https://ontology.pflow.xyz/ns#portKind> "out" .
+<https://ontology.pflow.xyz/part/saga-port-undo-charge> <https://ontology.pflow.xyz/ns#portTarget> "transition" .
+<https://ontology.pflow.xyz/part/saga-port-undo-reserve> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternPort> .
+<https://ontology.pflow.xyz/part/saga-port-undo-reserve> <http://www.w3.org/2004/02/skos/core#notation> "undo:reserve" .
+<https://ontology.pflow.xyz/part/saga-port-undo-reserve> <https://ontology.pflow.xyz/ns#cardinality> "one" .
+<https://ontology.pflow.xyz/part/saga-port-undo-reserve> <https://ontology.pflow.xyz/ns#portId> "undo:reserve" .
+<https://ontology.pflow.xyz/part/saga-port-undo-reserve> <https://ontology.pflow.xyz/ns#portKind> "out" .
+<https://ontology.pflow.xyz/part/saga-port-undo-reserve> <https://ontology.pflow.xyz/ns#portTarget> "transition" .
+<https://ontology.pflow.xyz/part/saga> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#NetPattern> .
+<https://ontology.pflow.xyz/part/saga> <http://www.w3.org/2000/01/rdf-schema#comment> "Origin, as the catalog states it: pflow-compose pattern (go-pflow `saga`)"@en .
+<https://ontology.pflow.xyz/part/saga> <http://www.w3.org/2004/02/skos/core#altLabel> "checkout"@en .
+<https://ontology.pflow.xyz/part/saga> <http://www.w3.org/2004/02/skos/core#altLabel> "multi-step transaction"@en .
+<https://ontology.pflow.xyz/part/saga> <http://www.w3.org/2004/02/skos/core#altLabel> "order with compensation"@en .
+<https://ontology.pflow.xyz/part/saga> <http://www.w3.org/2004/02/skos/core#altLabel> "refund when the payment fails"@en .
+<https://ontology.pflow.xyz/part/saga> <http://www.w3.org/2004/02/skos/core#altLabel> "reserve then charge"@en .
+<https://ontology.pflow.xyz/part/saga> <http://www.w3.org/2004/02/skos/core#altLabel> "undo the earlier steps on failure"@en .
+<https://ontology.pflow.xyz/part/saga> <http://www.w3.org/2004/02/skos/core#notation> "saga" .
+<https://ontology.pflow.xyz/part/saga> <http://www.w3.org/2004/02/skos/core#prefLabel> "Two-step saga"@en .
+<https://ontology.pflow.xyz/part/saga> <http://www.w3.org/2004/02/skos/core#related> <https://ontology.pflow.xyz/pattern/saga> .
+<https://ontology.pflow.xyz/part/saga> <https://ontology.pflow.xyz/ns#composesWith> <https://ontology.pflow.xyz/part/queue> .
+<https://ontology.pflow.xyz/part/saga> <https://ontology.pflow.xyz/ns#composesWith> <https://ontology.pflow.xyz/part/resource-pool> .
+<https://ontology.pflow.xyz/part/saga> <https://ontology.pflow.xyz/ns#defaultInstance> <https://pflow.xyz/o/z4EBG9j6kgXmy8dWKAbyEQmfa9zP7zbV7Gdu3vrPJ8EJJWV7KCQ> .
+<https://ontology.pflow.xyz/part/saga> <https://ontology.pflow.xyz/ns#hasInvariant> <https://ontology.pflow.xyz/part/saga-law-1> .
+<https://ontology.pflow.xyz/part/saga> <https://ontology.pflow.xyz/ns#hasInvariant> <https://ontology.pflow.xyz/part/saga-law-2> .
+<https://ontology.pflow.xyz/part/saga> <https://ontology.pflow.xyz/ns#hasInvariant> <https://ontology.pflow.xyz/part/saga-law-3> .
+<https://ontology.pflow.xyz/part/saga> <https://ontology.pflow.xyz/ns#hasInvariant> <https://ontology.pflow.xyz/part/saga-law-4> .
+<https://ontology.pflow.xyz/part/saga> <https://ontology.pflow.xyz/ns#hasParameter> <https://ontology.pflow.xyz/part/saga-param-customer> .
+<https://ontology.pflow.xyz/part/saga> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/saga-port-account-customer> .
+<https://ontology.pflow.xyz/part/saga> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/saga-port-account-merchant> .
+<https://ontology.pflow.xyz/part/saga> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/saga-port-commit> .
+<https://ontology.pflow.xyz/part/saga> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/saga-port-completed> .
+<https://ontology.pflow.xyz/part/saga> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/saga-port-do-charge> .
+<https://ontology.pflow.xyz/part/saga> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/saga-port-do-reserve> .
+<https://ontology.pflow.xyz/part/saga> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/saga-port-fail-charge> .
+<https://ontology.pflow.xyz/part/saga> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/saga-port-fail-commit> .
+<https://ontology.pflow.xyz/part/saga> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/saga-port-fail-reserve> .
+<https://ontology.pflow.xyz/part/saga> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/saga-port-rolled-back> .
+<https://ontology.pflow.xyz/part/saga> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/saga-port-undo-charge> .
+<https://ontology.pflow.xyz/part/saga> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/saga-port-undo-reserve> .
+<https://ontology.pflow.xyz/part/saga> <https://ontology.pflow.xyz/ns#intent> "A reserve-then-charge transaction with compensation."@en .
+<https://ontology.pflow.xyz/part/saga> <https://ontology.pflow.xyz/ns#sourceFile> "public/catalog/catalog.json" .
+<https://ontology.pflow.xyz/part/saga> <https://ontology.pflow.xyz/ns#sourceRevision> "pflow-xyz origin/main bea3e34" .
+<https://ontology.pflow.xyz/part/sir-law-1> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternInvariant> .
+<https://ontology.pflow.xyz/part/sir-law-1> <http://www.w3.org/2000/01/rdf-schema#comment> "The law the catalog states for the part at its default parameters."@en .
+<https://ontology.pflow.xyz/part/sir-law-1> <https://ontology.pflow.xyz/ns#assertedBy> "editor" .
+<https://ontology.pflow.xyz/part/sir-law-1> <https://ontology.pflow.xyz/ns#constraintExpr> "tokens(\"susceptible\") + tokens(\"infected\") + tokens(\"recovered\") == 6" .
+<https://ontology.pflow.xyz/part/sir-law-1> <https://ontology.pflow.xyz/ns#constraintId> "law-1" .
+<https://ontology.pflow.xyz/part/sir-law-1> <https://ontology.pflow.xyz/ns#invariantKind> "conservation" .
+<https://ontology.pflow.xyz/part/sir-param-infected> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternParameter> .
+<https://ontology.pflow.xyz/part/sir-param-infected> <http://www.w3.org/2000/01/rdf-schema#comment> "infected at the start"@en .
+<https://ontology.pflow.xyz/part/sir-param-infected> <http://www.w3.org/2004/02/skos/core#notation> "infected" .
+<https://ontology.pflow.xyz/part/sir-param-infected> <https://ontology.pflow.xyz/ns#paramDefault> "1" .
+<https://ontology.pflow.xyz/part/sir-param-infected> <https://ontology.pflow.xyz/ns#paramMax> "50"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/part/sir-param-infected> <https://ontology.pflow.xyz/ns#paramMin> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/part/sir-param-infected> <https://ontology.pflow.xyz/ns#paramName> "infected" .
+<https://ontology.pflow.xyz/part/sir-param-infected> <https://ontology.pflow.xyz/ns#paramRequired> "false"^^<http://www.w3.org/2001/XMLSchema#boolean> .
+<https://ontology.pflow.xyz/part/sir-param-infected> <https://ontology.pflow.xyz/ns#paramType> "int" .
+<https://ontology.pflow.xyz/part/sir-param-population> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternParameter> .
+<https://ontology.pflow.xyz/part/sir-param-population> <http://www.w3.org/2000/01/rdf-schema#comment> "N"@en .
+<https://ontology.pflow.xyz/part/sir-param-population> <http://www.w3.org/2004/02/skos/core#notation> "population" .
+<https://ontology.pflow.xyz/part/sir-param-population> <https://ontology.pflow.xyz/ns#paramDefault> "6" .
+<https://ontology.pflow.xyz/part/sir-param-population> <https://ontology.pflow.xyz/ns#paramMax> "100"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/part/sir-param-population> <https://ontology.pflow.xyz/ns#paramMin> "2"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/part/sir-param-population> <https://ontology.pflow.xyz/ns#paramName> "population" .
+<https://ontology.pflow.xyz/part/sir-param-population> <https://ontology.pflow.xyz/ns#paramRequired> "false"^^<http://www.w3.org/2001/XMLSchema#boolean> .
+<https://ontology.pflow.xyz/part/sir-param-population> <https://ontology.pflow.xyz/ns#paramType> "int" .
+<https://ontology.pflow.xyz/part/sir-port-infected> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternPort> .
+<https://ontology.pflow.xyz/part/sir-port-infected> <http://www.w3.org/2004/02/skos/core#notation> "infected" .
+<https://ontology.pflow.xyz/part/sir-port-infected> <https://ontology.pflow.xyz/ns#cardinality> "one" .
+<https://ontology.pflow.xyz/part/sir-port-infected> <https://ontology.pflow.xyz/ns#portId> "infected" .
+<https://ontology.pflow.xyz/part/sir-port-infected> <https://ontology.pflow.xyz/ns#portKind> "observe" .
+<https://ontology.pflow.xyz/part/sir-port-infected> <https://ontology.pflow.xyz/ns#portSchema> "population" .
+<https://ontology.pflow.xyz/part/sir-port-infected> <https://ontology.pflow.xyz/ns#portTarget> "place" .
+<https://ontology.pflow.xyz/part/sir-port-recover> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternPort> .
+<https://ontology.pflow.xyz/part/sir-port-recover> <http://www.w3.org/2004/02/skos/core#notation> "recover" .
+<https://ontology.pflow.xyz/part/sir-port-recover> <https://ontology.pflow.xyz/ns#cardinality> "one" .
+<https://ontology.pflow.xyz/part/sir-port-recover> <https://ontology.pflow.xyz/ns#portId> "recover" .
+<https://ontology.pflow.xyz/part/sir-port-recover> <https://ontology.pflow.xyz/ns#portKind> "out" .
+<https://ontology.pflow.xyz/part/sir-port-recover> <https://ontology.pflow.xyz/ns#portTarget> "transition" .
+<https://ontology.pflow.xyz/part/sir-port-recovered> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternPort> .
+<https://ontology.pflow.xyz/part/sir-port-recovered> <http://www.w3.org/2004/02/skos/core#notation> "recovered" .
+<https://ontology.pflow.xyz/part/sir-port-recovered> <https://ontology.pflow.xyz/ns#cardinality> "one" .
+<https://ontology.pflow.xyz/part/sir-port-recovered> <https://ontology.pflow.xyz/ns#portId> "recovered" .
+<https://ontology.pflow.xyz/part/sir-port-recovered> <https://ontology.pflow.xyz/ns#portKind> "out" .
+<https://ontology.pflow.xyz/part/sir-port-recovered> <https://ontology.pflow.xyz/ns#portSchema> "population" .
+<https://ontology.pflow.xyz/part/sir-port-recovered> <https://ontology.pflow.xyz/ns#portTarget> "place" .
+<https://ontology.pflow.xyz/part/sir-port-susceptible> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternPort> .
+<https://ontology.pflow.xyz/part/sir-port-susceptible> <http://www.w3.org/2004/02/skos/core#notation> "susceptible" .
+<https://ontology.pflow.xyz/part/sir-port-susceptible> <https://ontology.pflow.xyz/ns#cardinality> "one" .
+<https://ontology.pflow.xyz/part/sir-port-susceptible> <https://ontology.pflow.xyz/ns#portId> "susceptible" .
+<https://ontology.pflow.xyz/part/sir-port-susceptible> <https://ontology.pflow.xyz/ns#portKind> "observe" .
+<https://ontology.pflow.xyz/part/sir-port-susceptible> <https://ontology.pflow.xyz/ns#portSchema> "population" .
+<https://ontology.pflow.xyz/part/sir-port-susceptible> <https://ontology.pflow.xyz/ns#portTarget> "place" .
+<https://ontology.pflow.xyz/part/sir> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#NetPattern> .
+<https://ontology.pflow.xyz/part/sir> <http://www.w3.org/2000/01/rdf-schema#comment> "Origin, as the catalog states it: Kermack-McKendrick compartment model (public domain)"@en .
+<https://ontology.pflow.xyz/part/sir> <http://www.w3.org/2004/02/skos/core#altLabel> "contagion"@en .
+<https://ontology.pflow.xyz/part/sir> <http://www.w3.org/2004/02/skos/core#altLabel> "infection spreading"@en .
+<https://ontology.pflow.xyz/part/sir> <http://www.w3.org/2004/02/skos/core#altLabel> "outbreak"@en .
+<https://ontology.pflow.xyz/part/sir> <http://www.w3.org/2004/02/skos/core#altLabel> "rumour spreading"@en .
+<https://ontology.pflow.xyz/part/sir> <http://www.w3.org/2004/02/skos/core#altLabel> "spread of a disease"@en .
+<https://ontology.pflow.xyz/part/sir> <http://www.w3.org/2004/02/skos/core#notation> "sir" .
+<https://ontology.pflow.xyz/part/sir> <http://www.w3.org/2004/02/skos/core#prefLabel> "SIR epidemic"@en .
+<https://ontology.pflow.xyz/part/sir> <https://ontology.pflow.xyz/ns#coveredInChapter> "19"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/part/sir> <https://ontology.pflow.xyz/ns#defaultInstance> <https://pflow.xyz/o/z4EBG9jEDV8cLrLKtgrikBNHzrR9gdruUvxocdyXrK63SnJ322x> .
+<https://ontology.pflow.xyz/part/sir> <https://ontology.pflow.xyz/ns#hasInvariant> <https://ontology.pflow.xyz/part/sir-law-1> .
+<https://ontology.pflow.xyz/part/sir> <https://ontology.pflow.xyz/ns#hasParameter> <https://ontology.pflow.xyz/part/sir-param-infected> .
+<https://ontology.pflow.xyz/part/sir> <https://ontology.pflow.xyz/ns#hasParameter> <https://ontology.pflow.xyz/part/sir-param-population> .
+<https://ontology.pflow.xyz/part/sir> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/sir-port-infected> .
+<https://ontology.pflow.xyz/part/sir> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/sir-port-recover> .
+<https://ontology.pflow.xyz/part/sir> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/sir-port-recovered> .
+<https://ontology.pflow.xyz/part/sir> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/sir-port-susceptible> .
+<https://ontology.pflow.xyz/part/sir> <https://ontology.pflow.xyz/ns#intent> "Susceptible, infected, recovered: S + I + R = N. Infection needs one of each of S and I."@en .
+<https://ontology.pflow.xyz/part/sir> <https://ontology.pflow.xyz/ns#sourceFile> "public/catalog/catalog.json" .
+<https://ontology.pflow.xyz/part/sir> <https://ontology.pflow.xyz/ns#sourceRevision> "pflow-xyz origin/main bea3e34" .
+<https://ontology.pflow.xyz/part/token-bucket-param-capacity> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternParameter> .
+<https://ontology.pflow.xyz/part/token-bucket-param-capacity> <http://www.w3.org/2000/01/rdf-schema#comment> "burst size"@en .
+<https://ontology.pflow.xyz/part/token-bucket-param-capacity> <http://www.w3.org/2004/02/skos/core#notation> "capacity" .
+<https://ontology.pflow.xyz/part/token-bucket-param-capacity> <https://ontology.pflow.xyz/ns#paramDefault> "3" .
+<https://ontology.pflow.xyz/part/token-bucket-param-capacity> <https://ontology.pflow.xyz/ns#paramMax> "50"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/part/token-bucket-param-capacity> <https://ontology.pflow.xyz/ns#paramMin> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/part/token-bucket-param-capacity> <https://ontology.pflow.xyz/ns#paramName> "capacity" .
+<https://ontology.pflow.xyz/part/token-bucket-param-capacity> <https://ontology.pflow.xyz/ns#paramRequired> "false"^^<http://www.w3.org/2001/XMLSchema#boolean> .
+<https://ontology.pflow.xyz/part/token-bucket-param-capacity> <https://ontology.pflow.xyz/ns#paramType> "int" .
+<https://ontology.pflow.xyz/part/token-bucket-param-initial> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternParameter> .
+<https://ontology.pflow.xyz/part/token-bucket-param-initial> <http://www.w3.org/2000/01/rdf-schema#comment> "tokens at the start"@en .
+<https://ontology.pflow.xyz/part/token-bucket-param-initial> <http://www.w3.org/2004/02/skos/core#notation> "initial" .
+<https://ontology.pflow.xyz/part/token-bucket-param-initial> <https://ontology.pflow.xyz/ns#paramDefault> "3" .
+<https://ontology.pflow.xyz/part/token-bucket-param-initial> <https://ontology.pflow.xyz/ns#paramMax> "50"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/part/token-bucket-param-initial> <https://ontology.pflow.xyz/ns#paramMin> "0"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/part/token-bucket-param-initial> <https://ontology.pflow.xyz/ns#paramName> "initial" .
+<https://ontology.pflow.xyz/part/token-bucket-param-initial> <https://ontology.pflow.xyz/ns#paramRequired> "false"^^<http://www.w3.org/2001/XMLSchema#boolean> .
+<https://ontology.pflow.xyz/part/token-bucket-param-initial> <https://ontology.pflow.xyz/ns#paramType> "int" .
+<https://ontology.pflow.xyz/part/token-bucket-port-admit> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternPort> .
+<https://ontology.pflow.xyz/part/token-bucket-port-admit> <http://www.w3.org/2004/02/skos/core#notation> "admit" .
+<https://ontology.pflow.xyz/part/token-bucket-port-admit> <https://ontology.pflow.xyz/ns#cardinality> "one" .
+<https://ontology.pflow.xyz/part/token-bucket-port-admit> <https://ontology.pflow.xyz/ns#portId> "admit" .
+<https://ontology.pflow.xyz/part/token-bucket-port-admit> <https://ontology.pflow.xyz/ns#portKind> "in" .
+<https://ontology.pflow.xyz/part/token-bucket-port-admit> <https://ontology.pflow.xyz/ns#portTarget> "transition" .
+<https://ontology.pflow.xyz/part/token-bucket-port-refill> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternPort> .
+<https://ontology.pflow.xyz/part/token-bucket-port-refill> <http://www.w3.org/2004/02/skos/core#notation> "refill" .
+<https://ontology.pflow.xyz/part/token-bucket-port-refill> <https://ontology.pflow.xyz/ns#cardinality> "one" .
+<https://ontology.pflow.xyz/part/token-bucket-port-refill> <https://ontology.pflow.xyz/ns#portId> "refill" .
+<https://ontology.pflow.xyz/part/token-bucket-port-refill> <https://ontology.pflow.xyz/ns#portKind> "in" .
+<https://ontology.pflow.xyz/part/token-bucket-port-refill> <https://ontology.pflow.xyz/ns#portTarget> "transition" .
+<https://ontology.pflow.xyz/part/token-bucket-port-tokens> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternPort> .
+<https://ontology.pflow.xyz/part/token-bucket-port-tokens> <http://www.w3.org/2004/02/skos/core#notation> "tokens" .
+<https://ontology.pflow.xyz/part/token-bucket-port-tokens> <https://ontology.pflow.xyz/ns#cardinality> "one" .
+<https://ontology.pflow.xyz/part/token-bucket-port-tokens> <https://ontology.pflow.xyz/ns#portId> "tokens" .
+<https://ontology.pflow.xyz/part/token-bucket-port-tokens> <https://ontology.pflow.xyz/ns#portKind> "inout" .
+<https://ontology.pflow.xyz/part/token-bucket-port-tokens> <https://ontology.pflow.xyz/ns#portSchema> "resource" .
+<https://ontology.pflow.xyz/part/token-bucket-port-tokens> <https://ontology.pflow.xyz/ns#portTarget> "place" .
+<https://ontology.pflow.xyz/part/token-bucket> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#NetPattern> .
+<https://ontology.pflow.xyz/part/token-bucket> <http://www.w3.org/2000/01/rdf-schema#comment> "Origin, as the catalog states it: textbook rate limiter"@en .
+<https://ontology.pflow.xyz/part/token-bucket> <http://www.w3.org/2004/02/skos/core#altLabel> "API quota"@en .
+<https://ontology.pflow.xyz/part/token-bucket> <http://www.w3.org/2004/02/skos/core#altLabel> "at most so many calls"@en .
+<https://ontology.pflow.xyz/part/token-bucket> <http://www.w3.org/2004/02/skos/core#altLabel> "rate limit"@en .
+<https://ontology.pflow.xyz/part/token-bucket> <http://www.w3.org/2004/02/skos/core#altLabel> "rate limiter"@en .
+<https://ontology.pflow.xyz/part/token-bucket> <http://www.w3.org/2004/02/skos/core#altLabel> "throttle"@en .
+<https://ontology.pflow.xyz/part/token-bucket> <http://www.w3.org/2004/02/skos/core#notation> "token_bucket" .
+<https://ontology.pflow.xyz/part/token-bucket> <http://www.w3.org/2004/02/skos/core#prefLabel> "Token bucket"@en .
+<https://ontology.pflow.xyz/part/token-bucket> <https://ontology.pflow.xyz/ns#composesWith> <https://ontology.pflow.xyz/part/queue> .
+<https://ontology.pflow.xyz/part/token-bucket> <https://ontology.pflow.xyz/ns#composesWith> <https://ontology.pflow.xyz/part/resource-pool> .
+<https://ontology.pflow.xyz/part/token-bucket> <https://ontology.pflow.xyz/ns#defaultInstance> <https://pflow.xyz/o/z4EBG9jAm3DcxudzihLabaN5mr5wj7nfmzNbbbpjANwEVy3Bx2J> .
+<https://ontology.pflow.xyz/part/token-bucket> <https://ontology.pflow.xyz/ns#hasParameter> <https://ontology.pflow.xyz/part/token-bucket-param-capacity> .
+<https://ontology.pflow.xyz/part/token-bucket> <https://ontology.pflow.xyz/ns#hasParameter> <https://ontology.pflow.xyz/part/token-bucket-param-initial> .
+<https://ontology.pflow.xyz/part/token-bucket> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/token-bucket-port-admit> .
+<https://ontology.pflow.xyz/part/token-bucket> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/token-bucket-port-refill> .
+<https://ontology.pflow.xyz/part/token-bucket> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/token-bucket-port-tokens> .
+<https://ontology.pflow.xyz/part/token-bucket> <https://ontology.pflow.xyz/ns#intent> "At most `capacity` calls in a burst, refilled one at a time. Bounded by its capacity, not by a conservation law: a source and a sink."@en .
+<https://ontology.pflow.xyz/part/token-bucket> <https://ontology.pflow.xyz/ns#sourceFile> "public/catalog/catalog.json" .
+<https://ontology.pflow.xyz/part/token-bucket> <https://ontology.pflow.xyz/ns#sourceRevision> "pflow-xyz origin/main bea3e34" .
+<https://ontology.pflow.xyz/part/traffic-light-law-1> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternInvariant> .
+<https://ontology.pflow.xyz/part/traffic-light-law-1> <http://www.w3.org/2000/01/rdf-schema#comment> "The law the catalog states for the part at its default parameters."@en .
+<https://ontology.pflow.xyz/part/traffic-light-law-1> <https://ontology.pflow.xyz/ns#assertedBy> "editor" .
+<https://ontology.pflow.xyz/part/traffic-light-law-1> <https://ontology.pflow.xyz/ns#constraintExpr> "tokens(\"red\") + tokens(\"green\") + tokens(\"yellow\") == 1" .
+<https://ontology.pflow.xyz/part/traffic-light-law-1> <https://ontology.pflow.xyz/ns#constraintId> "law-1" .
+<https://ontology.pflow.xyz/part/traffic-light-law-1> <https://ontology.pflow.xyz/ns#invariantKind> "conservation" .
+<https://ontology.pflow.xyz/part/traffic-light-port-green> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternPort> .
+<https://ontology.pflow.xyz/part/traffic-light-port-green> <http://www.w3.org/2004/02/skos/core#notation> "green" .
+<https://ontology.pflow.xyz/part/traffic-light-port-green> <https://ontology.pflow.xyz/ns#cardinality> "one" .
+<https://ontology.pflow.xyz/part/traffic-light-port-green> <https://ontology.pflow.xyz/ns#portId> "green" .
+<https://ontology.pflow.xyz/part/traffic-light-port-green> <https://ontology.pflow.xyz/ns#portKind> "observe" .
+<https://ontology.pflow.xyz/part/traffic-light-port-green> <https://ontology.pflow.xyz/ns#portSchema> "light" .
+<https://ontology.pflow.xyz/part/traffic-light-port-green> <https://ontology.pflow.xyz/ns#portTarget> "place" .
+<https://ontology.pflow.xyz/part/traffic-light-port-red> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternPort> .
+<https://ontology.pflow.xyz/part/traffic-light-port-red> <http://www.w3.org/2004/02/skos/core#notation> "red" .
+<https://ontology.pflow.xyz/part/traffic-light-port-red> <https://ontology.pflow.xyz/ns#cardinality> "one" .
+<https://ontology.pflow.xyz/part/traffic-light-port-red> <https://ontology.pflow.xyz/ns#portId> "red" .
+<https://ontology.pflow.xyz/part/traffic-light-port-red> <https://ontology.pflow.xyz/ns#portKind> "observe" .
+<https://ontology.pflow.xyz/part/traffic-light-port-red> <https://ontology.pflow.xyz/ns#portSchema> "light" .
+<https://ontology.pflow.xyz/part/traffic-light-port-red> <https://ontology.pflow.xyz/ns#portTarget> "place" .
+<https://ontology.pflow.xyz/part/traffic-light-port-yellow> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternPort> .
+<https://ontology.pflow.xyz/part/traffic-light-port-yellow> <http://www.w3.org/2004/02/skos/core#notation> "yellow" .
+<https://ontology.pflow.xyz/part/traffic-light-port-yellow> <https://ontology.pflow.xyz/ns#cardinality> "one" .
+<https://ontology.pflow.xyz/part/traffic-light-port-yellow> <https://ontology.pflow.xyz/ns#portId> "yellow" .
+<https://ontology.pflow.xyz/part/traffic-light-port-yellow> <https://ontology.pflow.xyz/ns#portKind> "observe" .
+<https://ontology.pflow.xyz/part/traffic-light-port-yellow> <https://ontology.pflow.xyz/ns#portSchema> "light" .
+<https://ontology.pflow.xyz/part/traffic-light-port-yellow> <https://ontology.pflow.xyz/ns#portTarget> "place" .
+<https://ontology.pflow.xyz/part/traffic-light> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#NetPattern> .
+<https://ontology.pflow.xyz/part/traffic-light> <http://www.w3.org/2000/01/rdf-schema#comment> "Origin, as the catalog states it: textbook cyclic controller"@en .
+<https://ontology.pflow.xyz/part/traffic-light> <http://www.w3.org/2004/02/skos/core#altLabel> "phases in a ring"@en .
+<https://ontology.pflow.xyz/part/traffic-light> <http://www.w3.org/2004/02/skos/core#altLabel> "repeating cycle of stages"@en .
+<https://ontology.pflow.xyz/part/traffic-light> <http://www.w3.org/2004/02/skos/core#altLabel> "stoplight"@en .
+<https://ontology.pflow.xyz/part/traffic-light> <http://www.w3.org/2004/02/skos/core#altLabel> "taking turns in a fixed order"@en .
+<https://ontology.pflow.xyz/part/traffic-light> <http://www.w3.org/2004/02/skos/core#notation> "traffic_light" .
+<https://ontology.pflow.xyz/part/traffic-light> <http://www.w3.org/2004/02/skos/core#prefLabel> "Traffic light"@en .
+<https://ontology.pflow.xyz/part/traffic-light> <https://ontology.pflow.xyz/ns#composesWith> <https://ontology.pflow.xyz/part/queue> .
+<https://ontology.pflow.xyz/part/traffic-light> <https://ontology.pflow.xyz/ns#coveredInChapter> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/part/traffic-light> <https://ontology.pflow.xyz/ns#coveredInChapter> "2"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/part/traffic-light> <https://ontology.pflow.xyz/ns#defaultInstance> <https://pflow.xyz/o/z4EBG9izQLd9Aae1XqPe1ZbemWVsmJEWcBvzY9KCt38qozo1k4b> .
+<https://ontology.pflow.xyz/part/traffic-light> <https://ontology.pflow.xyz/ns#hasInvariant> <https://ontology.pflow.xyz/part/traffic-light-law-1> .
+<https://ontology.pflow.xyz/part/traffic-light> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/traffic-light-port-green> .
+<https://ontology.pflow.xyz/part/traffic-light> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/traffic-light-port-red> .
+<https://ontology.pflow.xyz/part/traffic-light> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/traffic-light-port-yellow> .
+<https://ontology.pflow.xyz/part/traffic-light> <https://ontology.pflow.xyz/ns#intent> "Red, green, yellow in a ring; one is marked. A guard link from `green` lets a queue's dequeue through only on green."@en .
+<https://ontology.pflow.xyz/part/traffic-light> <https://ontology.pflow.xyz/ns#sourceFile> "public/catalog/catalog.json" .
+<https://ontology.pflow.xyz/part/traffic-light> <https://ontology.pflow.xyz/ns#sourceRevision> "pflow-xyz origin/main bea3e34" .
+<https://ontology.pflow.xyz/path/A> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#LearningPath> .
+<https://ontology.pflow.xyz/path/A> <http://www.w3.org/2000/01/rdf-schema#label> "First verdict"@en .
+<https://ontology.pflow.xyz/path/A> <http://www.w3.org/2004/02/skos/core#notation> "A" .
+<https://ontology.pflow.xyz/path/A> <https://schema.org/description> "From a vending machine to a checked model of your own. No code, no account."@en .
+<https://ontology.pflow.xyz/path/A> <https://schema.org/hasPart> <https://ontology.pflow.xyz/lesson/bounded> .
+<https://ontology.pflow.xyz/path/A> <https://schema.org/hasPart> <https://ontology.pflow.xyz/lesson/conserved> .
+<https://ontology.pflow.xyz/path/A> <https://schema.org/hasPart> <https://ontology.pflow.xyz/lesson/enabled> .
+<https://ontology.pflow.xyz/path/A> <https://schema.org/hasPart> <https://ontology.pflow.xyz/lesson/rates> .
+<https://ontology.pflow.xyz/path/A> <https://schema.org/hasPart> <https://ontology.pflow.xyz/lesson/stuck> .
+<https://ontology.pflow.xyz/path/A> <https://schema.org/hasPart> <https://ontology.pflow.xyz/lesson/tokens> .
+<https://ontology.pflow.xyz/path/A> <https://schema.org/hasPart> <https://ontology.pflow.xyz/lesson/weights> .
+<https://ontology.pflow.xyz/path/A> <https://schema.org/hasPart> <https://ontology.pflow.xyz/lesson/yours> .
+<https://ontology.pflow.xyz/term/bounded> <http://www.w3.org/2004/02/skos/core#definition> "A net is bounded if every place has a finite maximum token count across all reachable markings. A net is $k$-bounded if no place ever exceeds $k$ tokens. Boundedness is a safety property of the net as written: the model cannot accumulate unbounded tokens, whatever the system it describes can do."@en .
+<https://ontology.pflow.xyz/term/bounded> <http://www.w3.org/2004/02/skos/core#prefLabel> "Bounded"@en .
+<https://ontology.pflow.xyz/term/conservation-law> <http://www.w3.org/2004/02/skos/core#definition> "An equation $y^T C = \\vec{0}$ where $y$ is a vector of weights and $C$ is the incidence matrix. Conservation laws prove that weighted sums of token counts remain constant across all firings. Example: in the traffic light of Chapter 1 one token moves among Green, Yellow and Red, so Green + Yellow + Red = 1 in every reachable marking. A law read off the arcs holds whether or not anyone checks, which is the difference between a constraint and a check (Chapter 2)."@en .
+<https://ontology.pflow.xyz/term/conservation-law> <http://www.w3.org/2004/02/skos/core#prefLabel> "Conservation law"@en .
+<https://ontology.pflow.xyz/term/deadlock> <http://www.w3.org/2004/02/skos/core#definition> "A marking where no transition is enabled. The system is stuck — no further computation is possible. go-pflow's `reachability` analyzer reports every such marking it explores as `DeadMarkings`; its narrower `Deadlocks` list is a heuristic for \"stuck, not finished\" that skips a marking which drained to empty ([`reachability/analyzer.go`](https://github.com/pflow-xyz/go-pflow/blob/main/reachability/analyzer.go))."@en .
+<https://ontology.pflow.xyz/term/deadlock> <http://www.w3.org/2004/02/skos/core#prefLabel> "Deadlock"@en .
+<https://ontology.pflow.xyz/term/enabled> <http://www.w3.org/2004/02/skos/core#definition> "A transition is enabled at a marking $M$ if every input place has at least as many tokens as the corresponding arc weight: $M(p) \\geq W(p, t)$ for all input places $p$, where $W$ is read as 0 outside the flow relation. An enabled transition may fire; a disabled one cannot."@en .
+<https://ontology.pflow.xyz/term/enabled> <http://www.w3.org/2004/02/skos/core#prefLabel> "Enabled"@en .
+<https://ontology.pflow.xyz/term/mass-action-kinetics> <http://www.w3.org/2004/02/skos/core#definition> "A rate law from chemistry where the rate of a reaction is proportional to the product of reactant concentrations. As go-pflow implements it, the continuous firing rate of transition $t$ is $v(t, M) = k(t) \\prod_{p \\in \\bullet t} M(p)$, where $k(t)$ is the rate constant: first order in every input place, whatever the arc weight. The weight $W(p, t)$ enters only the stoichiometry, so place $p$ drains at $W(p, t)$ times the flux ([`solver/ode.go`](https://github.com/pflow-xyz/go-pflow/blob/main/solver/ode.go); Chapter 3)."@en .
+<https://ontology.pflow.xyz/term/mass-action-kinetics> <http://www.w3.org/2004/02/skos/core#prefLabel> "Mass-action kinetics"@en .
+<https://ontology.pflow.xyz/term/petri-net> <http://www.w3.org/2004/02/skos/core#definition> "A mathematical modeling language consisting of places, transitions, arcs, and tokens. Formally, a tuple $(P, T, F, W, M_0)$ where $P$ is a set of places, $T$ is a set of transitions, $F \\subseteq (P \\times T) \\cup (T \\times P)$ is the flow relation, $W: F \\to \\mathbb{N}^+$ is the weight function (read as 0 outside $F$), and $M_0$ is the initial marking (Chapter 2)."@en .
+<https://ontology.pflow.xyz/term/petri-net> <http://www.w3.org/2004/02/skos/core#prefLabel> "Petri net"@en .
+<https://ontology.pflow.xyz/term/token> <http://www.w3.org/2004/02/skos/core#definition> "A marker in a place. Tokens represent the presence of a resource, the truth of a condition, or a unit of something being processed. In the discrete model, tokens are non-negative integers. In the continuous relaxation, they become non-negative real numbers."@en .
+<https://ontology.pflow.xyz/term/token> <http://www.w3.org/2004/02/skos/core#prefLabel> "Token"@en .
+<https://ontology.pflow.xyz/term/weight> <http://www.w3.org/2004/02/skos/core#definition> "The number of tokens consumed or produced by an arc when its transition fires. A weight of $k$ on an input arc means the transition requires at least $k$ tokens in the source place and removes $k$ tokens when firing. Default weight is 1."@en .
+<https://ontology.pflow.xyz/term/weight> <http://www.w3.org/2004/02/skos/core#prefLabel> "Weight"@en .
+<https://pflow.xyz/o/z4EBG9izQLd9Aae1XqPe1ZbemWVsmJEWcBvzY9KCt38qozo1k4b> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PetriNet> .
+<https://pflow.xyz/o/z4EBG9izQLd9Aae1XqPe1ZbemWVsmJEWcBvzY9KCt38qozo1k4b> <http://www.w3.org/2000/01/rdf-schema#label> "Traffic light"@en .
+<https://pflow.xyz/o/z4EBG9izQLd9Aae1XqPe1ZbemWVsmJEWcBvzY9KCt38qozo1k4b> <https://ontology.pflow.xyz/ns#modelCID> "z4EBG9izQLd9Aae1XqPe1ZbemWVsmJEWcBvzY9KCt38qozo1k4b" .
+<https://pflow.xyz/o/z4EBG9izQLd9Aae1XqPe1ZbemWVsmJEWcBvzY9KCt38qozo1k4b> <https://ontology.pflow.xyz/ns#sealedUnder> <https://ontology.pflow.xyz/ns#sealingContractV2> .
+<https://pflow.xyz/o/z4EBG9j274ATFfvpqx4TroGoM1tZ55oBKU117BzCgapPRHq5TfZ> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PetriNet> .
+<https://pflow.xyz/o/z4EBG9j274ATFfvpqx4TroGoM1tZ55oBKU117BzCgapPRHq5TfZ> <http://www.w3.org/2000/01/rdf-schema#label> "Coffee recipe"@en .
+<https://pflow.xyz/o/z4EBG9j274ATFfvpqx4TroGoM1tZ55oBKU117BzCgapPRHq5TfZ> <https://ontology.pflow.xyz/ns#modelCID> "z4EBG9j274ATFfvpqx4TroGoM1tZ55oBKU117BzCgapPRHq5TfZ" .
+<https://pflow.xyz/o/z4EBG9j274ATFfvpqx4TroGoM1tZ55oBKU117BzCgapPRHq5TfZ> <https://ontology.pflow.xyz/ns#sealedUnder> <https://ontology.pflow.xyz/ns#sealingContractV2> .
+<https://pflow.xyz/o/z4EBG9j2nKF5WKCwc9dicDaHgmV56TKdzsFKrwDgJokdr7yXsi5> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PetriNet> .
+<https://pflow.xyz/o/z4EBG9j2nKF5WKCwc9dicDaHgmV56TKdzsFKrwDgJokdr7yXsi5> <http://www.w3.org/2000/01/rdf-schema#label> "Machines that fail"@en .
+<https://pflow.xyz/o/z4EBG9j2nKF5WKCwc9dicDaHgmV56TKdzsFKrwDgJokdr7yXsi5> <https://ontology.pflow.xyz/ns#modelCID> "z4EBG9j2nKF5WKCwc9dicDaHgmV56TKdzsFKrwDgJokdr7yXsi5" .
+<https://pflow.xyz/o/z4EBG9j2nKF5WKCwc9dicDaHgmV56TKdzsFKrwDgJokdr7yXsi5> <https://ontology.pflow.xyz/ns#sealedUnder> <https://ontology.pflow.xyz/ns#sealingContractV2> .
+<https://pflow.xyz/o/z4EBG9j5Wqs7Dp1yDURGYRQbiAPzJyBLXu7f3BPAxZymmqyyDjX> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PetriNet> .
+<https://pflow.xyz/o/z4EBG9j5Wqs7Dp1yDURGYRQbiAPzJyBLXu7f3BPAxZymmqyyDjX> <http://www.w3.org/2000/01/rdf-schema#label> "Approval desk"@en .
+<https://pflow.xyz/o/z4EBG9j5Wqs7Dp1yDURGYRQbiAPzJyBLXu7f3BPAxZymmqyyDjX> <https://ontology.pflow.xyz/ns#modelCID> "z4EBG9j5Wqs7Dp1yDURGYRQbiAPzJyBLXu7f3BPAxZymmqyyDjX" .
+<https://pflow.xyz/o/z4EBG9j5Wqs7Dp1yDURGYRQbiAPzJyBLXu7f3BPAxZymmqyyDjX> <https://ontology.pflow.xyz/ns#sealedUnder> <https://ontology.pflow.xyz/ns#sealingContractV2> .
+<https://pflow.xyz/o/z4EBG9j6kgXmy8dWKAbyEQmfa9zP7zbV7Gdu3vrPJ8EJJWV7KCQ> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PetriNet> .
+<https://pflow.xyz/o/z4EBG9j6kgXmy8dWKAbyEQmfa9zP7zbV7Gdu3vrPJ8EJJWV7KCQ> <http://www.w3.org/2000/01/rdf-schema#label> "Two-step saga"@en .
+<https://pflow.xyz/o/z4EBG9j6kgXmy8dWKAbyEQmfa9zP7zbV7Gdu3vrPJ8EJJWV7KCQ> <https://ontology.pflow.xyz/ns#modelCID> "z4EBG9j6kgXmy8dWKAbyEQmfa9zP7zbV7Gdu3vrPJ8EJJWV7KCQ" .
+<https://pflow.xyz/o/z4EBG9j6kgXmy8dWKAbyEQmfa9zP7zbV7Gdu3vrPJ8EJJWV7KCQ> <https://ontology.pflow.xyz/ns#sealedUnder> <https://ontology.pflow.xyz/ns#sealingContractV2> .
+<https://pflow.xyz/o/z4EBG9j7oV6PPveaRnhmytyTyMNYBLX1L64o8r3EzBWKtF1viDW> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PetriNet> .
+<https://pflow.xyz/o/z4EBG9j7oV6PPveaRnhmytyTyMNYBLX1L64o8r3EzBWKtF1viDW> <http://www.w3.org/2000/01/rdf-schema#label> "Vending machine"@en .
+<https://pflow.xyz/o/z4EBG9j7oV6PPveaRnhmytyTyMNYBLX1L64o8r3EzBWKtF1viDW> <https://ontology.pflow.xyz/ns#modelCID> "z4EBG9j7oV6PPveaRnhmytyTyMNYBLX1L64o8r3EzBWKtF1viDW" .
+<https://pflow.xyz/o/z4EBG9j7oV6PPveaRnhmytyTyMNYBLX1L64o8r3EzBWKtF1viDW> <https://ontology.pflow.xyz/ns#sealedUnder> <https://ontology.pflow.xyz/ns#sealingContractV2> .
+<https://pflow.xyz/o/z4EBG9j86zmCW6FvhPkqJzLmowthj3bN8QBczwfum272SDWJvCh> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PetriNet> .
+<https://pflow.xyz/o/z4EBG9j86zmCW6FvhPkqJzLmowthj3bN8QBczwfum272SDWJvCh> <http://www.w3.org/2000/01/rdf-schema#label> "Resource pool"@en .
+<https://pflow.xyz/o/z4EBG9j86zmCW6FvhPkqJzLmowthj3bN8QBczwfum272SDWJvCh> <https://ontology.pflow.xyz/ns#modelCID> "z4EBG9j86zmCW6FvhPkqJzLmowthj3bN8QBczwfum272SDWJvCh" .
+<https://pflow.xyz/o/z4EBG9j86zmCW6FvhPkqJzLmowthj3bN8QBczwfum272SDWJvCh> <https://ontology.pflow.xyz/ns#sealedUnder> <https://ontology.pflow.xyz/ns#sealingContractV2> .
+<https://pflow.xyz/o/z4EBG9j8V9c5wScKwgoRKKysF7Ea1TfdV8drjMwHNh344jKWNkj> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PetriNet> .
+<https://pflow.xyz/o/z4EBG9j8V9c5wScKwgoRKKysF7Ea1TfdV8drjMwHNh344jKWNkj> <http://www.w3.org/2000/01/rdf-schema#label> "Lock"@en .
+<https://pflow.xyz/o/z4EBG9j8V9c5wScKwgoRKKysF7Ea1TfdV8drjMwHNh344jKWNkj> <https://ontology.pflow.xyz/ns#modelCID> "z4EBG9j8V9c5wScKwgoRKKysF7Ea1TfdV8drjMwHNh344jKWNkj" .
+<https://pflow.xyz/o/z4EBG9j8V9c5wScKwgoRKKysF7Ea1TfdV8drjMwHNh344jKWNkj> <https://ontology.pflow.xyz/ns#sealedUnder> <https://ontology.pflow.xyz/ns#sealingContractV2> .
+<https://pflow.xyz/o/z4EBG9jAAbsCosB9H8GfF9L17d38eDqXEsYSdB5ocGJS4B5Kkwa> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PetriNet> .
+<https://pflow.xyz/o/z4EBG9jAAbsCosB9H8GfF9L17d38eDqXEsYSdB5ocGJS4B5Kkwa> <http://www.w3.org/2000/01/rdf-schema#label> "WIP-limited stage"@en .
+<https://pflow.xyz/o/z4EBG9jAAbsCosB9H8GfF9L17d38eDqXEsYSdB5ocGJS4B5Kkwa> <https://ontology.pflow.xyz/ns#modelCID> "z4EBG9jAAbsCosB9H8GfF9L17d38eDqXEsYSdB5ocGJS4B5Kkwa" .
+<https://pflow.xyz/o/z4EBG9jAAbsCosB9H8GfF9L17d38eDqXEsYSdB5ocGJS4B5Kkwa> <https://ontology.pflow.xyz/ns#sealedUnder> <https://ontology.pflow.xyz/ns#sealingContractV2> .
+<https://pflow.xyz/o/z4EBG9jAm3DcxudzihLabaN5mr5wj7nfmzNbbbpjANwEVy3Bx2J> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PetriNet> .
+<https://pflow.xyz/o/z4EBG9jAm3DcxudzihLabaN5mr5wj7nfmzNbbbpjANwEVy3Bx2J> <http://www.w3.org/2000/01/rdf-schema#label> "Token bucket"@en .
+<https://pflow.xyz/o/z4EBG9jAm3DcxudzihLabaN5mr5wj7nfmzNbbbpjANwEVy3Bx2J> <https://ontology.pflow.xyz/ns#modelCID> "z4EBG9jAm3DcxudzihLabaN5mr5wj7nfmzNbbbpjANwEVy3Bx2J" .
+<https://pflow.xyz/o/z4EBG9jAm3DcxudzihLabaN5mr5wj7nfmzNbbbpjANwEVy3Bx2J> <https://ontology.pflow.xyz/ns#sealedUnder> <https://ontology.pflow.xyz/ns#sealingContractV2> .
+<https://pflow.xyz/o/z4EBG9jBUJuK3JKicWuChjYLcw1LTYcVAiiLBcH4XpuPtxzVSmt> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PetriNet> .
+<https://pflow.xyz/o/z4EBG9jBUJuK3JKicWuChjYLcw1LTYcVAiiLBcH4XpuPtxzVSmt> <http://www.w3.org/2000/01/rdf-schema#label> "Circuit breaker"@en .
+<https://pflow.xyz/o/z4EBG9jBUJuK3JKicWuChjYLcw1LTYcVAiiLBcH4XpuPtxzVSmt> <https://ontology.pflow.xyz/ns#modelCID> "z4EBG9jBUJuK3JKicWuChjYLcw1LTYcVAiiLBcH4XpuPtxzVSmt" .
+<https://pflow.xyz/o/z4EBG9jBUJuK3JKicWuChjYLcw1LTYcVAiiLBcH4XpuPtxzVSmt> <https://ontology.pflow.xyz/ns#sealedUnder> <https://ontology.pflow.xyz/ns#sealingContractV2> .
+<https://pflow.xyz/o/z4EBG9jBj1rkjQvYgM8HnTbS46STgGJ5TCUH37duJPS6URCpbhR> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PetriNet> .
+<https://pflow.xyz/o/z4EBG9jBj1rkjQvYgM8HnTbS46STgGJ5TCUH37duJPS6URCpbhR> <http://www.w3.org/2000/01/rdf-schema#label> "Stock with reordering"@en .
+<https://pflow.xyz/o/z4EBG9jBj1rkjQvYgM8HnTbS46STgGJ5TCUH37duJPS6URCpbhR> <https://ontology.pflow.xyz/ns#modelCID> "z4EBG9jBj1rkjQvYgM8HnTbS46STgGJ5TCUH37duJPS6URCpbhR" .
+<https://pflow.xyz/o/z4EBG9jBj1rkjQvYgM8HnTbS46STgGJ5TCUH37duJPS6URCpbhR> <https://ontology.pflow.xyz/ns#sealedUnder> <https://ontology.pflow.xyz/ns#sealingContractV2> .
+<https://pflow.xyz/o/z4EBG9jCPCvLajA8Wsndp6kksaSNHsNDVfmbPnHoCn4Q5UmFoSf> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PetriNet> .
+<https://pflow.xyz/o/z4EBG9jCPCvLajA8Wsndp6kksaSNHsNDVfmbPnHoCn4Q5UmFoSf> <http://www.w3.org/2000/01/rdf-schema#label> "Two philosophers"@en .
+<https://pflow.xyz/o/z4EBG9jCPCvLajA8Wsndp6kksaSNHsNDVfmbPnHoCn4Q5UmFoSf> <https://ontology.pflow.xyz/ns#modelCID> "z4EBG9jCPCvLajA8Wsndp6kksaSNHsNDVfmbPnHoCn4Q5UmFoSf" .
+<https://pflow.xyz/o/z4EBG9jCPCvLajA8Wsndp6kksaSNHsNDVfmbPnHoCn4Q5UmFoSf> <https://ontology.pflow.xyz/ns#sealedUnder> <https://ontology.pflow.xyz/ns#sealingContractV2> .
+<https://pflow.xyz/o/z4EBG9jCeWp5kkt7ybWbaQUKx5BiKHUwZjNqc84x6u9D8sxtt6f> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PetriNet> .
+<https://pflow.xyz/o/z4EBG9jCeWp5kkt7ybWbaQUKx5BiKHUwZjNqc84x6u9D8sxtt6f> <http://www.w3.org/2000/01/rdf-schema#label> "Batcher"@en .
+<https://pflow.xyz/o/z4EBG9jCeWp5kkt7ybWbaQUKx5BiKHUwZjNqc84x6u9D8sxtt6f> <https://ontology.pflow.xyz/ns#modelCID> "z4EBG9jCeWp5kkt7ybWbaQUKx5BiKHUwZjNqc84x6u9D8sxtt6f" .
+<https://pflow.xyz/o/z4EBG9jCeWp5kkt7ybWbaQUKx5BiKHUwZjNqc84x6u9D8sxtt6f> <https://ontology.pflow.xyz/ns#sealedUnder> <https://ontology.pflow.xyz/ns#sealingContractV2> .
+<https://pflow.xyz/o/z4EBG9jEDV8cLrLKtgrikBNHzrR9gdruUvxocdyXrK63SnJ322x> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PetriNet> .
+<https://pflow.xyz/o/z4EBG9jEDV8cLrLKtgrikBNHzrR9gdruUvxocdyXrK63SnJ322x> <http://www.w3.org/2000/01/rdf-schema#label> "SIR epidemic"@en .
+<https://pflow.xyz/o/z4EBG9jEDV8cLrLKtgrikBNHzrR9gdruUvxocdyXrK63SnJ322x> <https://ontology.pflow.xyz/ns#modelCID> "z4EBG9jEDV8cLrLKtgrikBNHzrR9gdruUvxocdyXrK63SnJ322x" .
+<https://pflow.xyz/o/z4EBG9jEDV8cLrLKtgrikBNHzrR9gdruUvxocdyXrK63SnJ322x> <https://ontology.pflow.xyz/ns#sealedUnder> <https://ontology.pflow.xyz/ns#sealingContractV2> .
+<https://pflow.xyz/o/z4EBG9jEwvL7DqFsavgsvY74VhbVZZsAAo1y7zwC5TrW54f8Jrz> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PetriNet> .
+<https://pflow.xyz/o/z4EBG9jEwvL7DqFsavgsvY74VhbVZZsAAo1y7zwC5TrW54f8Jrz> <http://www.w3.org/2000/01/rdf-schema#label> "Bounded queue"@en .
+<https://pflow.xyz/o/z4EBG9jEwvL7DqFsavgsvY74VhbVZZsAAo1y7zwC5TrW54f8Jrz> <https://ontology.pflow.xyz/ns#modelCID> "z4EBG9jEwvL7DqFsavgsvY74VhbVZZsAAo1y7zwC5TrW54f8Jrz" .
+<https://pflow.xyz/o/z4EBG9jEwvL7DqFsavgsvY74VhbVZZsAAo1y7zwC5TrW54f8Jrz> <https://ontology.pflow.xyz/ns#sealedUnder> <https://ontology.pflow.xyz/ns#sealingContractV2> .

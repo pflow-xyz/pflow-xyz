@@ -64,6 +64,7 @@ td:first-child{white-space:nowrap}nav a{margin-right:1rem}.lede{font-size:1.1rem
 
 <h2>Try asking</h2>
 <ul>
+<li>"Find me a ready-made pflow part for an approval desk, tell me what it always conserves, and check that with the engine."</li>
 <li>"Join an order queue, a worker pool and a payment saga with pflow, show me which links the queue's dequeue could take, then run the failed-payment scenario."</li>
 <li>"Model two philosophers sharing two forks with pflow and tell me whether they can deadlock."</li>
 <li>"What stays constant in this pflow model? Give me a link to open it."</li>
@@ -81,7 +82,7 @@ td:first-child{white-space:nowrap}nav a{margin-right:1rem}.lede{font-size:1.1rem
 <tr><td><code>pflow_bundle_run</code></td><td>Fire a script of subnet/transition members on the flat net, or one of the example's scenarios; it stops where a member cannot fire and says why. A member is the transition's own id in its subnet (<code>payment/do_charge</code>), not the port id a link names (<code>do:charge</code>). A negative arc weight never enables, as in pflow-rs.</td></tr>
 <tr><td><code>pflow_bundle_incidence</code></td><td>The flat net's incidence matrix, each subnet's block, and whether each declared constraint is a conservation law of the composition. An arc with no weight counts as 0 in a subnet's block (and everywhere for a lone subnet) but fires as 1, so give every arc an explicit weight; a <code>notes</code> entry says when that happens.</td></tr>
 <tr><td><code>pflow_bundle_net</code></td><td>The flat net as an ordinary pflow.xyz net, in the editor's JSON-LD, with the members each flat place and transition came from. It loads in the other net tools: <code>pflow_fire</code>, <code>pflow_simulate</code>, <code>pflow_reachability</code>, <code>pflow_invariants</code>, <code>pflow_verify</code>, <code>pflow_cid</code> and <code>pflow_export</code> read a composite as they read any net. A guard or a data place, which the editor's format cannot say, is refused and named rather than dropped.</td></tr>
-<tr><td><code>pflow_bundle_parts</code></td><td>A 13-part catalog (queue, resource pool, saga, lock, token bucket, circuit breaker, batcher, approval desk, inventory, failover, SIR, kanban stage, traffic light) with parameters, ports, the law each carries and the joins that are legal; given <code>instances</code> and <code>links</code> it builds a composition.</td></tr>
+<tr><td><code>pflow_bundle_parts</code></td><td>A 13-part catalog (queue, resource pool, saga, lock, token bucket, circuit breaker, batcher, approval desk, inventory, failover, SIR, kanban stage, traffic light) with parameters, ports, the law each carries, the joins that are legal, its everyday names, its content ID, its page in the <a href="https://ontology.pflow.xyz">pflow ontology</a> and the book chapters that cover it. <code>find</code> looks a part up by plain words (&ldquo;approval desk&rdquo;, &ldquo;retry with backoff&rdquo;) and returns its net and which words matched, by word rather than by meaning; given <code>instances</code> and <code>links</code> it builds a composition.</td></tr>
 <tr><td><code>pflow_bundle_prove</code></td><td>Do the links keep their promises? Each part's conservation laws lifted onto the composite and classified preserved, extended or changed (a declared law is also tried on every reachable marking, with a replayable counterexample); bounded, deadlock-free and quasi-live claims, never proved by a search that stopped; a verdict per link found by taking it out and searching again; and a proof record that <code>pflow_bundle_check_proof</code> re-checks.</td></tr>
 <tr><td><code>pflow_bundle_check_proof</code></td><td>Re-check a proof record against a composition: certificate arithmetic (y&middot;C, z&middot;C = 0, bounds), replay of every counterexample and witness, and a recomputation of the engine's own answers. A tampered record, or one for another composition, is not valid.</td></tr>
 <tr><td><code>pflow_edit</code></td><td>Build a net or change one with a list of edits, applied all together or not at all.</td></tr>
@@ -155,7 +156,7 @@ td:first-child{white-space:nowrap}nav a{margin-right:1rem}.lede{font-size:1.1rem
 <p>These are not available yet:</p>
 <ul>
 <li data-gate="canvas">The composition canvas rendered inline in Claude. Today it is a web page: <a href="/compose.html">the composition views</a>.</li>
-<li data-gate="library">A library of verified parts you can look up by concept, each with its invariants and the theorems behind it.</li>
+<li data-gate="theorems">The theorem or paper behind each library part.</li>
 <li data-gate="tutorial">A guided tutorial your assistant runs with you, with no sign-in.</li>
 </ul>
 </section>

@@ -119,6 +119,8 @@ var refusalCases = []refusalCase{
 	{tool: "pflow_skill", why: "a client it does not know", args: `{"client":"emacs"}`, want: []string{"one of", "generic"}},
 	{tool: "pflow_bundle_example", why: "an argument it does not take", args: `{"bundle":{}}`, want: []string{"takes"}},
 	{tool: "pflow_bundle_parts", why: "a part that is not in the catalog", args: `{"instances":[{"id":"a","part":"blender"}]}`, want: []string{"blender"}},
+	{tool: "pflow_bundle_parts", why: "a lookup and a build in one call", args: `{"find":"queue","instances":[{"part":"queue"}]}`, want: []string{"two calls", "instances"}},
+	{tool: "pflow_bundle_parts", why: "nothing to look for", args: `{"find":" "}`, want: []string{"approval desk", "whole catalog"}},
 	{tool: "pflow_canvas", why: "an argument it does not take", args: `{"cid":"z"}`, want: []string{"takes"}},
 	{tool: "pflow_links", why: "neither a net nor a CID", args: `{}`, want: []string{"cid", "net"}},
 	{tool: "pflow_artifact", why: "neither a net nor a CID", args: `{}`, want: []string{"cid", "net"}},

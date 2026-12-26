@@ -1,7 +1,7 @@
 # Directory submission checklist
 
-Status at 2026-11-01: **not submitted, and not ready to be.** Neither target category's gate is
-open (the canvas is building, the library closed). Matt submits from the developer portal himself; nothing in this repo touches claude.ai.
+Status at 2026-11-01: **not submitted, and not ready to be.** Of the two target categories' gates
+the library is open and the canvas is building. Matt submits from the developer portal himself; nothing in this repo touches claude.ai.
 
 The review pass of 2026-12-17 (annotations, neutral instructions, the tool-set recommendation, the
 reviewer test account, and the blockers that remain) is [`../directory-submission.md`](../directory-submission.md).
@@ -15,7 +15,7 @@ to the server, so a claim that outruns a closed gate fails `make test`.
 | Listing | Category | What it is | Gate |
 |---------|----------|------------|------|
 | pflow (`pflow.xyz/mcp`) | **Designs & media** | The canvas: the snap-together composition interface, inline in Claude as an MCP App | 1, building |
-| pflow (`pflow.xyz/mcp`) | **Reference docs** | The library: verified parts, queryable by concept | 2, closed |
+| pflow (`pflow.xyz/mcp`) | **Reference docs** | The library: ready-made parts, found by everyday name | 2, open |
 | mine (`mine.pflow.xyz`) | Automation & workflows, Logs & errors | Process mining, a separate listing | that repo's roadmap, M5 |
 
 The snap-together interface is the core offering, not a later phase. Public copy leads with outcomes
@@ -35,7 +35,7 @@ exactly gate 2 below. The rules of the copy:
 - **The proof step is live** (`pflow_lean`, since 2026-12-06). What is live is stated once, in
   [`public/status.json`](../../public/status.json); `cmd/webserver/status_test.go` holds every page, the listing and
   the server's `initialize` text to it, and a gate's status is read from that file. The closed gates' claim
-  markers (`verified`, `theorem`) stay out of the live copy until the library gate opens.
+  markers (`verified`, `theorem`) stay out of the live copy until gate 3 opens.
 - No server-side model calls: people bring their own AI (the connector is how it reaches the engine).
 - The multi-backend code generation (Solidity, Solana, CosmWasm, CEL, at conformance v6) is the showcase of the same
   idea, "one model, many implementations, all checked against it". It lives in [`docs/autoformalizer.md`](../autoformalizer.md)
@@ -82,22 +82,23 @@ declares no CSP exceptions. It is a new, smaller canvas: `/compose.html`'s ten v
 
 ## Gate 2: the library (Reference docs)
 
-Reframed 2026-12-03: the library is the **library of formalized, proved models**: each entry a model, its checked
-certificates, a Lean file Lean accepts, and a CID to cite. It opens once the proof step ships and there are entries
-that came through it.
+Status: **open** (roadmap item 1.3). The gate is what 1.3 defines: a concept query on `https://pflow.xyz/mcp` that
+returns a model with a CID. `pflow_bundle_parts` answers it with `find`, and
+`TestStatusOpenGatesHaveEvidence` runs the golden call: "approval desk" returns the approval part, its net seals to the
+CID given, `pflow_get` reads that CID back, and `pflow_verify` proves what it conserves.
 
-- [ ] A concept query returns a model, its invariants and theorem or arXiv links, with a stable CID
-      to cite. Today [ontology.pflow.xyz](https://ontology.pflow.xyz) has `search_terms`,
-      `describe_term`, `get_claim` and `sparql_query`, one worked claim, and a theorem layer still
-      marked proposed.
-- [ ] The query is a tool on `https://pflow.xyz/mcp`. A listing connects one server URL, and the
-      ontology is a separate server, so it does not count for this listing as it stands.
-- [ ] "Verified" means something a check decides. Say what a part must pass to be listed as verified.
-      The catalog behind `pflow_bundle_example` (queue, resource pool, saga) comes from go-pflow's
-      constructors; nothing yet ties a part to a claim, so the copy says "catalog".
-- [ ] A part that comes back can go straight into `pflow_bundle_*`, with its ports. This needs the
-      same by-reference port fix as gate 1.
-- [ ] To open it: as for gate 1, with this gate's own `copy_when_open` and `#on-the-way` line.
+- [x] The query is a tool on `https://pflow.xyz/mcp`, with no new tool. The names, laws and chapters come from a
+      hash-locked copy of the ontology's release (`internal/ontology`, `ontology.lock`).
+- [x] A part that comes back goes straight into `pflow_bundle_*`, with its ports.
+- [x] The copy claims what a check decides. It does not say "verified": what a part conserves is checked, and nothing
+      else about it is.
+- [ ] See it work in Claude, as for gate 1, before submitting.
+
+## Gate 3: the theorem or paper behind each part
+
+Split from gate 2, which used to promise it. Status: **closed**: the ontology's theorem layer is still marked
+proposed, and no part links to a theorem or a paper. Until it opens, `verified`, `theorem` and `arxiv` stay out of the
+listing and the docs page (`claim_markers`).
 
 ## The proof step (not a gate; live)
 

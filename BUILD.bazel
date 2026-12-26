@@ -17,5 +17,6 @@ exports_files([
     "README.md",
     "docs/autoformalizer.md",
     "go.mod",
+    "ontology.lock",
     "pflow-native-wasm.lock",
 ])

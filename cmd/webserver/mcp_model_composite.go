@@ -55,7 +55,7 @@ var (
 	bundleNetKinds        = map[string]argKind{"bundle": argAny}
 	bundleProveKinds      = map[string]argKind{"bundle": argAny, "max_states": argAny, "max_tokens": argAny, "ablate": argBool}
 	bundleCheckProofKinds = map[string]argKind{"bundle": argAny, "proof": argAny}
-	bundlePartsKinds      = map[string]argKind{"instances": argAny, "links": argAny}
+	bundlePartsKinds      = map[string]argKind{"find": argStr, "instances": argAny, "links": argAny}
 )
 
 func compositeTools() []mcpTool {
@@ -103,10 +103,11 @@ func compositeTools() []mcpTool {
 		},
 		{
 			Name: "pflow_bundle_parts",
-			Description: "A 13-part catalog to snap together, larger than pflow_bundle_example's six: queue, resource-pool, saga, mutex, token_bucket, circuit_breaker, batcher, approval, inventory, failover, sir, kanban and traffic_light, each with its parameters (default, range), ports, the conservation law it carries, and the joins that are legal. " +
-				"With no `instances` it returns the catalog. With `instances` ([{id, part, params?}]) it builds a composition from them, joined by `links` ([{kind, from:{subnet, port}, to:{subnet, port}}]): a link whose end is not in the composition is dropped and listed, a link Validate refuses fails the call as pflow_bundle_add_link would. " +
+			Description: "A 13-part catalog to snap together, larger than pflow_bundle_example's six: queue, resource-pool, saga, mutex, token_bucket, circuit_breaker, batcher, approval, inventory, failover, sir, kanban and traffic_light, each with its parameters (default, range), ports, the conservation law it carries, the joins that are legal, its everyday names, the content ID of its net, its page in the pflow ontology and the book chapters that cover it. " +
+				"With no arguments it returns the catalog. With `find` (plain words, such as \"approval desk\" or \"retry with backoff\") it returns the parts whose title or everyday names have the most of those words, each with its net and which words matched; the match is by word, not by meaning. With `instances` ([{id, part, params?}]) it builds a composition from them, joined by `links` ([{kind, from:{subnet, port}, to:{subnet, port}}]): a link whose end is not in the composition is dropped and listed, a link Validate refuses fails the call as pflow_bundle_add_link would. " +
 				"Returns `bundle`, which the other pflow_bundle_* tools read: pflow_bundle_net turns it into an ordinary net the other pflow_* tools read, pflow_bundle_prove checks what its links do. The queue, resource-pool and saga are go-pflow's own constructors; the other ten are textbook nets whose sizes and ports are the catalog's judgment.",
 			InputSchema: obj(map[string]any{
+				"find": map[string]any{"type": "string", "maxLength": 200, "description": "plain words for the part wanted, matched against titles and everyday names (not together with instances or links)"},
 				"instances": map[string]any{"type": "array", "maxItems": mbMaxSubnets, "description": "[{id, part, params?}] (omit for the catalog)", "items": obj(map[string]any{
 					"id":     map[string]any{"type": "string", "description": "the subnet's id (default: the part's name); no '/' or ':'"},
 					"part":   map[string]any{"type": "string", "enum": partIDs},
@@ -213,18 +214,6 @@ func withTokenModelNext(b *metamodel.Bundle, err error) error {
 		return fmt.Errorf("%v. %s", err, tokenModelNext())
 	}
 	return err
-}
-
-func mcpBundleParts(_ *Server, _ *http.Request, args map[string]any) (any, error) {
-	const tool = "pflow_bundle_parts"
-	if err := checkArgs(tool, args, bundlePartsKinds); err != nil {
-		return nil, err
-	}
-	out, err := composite.Call(tool, args)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
 }
 
 func encodedLen(v any) int {

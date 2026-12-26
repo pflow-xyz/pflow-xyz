@@ -299,6 +299,11 @@ the call and nothing is stored.
   App on a host that can show one; the same result as text elsewhere)
 - pflow_bundle_example: a composition to start from (an order queue, a worker
   pool and a payment saga), with its catalog and four scenarios.
+- pflow_bundle_parts: 13 ready-made parts, each with its ports, what it
+  conserves, its everyday names, the content ID of its net (`net_cid`, which
+  pflow_get reads) and its ontology term. `{"find": "approval desk"}` looks one up
+  by plain words and returns the net and which words matched: by word, not by
+  meaning. `instances` and `links` build a composition from parts.
 - pflow_bundle_validate: check the subnets, then every link. Errors name the link
   as `links[i]`.
 - pflow_bundle_candidates: the links a port could take, each with its verdict.

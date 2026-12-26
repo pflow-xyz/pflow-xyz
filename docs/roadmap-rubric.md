@@ -99,6 +99,10 @@ Seven items. After this phase the Describer's row passes on four of six surfaces
   "retry with backoff"), matched against the terms' labels. Each answer carries the term IRI, the net CID, the
   conservation law and the book chapter (`ns:coveredInChapter` already has 70 triples). This is the connector
   listing's library gate: a concept query that returns a model with a CID, on `pflow.xyz/mcp`.
+  Built: `internal/ontology` (the copy and `find`), `scripts/ontology-sync.py` and `ontology.lock`,
+  `cmd/webserver/mcp_parts.go`, `mcp_parts_test.go`. `find` matches by word and says which words matched. The
+  library gate is open; the theorem or paper behind each part, which its old sentence also promised, is a gate of its
+  own (`theorems`, closed). Its term links resolve once ontology 0.7.0 is served.
 - **Cells.** `P/Ontology` partial to pass (with 1.2). Supports `D/Editor` (D3) and `P/Editor` (P3).
 - **Personas.** Process owner (P3), Describer (D3), Cold agent (A2).
 - **Imperatives.** North star; one source many views; compose don't sprawl.

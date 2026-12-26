@@ -141,7 +141,7 @@ const mcpInstructionsTail = "Compositions: pflow_bundle_example returns a catalo
 	"the ports on their boundaries and the typed links between them); pflow_bundle_validate, _candidates and _add_link check and extend it, _flatten makes one net of it, " +
 	"_run fires a script on that net and _incidence gives its matrix. That flat net is not a pflow.xyz net, so pflow_simulate and the " +
 	"other net tools cannot read it; pflow_bundle_net writes it as one they can. pflow_bundle_prove judges what each link does to " +
-	"the parts it joins and pflow_bundle_check_proof re-checks its record; pflow_bundle_parts is a 13-part catalog; pflow_canvas opens a composition on a canvas where parts are joined by hand. " +
+	"the parts it joins and pflow_bundle_check_proof re-checks its record; pflow_bundle_parts is a 13-part catalog, searched by everyday name with its find argument; pflow_canvas opens a composition on a canvas where parts are joined by hand. " +
 	"Single models: a model is a Petri net in the pflow.xyz JSON-LD format, checked, simulated and explored on the server's go-pflow engines; " +
 	"pflow_links gives links that open it in the editor, pflow_cid its stable content ID and pflow_get a stored model by that ID. " +
 	"pflow_artifact returns one net as a self-contained HTML page that draws it, plays the token game and shows the verdicts and invariants the engines computed, " +
