@@ -239,6 +239,12 @@ and the L2 composer's row.
   a term above outcome level attach its IRI and label. Book chapters and the glossary (appendix D) get "Try it"
   links generated from the same triples; the book's `llms.txt` lists them. A link test fails on a term with no page
   or a chapter link that does not resolve.
+  Built here: `cmd/webserver/mcp_glossary.go` adds a `glossary` list (label and term IRI, at most six) to an answer
+  that uses a glossary concept, in the one place `tools/call` wraps answers, and leaves it out when the answer has no
+  room for it. The names come from `internal/ontology`, synced from ontology 0.8.0. "Breakfast order" is the catalog's
+  net for fork and join, which go-pflow's workflow lowering ignores. The rest is in the ontology (28 concepts have a
+  net; `checks/examples` there holds each to an engine and says why the others have none) and in the book's
+  `trylinks.py`. Siphon has no net: it is not a glossary concept yet, and appendix D has to define it first.
 - **Cells.** `D/Ontology` partial to pass (with 2.3). `D/Book` partial to pass. `A/Book` partial to pass.
 - **Personas.** Describer (D3), Cold agent, Process owner.
 - **Imperatives.** North star; one source many views.

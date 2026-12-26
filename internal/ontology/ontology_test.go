@@ -40,6 +40,15 @@ func TestCatalogIsWhole(t *testing.T) {
 			t.Errorf("part %s: %+v", p.ID, p)
 		}
 	}
+	if len(c.Concepts) < 80 {
+		t.Errorf("%d glossary concepts", len(c.Concepts))
+	}
+	if d, ok := c.Concept("deadlock"); !ok || d.Label != "Deadlock" || d.IRI != base+"term/deadlock" {
+		t.Errorf("deadlock: %+v", d)
+	}
+	if _, ok := c.Concept("nonesuch"); ok {
+		t.Error("a concept that is not there is found")
+	}
 	lessons := map[string]bool{}
 	for i, l := range c.Lessons {
 		for _, n := range l.Needs {

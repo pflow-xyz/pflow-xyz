@@ -3,7 +3,7 @@
 
 ontology.pflow.xyz is where a catalog part's everyday names, law and book chapter are written, and the lessons of the
 tutorial. The connector joins them to go-pflow's parts, so it carries its own copy: internal/ontology/catalog.nt, the
-triples about the parts, lessons, paths, levels and their nets, cut from one release, sorted, and never edited here.
+triples about the parts, lessons, paths, levels and their nets, and the names of the glossary's concepts, cut from one release, sorted, and never edited here.
 Same contract as scripts/docs-sync.sh and the shared browser JS: a lock with a sha256.
 
     ontology-sync.py check    the copy matches ontology.lock. Offline. (internal/ontology's tests check it too.)
@@ -25,9 +25,11 @@ COPY = "internal/ontology/catalog.nt"
 LOCK = os.path.join(ROOT, "ontology.lock")
 BASE = "https://ontology.pflow.xyz/"
 TAUGHT = "<https://schema.org/teaches>"
-# What is kept whole, by subject; a glossary concept is kept only when a lesson teaches it, and only its name and meaning.
+# What is kept whole, by subject. Of a glossary concept only its name is kept, and its meaning when a lesson teaches it.
 WHOLE = tuple("<" + p for p in (BASE + "part/", BASE + "lesson/", BASE + "path/", BASE + "level/", "https://pflow.xyz/o/"))
-CONCEPT = ("<http://www.w3.org/2004/02/skos/core#prefLabel>", "<http://www.w3.org/2004/02/skos/core#definition>")
+TERM = "<" + BASE + "term/"
+NAME = "<http://www.w3.org/2004/02/skos/core#prefLabel>"
+MEANING = "<http://www.w3.org/2004/02/skos/core#definition>"
 
 
 def sha(b):
@@ -37,7 +39,7 @@ def sha(b):
 def cut(nt):
     rows = [m.groups() + (line,) for line in nt.decode("utf-8").splitlines() if (m := re.match(r"^(\S+) (\S+) (.*) \.$", line))]
     taught = {o for s, p, o, _ in rows if p == TAUGHT and s.startswith(WHOLE)}
-    keep = {line for s, p, o, line in rows if s.startswith(WHOLE) or (s in taught and p in CONCEPT)}
+    keep = {line for s, p, o, line in rows if s.startswith(WHOLE) or s.startswith(TERM) and (p == NAME or s in taught and p == MEANING)}
     if not taught or not any(line.startswith(WHOLE[0]) for line in keep):
         sys.exit("ontology-sync.py: this release has no catalog parts or no lessons; it needs 0.7.0 or later")
     return ("\n".join(sorted(keep)) + "\n").encode("utf-8")
