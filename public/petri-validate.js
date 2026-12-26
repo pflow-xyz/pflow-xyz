@@ -18,7 +18,7 @@
 // modelstore.Validate does. No DOM: deno tests it directly, and the editor
 // loads it with a dynamic import only, so a vendored copy of petri-view.js
 // without this file simply skips the check.
-import { normalizeModel, enabledTransitions } from './petri-sim.js';
+import { normalizeModel, enabledTransitions, isColored } from './petri-sim.js';
 
 // The keys the editor itself writes (and that stored nets carry). Anything
 // else is preserved but reported; in strict mode it is an error.
@@ -37,13 +37,14 @@ export const VIEW_ROLES = ['board', 'dashboard', 'controls', 'advisor', 'trust',
 const VIEW_KEYS = new Set(['id', 'role', 'title', 'prompt', 'places', 'transitions', 'links']);
 const IDENT = /^[A-Za-z0-9_]+$/;
 export const PLACE_KEYS = new Set(['@type', 'label', 'description', 'initial', 'capacity', 'x', 'y', 'offset']);
-export const TRANSITION_KEYS = new Set(['@type', 'label', 'description', 'x', 'y', 'offset', 'role', 'rate']);
+export const TRANSITION_KEYS = new Set(['@type', 'label', 'description', 'x', 'y', 'offset', 'role', 'rate', 'guard']);
 export const ARC_KEYS = new Set(['@type', 'source', 'target', 'weight', 'inhibitTransition']);
 
 // Places and transitions become object keys.
 const RESERVED_IDS = new Set(['__proto__', 'constructor', 'prototype']);
 
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+const isAmount = (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0;
 const isCount = (v) => typeof v === 'number' && Number.isInteger(v) && v >= 0;
 
 /**
@@ -158,6 +159,10 @@ export function validateNet(doc, opts = {}) {
             err(`${path}.rate`, `${JSON.stringify(t.rate)} is not a non-negative number; the engines would use 1.0`);
         }
         if ('role' in t && typeof t.role !== 'string') err(`${path}.role`, 'must be a string');
+        if ('guard' in t) {
+            if (typeof t.guard !== 'string') err(`${path}.guard`, 'must be a string');
+            else if (t.guard.trim() !== '') warn(`${path}.guard`, 'the editor does not evaluate guards and fires as if there were none; go-pflow and pflow-rs refuse the net');
+        }
         unknownKeys(path, t, TRANSITION_KEYS);
     }
 
@@ -201,9 +206,10 @@ export function validateNet(doc, opts = {}) {
         }
         const weight = checkVector(`${path}.weight`, a.weight, 'weight', colors, err, warn);
         if (weight && weight.length > 0 && weight.every((w) => w === 0)) {
-            // pflow-native FEATURES.md §D 8: the JS engines read an explicit 0 as
-            // "this color is not involved", go-pflow and pflow-rs as weight 1.
-            warn(`${path}.weight`, 'is all zeros: "no requirement" here, but weight 1 in go-pflow and pflow-rs');
+            // What petri-sim.js's getArcWeight, go-pflow and pflow-rs all do.
+            warn(`${path}.weight`, weight.length === 1 && !isColored(doc)
+                ? 'a weight of 0 is read as 1; write [1], or remove the arc if it should require nothing'
+                : 'is all zeros; the arc involves no color, so it requires and moves nothing');
         }
         unknownKeys(path, a, ARC_KEYS);
     });
@@ -354,6 +360,9 @@ function checkCoords(path, node, err, warn) {
 // initial, capacity and weight are per-color vectors of non-negative integers.
 // capacity also allows null (unbounded), as does 0. Returns the vector when it
 // is one (possibly with bad components, already reported), else null.
+// The ODE engines read fractional amounts, and pflow_export writes them.
+const FRACTION = 'discrete engines need whole numbers';
+
 function checkVector(path, v, kind, colors, err, warn) {
     const fallback = { initial: '[0]', capacity: 'unbounded', weight: '[1]' }[kind];
     if (v === undefined) {
@@ -365,6 +374,8 @@ function checkVector(path, v, kind, colors, err, warn) {
             err(path, 'a bare 0 is read as weight [1]');
         } else if (isCount(v) || (kind === 'capacity' && v === null)) {
             warn(path, `a bare value; read as [${v}]`);
+        } else if (kind === 'initial' && isAmount(v)) {
+            warn(path, `a bare value; read as [${v}]; ${FRACTION}`);
         } else {
             err(path, `${JSON.stringify(v)} is not a list of counts`);
         }
@@ -377,7 +388,9 @@ function checkVector(path, v, kind, colors, err, warn) {
     }
     v.forEach((c, i) => {
         if (kind === 'capacity' && c === null) return;
-        if (!isCount(c)) {
+        if (kind === 'initial' && isAmount(c) && !isCount(c)) {
+            warn(`${path}[${i}]`, `${c} is not a whole number; ${FRACTION}`);
+        } else if (!isCount(c)) {
             const repair = kind === 'weight' ? '; the editor would use weight 1' : '';
             err(`${path}[${i}]`, `${JSON.stringify(c)} is not a non-negative integer${repair}`);
         }

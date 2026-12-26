@@ -453,8 +453,11 @@ type wbNet struct {
 }
 
 // executableDoc is native's sim::executable: an arc whose weights are all
-// zero moves and tests nothing in pflow.xyz, but the engines read weight 0 as
-// "unset" (1), so it is dropped. Inhibitor arcs are kept as written.
+// zero is dropped before the engines, which would read a lone 0 as "unset" (1),
+// see it. Inhibitor arcs are kept as written. This is no longer the decided
+// reading (docs/net-schema.md, 2026-12-26: a lone 0 is 1 everywhere, as
+// petri-sim.js now reads it); it stays because parity/native holds this file to
+// pflow-native, and goes when pflow-native's sim::executable stops dropping it.
 func executableDoc(doc map[string]any) map[string]any {
 	arcs, _ := doc["arcs"].([]any)
 	inert := func(a any) bool {

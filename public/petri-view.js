@@ -2932,7 +2932,7 @@ PetriView = class PetriView extends HTMLElement {
 
     // ---------------- marking & firing ----------------
     _getArcWeight(arc) {
-        return Sim.getArcWeight(arc);
+        return Sim.getArcWeight(arc, this._model);
     }
 
     _marking() {
@@ -5261,7 +5261,7 @@ PetriView = class PetriView extends HTMLElement {
     // Determine arc color based on weight array and token colors
     _getArcColor(arc, active) {
         const tokens = this._model.token || [];
-        const weight = arc.weight || [1];
+        const weight = this._getArcWeight(arc);
         
         // Find which token colors are used (non-zero weights)
         const usedColors = [];

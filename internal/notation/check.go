@@ -221,7 +221,11 @@ func (f *File) Check() []Diagnostic {
 						}
 					}
 					if zero && a.Arrow == "->" {
-						add(Warning, op.Weight.Span, "an arc of weight 0 moves no tokens", nil, "", "")
+						if w > 1 {
+							add(Warning, op.Weight.Span, "an arc of weight 0 moves no tokens", nil, "", "")
+						} else {
+							add(Warning, op.Weight.Span, "a weight 0 reads as 1 in a net of one colour", nil, "", "write `*1`, or remove the arc if it should require nothing")
+						}
 					}
 				}
 			}

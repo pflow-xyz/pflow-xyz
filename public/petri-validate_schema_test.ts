@@ -6,15 +6,15 @@ import { assert, assertEquals } from "https://deno.land/std@0.224.0/assert/mod.t
 import {
     ARC_KEYS, NET_KEYS, NET_TYPES, PLACE_KEYS, TRANSITION_KEYS, VIEW_ROLES, validateNet,
 } from "./petri-validate.js";
+import { enabled, fire, isColored, marking } from "./petri-sim.js";
+import { fromJSON, setState } from "./petri-solver.js";
 
 const schema = JSON.parse(await Deno.readTextFile(new URL("../internal/netschema/net.schema.json", import.meta.url)));
 const vectors = JSON.parse(await Deno.readTextFile(new URL("../internal/netschema/testdata/cases.json", import.meta.url)));
 
 // Keys the schema allows and the editor does not write, each with the reason.
 // The editor's strict mode refuses them; tests below hold the list to both files.
-const SCHEMA_ONLY: Record<string, Record<string, string>> = {
-    transition: { guard: "shape_cid reads it (pflow-canon, internal/shape); the editor does not write guards" },
-};
+const SCHEMA_ONLY: Record<string, Record<string, string>> = {};
 
 const sorted = (xs: Iterable<string>) => [...xs].sort();
 
@@ -42,5 +42,32 @@ Deno.test("the shared vectors: the editor's verdicts", () => {
     for (const c of vectors.cases) {
         const r = validateNet(structuredClone(c.doc), { strict: true });
         assertEquals(r.ok, c.editor, `${c.name}: ${JSON.stringify(r.errors)}`);
+    }
+});
+
+// The shared firing vectors. go-pflow and pflow-rs replay the same steps through
+// their own engines (parser/net_schema_test.go, crates/pflow-parser/tests).
+Deno.test("the shared vectors: petri-sim fires them", () => {
+    let fired = 0;
+    for (const c of vectors.cases) {
+        if (!c.fires) continue;
+        let marks = marking(c.doc);
+        for (const [i, step] of c.fires.entries()) {
+            fired++;
+            assertEquals(enabled(c.doc, step.transition, marks), step.marking !== null, `${c.name}: step ${i}`);
+            const next = fire(c.doc, step.transition, marks);
+            assertEquals(next, step.marking, `${c.name}: step ${i}`);
+            if (next) marks = next;
+        }
+    }
+    assert(fired > 0);
+});
+
+Deno.test("the shared vectors: petri-solver reads a lone 0 as the firing rule does", () => {
+    for (const c of vectors.cases) {
+        if (!c.fires || isColored(c.doc)) continue;
+        const net = fromJSON(c.doc);
+        assert(setState(net));
+        for (const a of net.arcs) assertEquals(a.getWeightSum(), 1, c.name);
     }
 });

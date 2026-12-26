@@ -37,12 +37,12 @@ listed under disagreements below.
 | `@context` | `https://pflow.xyz/schema`, or an inline context object or list | JSON-LD; go-pflow's sudoku examples carry an inline context |
 | `@type` | `PetriNet` or a go-pflow net type (`WorkflowNet`, `ResourceNet`, `GameNet`, `ComputationNet`, `ClassificationNet`) | `NET_TYPES` in `public/petri-validate.js` |
 | top-level keys | open (`additionalProperties: true`) | the editor keeps unknown top-level keys and hashes them into the CID through `@vocab`; published nets carry some (`puzzle`) |
-| place, transition, arc keys | closed (`additionalProperties: false`) | the editor's key sets (`PLACE_KEYS`, `TRANSITION_KEYS`, `ARC_KEYS`), plus `guard` on a transition |
+| place, transition, arc keys | closed (`additionalProperties: false`) | the editor's key sets (`PLACE_KEYS`, `TRANSITION_KEYS`, `ARC_KEYS`) |
 | node ids | any non-blank string except `__proto__`, `constructor`, `prototype` | the editor's validator |
-| `token` | an ordered list of colour IRIs, possibly empty | every engine and the editor write a list; see the context fix below |
+| `token` | an ordered list of colour IRIs, possibly empty | every engine and the editor write a list, and the context declares one |
 | `initial` | list of numbers ≥ 0 | discrete firing reads whole numbers; the ODE engines read fractional amounts and `pflow_export` writes them (`parity/native/fixtures/tie.jsonld`) |
 | `capacity` | list of integers ≥ 0 or `null`; 0 and `null` mean unbounded | the editor writes `[null]` for an unbounded place, go-pflow reads 0 as unlimited |
-| `weight` | list of integers ≥ 0; a 0 component means the colour is not involved | the editor and `petri-sim.js` |
+| `weight` | list of integers ≥ 0; in a coloured net a 0 component means that colour is not involved, in a one-colour net `[0]` reads as 1 | every engine (decision 1 below) |
 | `inhibitTransition` | boolean; on place→transition an inhibitor, on transition→place a read (test) arc | the shared firing rule (`parity/sim`): output-side inhibitors are test arcs |
 | `rate` | number ≥ 0, default 1 | the ODE/SSA/SDE engines |
 | `x`, `y` | any number | the editor's validator (go-pflow writes floats) |
@@ -77,9 +77,13 @@ bench does.
   and the editor validator's (`validateNet(doc, {strict: true})`). Go replays the schema's
   (`cases_test.go`); deno replays the editor's (`public/petri-validate_schema_test.ts`).
   Where the two differ the vector carries a `why`, and Go fails a disagreement without one.
+  `"reader": false` marks a net the schema accepts and the Go and Rust readers refuse.
+- The same file's `fires` are the shared firing vectors: a sequence of transitions with the
+  marking after each, or null where the transition is not enabled. `public/petri-sim.js`,
+  go-pflow and pflow-rs each replay them.
 - `public/petri-validate_schema_test.ts` also keeps the vocabularies equal: the schema's
-  keys for a net, a place, a transition and an arc are exactly the validator's key sets,
-  plus `guard`, named with its reason. A key added to one and not the other fails.
+  keys for a net, a place, a transition and an arc are exactly the validator's key sets.
+  A key added to one and not the other fails.
 - `cmd/webserver/net_schema_test.go`: the route, the media type, CORS, the `$id`, the CC0
   notice, `/schema` unchanged byte for byte, and the `Link` header.
 - go-pflow and pflow-rs vendor the schema and the vectors, sha256-pinned, and hold their
@@ -89,65 +93,70 @@ Changing the schema: change it here, run `make test`, then re-vendor in go-pflow
 pflow-rs. The URL is stable, so a change must keep every net that validated valid, unless
 it fixes a mistake, which the change then names.
 
-## Disagreements found, and how to resolve them
+## Decided (2026-12-26, by Matt)
 
-1. **Fractional markings.** The ODE engines read them and `pflow_export` writes them; the
-   editor's validator calls a non-integer `initial` an error. The schema accepts them.
-   Proposed: the validator makes it a warning ("discrete engines need whole numbers").
-2. **Bare scalar vectors** (`"initial": 990`, `"weight": 2`). go-pflow, pflow-rs and the
+1. **A weight of 0.** In a one-colour net a weight of 0, bare or `[0]`, reads as **1** in
+   every engine: the reading of go-pflow's and pflow-rs's firing rule, where 0 is an unset
+   weight. The schema still accepts 0, and Check net warns. In a coloured net nothing
+   changes, because all three languages already agreed: a 0 component means that colour is
+   not involved, so `[0, 2]` requires and moves nothing of the first colour, and an all-zero
+   vector involves no colour. Reading each component of `[0, 2]` as 1 would have changed
+   every coloured net and parted JS from Go and Rust.
+   - Changed: `public/petri-sim.js` (`getArcWeight`) and `public/petri-solver.js`
+     (`getWeightSum`), which read `[0]` as "nothing required"; and go-pflow's
+     `Arc.GetWeightSum` and pflow-rs's `Arc::weight_sum`, which did too, so that go-pflow's
+     reachability graph and the ODE solvers parted from the firing rule.
+   - A stored `[0]` is not rewritten, so no CID moves. `examples/landing/producer-consumer.jsonld`
+     carries one (`produced → produce`), and `produced` starts empty: `produce` is now never
+     enabled in the editor, as it already was in go-pflow's and pflow-rs's simulators.
+   - Not yet: the server's workbench tools (`executableDoc`) and the vendored pflow-native
+     wasm still drop an all-zero arc before the engines see it. They are one change, made in
+     pflow-native first, because `parity/native` holds the server to it. The server's
+     `pflow_reachability`, `pflow_verify`, `pflow_invariants` and `pflow_lean` follow when
+     go.mod takes the go-pflow change.
+2. **`guard`.** go-pflow's and pflow-rs's Shape A readers refuse a net whose transition has a
+   non-empty `guard`, naming the transition, instead of dropping it and firing the net as if
+   unguarded. An empty or absent guard loads. `guard` is one of the editor's
+   `TRANSITION_KEYS`, so strict mode knows it; Check net warns that the editor does not
+   evaluate one.
+3. **Fractional markings.** Check net reports a non-integer `initial` as a warning
+   ("discrete engines need whole numbers"), not an error: the ODE engines read them and
+   `pflow_export` writes them.
+4. **`token` in the published context** is an ordered list. `/schema` declared it
+   `"@type": "@id"` with no `@container`, so a JSON-LD processor read the list as a set and
+   `["red", "blue"]` expanded to the same graph as `["blue", "red"]`, though component *i* of
+   every vector counts colour *i*. It is now
+
+   ```json
+   "token": {
+     "@id": "https://pflow.xyz/schema#token",
+     "@container": "@list",
+     "@type": "@id"
+   }
+   ```
+
+   The sealing contexts (`internal/seal/seal.go`, `public/seal-cid.mjs`) already said so, and
+   carry their own copy, so no CID moves. The served bytes change, so anything that vendors
+   `/schema` by hash re-vendors once.
+
+## Disagreements still open
+
+1. **Bare scalar vectors** (`"initial": 990`, `"weight": 2`). go-pflow, pflow-rs and the
    editor all read a bare number as a one-colour vector; no writer writes one. The schema
    refuses them, and go-pflow's one example that used them (`examples/basic/sir_model.json`)
-   is converted in go-pflow's PR. Readers keep accepting them.
-3. **An all-zero weight.** The JS engines read `[0]` as "this colour is not involved";
-   go-pflow and pflow-rs read it as weight 1 (pflow-native FEATURES.md §D 8). The schema
-   cannot pick a meaning and accepts it; the validator already warns. Proposed: the Go and
-   Rust readers follow the JS reading, one change in each, with a parity vector.
-4. **`guard`.** shape_cid (pflow-rs `pflow-canon`, `internal/shape`) reads a transition's
-   guard as part of the net's shape, but go-pflow's and pflow-rs's Shape A readers drop
-   it, so a guarded net fires as if unguarded (pflow-wasm refuses guards only in the
-   metamodel shape, where it sees them). The editor's strict mode does not know the key.
-   The schema accepts it, because an engine's spec defines it. Proposed: add `guard` to
-   the editor's `TRANSITION_KEYS`, and have the Shape A readers refuse a non-empty guard
-   rather than drop it, as pflow-wasm does for the metamodel shape.
-5. **`offset`.** The editor's validator accepts any number; pflow-rs reads only an integer.
+   is converted. Readers keep accepting them.
+2. **`offset`.** The editor's validator accepts any number; pflow-rs reads only an integer.
    The schema says integer, as every writer writes.
-6. **go-pflow's round trip is lossy.** `parser.FromJSON` ignores `rate`, `offset`,
+3. **go-pflow's round trip is lossy.** `parser.FromJSON` ignores `rate`, `offset`,
    `description`, `@context`, `@type` and the other top-level keys, so `ToJSON(FromJSON(net))`
    drops them; and an empty `token` list comes back absent, which means one black token
    instead of plain tokens. The output still validates. Proposed: keep `rate` at least.
-7. **A `@type` the editor refuses.** go-pflow's sudoku generator wrote `ColoredPetriNet`;
-   go-pflow's PR writes `PetriNet` (the colours are the token list).
-8. **The published context and the sealing context differ** (next section).
-
-## Proposed context fix (not applied)
-
-`/schema` declares `token` as `{"@id": "…#token", "@type": "@id"}` with no `@container`.
-Every writer writes a list, and the order matters: component *i* of every vector counts
-colour *i*. A JSON-LD processor reading a net with the published context treats the list
-as a set, so `["red", "blue"]` and `["blue", "red"]` expand to the same graph. The sealing
-contexts (`internal/seal/seal.go`, `public/seal-cid.mjs`) already declare
-`"@container": "@list"`, so CIDs are not affected: only a third party expanding a net with
-the published context gets the wrong reading.
-
-The fix, one term in `public/schema`:
-
-```json
-"token": {
-  "@id": "https://pflow.xyz/schema#token",
-  "@container": "@list",
-  "@type": "@id"
-}
-```
-
-It changes the served bytes, so anything that vendors `/schema` by hash (the writer bench
-does) re-vendors once. It moves no CID, because the sealers carry their own context.
-
-A second, smaller mismatch: `/schema` declares `places` as `@container: @list` of strings
-(the term `InvariantClaim` uses), while in a net `places` is an object keyed by id. The
-sealing context declares it without a container. Expanding a net with the published
-context reads the place ids as `@vocab` terms inside a one-item list. A scoped context on
-`InvariantClaim` would let the net's `places` drop the container; that is a larger change
-to the context and is left for a decision.
+4. **`places` in the published context** (left as it is, 2026-12-26). `/schema` declares
+   `places` as `@container: @list` of strings (the term `InvariantClaim` uses), while in a net
+   `places` is an object keyed by id. The sealing context declares it without a container.
+   Expanding a net with the published context reads the place ids as `@vocab` terms inside a
+   one-item list. A scoped context on `InvariantClaim` would let the net's `places` drop the
+   container; that is a larger change to the context.
 
 ## MCP tools
 
