@@ -30,11 +30,49 @@ import (
 // What can happen next is internal/tutorial's net. What a lesson asks is
 // mcp_tutorial_lessons.go.
 
-const tutorialPath = "A" // the one path with lessons so far
+// Every path is data over the same four ops: its lessons, their order and what
+// they need come from the ontology, and each path is a syllabus net of its own.
+
+const tutorialPath = "A" // the path a call takes when it names none
 
 type tutorialState struct {
-	syllabus *tutorial.Syllabus
-	table    *tutorial.Table
+	paths []*tutorial.Syllabus // the paths that have lessons, in the ontology's order
+	table *tutorial.Table
+}
+
+// tutorialPathNotes say what a path does not have yet.
+var tutorialPathNotes = map[string]string{
+	"B": "Two more lessons belong on this path and are not here yet: making a contract's code from the model, and checking that the code conforms to it. They run on your own machine, so they wait for a package with a pinned version. Until then nothing on this path says anything about a contract's code, only about its model.",
+}
+
+// path is the syllabus of a path, by id or by title.
+func (st *tutorialState) path(name string) *tutorial.Syllabus {
+	slug := func(s string) string { return strings.ReplaceAll(strings.ToLower(s), " ", "-") }
+	for _, s := range st.paths {
+		if name == s.Path.ID || slug(name) == slug(s.Path.Label) {
+			return s
+		}
+	}
+	return nil
+}
+
+// byCID is the syllabus with a content ID.
+func (st *tutorialState) byCID(cid any) *tutorial.Syllabus {
+	for _, s := range st.paths {
+		if cid == s.CID {
+			return s
+		}
+	}
+	return nil
+}
+
+// titles is every path with lessons, as "A (First verdict), B (Contracts)".
+func (st *tutorialState) titles() string {
+	out := make([]string, len(st.paths))
+	for i, s := range st.paths {
+		out[i] = fmt.Sprintf("%s (%s)", s.Path.ID, s.Path.Label)
+	}
+	return strings.Join(out, ", ")
 }
 
 var loadTutorial = sync.OnceValues(func() (*tutorialState, error) {
@@ -42,9 +80,15 @@ var loadTutorial = sync.OnceValues(func() (*tutorialState, error) {
 	if err != nil {
 		return nil, err
 	}
-	s, err := tutorial.New(cat, tutorialPath)
-	if err != nil {
-		return nil, err
+	paths := []*tutorial.Syllabus{}
+	for _, p := range cat.Paths {
+		s, err := tutorial.New(cat, p.ID)
+		if err != nil {
+			return nil, err
+		}
+		if len(s.Lessons) > 0 {
+			paths = append(paths, s)
+		}
 	}
 	publicFS, err := static.Public()
 	if err != nil {
@@ -58,7 +102,7 @@ var loadTutorial = sync.OnceValues(func() (*tutorialState, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &tutorialState{s, table}, nil
+	return &tutorialState{paths, table}, nil
 })
 
 var (
@@ -129,7 +173,7 @@ func mcpTutorial(s *Server, r *http.Request, args map[string]any) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	c := &tutorialCall{state: st, s: s, r: r, in: in}
+	c := &tutorialCall{state: st, syllabus: st.path(tutorialPath), s: s, r: r, in: in}
 	if c.deliver, err = oneOf("tutorial.deliver", in["deliver"], tutorialDeliver, "auto"); err != nil {
 		return nil, err
 	}
@@ -166,11 +210,12 @@ func mcpTutorial(s *Server, r *http.Request, args map[string]any) (any, error) {
 	case "predict":
 		return c.predict()
 	}
-	return c.envelope(c.at, nil)
+	return c.envelope(c.at, map[string]any{"paths": c.paths()})
 }
 
 type tutorialCall struct {
 	state                 *tutorialState
+	syllabus              *tutorial.Syllabus // of the path this call is on
 	s                     *Server
 	r                     *http.Request
 	in                    map[string]any
@@ -178,26 +223,32 @@ type tutorialCall struct {
 	at                    tutorial.Marking
 }
 
+// checkPath settles which path a call is on: the one it names, else the one its
+// progress was made on, else the first.
 func (c *tutorialCall) checkPath() error {
-	v, ok := c.in["path"]
-	if !ok || v == nil {
-		return nil
+	if v, ok := c.in["path"]; ok && v != nil {
+		path, _ := v.(string)
+		if s := c.state.path(path); s != nil {
+			c.syllabus = s
+			return nil
+		}
+		if title, ok := c.state.table.Paths[path]; ok {
+			return fmt.Errorf("tutorial.path: path %s (%s) has no lessons here yet; the paths that do are %s", path, title, c.state.titles())
+		}
+		return fmt.Errorf("tutorial.path: no path %.40q; the paths are %s", path, c.state.titles())
 	}
-	path, _ := v.(string)
-	here := c.state.syllabus.Path
-	slug := func(s string) string { return strings.ReplaceAll(strings.ToLower(s), " ", "-") }
-	if path == here.ID || slug(path) == slug(here.Label) {
-		return nil
+	if p, ok := c.in["progress"].(map[string]any); ok {
+		if s := c.state.byCID(p["syllabus"]); s != nil {
+			c.syllabus = s
+		}
 	}
-	if title, ok := c.state.table.Paths[path]; ok {
-		return fmt.Errorf("tutorial.path: path %s (%s) has no lessons here yet; path %s (%s) is the one that runs: leave path out to take it", path, title, here.ID, here.Label)
-	}
-	return fmt.Errorf("tutorial.path: no path %q; path %s (%s) is the one that runs: leave path out to take it", path, here.ID, here.Label)
+	return nil
 }
 
-// progress is the marking the caller carries.
+// progress is the marking the caller carries. A lesson is the same lesson on
+// every path it is on, so progress made on another path counts for the lessons
+// the two share.
 func (c *tutorialCall) progress() (tutorial.Marking, error) {
-	syllabus := c.state.syllabus
 	var p tutorial.Progress
 	if v, ok := c.in["progress"]; ok && v != nil {
 		m, ok := v.(map[string]any)
@@ -209,8 +260,11 @@ func (c *tutorialCall) progress() (tutorial.Marking, error) {
 				return nil, fmt.Errorf("tutorial.progress: no field %q (it takes syllabus, learned, shaky)", k)
 			}
 		}
-		if cid, ok := m["syllabus"]; ok && cid != nil && cid != syllabus.CID {
-			return nil, fmt.Errorf("tutorial.progress: this server does not run syllabus %.80v; the current one is %s. Lesson ids carry over: send the same learned and shaky lists with that syllabus", cid, syllabus.CID)
+		from := c.syllabus
+		if cid, ok := m["syllabus"]; ok && cid != nil {
+			if from = c.state.byCID(cid); from == nil {
+				return nil, fmt.Errorf("tutorial.progress: this server does not run syllabus %.80v; for path %s (%s) the current one is %s. Lesson ids carry over: send the same learned and shaky lists with that syllabus", cid, c.syllabus.Path.ID, c.syllabus.Path.Label, c.syllabus.CID)
+			}
 		}
 		for key, into := range map[string]*[]string{"learned": &p.Learned, "shaky": &p.Shaky} {
 			if m[key] == nil {
@@ -222,18 +276,41 @@ func (c *tutorialCall) progress() (tutorial.Marking, error) {
 			}
 			*into = list
 		}
+		if from != c.syllabus {
+			if _, err := from.At(p); err != nil {
+				return nil, fmt.Errorf("tutorial.%v", err)
+			}
+			p = c.syllabus.Shared(p)
+		}
 	}
-	at, err := syllabus.At(p)
+	at, err := c.syllabus.At(p)
 	if err != nil {
 		return nil, fmt.Errorf("tutorial.%v", err)
 	}
 	return at, nil
 }
 
+// paths is every path a learner can take, for the calls that choose one.
+func (c *tutorialCall) paths() []any {
+	out := []any{}
+	for _, s := range c.state.paths {
+		minutes := 0
+		for _, l := range s.Lessons {
+			minutes += l.Minutes
+		}
+		row := map[string]any{"path": s.Path.ID, "title": s.Path.Label, "about": s.Path.Description, "lessons": len(s.Lessons), "minutes": minutes}
+		if note := tutorialPathNotes[s.Path.ID]; note != "" {
+			row["not_here_yet"] = note
+		}
+		out = append(out, row)
+	}
+	return out
+}
+
 // envelope is what every op returns: where the learner stands, by the engine,
 // and the teacher's packet; more is the op's own part.
 func (c *tutorialCall) envelope(m tutorial.Marking, more map[string]any) (map[string]any, error) {
-	s := c.state.syllabus
+	s := c.syllabus
 	next, err := s.Next(m)
 	if err != nil {
 		return nil, err
@@ -278,17 +355,18 @@ func (c *tutorialCall) envelope(m tutorial.Marking, more map[string]any) (map[st
 		levels = append(levels, row)
 	}
 	p := s.Progress(m)
-	out := map[string]any{
-		"tutorial": map[string]any{
-			"path": s.Path.ID, "path_title": s.Path.Label,
-			"syllabus": s.CID, "seal": seal.SealVersion,
-			"progress":     map[string]any{"syllabus": s.CID, "learned": p.Learned, "shaky": p.Shaky},
-			"progress_cid": cid,
-			"enabled":      enabled, "review": review, "blocked": blocked, "levels": levels,
-			"stop_here_if": stop,
-		},
-		"teacher": c.teacher(),
+	standing := map[string]any{
+		"path": s.Path.ID, "path_title": s.Path.Label,
+		"syllabus": s.CID, "seal": seal.SealVersion,
+		"progress":     map[string]any{"syllabus": s.CID, "learned": p.Learned, "shaky": p.Shaky},
+		"progress_cid": cid,
+		"enabled":      enabled, "review": review, "blocked": blocked, "levels": levels,
+		"stop_here_if": stop,
 	}
+	if note := tutorialPathNotes[s.Path.ID]; note != "" {
+		standing["not_here_yet"] = note
+	}
+	out := map[string]any{"tutorial": standing, "teacher": c.teacher()}
 	for k, v := range more {
 		out[k] = v
 	}
@@ -352,25 +430,39 @@ func (c *tutorialCall) place() (any, error) {
 	if c.in["words"] == nil {
 		c.words = p.Words
 	}
-	more := map[string]any{"placement": p}
+	more := map[string]any{"placement": p, "paths": c.paths()}
+	// The answers choose the path, unless this call names one itself.
+	if c.in["path"] == nil {
+		if s := c.state.path(p.Path); s != nil {
+			c.syllabus = s
+		} else {
+			here := c.syllabus.Path
+			more["path_note"] = fmt.Sprintf("Path %s (%s) has no lessons here yet. Path %s (%s) is where these answers start; the paths with lessons are %s.", p.Path, p.PathTitle, here.ID, here.Label, c.state.titles())
+		}
+		if c.at, err = c.progress(); err != nil {
+			return nil, err
+		}
+	}
 	// Someone who starts past Explore is offered its lessons as challenges: one
 	// prediction each, no lesson first.
-	if p.Entry != "L0" {
-		more["offered_challenges"] = c.state.syllabus.LessonsOf("L0")
-	}
-	if here := c.state.syllabus.Path; p.Path != here.ID {
-		more["path_note"] = fmt.Sprintf("Path %s (%s) has no lessons here yet. Path %s (%s) is the one that runs, and it is where these answers start.", p.Path, p.PathTitle, here.ID, here.Label)
+	if first := c.syllabus.LessonsOf("L0"); p.Entry != "L0" && len(first) > 0 {
+		more["offered_challenges"] = first
 	}
 	return c.envelope(c.at, more)
 }
 
 // pick is the lesson a call names, if the syllabus lets it happen now.
 func (c *tutorialCall) pick() (ontology.Lesson, tutorialLesson, bool, error) {
-	s := c.state.syllabus
+	s := c.syllabus
 	id, _ := c.in["lesson"].(string)
 	l, ok := s.Lesson(id)
 	run, have := tutorialLessonByID(id)
 	if !ok || !have {
+		for _, other := range c.state.paths {
+			if _, ok := other.Lesson(id); ok && have {
+				return l, run, false, fmt.Errorf("tutorial.lesson: %s is not on path %s (%s), it is on path %s (%s): give path %q with it", id, s.Path.ID, s.Path.Label, other.Path.ID, other.Path.Label, other.Path.ID)
+			}
+		}
 		return l, run, false, fmt.Errorf("tutorial.lesson: no lesson %q; the lessons are %s", id, strings.Join(s.IDs(), ", "))
 	}
 	next, err := s.Next(c.at)
@@ -399,29 +491,96 @@ func (c *tutorialCall) pick() (ontology.Lesson, tutorialLesson, bool, error) {
 	return l, run, false, fmt.Errorf("tutorial.lesson: %s is done; the lessons that can come next are %s", id, strings.Join(open, ", "))
 }
 
-// lessonNet is the net a question is about: the lesson's catalog net, with the
-// one change a review makes.
-func lessonNet(l ontology.Lesson, q tutorialQuestion) (map[string]any, string, error) {
+// lessonModel is what a question is about: a net, or a composition and the net
+// it flattens to. It is the lesson's catalog net, with the one change a review
+// makes.
+type lessonModel struct {
+	net    map[string]any
+	cid    string         // of net
+	bundle map[string]any // the composition, for a lesson whose tool reads one
+}
+
+// args is the start of an engine call on the model.
+func (m lessonModel) args() map[string]any {
+	if m.bundle != nil {
+		return map[string]any{"bundle": m.bundle}
+	}
+	return map[string]any{"net": m.net}
+}
+
+func modelOf(l ontology.Lesson, run tutorialLesson, q tutorialQuestion) (lessonModel, error) {
+	var m lessonModel
 	raw, ok := catalogNetByCID(l.CID)
 	if !ok {
-		return nil, "", fmt.Errorf("the catalog has no net %s for lesson %s", l.CID, l.ID)
+		return m, fmt.Errorf("the catalog has no net %s for lesson %s", l.CID, l.ID)
 	}
-	var net map[string]any
-	if err := json.Unmarshal(raw, &net); err != nil {
-		return nil, "", err
+	if err := json.Unmarshal(raw, &m.net); err != nil {
+		return m, err
 	}
-	if q.change == nil {
-		return net, l.CID, nil
+	m.cid = l.CID
+	if run.instances != nil {
+		var err error
+		if m.bundle, err = compositionOf(run.instances); err != nil {
+			return m, err
+		}
 	}
-	q.change(net)
-	name, _ := net["name"].(string)
-	net["name"] = name + ", changed"
-	text, err := json.Marshal(net)
+	if q.change == nil && q.instances == nil {
+		return m, nil
+	}
+	name, _ := m.net["name"].(string)
+	if q.instances != nil {
+		var err error
+		if m.bundle, err = compositionOf(q.instances); err != nil {
+			return m, err
+		}
+		if m.net, err = flatNetOf(m.bundle); err != nil {
+			return m, err
+		}
+	} else {
+		q.change(m.net)
+	}
+	m.net["name"] = name + ", changed"
+	text, err := json.Marshal(m.net)
 	if err != nil {
-		return nil, "", err
+		return m, err
 	}
-	cid, _, err := seal.SealJSONLD(text)
-	return net, cid, err
+	m.cid, _, err = seal.SealJSONLD(text)
+	return m, err
+}
+
+// compositionOf is the composition pflow_bundle_example makes of some parts,
+// with its default links.
+func compositionOf(instances []any) (map[string]any, error) {
+	out, err := mcpBundleExample(nil, nil, map[string]any{"instances": instances})
+	if err != nil {
+		return nil, err
+	}
+	view, err := clientView(out)
+	if err != nil {
+		return nil, err
+	}
+	bundle, ok := view["bundle"].(map[string]any)
+	if !ok {
+		return nil, errors.New("pflow_bundle_example returned no bundle")
+	}
+	return bundle, nil
+}
+
+// flatNetOf is the net a composition flattens to, as pflow_bundle_net writes it.
+func flatNetOf(bundle map[string]any) (map[string]any, error) {
+	out, err := mcpBundleNet(nil, nil, map[string]any{"bundle": bundle})
+	if err != nil {
+		return nil, err
+	}
+	view, err := clientView(out)
+	if err != nil {
+		return nil, err
+	}
+	net, ok := view["net"].(map[string]any)
+	if !ok {
+		return nil, errors.New("pflow_bundle_net returned no net")
+	}
+	return net, nil
 }
 
 func (c *tutorialCall) question(run tutorialLesson, review bool) tutorialQuestion {
@@ -452,17 +611,20 @@ func (c *tutorialCall) lessonOut(l ontology.Lesson, run tutorialLesson, review b
 		question["id"] = l.ID + ".review"
 	}
 	out["question"] = question
-	net, cid, err := lessonNet(l, q)
+	m, err := modelOf(l, run, q)
 	if err != nil {
 		return nil, nil, err
 	}
-	described := map[string]any{"cid": cid, "net": net}
-	if cid == l.CID {
+	described := map[string]any{"cid": m.cid, "net": m.net}
+	if m.cid == l.CID {
 		// A catalog net opens by its CID; a changed one is only in this answer.
-		described["open"] = "https://pflow.xyz/?cid=" + cid
+		described["open"] = "https://pflow.xyz/?cid=" + m.cid
 	}
 	out["net"] = described
-	return out, net, nil
+	if m.bundle != nil {
+		out["bundle"] = m.bundle // the parts and the links; net is what they flatten to
+	}
+	return out, m.net, nil
 }
 
 func (c *tutorialCall) lesson() (any, error) {
@@ -505,23 +667,23 @@ func clientView(v any) (map[string]any, error) {
 // result. An engine that answers what the lesson was not written for is an
 // error: the words around it would be wrong.
 func tutorialAnswer(s *Server, r *http.Request, l ontology.Lesson, run tutorialLesson, q tutorialQuestion) (right tutorialChoice, facts map[string]string, engine map[string]any, err error) {
-	net, _, err := lessonNet(l, q)
+	m, err := modelOf(l, run, q)
 	if err != nil {
 		return right, nil, nil, err
 	}
-	ask := func(extra map[string]any) (map[string]any, map[string]any, error) {
-		args := map[string]any{"net": net}
+	ask := func(tool string, extra map[string]any) (map[string]any, map[string]any, error) {
+		args := m.args()
 		for k, v := range extra {
 			args[k] = v
 		}
-		out, err := tutorialEngines[run.tool](s, r, args)
+		out, err := tutorialEngines[tool](s, r, args)
 		if err != nil {
 			return nil, nil, err
 		}
 		result, err := clientView(out)
 		return args, result, err
 	}
-	args, result, err := ask(q.args)
+	args, result, err := ask(run.tool, q.args)
 	if err != nil {
 		return right, nil, nil, err
 	}
@@ -530,15 +692,23 @@ func tutorialAnswer(s *Server, r *http.Request, l ontology.Lesson, run tutorialL
 		// go-pflow's ODE adds up the transitions in map order, so the last bits differ from run to run.
 		engine["note"] = "A continuous run repeats to about 12 digits, not to the last bit. This lesson reads its peaks to one decimal."
 	}
-	var base map[string]any
-	if q.base != nil {
-		var baseArgs map[string]any
-		if baseArgs, base, err = ask(q.base); err != nil {
+	var second map[string]any
+	if q.second != nil {
+		tool := q.second.tool
+		if tool == "" {
+			tool = run.tool
+		}
+		extra, err := q.second.args(result)
+		if err != nil {
+			return right, nil, nil, fmt.Errorf("lesson %s: %v", l.ID, err)
+		}
+		var secondArgs map[string]any
+		if secondArgs, second, err = ask(tool, extra); err != nil {
 			return right, nil, nil, err
 		}
-		engine["compared_with"] = map[string]any{"args": baseArgs, "result": base}
+		engine[q.second.as] = map[string]any{"tool": tool, "args": secondArgs, "result": second}
 	}
-	value, facts, err := q.read(result, base)
+	value, facts, err := q.read(result, second)
 	if err != nil {
 		return right, nil, nil, fmt.Errorf("lesson %s: %v", l.ID, err)
 	}
@@ -561,6 +731,9 @@ func fillFacts(text string, facts map[string]string) string {
 // definition is written with formulas, so it is quoted only at the math depth.
 func wordFor(l ontology.Lesson, depth string) string {
 	name := strings.ToLower(l.Teaches.Label)
+	if l.Teaches.Label == strings.ToUpper(l.Teaches.Label) {
+		name = l.Teaches.Label // an abbreviation, such as SSA
+	}
 	switch depth {
 	case "math":
 		first, _, _ := strings.Cut(l.Teaches.Definition, ". ")
@@ -609,9 +782,9 @@ func (c *tutorialCall) predict() (any, error) {
 	at, fired := c.at, []string{}
 	switch {
 	case !review:
-		at, fired, err = c.state.syllabus.Fire(c.at, "learn."+l.ID+"."+outcome)
+		at, fired, err = c.syllabus.Fire(c.at, "learn."+l.ID+"."+outcome)
 	case hit:
-		at, fired, err = c.state.syllabus.Fire(c.at, "review."+l.ID)
+		at, fired, err = c.syllabus.Fire(c.at, "review."+l.ID)
 	}
 	if err != nil {
 		return nil, err
@@ -645,7 +818,7 @@ func (c *tutorialCall) predict() (any, error) {
 		"tour": c.deliverTour(l.Label, steps),
 	}
 	if !hit {
-		more["note"] = fmt.Sprintf("A miss is not a mark against anyone. \"%s\" is now offered for review: op lesson on %s asks about the same system with one change.", l.Label, l.ID)
+		more["note"] = fmt.Sprintf("A miss is not a mark against anyone. \"%s\" is now offered for review: op lesson on %s asks another question about the same system.", l.Label, l.ID)
 		if review {
 			more["note"] = fmt.Sprintf("\"%s\" stays open for review, and can be tried again at any time.", l.Label)
 		}
@@ -655,7 +828,7 @@ func (c *tutorialCall) predict() (any, error) {
 
 // taught records a lesson nothing can check: the person's own system.
 func (c *tutorialCall) taught(l ontology.Lesson, run tutorialLesson, q tutorialQuestion) (any, error) {
-	at, fired, err := c.state.syllabus.Fire(c.at, "learn."+l.ID+"."+tutorial.Taught)
+	at, fired, err := c.syllabus.Fire(c.at, "learn."+l.ID+"."+tutorial.Taught)
 	if err != nil {
 		return nil, err
 	}
@@ -734,6 +907,10 @@ func (c *tutorialCall) deliverTour(title string, steps []any) map[string]any {
 }
 
 func tutorialArg() map[string]any {
+	paths := "the learning path (default A)"
+	if st, err := loadTutorial(); err == nil {
+		paths = "the learning path, by letter: " + st.titles() + ". Left out, it is the path the progress was made on, or A"
+	}
 	rungs := make([]string, len(wordRungs))
 	for i, w := range wordRungs {
 		rungs[i] = w.id
@@ -744,7 +921,7 @@ func tutorialArg() map[string]any {
 		"properties": map[string]any{
 			"op":         map[string]any{"type": "string", "enum": tutorialOps, "description": "place: four short questions, or with answers a starting point. menu (the default): the lessons that can come next. lesson: one lesson's question, without its answer. predict: the person's guess, then the engine's answer and the reveal."},
 			"answers":    map[string]any{"type": []any{"object", "string"}, "description": "op place: {goal, depth, code, ai}, each the id of one of the answers place lists; or the text after #place= in a pflow.xyz link"},
-			"path":       map[string]any{"type": "string", "description": "the learning path; A (First verdict) is the one with lessons, and the default"},
+			"path":       map[string]any{"type": "string", "description": paths},
 			"progress":   map[string]any{"type": "object", "description": "the progress object from the last answer, {syllabus, learned, shaky}; left out, nothing is learned yet. It holds lesson ids only, and nothing is stored on the server.", "properties": map[string]any{"syllabus": map[string]any{"type": "string"}, "learned": map[string]any{"type": "array", "items": map[string]any{"type": "string"}}, "shaky": map[string]any{"type": "array", "items": map[string]any{"type": "string"}}}},
 			"lesson":     map[string]any{"type": "string", "description": "ops lesson and predict: a lesson id from menu"},
 			"prediction": map[string]any{"type": "string", "description": "op predict: the id of the choice the person made, or their own words for a free question"},

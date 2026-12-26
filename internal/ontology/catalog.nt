@@ -4,24 +4,63 @@
 <https://ontology.pflow.xyz/lesson/bounded> <https://ontology.pflow.xyz/ns#coveredInChapter> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
 <https://ontology.pflow.xyz/lesson/bounded> <https://ontology.pflow.xyz/ns#exampleNet> <https://pflow.xyz/o/z4EBG9jEwvL7DqFsavgsvY74VhbVZZsAAo1y7zwC5TrW54f8Jrz> .
 <https://ontology.pflow.xyz/lesson/bounded> <https://ontology.pflow.xyz/ns#inPath> <https://ontology.pflow.xyz/path/A> .
+<https://ontology.pflow.xyz/lesson/bounded> <https://ontology.pflow.xyz/ns#inPath> <https://ontology.pflow.xyz/path/E> .
 <https://ontology.pflow.xyz/lesson/bounded> <https://ontology.pflow.xyz/ns#tool> "pflow_verify" .
 <https://ontology.pflow.xyz/lesson/bounded> <https://schema.org/competencyRequired> <https://ontology.pflow.xyz/lesson/stuck> .
 <https://ontology.pflow.xyz/lesson/bounded> <https://schema.org/description> "You can ask for a limit and be told whether anything can ever pass it."@en .
 <https://ontology.pflow.xyz/lesson/bounded> <https://schema.org/position> "6"^^<http://www.w3.org/2001/XMLSchema#integer> .
 <https://ontology.pflow.xyz/lesson/bounded> <https://schema.org/teaches> <https://ontology.pflow.xyz/term/bounded> .
 <https://ontology.pflow.xyz/lesson/bounded> <https://schema.org/timeRequired> "PT2M"^^<http://www.w3.org/2001/XMLSchema#duration> .
+<https://ontology.pflow.xyz/lesson/classroom> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#Lesson> .
+<https://ontology.pflow.xyz/lesson/classroom> <http://www.w3.org/2000/01/rdf-schema#label> "One string for a class"@en .
+<https://ontology.pflow.xyz/lesson/classroom> <http://www.w3.org/2004/02/skos/core#notation> "classroom" .
+<https://ontology.pflow.xyz/lesson/classroom> <https://ontology.pflow.xyz/ns#coveredInChapter> "15"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/lesson/classroom> <https://ontology.pflow.xyz/ns#exampleNet> <https://pflow.xyz/o/z4EBG9j5JYp1XR8paBuTFMwFswR3AF78NFQhgGwZCWncQRQNDfE> .
+<https://ontology.pflow.xyz/lesson/classroom> <https://ontology.pflow.xyz/ns#inPath> <https://ontology.pflow.xyz/path/E> .
+<https://ontology.pflow.xyz/lesson/classroom> <https://ontology.pflow.xyz/ns#tool> "pflow_fire" .
+<https://ontology.pflow.xyz/lesson/classroom> <https://schema.org/competencyRequired> <https://ontology.pflow.xyz/lesson/enabled> .
+<https://ontology.pflow.xyz/lesson/classroom> <https://schema.org/description> "Two people can compare what they have learned with one string, in whatever order they learned it."@en .
+<https://ontology.pflow.xyz/lesson/classroom> <https://schema.org/position> "9"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/lesson/classroom> <https://schema.org/teaches> <https://ontology.pflow.xyz/term/cid> .
+<https://ontology.pflow.xyz/lesson/classroom> <https://schema.org/timeRequired> "PT3M"^^<http://www.w3.org/2001/XMLSchema#duration> .
+<https://ontology.pflow.xyz/lesson/compose> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#Lesson> .
+<https://ontology.pflow.xyz/lesson/compose> <http://www.w3.org/2000/01/rdf-schema#label> "Parts that move together"@en .
+<https://ontology.pflow.xyz/lesson/compose> <http://www.w3.org/2004/02/skos/core#notation> "compose" .
+<https://ontology.pflow.xyz/lesson/compose> <https://ontology.pflow.xyz/ns#coveredInChapter> "4"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/lesson/compose> <https://ontology.pflow.xyz/ns#exampleNet> <https://pflow.xyz/o/z4EBG9j1qU2XaDD1FYHHmCE2NhMQ4k5hkhJs5hKomZvd6r9batP> .
+<https://ontology.pflow.xyz/lesson/compose> <https://ontology.pflow.xyz/ns#inPath> <https://ontology.pflow.xyz/path/C> .
+<https://ontology.pflow.xyz/lesson/compose> <https://ontology.pflow.xyz/ns#tool> "pflow_bundle_run" .
+<https://ontology.pflow.xyz/lesson/compose> <https://schema.org/competencyRequired> <https://ontology.pflow.xyz/lesson/enabled> .
+<https://ontology.pflow.xyz/lesson/compose> <https://schema.org/description> "You can join parts into one system, and say what a single step does in each of them."@en .
+<https://ontology.pflow.xyz/lesson/compose> <https://schema.org/position> "12"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/lesson/compose> <https://schema.org/teaches> <https://ontology.pflow.xyz/term/bundle> .
+<https://ontology.pflow.xyz/lesson/compose> <https://schema.org/timeRequired> "PT3M"^^<http://www.w3.org/2001/XMLSchema#duration> .
 <https://ontology.pflow.xyz/lesson/conserved> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#Lesson> .
 <https://ontology.pflow.xyz/lesson/conserved> <http://www.w3.org/2000/01/rdf-schema#label> "What never changes"@en .
 <https://ontology.pflow.xyz/lesson/conserved> <http://www.w3.org/2004/02/skos/core#notation> "conserved" .
 <https://ontology.pflow.xyz/lesson/conserved> <https://ontology.pflow.xyz/ns#coveredInChapter> "2"^^<http://www.w3.org/2001/XMLSchema#integer> .
 <https://ontology.pflow.xyz/lesson/conserved> <https://ontology.pflow.xyz/ns#exampleNet> <https://pflow.xyz/o/z4EBG9jEDV8cLrLKtgrikBNHzrR9gdruUvxocdyXrK63SnJ322x> .
 <https://ontology.pflow.xyz/lesson/conserved> <https://ontology.pflow.xyz/ns#inPath> <https://ontology.pflow.xyz/path/A> .
+<https://ontology.pflow.xyz/lesson/conserved> <https://ontology.pflow.xyz/ns#inPath> <https://ontology.pflow.xyz/path/E> .
 <https://ontology.pflow.xyz/lesson/conserved> <https://ontology.pflow.xyz/ns#tool> "pflow_invariants" .
 <https://ontology.pflow.xyz/lesson/conserved> <https://schema.org/competencyRequired> <https://ontology.pflow.xyz/lesson/enabled> .
 <https://ontology.pflow.xyz/lesson/conserved> <https://schema.org/description> "You can find a total that no step can change, whatever order things happen in."@en .
 <https://ontology.pflow.xyz/lesson/conserved> <https://schema.org/position> "4"^^<http://www.w3.org/2001/XMLSchema#integer> .
 <https://ontology.pflow.xyz/lesson/conserved> <https://schema.org/teaches> <https://ontology.pflow.xyz/term/conservation-law> .
 <https://ontology.pflow.xyz/lesson/conserved> <https://schema.org/timeRequired> "PT3M"^^<http://www.w3.org/2001/XMLSchema#duration> .
+<https://ontology.pflow.xyz/lesson/counterexample> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#Lesson> .
+<https://ontology.pflow.xyz/lesson/counterexample> <http://www.w3.org/2000/01/rdf-schema#label> "A no you can replay"@en .
+<https://ontology.pflow.xyz/lesson/counterexample> <http://www.w3.org/2004/02/skos/core#notation> "counterexample" .
+<https://ontology.pflow.xyz/lesson/counterexample> <https://ontology.pflow.xyz/ns#adoptionLevel> <https://ontology.pflow.xyz/level/L3> .
+<https://ontology.pflow.xyz/lesson/counterexample> <https://ontology.pflow.xyz/ns#coveredInChapter> "18"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/lesson/counterexample> <https://ontology.pflow.xyz/ns#exampleNet> <https://pflow.xyz/o/z4EBG9jCPCvLajA8Wsndp6kksaSNHsNDVfmbPnHoCn4Q5UmFoSf> .
+<https://ontology.pflow.xyz/lesson/counterexample> <https://ontology.pflow.xyz/ns#inPath> <https://ontology.pflow.xyz/path/D> .
+<https://ontology.pflow.xyz/lesson/counterexample> <https://ontology.pflow.xyz/ns#tool> "pflow_fire" .
+<https://ontology.pflow.xyz/lesson/counterexample> <https://ontology.pflow.xyz/ns#tool> "pflow_verify" .
+<https://ontology.pflow.xyz/lesson/counterexample> <https://schema.org/description> "You can take the steps behind a no, and run them yourself."@en .
+<https://ontology.pflow.xyz/lesson/counterexample> <https://schema.org/position> "17"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/lesson/counterexample> <https://schema.org/teaches> <https://ontology.pflow.xyz/term/firing-rule> .
+<https://ontology.pflow.xyz/lesson/counterexample> <https://schema.org/timeRequired> "PT3M"^^<http://www.w3.org/2001/XMLSchema#duration> .
 <https://ontology.pflow.xyz/lesson/enabled> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#Lesson> .
 <https://ontology.pflow.xyz/lesson/enabled> <http://www.w3.org/2000/01/rdf-schema#label> "What can happen next"@en .
 <https://ontology.pflow.xyz/lesson/enabled> <http://www.w3.org/2004/02/skos/core#notation> "enabled" .
@@ -29,18 +68,71 @@
 <https://ontology.pflow.xyz/lesson/enabled> <https://ontology.pflow.xyz/ns#coveredInChapter> "2"^^<http://www.w3.org/2001/XMLSchema#integer> .
 <https://ontology.pflow.xyz/lesson/enabled> <https://ontology.pflow.xyz/ns#exampleNet> <https://pflow.xyz/o/z4EBG9jEwvL7DqFsavgsvY74VhbVZZsAAo1y7zwC5TrW54f8Jrz> .
 <https://ontology.pflow.xyz/lesson/enabled> <https://ontology.pflow.xyz/ns#inPath> <https://ontology.pflow.xyz/path/A> .
+<https://ontology.pflow.xyz/lesson/enabled> <https://ontology.pflow.xyz/ns#inPath> <https://ontology.pflow.xyz/path/B> .
+<https://ontology.pflow.xyz/lesson/enabled> <https://ontology.pflow.xyz/ns#inPath> <https://ontology.pflow.xyz/path/C> .
+<https://ontology.pflow.xyz/lesson/enabled> <https://ontology.pflow.xyz/ns#inPath> <https://ontology.pflow.xyz/path/E> .
 <https://ontology.pflow.xyz/lesson/enabled> <https://ontology.pflow.xyz/ns#tool> "pflow_info" .
 <https://ontology.pflow.xyz/lesson/enabled> <https://schema.org/competencyRequired> <https://ontology.pflow.xyz/lesson/tokens> .
 <https://ontology.pflow.xyz/lesson/enabled> <https://schema.org/description> "You can tell which steps are possible now, and why the others are not."@en .
 <https://ontology.pflow.xyz/lesson/enabled> <https://schema.org/position> "2"^^<http://www.w3.org/2001/XMLSchema#integer> .
 <https://ontology.pflow.xyz/lesson/enabled> <https://schema.org/teaches> <https://ontology.pflow.xyz/term/enabled> .
 <https://ontology.pflow.xyz/lesson/enabled> <https://schema.org/timeRequired> "PT2M"^^<http://www.w3.org/2001/XMLSchema#duration> .
+<https://ontology.pflow.xyz/lesson/failure> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#Lesson> .
+<https://ontology.pflow.xyz/lesson/failure> <http://www.w3.org/2000/01/rdf-schema#label> "When a payment fails"@en .
+<https://ontology.pflow.xyz/lesson/failure> <http://www.w3.org/2004/02/skos/core#notation> "failure" .
+<https://ontology.pflow.xyz/lesson/failure> <https://ontology.pflow.xyz/ns#coveredInChapter> "4"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/lesson/failure> <https://ontology.pflow.xyz/ns#exampleNet> <https://pflow.xyz/o/z4EBG9j1qU2XaDD1FYHHmCE2NhMQ4k5hkhJs5hKomZvd6r9batP> .
+<https://ontology.pflow.xyz/lesson/failure> <https://ontology.pflow.xyz/ns#inPath> <https://ontology.pflow.xyz/path/C> .
+<https://ontology.pflow.xyz/lesson/failure> <https://ontology.pflow.xyz/ns#tool> "pflow_bundle_run" .
+<https://ontology.pflow.xyz/lesson/failure> <https://schema.org/competencyRequired> <https://ontology.pflow.xyz/lesson/compose> .
+<https://ontology.pflow.xyz/lesson/failure> <https://schema.org/description> "You can follow a failure through every part, and see what nobody gives back."@en .
+<https://ontology.pflow.xyz/lesson/failure> <https://schema.org/position> "14"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/lesson/failure> <https://schema.org/teaches> <https://ontology.pflow.xyz/term/liveness> .
+<https://ontology.pflow.xyz/lesson/failure> <https://schema.org/timeRequired> "PT3M"^^<http://www.w3.org/2001/XMLSchema#duration> .
+<https://ontology.pflow.xyz/lesson/guard> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#Lesson> .
+<https://ontology.pflow.xyz/lesson/guard> <http://www.w3.org/2000/01/rdf-schema#label> "A payment that waits"@en .
+<https://ontology.pflow.xyz/lesson/guard> <http://www.w3.org/2004/02/skos/core#notation> "guard" .
+<https://ontology.pflow.xyz/lesson/guard> <https://ontology.pflow.xyz/ns#coveredInChapter> "4"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/lesson/guard> <https://ontology.pflow.xyz/ns#exampleNet> <https://pflow.xyz/o/z4EBG9jB3aAnQuEQtEEs3wKimrFzQ1WqqyRS1gBWAG7x6ss1wWj> .
+<https://ontology.pflow.xyz/lesson/guard> <https://ontology.pflow.xyz/ns#inPath> <https://ontology.pflow.xyz/path/B> .
+<https://ontology.pflow.xyz/lesson/guard> <https://ontology.pflow.xyz/ns#tool> "pflow_fire" .
+<https://ontology.pflow.xyz/lesson/guard> <https://schema.org/competencyRequired> <https://ontology.pflow.xyz/lesson/enabled> .
+<https://ontology.pflow.xyz/lesson/guard> <https://schema.org/description> "You can write \"only if there is enough\" into a model, and see it hold a step back."@en .
+<https://ontology.pflow.xyz/lesson/guard> <https://schema.org/position> "11"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/lesson/guard> <https://schema.org/teaches> <https://ontology.pflow.xyz/term/guard> .
+<https://ontology.pflow.xyz/lesson/guard> <https://schema.org/timeRequired> "PT2M"^^<http://www.w3.org/2001/XMLSchema#duration> .
+<https://ontology.pflow.xyz/lesson/lean> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#Lesson> .
+<https://ontology.pflow.xyz/lesson/lean> <http://www.w3.org/2000/01/rdf-schema#label> "A proof another program checks"@en .
+<https://ontology.pflow.xyz/lesson/lean> <http://www.w3.org/2004/02/skos/core#notation> "lean" .
+<https://ontology.pflow.xyz/lesson/lean> <https://ontology.pflow.xyz/ns#adoptionLevel> <https://ontology.pflow.xyz/level/L3> .
+<https://ontology.pflow.xyz/lesson/lean> <https://ontology.pflow.xyz/ns#coveredInChapter> "20"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/lesson/lean> <https://ontology.pflow.xyz/ns#exampleNet> <https://pflow.xyz/o/z4EBG9jDBswhYt71gjeNQaqdbDwYGmH43vXor5gPkgCYxF9HQiv> .
+<https://ontology.pflow.xyz/lesson/lean> <https://ontology.pflow.xyz/ns#inPath> <https://ontology.pflow.xyz/path/D> .
+<https://ontology.pflow.xyz/lesson/lean> <https://ontology.pflow.xyz/ns#tool> "pflow_lean" .
+<https://ontology.pflow.xyz/lesson/lean> <https://schema.org/competencyRequired> <https://ontology.pflow.xyz/lesson/verdicts> .
+<https://ontology.pflow.xyz/lesson/lean> <https://schema.org/description> "You can get a file that states a law of a model, and that a separate proof checker accepts or refuses."@en .
+<https://ontology.pflow.xyz/lesson/lean> <https://schema.org/position> "19"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/lesson/lean> <https://schema.org/teaches> <https://ontology.pflow.xyz/term/conservation-law> .
+<https://ontology.pflow.xyz/lesson/lean> <https://schema.org/timeRequired> "PT3M"^^<http://www.w3.org/2001/XMLSchema#duration> .
+<https://ontology.pflow.xyz/lesson/legal-links> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#Lesson> .
+<https://ontology.pflow.xyz/lesson/legal-links> <http://www.w3.org/2000/01/rdf-schema#label> "Which parts fit"@en .
+<https://ontology.pflow.xyz/lesson/legal-links> <http://www.w3.org/2004/02/skos/core#notation> "legal-links" .
+<https://ontology.pflow.xyz/lesson/legal-links> <https://ontology.pflow.xyz/ns#coveredInChapter> "4"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/lesson/legal-links> <https://ontology.pflow.xyz/ns#exampleNet> <https://pflow.xyz/o/z4EBG9j1qU2XaDD1FYHHmCE2NhMQ4k5hkhJs5hKomZvd6r9batP> .
+<https://ontology.pflow.xyz/lesson/legal-links> <https://ontology.pflow.xyz/ns#inPath> <https://ontology.pflow.xyz/path/C> .
+<https://ontology.pflow.xyz/lesson/legal-links> <https://ontology.pflow.xyz/ns#tool> "pflow_bundle_candidates" .
+<https://ontology.pflow.xyz/lesson/legal-links> <https://schema.org/competencyRequired> <https://ontology.pflow.xyz/lesson/compose> .
+<https://ontology.pflow.xyz/lesson/legal-links> <https://schema.org/description> "You can ask whether two parts may be joined, and be told why not."@en .
+<https://ontology.pflow.xyz/lesson/legal-links> <https://schema.org/position> "13"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/lesson/legal-links> <https://schema.org/teaches> <https://ontology.pflow.xyz/term/open-net> .
+<https://ontology.pflow.xyz/lesson/legal-links> <https://schema.org/timeRequired> "PT2M"^^<http://www.w3.org/2001/XMLSchema#duration> .
 <https://ontology.pflow.xyz/lesson/rates> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#Lesson> .
 <https://ontology.pflow.xyz/lesson/rates> <http://www.w3.org/2000/01/rdf-schema#label> "How fast"@en .
 <https://ontology.pflow.xyz/lesson/rates> <http://www.w3.org/2004/02/skos/core#notation> "rates" .
 <https://ontology.pflow.xyz/lesson/rates> <https://ontology.pflow.xyz/ns#coveredInChapter> "3"^^<http://www.w3.org/2001/XMLSchema#integer> .
 <https://ontology.pflow.xyz/lesson/rates> <https://ontology.pflow.xyz/ns#exampleNet> <https://pflow.xyz/o/z4EBG9jEDV8cLrLKtgrikBNHzrR9gdruUvxocdyXrK63SnJ322x> .
 <https://ontology.pflow.xyz/lesson/rates> <https://ontology.pflow.xyz/ns#inPath> <https://ontology.pflow.xyz/path/A> .
+<https://ontology.pflow.xyz/lesson/rates> <https://ontology.pflow.xyz/ns#inPath> <https://ontology.pflow.xyz/path/E> .
 <https://ontology.pflow.xyz/lesson/rates> <https://ontology.pflow.xyz/ns#tool> "pflow_simulate" .
 <https://ontology.pflow.xyz/lesson/rates> <https://schema.org/competencyRequired> <https://ontology.pflow.xyz/lesson/conserved> .
 <https://ontology.pflow.xyz/lesson/rates> <https://schema.org/competencyRequired> <https://ontology.pflow.xyz/lesson/weights> .
@@ -48,6 +140,17 @@
 <https://ontology.pflow.xyz/lesson/rates> <https://schema.org/position> "7"^^<http://www.w3.org/2001/XMLSchema#integer> .
 <https://ontology.pflow.xyz/lesson/rates> <https://schema.org/teaches> <https://ontology.pflow.xyz/term/mass-action-kinetics> .
 <https://ontology.pflow.xyz/lesson/rates> <https://schema.org/timeRequired> "PT3M"^^<http://www.w3.org/2001/XMLSchema#duration> .
+<https://ontology.pflow.xyz/lesson/reproduce> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#Lesson> .
+<https://ontology.pflow.xyz/lesson/reproduce> <http://www.w3.org/2000/01/rdf-schema#label> "The same run twice"@en .
+<https://ontology.pflow.xyz/lesson/reproduce> <http://www.w3.org/2004/02/skos/core#notation> "reproduce" .
+<https://ontology.pflow.xyz/lesson/reproduce> <https://ontology.pflow.xyz/ns#coveredInChapter> "20"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/lesson/reproduce> <https://ontology.pflow.xyz/ns#exampleNet> <https://pflow.xyz/o/z4EBG9j61VJLsSWJcrzxYHibpRyT2jojUHFomAAVBTP4kk6abzN> .
+<https://ontology.pflow.xyz/lesson/reproduce> <https://ontology.pflow.xyz/ns#inPath> <https://ontology.pflow.xyz/path/D> .
+<https://ontology.pflow.xyz/lesson/reproduce> <https://ontology.pflow.xyz/ns#tool> "pflow_ssa" .
+<https://ontology.pflow.xyz/lesson/reproduce> <https://schema.org/description> "You can hand somebody one number, and they get the same run you did."@en .
+<https://ontology.pflow.xyz/lesson/reproduce> <https://schema.org/position> "18"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/lesson/reproduce> <https://schema.org/teaches> <https://ontology.pflow.xyz/term/golden-trace> .
+<https://ontology.pflow.xyz/lesson/reproduce> <https://schema.org/timeRequired> "PT3M"^^<http://www.w3.org/2001/XMLSchema#duration> .
 <https://ontology.pflow.xyz/lesson/stuck> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#Lesson> .
 <https://ontology.pflow.xyz/lesson/stuck> <http://www.w3.org/2000/01/rdf-schema#label> "Can it get stuck?"@en .
 <https://ontology.pflow.xyz/lesson/stuck> <http://www.w3.org/2004/02/skos/core#notation> "stuck" .
@@ -55,12 +158,25 @@
 <https://ontology.pflow.xyz/lesson/stuck> <https://ontology.pflow.xyz/ns#coveredInChapter> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
 <https://ontology.pflow.xyz/lesson/stuck> <https://ontology.pflow.xyz/ns#exampleNet> <https://pflow.xyz/o/z4EBG9jCPCvLajA8Wsndp6kksaSNHsNDVfmbPnHoCn4Q5UmFoSf> .
 <https://ontology.pflow.xyz/lesson/stuck> <https://ontology.pflow.xyz/ns#inPath> <https://ontology.pflow.xyz/path/A> .
+<https://ontology.pflow.xyz/lesson/stuck> <https://ontology.pflow.xyz/ns#inPath> <https://ontology.pflow.xyz/path/E> .
 <https://ontology.pflow.xyz/lesson/stuck> <https://ontology.pflow.xyz/ns#tool> "pflow_reachability" .
 <https://ontology.pflow.xyz/lesson/stuck> <https://schema.org/competencyRequired> <https://ontology.pflow.xyz/lesson/enabled> .
 <https://ontology.pflow.xyz/lesson/stuck> <https://schema.org/description> "You can ask whether a system can jam, and get the exact steps that jam it."@en .
 <https://ontology.pflow.xyz/lesson/stuck> <https://schema.org/position> "5"^^<http://www.w3.org/2001/XMLSchema#integer> .
 <https://ontology.pflow.xyz/lesson/stuck> <https://schema.org/teaches> <https://ontology.pflow.xyz/term/deadlock> .
 <https://ontology.pflow.xyz/lesson/stuck> <https://schema.org/timeRequired> "PT3M"^^<http://www.w3.org/2001/XMLSchema#duration> .
+<https://ontology.pflow.xyz/lesson/supply> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#Lesson> .
+<https://ontology.pflow.xyz/lesson/supply> <http://www.w3.org/2000/01/rdf-schema#label> "Balances that always add up"@en .
+<https://ontology.pflow.xyz/lesson/supply> <http://www.w3.org/2004/02/skos/core#notation> "supply" .
+<https://ontology.pflow.xyz/lesson/supply> <https://ontology.pflow.xyz/ns#coveredInChapter> "4"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/lesson/supply> <https://ontology.pflow.xyz/ns#exampleNet> <https://pflow.xyz/o/z4EBG9jDBswhYt71gjeNQaqdbDwYGmH43vXor5gPkgCYxF9HQiv> .
+<https://ontology.pflow.xyz/lesson/supply> <https://ontology.pflow.xyz/ns#inPath> <https://ontology.pflow.xyz/path/B> .
+<https://ontology.pflow.xyz/lesson/supply> <https://ontology.pflow.xyz/ns#tool> "pflow_verify" .
+<https://ontology.pflow.xyz/lesson/supply> <https://schema.org/competencyRequired> <https://ontology.pflow.xyz/lesson/enabled> .
+<https://ontology.pflow.xyz/lesson/supply> <https://schema.org/description> "You can say what a coin promises about how many of it there are, and see what breaks the promise."@en .
+<https://ontology.pflow.xyz/lesson/supply> <https://schema.org/position> "10"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/lesson/supply> <https://schema.org/teaches> <https://ontology.pflow.xyz/term/p-invariant> .
+<https://ontology.pflow.xyz/lesson/supply> <https://schema.org/timeRequired> "PT3M"^^<http://www.w3.org/2001/XMLSchema#duration> .
 <https://ontology.pflow.xyz/lesson/tokens> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#Lesson> .
 <https://ontology.pflow.xyz/lesson/tokens> <http://www.w3.org/2000/01/rdf-schema#label> "Counting what is there"@en .
 <https://ontology.pflow.xyz/lesson/tokens> <http://www.w3.org/2004/02/skos/core#notation> "tokens" .
@@ -68,29 +184,57 @@
 <https://ontology.pflow.xyz/lesson/tokens> <https://ontology.pflow.xyz/ns#coveredInChapter> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
 <https://ontology.pflow.xyz/lesson/tokens> <https://ontology.pflow.xyz/ns#exampleNet> <https://pflow.xyz/o/z4EBG9j7oV6PPveaRnhmytyTyMNYBLX1L64o8r3EzBWKtF1viDW> .
 <https://ontology.pflow.xyz/lesson/tokens> <https://ontology.pflow.xyz/ns#inPath> <https://ontology.pflow.xyz/path/A> .
+<https://ontology.pflow.xyz/lesson/tokens> <https://ontology.pflow.xyz/ns#inPath> <https://ontology.pflow.xyz/path/B> .
+<https://ontology.pflow.xyz/lesson/tokens> <https://ontology.pflow.xyz/ns#inPath> <https://ontology.pflow.xyz/path/C> .
+<https://ontology.pflow.xyz/lesson/tokens> <https://ontology.pflow.xyz/ns#inPath> <https://ontology.pflow.xyz/path/E> .
 <https://ontology.pflow.xyz/lesson/tokens> <https://ontology.pflow.xyz/ns#tool> "pflow_fire" .
 <https://ontology.pflow.xyz/lesson/tokens> <https://schema.org/description> "You can read what a model holds, and say what one step changes."@en .
 <https://ontology.pflow.xyz/lesson/tokens> <https://schema.org/position> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
 <https://ontology.pflow.xyz/lesson/tokens> <https://schema.org/teaches> <https://ontology.pflow.xyz/term/token> .
 <https://ontology.pflow.xyz/lesson/tokens> <https://schema.org/timeRequired> "PT2M"^^<http://www.w3.org/2001/XMLSchema#duration> .
+<https://ontology.pflow.xyz/lesson/verdicts> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#Lesson> .
+<https://ontology.pflow.xyz/lesson/verdicts> <http://www.w3.org/2000/01/rdf-schema#label> "Proved, refuted, unknown"@en .
+<https://ontology.pflow.xyz/lesson/verdicts> <http://www.w3.org/2004/02/skos/core#notation> "verdicts" .
+<https://ontology.pflow.xyz/lesson/verdicts> <https://ontology.pflow.xyz/ns#coveredInChapter> "18"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/lesson/verdicts> <https://ontology.pflow.xyz/ns#exampleNet> <https://pflow.xyz/o/z4EBG9jDBswhYt71gjeNQaqdbDwYGmH43vXor5gPkgCYxF9HQiv> .
+<https://ontology.pflow.xyz/lesson/verdicts> <https://ontology.pflow.xyz/ns#inPath> <https://ontology.pflow.xyz/path/D> .
+<https://ontology.pflow.xyz/lesson/verdicts> <https://ontology.pflow.xyz/ns#tool> "pflow_verify" .
+<https://ontology.pflow.xyz/lesson/verdicts> <https://schema.org/description> "You can tell an answer that settles a question from a search that ran out of room."@en .
+<https://ontology.pflow.xyz/lesson/verdicts> <https://schema.org/position> "16"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/lesson/verdicts> <https://schema.org/teaches> <https://ontology.pflow.xyz/term/reachability-graph> .
+<https://ontology.pflow.xyz/lesson/verdicts> <https://schema.org/timeRequired> "PT3M"^^<http://www.w3.org/2001/XMLSchema#duration> .
 <https://ontology.pflow.xyz/lesson/weights> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#Lesson> .
 <https://ontology.pflow.xyz/lesson/weights> <http://www.w3.org/2000/01/rdf-schema#label> "Recipes"@en .
 <https://ontology.pflow.xyz/lesson/weights> <http://www.w3.org/2004/02/skos/core#notation> "weights" .
 <https://ontology.pflow.xyz/lesson/weights> <https://ontology.pflow.xyz/ns#coveredInChapter> "5"^^<http://www.w3.org/2001/XMLSchema#integer> .
 <https://ontology.pflow.xyz/lesson/weights> <https://ontology.pflow.xyz/ns#exampleNet> <https://pflow.xyz/o/z4EBG9j274ATFfvpqx4TroGoM1tZ55oBKU117BzCgapPRHq5TfZ> .
 <https://ontology.pflow.xyz/lesson/weights> <https://ontology.pflow.xyz/ns#inPath> <https://ontology.pflow.xyz/path/A> .
+<https://ontology.pflow.xyz/lesson/weights> <https://ontology.pflow.xyz/ns#inPath> <https://ontology.pflow.xyz/path/E> .
 <https://ontology.pflow.xyz/lesson/weights> <https://ontology.pflow.xyz/ns#tool> "pflow_fire" .
 <https://ontology.pflow.xyz/lesson/weights> <https://schema.org/competencyRequired> <https://ontology.pflow.xyz/lesson/enabled> .
 <https://ontology.pflow.xyz/lesson/weights> <https://schema.org/description> "You can write how much a step needs, and see that it never runs short by accident."@en .
 <https://ontology.pflow.xyz/lesson/weights> <https://schema.org/position> "3"^^<http://www.w3.org/2001/XMLSchema#integer> .
 <https://ontology.pflow.xyz/lesson/weights> <https://schema.org/teaches> <https://ontology.pflow.xyz/term/weight> .
 <https://ontology.pflow.xyz/lesson/weights> <https://schema.org/timeRequired> "PT2M"^^<http://www.w3.org/2001/XMLSchema#duration> .
+<https://ontology.pflow.xyz/lesson/what-if> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#Lesson> .
+<https://ontology.pflow.xyz/lesson/what-if> <http://www.w3.org/2000/01/rdf-schema#label> "One more of something"@en .
+<https://ontology.pflow.xyz/lesson/what-if> <http://www.w3.org/2004/02/skos/core#notation> "what-if" .
+<https://ontology.pflow.xyz/lesson/what-if> <https://ontology.pflow.xyz/ns#coveredInChapter> "3"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/lesson/what-if> <https://ontology.pflow.xyz/ns#exampleNet> <https://pflow.xyz/o/z4EBG9j61VJLsSWJcrzxYHibpRyT2jojUHFomAAVBTP4kk6abzN> .
+<https://ontology.pflow.xyz/lesson/what-if> <https://ontology.pflow.xyz/ns#inPath> <https://ontology.pflow.xyz/path/C> .
+<https://ontology.pflow.xyz/lesson/what-if> <https://ontology.pflow.xyz/ns#tool> "pflow_what_if" .
+<https://ontology.pflow.xyz/lesson/what-if> <https://schema.org/competencyRequired> <https://ontology.pflow.xyz/lesson/enabled> .
+<https://ontology.pflow.xyz/lesson/what-if> <https://schema.org/description> "You can add one of something, and see whether it was what held things up."@en .
+<https://ontology.pflow.xyz/lesson/what-if> <https://schema.org/position> "15"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/lesson/what-if> <https://schema.org/teaches> <https://ontology.pflow.xyz/term/ssa> .
+<https://ontology.pflow.xyz/lesson/what-if> <https://schema.org/timeRequired> "PT3M"^^<http://www.w3.org/2001/XMLSchema#duration> .
 <https://ontology.pflow.xyz/lesson/yours> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#Lesson> .
 <https://ontology.pflow.xyz/lesson/yours> <http://www.w3.org/2000/01/rdf-schema#label> "Your own system"@en .
 <https://ontology.pflow.xyz/lesson/yours> <http://www.w3.org/2004/02/skos/core#notation> "yours" .
 <https://ontology.pflow.xyz/lesson/yours> <https://ontology.pflow.xyz/ns#adoptionLevel> <https://ontology.pflow.xyz/level/L1> .
 <https://ontology.pflow.xyz/lesson/yours> <https://ontology.pflow.xyz/ns#coveredInChapter> "18"^^<http://www.w3.org/2001/XMLSchema#integer> .
 <https://ontology.pflow.xyz/lesson/yours> <https://ontology.pflow.xyz/ns#inPath> <https://ontology.pflow.xyz/path/A> .
+<https://ontology.pflow.xyz/lesson/yours> <https://ontology.pflow.xyz/ns#inPath> <https://ontology.pflow.xyz/path/E> .
 <https://ontology.pflow.xyz/lesson/yours> <https://ontology.pflow.xyz/ns#tool> "pflow_edit" .
 <https://ontology.pflow.xyz/lesson/yours> <https://ontology.pflow.xyz/ns#tool> "pflow_verify" .
 <https://ontology.pflow.xyz/lesson/yours> <https://schema.org/competencyRequired> <https://ontology.pflow.xyz/lesson/conserved> .
@@ -193,7 +337,7 @@
 <https://ontology.pflow.xyz/part/approval> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/approval-port-requests> .
 <https://ontology.pflow.xyz/part/approval> <https://ontology.pflow.xyz/ns#intent> "Each request is approved or rejected, never both: requests + approved + rejected is conserved."@en .
 <https://ontology.pflow.xyz/part/approval> <https://ontology.pflow.xyz/ns#sourceFile> "public/catalog/catalog.json" .
-<https://ontology.pflow.xyz/part/approval> <https://ontology.pflow.xyz/ns#sourceRevision> "pflow-xyz origin/main dbf8137" .
+<https://ontology.pflow.xyz/part/approval> <https://ontology.pflow.xyz/ns#sourceRevision> "pflow-xyz origin/main 5b14cb3" .
 <https://ontology.pflow.xyz/part/batcher-param-capacity> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternParameter> .
 <https://ontology.pflow.xyz/part/batcher-param-capacity> <http://www.w3.org/2000/01/rdf-schema#comment> "buffer slots"@en .
 <https://ontology.pflow.xyz/part/batcher-param-capacity> <http://www.w3.org/2004/02/skos/core#notation> "capacity" .
@@ -250,7 +394,7 @@
 <https://ontology.pflow.xyz/part/batcher> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/batcher-port-in> .
 <https://ontology.pflow.xyz/part/batcher> <https://ontology.pflow.xyz/ns#intent> "Collects `size` items and emits one batch. Joined to a queue it consumes the queue's items, which changes the queue's own law (a worked 'explained' case)."@en .
 <https://ontology.pflow.xyz/part/batcher> <https://ontology.pflow.xyz/ns#sourceFile> "public/catalog/catalog.json" .
-<https://ontology.pflow.xyz/part/batcher> <https://ontology.pflow.xyz/ns#sourceRevision> "pflow-xyz origin/main dbf8137" .
+<https://ontology.pflow.xyz/part/batcher> <https://ontology.pflow.xyz/ns#sourceRevision> "pflow-xyz origin/main 5b14cb3" .
 <https://ontology.pflow.xyz/part/circuit-breaker-law-1> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternInvariant> .
 <https://ontology.pflow.xyz/part/circuit-breaker-law-1> <http://www.w3.org/2000/01/rdf-schema#comment> "The law the catalog states for the part at its default parameters."@en .
 <https://ontology.pflow.xyz/part/circuit-breaker-law-1> <https://ontology.pflow.xyz/ns#assertedBy> "editor" .
@@ -300,7 +444,7 @@
 <https://ontology.pflow.xyz/part/circuit-breaker> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/circuit-breaker-port-trip> .
 <https://ontology.pflow.xyz/part/circuit-breaker> <https://ontology.pflow.xyz/ns#intent> "Calls pass only while closed; trips on failure, probes, then recovers or reopens. Exactly one of the three states is marked."@en .
 <https://ontology.pflow.xyz/part/circuit-breaker> <https://ontology.pflow.xyz/ns#sourceFile> "public/catalog/catalog.json" .
-<https://ontology.pflow.xyz/part/circuit-breaker> <https://ontology.pflow.xyz/ns#sourceRevision> "pflow-xyz origin/main dbf8137" .
+<https://ontology.pflow.xyz/part/circuit-breaker> <https://ontology.pflow.xyz/ns#sourceRevision> "pflow-xyz origin/main 5b14cb3" .
 <https://ontology.pflow.xyz/part/failover-law-1> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternInvariant> .
 <https://ontology.pflow.xyz/part/failover-law-1> <http://www.w3.org/2000/01/rdf-schema#comment> "The law the catalog states for the part at its default parameters."@en .
 <https://ontology.pflow.xyz/part/failover-law-1> <https://ontology.pflow.xyz/ns#assertedBy> "editor" .
@@ -361,7 +505,7 @@
 <https://ontology.pflow.xyz/part/failover> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/failover-port-up> .
 <https://ontology.pflow.xyz/part/failover> <https://ontology.pflow.xyz/ns#intent> "Of `machines`, some are up and some down: up + down is conserved. Joined to a pool's `available` it makes the pool's size a moving target, which breaks the pool's own law."@en .
 <https://ontology.pflow.xyz/part/failover> <https://ontology.pflow.xyz/ns#sourceFile> "public/catalog/catalog.json" .
-<https://ontology.pflow.xyz/part/failover> <https://ontology.pflow.xyz/ns#sourceRevision> "pflow-xyz origin/main dbf8137" .
+<https://ontology.pflow.xyz/part/failover> <https://ontology.pflow.xyz/ns#sourceRevision> "pflow-xyz origin/main 5b14cb3" .
 <https://ontology.pflow.xyz/part/inventory-param-stock> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternParameter> .
 <https://ontology.pflow.xyz/part/inventory-param-stock> <http://www.w3.org/2000/01/rdf-schema#comment> "stock level (the cap on hand and on order)"@en .
 <https://ontology.pflow.xyz/part/inventory-param-stock> <http://www.w3.org/2004/02/skos/core#notation> "stock" .
@@ -408,7 +552,7 @@
 <https://ontology.pflow.xyz/part/inventory> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/inventory-port-on-hand> .
 <https://ontology.pflow.xyz/part/inventory> <https://ontology.pflow.xyz/ns#intent> "On hand and on order are both capped by the stock level; consumption is a sink, ordering a source. Bounded by capacity alone."@en .
 <https://ontology.pflow.xyz/part/inventory> <https://ontology.pflow.xyz/ns#sourceFile> "public/catalog/catalog.json" .
-<https://ontology.pflow.xyz/part/inventory> <https://ontology.pflow.xyz/ns#sourceRevision> "pflow-xyz origin/main dbf8137" .
+<https://ontology.pflow.xyz/part/inventory> <https://ontology.pflow.xyz/ns#sourceRevision> "pflow-xyz origin/main 5b14cb3" .
 <https://ontology.pflow.xyz/part/kanban-law-1> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternInvariant> .
 <https://ontology.pflow.xyz/part/kanban-law-1> <http://www.w3.org/2000/01/rdf-schema#comment> "The law the catalog states for the part at its default parameters."@en .
 <https://ontology.pflow.xyz/part/kanban-law-1> <https://ontology.pflow.xyz/ns#assertedBy> "editor" .
@@ -487,7 +631,7 @@
 <https://ontology.pflow.xyz/part/kanban> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/kanban-port-start> .
 <https://ontology.pflow.xyz/part/kanban> <https://ontology.pflow.xyz/ns#intent> "Work moves ready, doing, done; `doing` is capped so the stage never holds more than `wip`."@en .
 <https://ontology.pflow.xyz/part/kanban> <https://ontology.pflow.xyz/ns#sourceFile> "public/catalog/catalog.json" .
-<https://ontology.pflow.xyz/part/kanban> <https://ontology.pflow.xyz/ns#sourceRevision> "pflow-xyz origin/main dbf8137" .
+<https://ontology.pflow.xyz/part/kanban> <https://ontology.pflow.xyz/ns#sourceRevision> "pflow-xyz origin/main 5b14cb3" .
 <https://ontology.pflow.xyz/part/mutex-law-1> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternInvariant> .
 <https://ontology.pflow.xyz/part/mutex-law-1> <http://www.w3.org/2000/01/rdf-schema#comment> "The law the catalog states for the part at its default parameters."@en .
 <https://ontology.pflow.xyz/part/mutex-law-1> <https://ontology.pflow.xyz/ns#assertedBy> "editor" .
@@ -540,7 +684,7 @@
 <https://ontology.pflow.xyz/part/mutex> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/mutex-port-unlock> .
 <https://ontology.pflow.xyz/part/mutex> <https://ontology.pflow.xyz/ns#intent> "One holder at a time. The `held` port is what a guard link reads to keep another part out."@en .
 <https://ontology.pflow.xyz/part/mutex> <https://ontology.pflow.xyz/ns#sourceFile> "public/catalog/catalog.json" .
-<https://ontology.pflow.xyz/part/mutex> <https://ontology.pflow.xyz/ns#sourceRevision> "pflow-xyz origin/main dbf8137" .
+<https://ontology.pflow.xyz/part/mutex> <https://ontology.pflow.xyz/ns#sourceRevision> "pflow-xyz origin/main 5b14cb3" .
 <https://ontology.pflow.xyz/part/queue-law-1> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternInvariant> .
 <https://ontology.pflow.xyz/part/queue-law-1> <http://www.w3.org/2000/01/rdf-schema#comment> "The law the catalog states for the part at its default parameters."@en .
 <https://ontology.pflow.xyz/part/queue-law-1> <https://ontology.pflow.xyz/ns#assertedBy> "editor" .
@@ -631,7 +775,7 @@
 <https://ontology.pflow.xyz/part/queue> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/queue-port-out> .
 <https://ontology.pflow.xyz/part/queue> <https://ontology.pflow.xyz/ns#intent> "Work waiting to be taken; capacity makes the slots a conserved resource."@en .
 <https://ontology.pflow.xyz/part/queue> <https://ontology.pflow.xyz/ns#sourceFile> "public/catalog/catalog.json" .
-<https://ontology.pflow.xyz/part/queue> <https://ontology.pflow.xyz/ns#sourceRevision> "pflow-xyz origin/main dbf8137" .
+<https://ontology.pflow.xyz/part/queue> <https://ontology.pflow.xyz/ns#sourceRevision> "pflow-xyz origin/main 5b14cb3" .
 <https://ontology.pflow.xyz/part/resource-pool-law-1> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternInvariant> .
 <https://ontology.pflow.xyz/part/resource-pool-law-1> <http://www.w3.org/2000/01/rdf-schema#comment> "The law the catalog states for the part at its default parameters."@en .
 <https://ontology.pflow.xyz/part/resource-pool-law-1> <https://ontology.pflow.xyz/ns#assertedBy> "editor" .
@@ -700,7 +844,7 @@
 <https://ontology.pflow.xyz/part/resource-pool> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/resource-pool-port-release> .
 <https://ontology.pflow.xyz/part/resource-pool> <https://ontology.pflow.xyz/ns#intent> "A fixed number of interchangeable workers, machines or seats."@en .
 <https://ontology.pflow.xyz/part/resource-pool> <https://ontology.pflow.xyz/ns#sourceFile> "public/catalog/catalog.json" .
-<https://ontology.pflow.xyz/part/resource-pool> <https://ontology.pflow.xyz/ns#sourceRevision> "pflow-xyz origin/main dbf8137" .
+<https://ontology.pflow.xyz/part/resource-pool> <https://ontology.pflow.xyz/ns#sourceRevision> "pflow-xyz origin/main 5b14cb3" .
 <https://ontology.pflow.xyz/part/saga-law-1> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternInvariant> .
 <https://ontology.pflow.xyz/part/saga-law-1> <http://www.w3.org/2000/01/rdf-schema#comment> "The law the catalog states for the part at its default parameters."@en .
 <https://ontology.pflow.xyz/part/saga-law-1> <https://ontology.pflow.xyz/ns#assertedBy> "editor" .
@@ -843,7 +987,7 @@
 <https://ontology.pflow.xyz/part/saga> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/saga-port-undo-reserve> .
 <https://ontology.pflow.xyz/part/saga> <https://ontology.pflow.xyz/ns#intent> "A reserve-then-charge transaction with compensation."@en .
 <https://ontology.pflow.xyz/part/saga> <https://ontology.pflow.xyz/ns#sourceFile> "public/catalog/catalog.json" .
-<https://ontology.pflow.xyz/part/saga> <https://ontology.pflow.xyz/ns#sourceRevision> "pflow-xyz origin/main dbf8137" .
+<https://ontology.pflow.xyz/part/saga> <https://ontology.pflow.xyz/ns#sourceRevision> "pflow-xyz origin/main 5b14cb3" .
 <https://ontology.pflow.xyz/part/sir-law-1> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternInvariant> .
 <https://ontology.pflow.xyz/part/sir-law-1> <http://www.w3.org/2000/01/rdf-schema#comment> "The law the catalog states for the part at its default parameters."@en .
 <https://ontology.pflow.xyz/part/sir-law-1> <https://ontology.pflow.xyz/ns#assertedBy> "editor" .
@@ -915,7 +1059,7 @@
 <https://ontology.pflow.xyz/part/sir> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/sir-port-susceptible> .
 <https://ontology.pflow.xyz/part/sir> <https://ontology.pflow.xyz/ns#intent> "Susceptible, infected, recovered: S + I + R = N. Infection needs one of each of S and I."@en .
 <https://ontology.pflow.xyz/part/sir> <https://ontology.pflow.xyz/ns#sourceFile> "public/catalog/catalog.json" .
-<https://ontology.pflow.xyz/part/sir> <https://ontology.pflow.xyz/ns#sourceRevision> "pflow-xyz origin/main dbf8137" .
+<https://ontology.pflow.xyz/part/sir> <https://ontology.pflow.xyz/ns#sourceRevision> "pflow-xyz origin/main 5b14cb3" .
 <https://ontology.pflow.xyz/part/token-bucket-param-capacity> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternParameter> .
 <https://ontology.pflow.xyz/part/token-bucket-param-capacity> <http://www.w3.org/2000/01/rdf-schema#comment> "burst size"@en .
 <https://ontology.pflow.xyz/part/token-bucket-param-capacity> <http://www.w3.org/2004/02/skos/core#notation> "capacity" .
@@ -972,7 +1116,7 @@
 <https://ontology.pflow.xyz/part/token-bucket> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/token-bucket-port-tokens> .
 <https://ontology.pflow.xyz/part/token-bucket> <https://ontology.pflow.xyz/ns#intent> "At most `capacity` calls in a burst, refilled one at a time. Bounded by its capacity, not by a conservation law: a source and a sink."@en .
 <https://ontology.pflow.xyz/part/token-bucket> <https://ontology.pflow.xyz/ns#sourceFile> "public/catalog/catalog.json" .
-<https://ontology.pflow.xyz/part/token-bucket> <https://ontology.pflow.xyz/ns#sourceRevision> "pflow-xyz origin/main dbf8137" .
+<https://ontology.pflow.xyz/part/token-bucket> <https://ontology.pflow.xyz/ns#sourceRevision> "pflow-xyz origin/main 5b14cb3" .
 <https://ontology.pflow.xyz/part/traffic-light-law-1> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternInvariant> .
 <https://ontology.pflow.xyz/part/traffic-light-law-1> <http://www.w3.org/2000/01/rdf-schema#comment> "The law the catalog states for the part at its default parameters."@en .
 <https://ontology.pflow.xyz/part/traffic-light-law-1> <https://ontology.pflow.xyz/ns#assertedBy> "editor" .
@@ -1018,7 +1162,7 @@
 <https://ontology.pflow.xyz/part/traffic-light> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/traffic-light-port-yellow> .
 <https://ontology.pflow.xyz/part/traffic-light> <https://ontology.pflow.xyz/ns#intent> "Red, green, yellow in a ring; one is marked. A guard link from `green` lets a queue's dequeue through only on green."@en .
 <https://ontology.pflow.xyz/part/traffic-light> <https://ontology.pflow.xyz/ns#sourceFile> "public/catalog/catalog.json" .
-<https://ontology.pflow.xyz/part/traffic-light> <https://ontology.pflow.xyz/ns#sourceRevision> "pflow-xyz origin/main dbf8137" .
+<https://ontology.pflow.xyz/part/traffic-light> <https://ontology.pflow.xyz/ns#sourceRevision> "pflow-xyz origin/main 5b14cb3" .
 <https://ontology.pflow.xyz/path/A> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#LearningPath> .
 <https://ontology.pflow.xyz/path/A> <http://www.w3.org/2000/01/rdf-schema#label> "First verdict"@en .
 <https://ontology.pflow.xyz/path/A> <http://www.w3.org/2004/02/skos/core#notation> "A" .
@@ -1031,6 +1175,45 @@
 <https://ontology.pflow.xyz/path/A> <https://schema.org/hasPart> <https://ontology.pflow.xyz/lesson/tokens> .
 <https://ontology.pflow.xyz/path/A> <https://schema.org/hasPart> <https://ontology.pflow.xyz/lesson/weights> .
 <https://ontology.pflow.xyz/path/A> <https://schema.org/hasPart> <https://ontology.pflow.xyz/lesson/yours> .
+<https://ontology.pflow.xyz/path/B> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#LearningPath> .
+<https://ontology.pflow.xyz/path/B> <http://www.w3.org/2000/01/rdf-schema#label> "Contracts"@en .
+<https://ontology.pflow.xyz/path/B> <http://www.w3.org/2004/02/skos/core#notation> "B" .
+<https://ontology.pflow.xyz/path/B> <https://schema.org/description> "What a coin promises about how many of it there are, and a payment that waits for a balance, on models you can run. No code, no account."@en .
+<https://ontology.pflow.xyz/path/B> <https://schema.org/hasPart> <https://ontology.pflow.xyz/lesson/enabled> .
+<https://ontology.pflow.xyz/path/B> <https://schema.org/hasPart> <https://ontology.pflow.xyz/lesson/guard> .
+<https://ontology.pflow.xyz/path/B> <https://schema.org/hasPart> <https://ontology.pflow.xyz/lesson/supply> .
+<https://ontology.pflow.xyz/path/B> <https://schema.org/hasPart> <https://ontology.pflow.xyz/lesson/tokens> .
+<https://ontology.pflow.xyz/path/C> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#LearningPath> .
+<https://ontology.pflow.xyz/path/C> <http://www.w3.org/2000/01/rdf-schema#label> "Systems"@en .
+<https://ontology.pflow.xyz/path/C> <http://www.w3.org/2004/02/skos/core#notation> "C" .
+<https://ontology.pflow.xyz/path/C> <https://schema.org/description> "Parts joined into a system: what one step moves in each of them, which joins are refused, and what a failure leaves behind."@en .
+<https://ontology.pflow.xyz/path/C> <https://schema.org/hasPart> <https://ontology.pflow.xyz/lesson/compose> .
+<https://ontology.pflow.xyz/path/C> <https://schema.org/hasPart> <https://ontology.pflow.xyz/lesson/enabled> .
+<https://ontology.pflow.xyz/path/C> <https://schema.org/hasPart> <https://ontology.pflow.xyz/lesson/failure> .
+<https://ontology.pflow.xyz/path/C> <https://schema.org/hasPart> <https://ontology.pflow.xyz/lesson/legal-links> .
+<https://ontology.pflow.xyz/path/C> <https://schema.org/hasPart> <https://ontology.pflow.xyz/lesson/tokens> .
+<https://ontology.pflow.xyz/path/C> <https://schema.org/hasPart> <https://ontology.pflow.xyz/lesson/what-if> .
+<https://ontology.pflow.xyz/path/D> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#LearningPath> .
+<https://ontology.pflow.xyz/path/D> <http://www.w3.org/2000/01/rdf-schema#label> "Prove it"@en .
+<https://ontology.pflow.xyz/path/D> <http://www.w3.org/2004/02/skos/core#notation> "D" .
+<https://ontology.pflow.xyz/path/D> <https://schema.org/description> "What an engine's answer is worth: proved, refuted or unknown, a counterexample you can replay, a run anyone can repeat, and a proof another program checks."@en .
+<https://ontology.pflow.xyz/path/D> <https://schema.org/hasPart> <https://ontology.pflow.xyz/lesson/counterexample> .
+<https://ontology.pflow.xyz/path/D> <https://schema.org/hasPart> <https://ontology.pflow.xyz/lesson/lean> .
+<https://ontology.pflow.xyz/path/D> <https://schema.org/hasPart> <https://ontology.pflow.xyz/lesson/reproduce> .
+<https://ontology.pflow.xyz/path/D> <https://schema.org/hasPart> <https://ontology.pflow.xyz/lesson/verdicts> .
+<https://ontology.pflow.xyz/path/E> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#LearningPath> .
+<https://ontology.pflow.xyz/path/E> <http://www.w3.org/2000/01/rdf-schema#label> "Teach it"@en .
+<https://ontology.pflow.xyz/path/E> <http://www.w3.org/2004/02/skos/core#notation> "E" .
+<https://ontology.pflow.xyz/path/E> <https://schema.org/description> "The first path, taken as a class: everyone guesses, and one string says whether two people have learned the same things."@en .
+<https://ontology.pflow.xyz/path/E> <https://schema.org/hasPart> <https://ontology.pflow.xyz/lesson/bounded> .
+<https://ontology.pflow.xyz/path/E> <https://schema.org/hasPart> <https://ontology.pflow.xyz/lesson/classroom> .
+<https://ontology.pflow.xyz/path/E> <https://schema.org/hasPart> <https://ontology.pflow.xyz/lesson/conserved> .
+<https://ontology.pflow.xyz/path/E> <https://schema.org/hasPart> <https://ontology.pflow.xyz/lesson/enabled> .
+<https://ontology.pflow.xyz/path/E> <https://schema.org/hasPart> <https://ontology.pflow.xyz/lesson/rates> .
+<https://ontology.pflow.xyz/path/E> <https://schema.org/hasPart> <https://ontology.pflow.xyz/lesson/stuck> .
+<https://ontology.pflow.xyz/path/E> <https://schema.org/hasPart> <https://ontology.pflow.xyz/lesson/tokens> .
+<https://ontology.pflow.xyz/path/E> <https://schema.org/hasPart> <https://ontology.pflow.xyz/lesson/weights> .
+<https://ontology.pflow.xyz/path/E> <https://schema.org/hasPart> <https://ontology.pflow.xyz/lesson/yours> .
 <https://ontology.pflow.xyz/term/alpha-beta-search> <http://www.w3.org/2004/02/skos/core#prefLabel> "Alpha-beta search"@en .
 <https://ontology.pflow.xyz/term/arc> <http://www.w3.org/2004/02/skos/core#prefLabel> "Arc"@en .
 <https://ontology.pflow.xyz/term/beatscript> <http://www.w3.org/2004/02/skos/core#prefLabel> "BeatScript"@en .
@@ -1039,10 +1222,12 @@
 <https://ontology.pflow.xyz/term/blocks> <http://www.w3.org/2004/02/skos/core#prefLabel> "Blocks"@en .
 <https://ontology.pflow.xyz/term/bounded> <http://www.w3.org/2004/02/skos/core#definition> "A net is bounded if every place has a finite maximum token count across all reachable markings. A net is $k$-bounded if no place ever exceeds $k$ tokens. Boundedness is a safety property of the net as written: the model cannot accumulate unbounded tokens, whatever the system it describes can do."@en .
 <https://ontology.pflow.xyz/term/bounded> <http://www.w3.org/2004/02/skos/core#prefLabel> "Bounded"@en .
+<https://ontology.pflow.xyz/term/bundle> <http://www.w3.org/2004/02/skos/core#definition> "A composition of nets. In go-pflow a bundle holds subnets, the ports on each subnet's boundary and typed links between ports, and flattening validates the links and merges them into one net. The link kinds are EventLink (joins transitions), DataLink (read-only observation of a place), TokenLink (couples resources across a boundary) and GuardLink (gates a transition on a place in another net) (Chapters 4 and 19)."@en .
 <https://ontology.pflow.xyz/term/bundle> <http://www.w3.org/2004/02/skos/core#prefLabel> "Bundle"@en .
 <https://ontology.pflow.xyz/term/canonical-carrier> <http://www.w3.org/2004/02/skos/core#prefLabel> "Canonical carrier"@en .
 <https://ontology.pflow.xyz/term/canonical-text> <http://www.w3.org/2004/02/skos/core#prefLabel> "Canonical text"@en .
 <https://ontology.pflow.xyz/term/categorical-gadget> <http://www.w3.org/2004/02/skos/core#prefLabel> "Categorical gadget"@en .
+<https://ontology.pflow.xyz/term/cid> <http://www.w3.org/2004/02/skos/core#definition> "A name computed from a document by a fixed recipe: the recipe turns the document into bytes, SHA-256 turns the bytes into a digest, and a short header says which hash and encoding were used. Anyone who holds the document and the recipe can recompute it. A CID names the document and not what the document does, and the recipe differs between a pflow model and a BeatScript program and is versioned, so \"the same document, the same CID\" holds under one recipe version (Chapter 15). See *Sealing contract version*, *Program CID* and *Net CID*."@en .
 <https://ontology.pflow.xyz/term/cid> <http://www.w3.org/2004/02/skos/core#prefLabel> "CID"@en .
 <https://ontology.pflow.xyz/term/compression-ratio> <http://www.w3.org/2004/02/skos/core#prefLabel> "Compression ratio"@en .
 <https://ontology.pflow.xyz/term/conservation-law> <http://www.w3.org/2004/02/skos/core#definition> "An equation $y^T C = \\vec{0}$ where $y$ is a vector of weights and $C$ is the incidence matrix. Conservation laws prove that weighted sums of token counts remain constant across all firings. Example: in the traffic light of Chapter 1 one token moves among Green, Yellow and Red, so Green + Yellow + Red = 1 in every reachable marking. A law read off the arcs holds whether or not anyone checks, which is the difference between a constraint and a check (Chapter 2)."@en .
@@ -1064,10 +1249,13 @@
 <https://ontology.pflow.xyz/term/enabled> <http://www.w3.org/2004/02/skos/core#prefLabel> "Enabled"@en .
 <https://ontology.pflow.xyz/term/equilibrium> <http://www.w3.org/2004/02/skos/core#prefLabel> "Equilibrium"@en .
 <https://ontology.pflow.xyz/term/event-sourcing> <http://www.w3.org/2004/02/skos/core#prefLabel> "Event sourcing"@en .
+<https://ontology.pflow.xyz/term/firing-rule> <http://www.w3.org/2004/02/skos/core#definition> "The execution semantics of Petri nets. When a transition fires, it atomically removes tokens from input places and adds tokens to output places according to arc weights: $M'(p) = M(p) - W(p, t) + W(t, p)$ for every place $p$. In matrix form $M' = M + C \\cdot \\vec{\\sigma}$, where $\\vec{\\sigma}$ counts the firings, the unit vector of $t$ for one firing (Chapter 2)."@en .
 <https://ontology.pflow.xyz/term/firing-rule> <http://www.w3.org/2004/02/skos/core#prefLabel> "Firing rule"@en .
 <https://ontology.pflow.xyz/term/golden-file> <http://www.w3.org/2004/02/skos/core#prefLabel> "Golden file"@en .
+<https://ontology.pflow.xyz/term/golden-trace> <http://www.w3.org/2004/02/skos/core#definition> "A canonical firing sequence and its resulting markings, compared byte-for-byte with each implementation's output. `pflow-polyglot/parity/trace.golden` is one six-line trace for thirty-nine programs in ten languages. `make parity` runs the twenty Go, Rust, Python and JavaScript programs under Bazel and fails the build on any divergence; `make parity-native` checks the Ruby, Julia, Haskell, Bash and Lean programs against the same file, skipping any toolchain that is not installed. The two Solidity programs are in neither gate (`pflow-polyglot/README.md`; Chapter 20)."@en .
 <https://ontology.pflow.xyz/term/golden-trace> <http://www.w3.org/2004/02/skos/core#prefLabel> "Golden trace"@en .
 <https://ontology.pflow.xyz/term/groth16> <http://www.w3.org/2004/02/skos/core#prefLabel> "Groth16"@en .
+<https://ontology.pflow.xyz/term/guard> <http://www.w3.org/2004/02/skos/core#definition> "A boolean expression attached to a transition that must evaluate to true for the transition to be enabled, in addition to the standard token requirements. Guards extend the firing rule with data-dependent conditions. A guard reads the marking without changing it, so, like a contextual arc, it has no entry in $C$ and takes the transition outside the free structure of Appendix E; it is recomputed from the marking on every step and stored nowhere."@en .
 <https://ontology.pflow.xyz/term/guard> <http://www.w3.org/2004/02/skos/core#prefLabel> "Guard"@en .
 <https://ontology.pflow.xyz/term/holdout> <http://www.w3.org/2004/02/skos/core#prefLabel> "Holdout"@en .
 <https://ontology.pflow.xyz/term/incidence-matrix> <http://www.w3.org/2004/02/skos/core#prefLabel> "Incidence matrix"@en .
@@ -1077,6 +1265,7 @@
 <https://ontology.pflow.xyz/term/journey> <http://www.w3.org/2004/02/skos/core#prefLabel> "Journey"@en .
 <https://ontology.pflow.xyz/term/json-ld> <http://www.w3.org/2004/02/skos/core#prefLabel> "JSON-LD"@en .
 <https://ontology.pflow.xyz/term/language-of-a-net> <http://www.w3.org/2004/02/skos/core#prefLabel> "Language of a net"@en .
+<https://ontology.pflow.xyz/term/liveness> <http://www.w3.org/2004/02/skos/core#definition> "A transition is live if it can eventually fire from every reachable marking (possibly after other transitions fire first). A net is live if all transitions are live. Liveness means the system never permanently loses capability. go-pflow reports this as `Live`, and the weaker *quasi-liveness* — every transition fires in some reachable marking — as `QuasiLive`; a quasi-live net can still deadlock ([`reachability/analyzer.go`](https://github.com/pflow-xyz/go-pflow/blob/main/reachability/analyzer.go)). Its `verify` package names the weaker check `live` and the textbook one `l4-live` ([`verify/property.go`](https://github.com/pflow-xyz/go-pflow/blob/main/verify/property.go); Chapter 1)."@en .
 <https://ontology.pflow.xyz/term/liveness> <http://www.w3.org/2004/02/skos/core#prefLabel> "Liveness"@en .
 <https://ontology.pflow.xyz/term/manifest> <http://www.w3.org/2004/02/skos/core#prefLabel> "Manifest"@en .
 <https://ontology.pflow.xyz/term/marking> <http://www.w3.org/2004/02/skos/core#prefLabel> "Marking"@en .
@@ -1091,8 +1280,10 @@
 <https://ontology.pflow.xyz/term/net-cid> <http://www.w3.org/2004/02/skos/core#prefLabel> "Net CID"@en .
 <https://ontology.pflow.xyz/term/null-never-green> <http://www.w3.org/2004/02/skos/core#prefLabel> "Null, never green"@en .
 <https://ontology.pflow.xyz/term/ode> <http://www.w3.org/2004/02/skos/core#prefLabel> "ODE"@en .
+<https://ontology.pflow.xyz/term/open-net> <http://www.w3.org/2004/02/skos/core#definition> "A net with a boundary of places left open for gluing. Two open nets compose by identifying places of their boundaries. In the cospan presentation of Baez and Master (2020), an open net is a morphism between two boundaries and composition is the gluing along the shared boundary (the Preface; Appendix E)."@en .
 <https://ontology.pflow.xyz/term/open-net> <http://www.w3.org/2004/02/skos/core#prefLabel> "Open net"@en .
 <https://ontology.pflow.xyz/term/open-petri-net> <http://www.w3.org/2004/02/skos/core#prefLabel> "Open Petri net"@en .
+<https://ontology.pflow.xyz/term/p-invariant> <http://www.w3.org/2004/02/skos/core#definition> "A non-zero vector $y \\geq 0$ such that $y^T C = \\vec{0}$. The weighted sum $y^T M$ is constant for all reachable markings. P-invariants prove conservation laws — they identify quantities that are preserved by every transition firing (Chapter 2)."@en .
 <https://ontology.pflow.xyz/term/p-invariant> <http://www.w3.org/2004/02/skos/core#prefLabel> "P-invariant"@en .
 <https://ontology.pflow.xyz/term/petri-net> <http://www.w3.org/2004/02/skos/core#definition> "A mathematical modeling language consisting of places, transitions, arcs, and tokens. Formally, a tuple $(P, T, F, W, M_0)$ where $P$ is a set of places, $T$ is a set of transitions, $F \\subseteq (P \\times T) \\cup (T \\times P)$ is the flow relation, $W: F \\to \\mathbb{N}^+$ is the weight function (read as 0 outside $F$), and $M_0$ is the initial marking (Chapter 2)."@en .
 <https://ontology.pflow.xyz/term/petri-net> <http://www.w3.org/2004/02/skos/core#prefLabel> "Petri net"@en .
@@ -1102,12 +1293,14 @@
 <https://ontology.pflow.xyz/term/production> <http://www.w3.org/2004/02/skos/core#prefLabel> "Production"@en .
 <https://ontology.pflow.xyz/term/program-cid> <http://www.w3.org/2004/02/skos/core#prefLabel> "Program CID"@en .
 <https://ontology.pflow.xyz/term/pushout> <http://www.w3.org/2004/02/skos/core#prefLabel> "Pushout"@en .
+<https://ontology.pflow.xyz/term/reachability-graph> <http://www.w3.org/2004/02/skos/core#definition> "The graph of all markings reachable from the initial marking through sequences of transition firings. Each node is a marking, each edge is a transition firing. The reachability graph may be infinite for unbounded nets."@en .
 <https://ontology.pflow.xyz/term/reachability-graph> <http://www.w3.org/2004/02/skos/core#prefLabel> "Reachability graph"@en .
 <https://ontology.pflow.xyz/term/same-as> <http://www.w3.org/2004/02/skos/core#prefLabel> "same_as"@en .
 <https://ontology.pflow.xyz/term/scheme/core> <http://www.w3.org/2004/02/skos/core#prefLabel> "pflow core glossary"@en .
 <https://ontology.pflow.xyz/term/scheme/ecosystem> <http://www.w3.org/2004/02/skos/core#prefLabel> "pflow ecosystem glossary"@en .
 <https://ontology.pflow.xyz/term/sde> <http://www.w3.org/2004/02/skos/core#prefLabel> "SDE"@en .
 <https://ontology.pflow.xyz/term/sealing-contract-version> <http://www.w3.org/2004/02/skos/core#prefLabel> "Sealing contract version"@en .
+<https://ontology.pflow.xyz/term/ssa> <http://www.w3.org/2004/02/skos/core#definition> "The discrete engine's execution method (Gillespie's direct method): pick the next transition to fire and the time until it fires, both drawn from the model's own propensities, then repeat. Produces one exact discrete sample path, or an ensemble of them, rather than a mean-field trajectory — the right tool when small counts or gating (read arcs, inhibitors, reachable capacities, guards) make the continuous relaxation inapplicable (Chapter 3)."@en .
 <https://ontology.pflow.xyz/term/ssa> <http://www.w3.org/2004/02/skos/core#prefLabel> "SSA"@en .
 <https://ontology.pflow.xyz/term/state-equation> <http://www.w3.org/2004/02/skos/core#prefLabel> "State equation"@en .
 <https://ontology.pflow.xyz/term/state-root> <http://www.w3.org/2004/02/skos/core#prefLabel> "State root"@en .
@@ -1132,6 +1325,10 @@
 <https://pflow.xyz/o/z4EBG9izQLd9Aae1XqPe1ZbemWVsmJEWcBvzY9KCt38qozo1k4b> <http://www.w3.org/2000/01/rdf-schema#label> "Traffic light"@en .
 <https://pflow.xyz/o/z4EBG9izQLd9Aae1XqPe1ZbemWVsmJEWcBvzY9KCt38qozo1k4b> <https://ontology.pflow.xyz/ns#modelCID> "z4EBG9izQLd9Aae1XqPe1ZbemWVsmJEWcBvzY9KCt38qozo1k4b" .
 <https://pflow.xyz/o/z4EBG9izQLd9Aae1XqPe1ZbemWVsmJEWcBvzY9KCt38qozo1k4b> <https://ontology.pflow.xyz/ns#sealedUnder> <https://ontology.pflow.xyz/ns#sealingContractV2> .
+<https://pflow.xyz/o/z4EBG9j1qU2XaDD1FYHHmCE2NhMQ4k5hkhJs5hKomZvd6r9batP> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PetriNet> .
+<https://pflow.xyz/o/z4EBG9j1qU2XaDD1FYHHmCE2NhMQ4k5hkhJs5hKomZvd6r9batP> <http://www.w3.org/2000/01/rdf-schema#label> "An order, a worker and a payment"@en .
+<https://pflow.xyz/o/z4EBG9j1qU2XaDD1FYHHmCE2NhMQ4k5hkhJs5hKomZvd6r9batP> <https://ontology.pflow.xyz/ns#modelCID> "z4EBG9j1qU2XaDD1FYHHmCE2NhMQ4k5hkhJs5hKomZvd6r9batP" .
+<https://pflow.xyz/o/z4EBG9j1qU2XaDD1FYHHmCE2NhMQ4k5hkhJs5hKomZvd6r9batP> <https://ontology.pflow.xyz/ns#sealedUnder> <https://ontology.pflow.xyz/ns#sealingContractV2> .
 <https://pflow.xyz/o/z4EBG9j274ATFfvpqx4TroGoM1tZ55oBKU117BzCgapPRHq5TfZ> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PetriNet> .
 <https://pflow.xyz/o/z4EBG9j274ATFfvpqx4TroGoM1tZ55oBKU117BzCgapPRHq5TfZ> <http://www.w3.org/2000/01/rdf-schema#label> "Coffee recipe"@en .
 <https://pflow.xyz/o/z4EBG9j274ATFfvpqx4TroGoM1tZ55oBKU117BzCgapPRHq5TfZ> <https://ontology.pflow.xyz/ns#modelCID> "z4EBG9j274ATFfvpqx4TroGoM1tZ55oBKU117BzCgapPRHq5TfZ" .
@@ -1148,14 +1345,32 @@
 <https://pflow.xyz/o/z4EBG9j5Wqs7Dp1yDURGYRQbiAPzJyBLXu7f3BPAxZymmqyyDjX> <http://www.w3.org/2000/01/rdf-schema#label> "Approval desk"@en .
 <https://pflow.xyz/o/z4EBG9j5Wqs7Dp1yDURGYRQbiAPzJyBLXu7f3BPAxZymmqyyDjX> <https://ontology.pflow.xyz/ns#modelCID> "z4EBG9j5Wqs7Dp1yDURGYRQbiAPzJyBLXu7f3BPAxZymmqyyDjX" .
 <https://pflow.xyz/o/z4EBG9j5Wqs7Dp1yDURGYRQbiAPzJyBLXu7f3BPAxZymmqyyDjX> <https://ontology.pflow.xyz/ns#sealedUnder> <https://ontology.pflow.xyz/ns#sealingContractV2> .
+<https://pflow.xyz/o/z4EBG9j61VJLsSWJcrzxYHibpRyT2jojUHFomAAVBTP4kk6abzN> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PetriNet> .
+<https://pflow.xyz/o/z4EBG9j61VJLsSWJcrzxYHibpRyT2jojUHFomAAVBTP4kk6abzN> <http://www.w3.org/2000/01/rdf-schema#label> "Bike repair shop"@en .
+<https://pflow.xyz/o/z4EBG9j61VJLsSWJcrzxYHibpRyT2jojUHFomAAVBTP4kk6abzN> <https://ontology.pflow.xyz/ns#modelCID> "z4EBG9j61VJLsSWJcrzxYHibpRyT2jojUHFomAAVBTP4kk6abzN" .
+<https://pflow.xyz/o/z4EBG9j61VJLsSWJcrzxYHibpRyT2jojUHFomAAVBTP4kk6abzN> <https://ontology.pflow.xyz/ns#sealedUnder> <https://ontology.pflow.xyz/ns#sealingContractV2> .
 <https://pflow.xyz/o/z4EBG9j6kgXmy8dWKAbyEQmfa9zP7zbV7Gdu3vrPJ8EJJWV7KCQ> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PetriNet> .
 <https://pflow.xyz/o/z4EBG9j6kgXmy8dWKAbyEQmfa9zP7zbV7Gdu3vrPJ8EJJWV7KCQ> <http://www.w3.org/2000/01/rdf-schema#label> "Two-step saga"@en .
 <https://pflow.xyz/o/z4EBG9j6kgXmy8dWKAbyEQmfa9zP7zbV7Gdu3vrPJ8EJJWV7KCQ> <https://ontology.pflow.xyz/ns#modelCID> "z4EBG9j6kgXmy8dWKAbyEQmfa9zP7zbV7Gdu3vrPJ8EJJWV7KCQ" .
 <https://pflow.xyz/o/z4EBG9j6kgXmy8dWKAbyEQmfa9zP7zbV7Gdu3vrPJ8EJJWV7KCQ> <https://ontology.pflow.xyz/ns#sealedUnder> <https://ontology.pflow.xyz/ns#sealingContractV2> .
+<https://pflow.xyz/o/z4EBG9j7bRFbt1P3KwqyL5SzytqSPXyaMRaGgp5mhxzN58VH9K1> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PetriNet> .
+<https://pflow.xyz/o/z4EBG9j7bRFbt1P3KwqyL5SzytqSPXyaMRaGgp5mhxzN58VH9K1> <http://www.w3.org/2000/01/rdf-schema#comment> "A supply net of ERC-1155: a step moves one unit. It leaves out operator approvals; and the net has two token ids where the standard has any number."@en .
+<https://pflow.xyz/o/z4EBG9j7bRFbt1P3KwqyL5SzytqSPXyaMRaGgp5mhxzN58VH9K1> <http://www.w3.org/2000/01/rdf-schema#label> "Two tokens, two supplies"@en .
+<https://pflow.xyz/o/z4EBG9j7bRFbt1P3KwqyL5SzytqSPXyaMRaGgp5mhxzN58VH9K1> <https://ontology.pflow.xyz/ns#modelCID> "z4EBG9j7bRFbt1P3KwqyL5SzytqSPXyaMRaGgp5mhxzN58VH9K1" .
+<https://pflow.xyz/o/z4EBG9j7bRFbt1P3KwqyL5SzytqSPXyaMRaGgp5mhxzN58VH9K1> <https://ontology.pflow.xyz/ns#sealedUnder> <https://ontology.pflow.xyz/ns#sealingContractV2> .
+<https://pflow.xyz/o/z4EBG9j7bRFbt1P3KwqyL5SzytqSPXyaMRaGgp5mhxzN58VH9K1> <https://ontology.pflow.xyz/ns#verifiedBy> <https://ontology.pflow.xyz/receipt/lean-multi-token-supply> .
+<https://pflow.xyz/o/z4EBG9j7bRFbt1P3KwqyL5SzytqSPXyaMRaGgp5mhxzN58VH9K1> <https://schema.org/isBasedOn> <https://eips.ethereum.org/EIPS/eip-1155> .
 <https://pflow.xyz/o/z4EBG9j7oV6PPveaRnhmytyTyMNYBLX1L64o8r3EzBWKtF1viDW> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PetriNet> .
 <https://pflow.xyz/o/z4EBG9j7oV6PPveaRnhmytyTyMNYBLX1L64o8r3EzBWKtF1viDW> <http://www.w3.org/2000/01/rdf-schema#label> "Vending machine"@en .
 <https://pflow.xyz/o/z4EBG9j7oV6PPveaRnhmytyTyMNYBLX1L64o8r3EzBWKtF1viDW> <https://ontology.pflow.xyz/ns#modelCID> "z4EBG9j7oV6PPveaRnhmytyTyMNYBLX1L64o8r3EzBWKtF1viDW" .
 <https://pflow.xyz/o/z4EBG9j7oV6PPveaRnhmytyTyMNYBLX1L64o8r3EzBWKtF1viDW> <https://ontology.pflow.xyz/ns#sealedUnder> <https://ontology.pflow.xyz/ns#sealingContractV2> .
+<https://pflow.xyz/o/z4EBG9j84W9GdCxxqZPrbDJ4NLEXKLJgtRwjLXdUC6jSG6dBRhZ> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PetriNet> .
+<https://pflow.xyz/o/z4EBG9j84W9GdCxxqZPrbDJ4NLEXKLJgtRwjLXdUC6jSG6dBRhZ> <http://www.w3.org/2000/01/rdf-schema#comment> "A supply net of ERC-5725: a step moves one unit. It leaves out the clock: here a locked token may be claimed or revoked at any time; and the NFT that stands for the grant, whose law is ERC-721's."@en .
+<https://pflow.xyz/o/z4EBG9j84W9GdCxxqZPrbDJ4NLEXKLJgtRwjLXdUC6jSG6dBRhZ> <http://www.w3.org/2000/01/rdf-schema#label> "Vesting grant"@en .
+<https://pflow.xyz/o/z4EBG9j84W9GdCxxqZPrbDJ4NLEXKLJgtRwjLXdUC6jSG6dBRhZ> <https://ontology.pflow.xyz/ns#modelCID> "z4EBG9j84W9GdCxxqZPrbDJ4NLEXKLJgtRwjLXdUC6jSG6dBRhZ" .
+<https://pflow.xyz/o/z4EBG9j84W9GdCxxqZPrbDJ4NLEXKLJgtRwjLXdUC6jSG6dBRhZ> <https://ontology.pflow.xyz/ns#sealedUnder> <https://ontology.pflow.xyz/ns#sealingContractV2> .
+<https://pflow.xyz/o/z4EBG9j84W9GdCxxqZPrbDJ4NLEXKLJgtRwjLXdUC6jSG6dBRhZ> <https://ontology.pflow.xyz/ns#verifiedBy> <https://ontology.pflow.xyz/receipt/lean-vesting-grant> .
+<https://pflow.xyz/o/z4EBG9j84W9GdCxxqZPrbDJ4NLEXKLJgtRwjLXdUC6jSG6dBRhZ> <https://schema.org/isBasedOn> <https://eips.ethereum.org/EIPS/eip-5725> .
 <https://pflow.xyz/o/z4EBG9j86zmCW6FvhPkqJzLmowthj3bN8QBczwfum272SDWJvCh> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PetriNet> .
 <https://pflow.xyz/o/z4EBG9j86zmCW6FvhPkqJzLmowthj3bN8QBczwfum272SDWJvCh> <http://www.w3.org/2000/01/rdf-schema#label> "Resource pool"@en .
 <https://pflow.xyz/o/z4EBG9j86zmCW6FvhPkqJzLmowthj3bN8QBczwfum272SDWJvCh> <https://ontology.pflow.xyz/ns#modelCID> "z4EBG9j86zmCW6FvhPkqJzLmowthj3bN8QBczwfum272SDWJvCh" .
@@ -1172,6 +1387,10 @@
 <https://pflow.xyz/o/z4EBG9jAm3DcxudzihLabaN5mr5wj7nfmzNbbbpjANwEVy3Bx2J> <http://www.w3.org/2000/01/rdf-schema#label> "Token bucket"@en .
 <https://pflow.xyz/o/z4EBG9jAm3DcxudzihLabaN5mr5wj7nfmzNbbbpjANwEVy3Bx2J> <https://ontology.pflow.xyz/ns#modelCID> "z4EBG9jAm3DcxudzihLabaN5mr5wj7nfmzNbbbpjANwEVy3Bx2J" .
 <https://pflow.xyz/o/z4EBG9jAm3DcxudzihLabaN5mr5wj7nfmzNbbbpjANwEVy3Bx2J> <https://ontology.pflow.xyz/ns#sealedUnder> <https://ontology.pflow.xyz/ns#sealingContractV2> .
+<https://pflow.xyz/o/z4EBG9jB3aAnQuEQtEEs3wKimrFzQ1WqqyRS1gBWAG7x6ss1wWj> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PetriNet> .
+<https://pflow.xyz/o/z4EBG9jB3aAnQuEQtEEs3wKimrFzQ1WqqyRS1gBWAG7x6ss1wWj> <http://www.w3.org/2000/01/rdf-schema#label> "Payments of a fixed amount"@en .
+<https://pflow.xyz/o/z4EBG9jB3aAnQuEQtEEs3wKimrFzQ1WqqyRS1gBWAG7x6ss1wWj> <https://ontology.pflow.xyz/ns#modelCID> "z4EBG9jB3aAnQuEQtEEs3wKimrFzQ1WqqyRS1gBWAG7x6ss1wWj" .
+<https://pflow.xyz/o/z4EBG9jB3aAnQuEQtEEs3wKimrFzQ1WqqyRS1gBWAG7x6ss1wWj> <https://ontology.pflow.xyz/ns#sealedUnder> <https://ontology.pflow.xyz/ns#sealingContractV2> .
 <https://pflow.xyz/o/z4EBG9jBUJuK3JKicWuChjYLcw1LTYcVAiiLBcH4XpuPtxzVSmt> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PetriNet> .
 <https://pflow.xyz/o/z4EBG9jBUJuK3JKicWuChjYLcw1LTYcVAiiLBcH4XpuPtxzVSmt> <http://www.w3.org/2000/01/rdf-schema#label> "Circuit breaker"@en .
 <https://pflow.xyz/o/z4EBG9jBUJuK3JKicWuChjYLcw1LTYcVAiiLBcH4XpuPtxzVSmt> <https://ontology.pflow.xyz/ns#modelCID> "z4EBG9jBUJuK3JKicWuChjYLcw1LTYcVAiiLBcH4XpuPtxzVSmt" .
@@ -1188,11 +1407,32 @@
 <https://pflow.xyz/o/z4EBG9jCeWp5kkt7ybWbaQUKx5BiKHUwZjNqc84x6u9D8sxtt6f> <http://www.w3.org/2000/01/rdf-schema#label> "Batcher"@en .
 <https://pflow.xyz/o/z4EBG9jCeWp5kkt7ybWbaQUKx5BiKHUwZjNqc84x6u9D8sxtt6f> <https://ontology.pflow.xyz/ns#modelCID> "z4EBG9jCeWp5kkt7ybWbaQUKx5BiKHUwZjNqc84x6u9D8sxtt6f" .
 <https://pflow.xyz/o/z4EBG9jCeWp5kkt7ybWbaQUKx5BiKHUwZjNqc84x6u9D8sxtt6f> <https://ontology.pflow.xyz/ns#sealedUnder> <https://ontology.pflow.xyz/ns#sealingContractV2> .
+<https://pflow.xyz/o/z4EBG9jDBswhYt71gjeNQaqdbDwYGmH43vXor5gPkgCYxF9HQiv> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PetriNet> .
+<https://pflow.xyz/o/z4EBG9jDBswhYt71gjeNQaqdbDwYGmH43vXor5gPkgCYxF9HQiv> <http://www.w3.org/2000/01/rdf-schema#comment> "A supply net of ERC-20: a step moves one unit. It leaves out allowances: they decide who may move tokens, not how many there are."@en .
+<https://pflow.xyz/o/z4EBG9jDBswhYt71gjeNQaqdbDwYGmH43vXor5gPkgCYxF9HQiv> <http://www.w3.org/2000/01/rdf-schema#label> "Token supply"@en .
+<https://pflow.xyz/o/z4EBG9jDBswhYt71gjeNQaqdbDwYGmH43vXor5gPkgCYxF9HQiv> <https://ontology.pflow.xyz/ns#modelCID> "z4EBG9jDBswhYt71gjeNQaqdbDwYGmH43vXor5gPkgCYxF9HQiv" .
+<https://pflow.xyz/o/z4EBG9jDBswhYt71gjeNQaqdbDwYGmH43vXor5gPkgCYxF9HQiv> <https://ontology.pflow.xyz/ns#sealedUnder> <https://ontology.pflow.xyz/ns#sealingContractV2> .
+<https://pflow.xyz/o/z4EBG9jDBswhYt71gjeNQaqdbDwYGmH43vXor5gPkgCYxF9HQiv> <https://ontology.pflow.xyz/ns#verifiedBy> <https://ontology.pflow.xyz/receipt/lean-token-supply> .
+<https://pflow.xyz/o/z4EBG9jDBswhYt71gjeNQaqdbDwYGmH43vXor5gPkgCYxF9HQiv> <https://schema.org/isBasedOn> <https://eips.ethereum.org/EIPS/eip-20> .
 <https://pflow.xyz/o/z4EBG9jEDV8cLrLKtgrikBNHzrR9gdruUvxocdyXrK63SnJ322x> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PetriNet> .
 <https://pflow.xyz/o/z4EBG9jEDV8cLrLKtgrikBNHzrR9gdruUvxocdyXrK63SnJ322x> <http://www.w3.org/2000/01/rdf-schema#label> "SIR epidemic"@en .
 <https://pflow.xyz/o/z4EBG9jEDV8cLrLKtgrikBNHzrR9gdruUvxocdyXrK63SnJ322x> <https://ontology.pflow.xyz/ns#modelCID> "z4EBG9jEDV8cLrLKtgrikBNHzrR9gdruUvxocdyXrK63SnJ322x" .
 <https://pflow.xyz/o/z4EBG9jEDV8cLrLKtgrikBNHzrR9gdruUvxocdyXrK63SnJ322x> <https://ontology.pflow.xyz/ns#sealedUnder> <https://ontology.pflow.xyz/ns#sealingContractV2> .
+<https://pflow.xyz/o/z4EBG9jEmqddiV9UwEyxMBckTsg9AwsUS2eLm4Xm2iACqzymXzi> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PetriNet> .
+<https://pflow.xyz/o/z4EBG9jEmqddiV9UwEyxMBckTsg9AwsUS2eLm4Xm2iACqzymXzi> <http://www.w3.org/2000/01/rdf-schema#comment> "A supply net of ERC-721: a step moves one unit. It leaves out approvals; and the net has two token ids where the standard has any number."@en .
+<https://pflow.xyz/o/z4EBG9jEmqddiV9UwEyxMBckTsg9AwsUS2eLm4Xm2iACqzymXzi> <http://www.w3.org/2000/01/rdf-schema#label> "Tokens with one owner each"@en .
+<https://pflow.xyz/o/z4EBG9jEmqddiV9UwEyxMBckTsg9AwsUS2eLm4Xm2iACqzymXzi> <https://ontology.pflow.xyz/ns#modelCID> "z4EBG9jEmqddiV9UwEyxMBckTsg9AwsUS2eLm4Xm2iACqzymXzi" .
+<https://pflow.xyz/o/z4EBG9jEmqddiV9UwEyxMBckTsg9AwsUS2eLm4Xm2iACqzymXzi> <https://ontology.pflow.xyz/ns#sealedUnder> <https://ontology.pflow.xyz/ns#sealingContractV2> .
+<https://pflow.xyz/o/z4EBG9jEmqddiV9UwEyxMBckTsg9AwsUS2eLm4Xm2iACqzymXzi> <https://ontology.pflow.xyz/ns#verifiedBy> <https://ontology.pflow.xyz/receipt/lean-token-owners> .
+<https://pflow.xyz/o/z4EBG9jEmqddiV9UwEyxMBckTsg9AwsUS2eLm4Xm2iACqzymXzi> <https://schema.org/isBasedOn> <https://eips.ethereum.org/EIPS/eip-721> .
 <https://pflow.xyz/o/z4EBG9jEwvL7DqFsavgsvY74VhbVZZsAAo1y7zwC5TrW54f8Jrz> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PetriNet> .
 <https://pflow.xyz/o/z4EBG9jEwvL7DqFsavgsvY74VhbVZZsAAo1y7zwC5TrW54f8Jrz> <http://www.w3.org/2000/01/rdf-schema#label> "Bounded queue"@en .
 <https://pflow.xyz/o/z4EBG9jEwvL7DqFsavgsvY74VhbVZZsAAo1y7zwC5TrW54f8Jrz> <https://ontology.pflow.xyz/ns#modelCID> "z4EBG9jEwvL7DqFsavgsvY74VhbVZZsAAo1y7zwC5TrW54f8Jrz" .
 <https://pflow.xyz/o/z4EBG9jEwvL7DqFsavgsvY74VhbVZZsAAo1y7zwC5TrW54f8Jrz> <https://ontology.pflow.xyz/ns#sealedUnder> <https://ontology.pflow.xyz/ns#sealingContractV2> .
+<https://pflow.xyz/o/z4EBG9jGPSLk6JGxoZ4FaTDLRgKwKJZiDBuzHo3LdyRCtJrjXk8> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PetriNet> .
+<https://pflow.xyz/o/z4EBG9jGPSLk6JGxoZ4FaTDLRgKwKJZiDBuzHo3LdyRCtJrjXk8> <http://www.w3.org/2000/01/rdf-schema#comment> "A supply net of ERC-4626: a step moves one unit. It leaves out the share price: here one asset is always one share, so a vault that earns yield is not covered."@en .
+<https://pflow.xyz/o/z4EBG9jGPSLk6JGxoZ4FaTDLRgKwKJZiDBuzHo3LdyRCtJrjXk8> <http://www.w3.org/2000/01/rdf-schema#label> "Vault with shares"@en .
+<https://pflow.xyz/o/z4EBG9jGPSLk6JGxoZ4FaTDLRgKwKJZiDBuzHo3LdyRCtJrjXk8> <https://ontology.pflow.xyz/ns#modelCID> "z4EBG9jGPSLk6JGxoZ4FaTDLRgKwKJZiDBuzHo3LdyRCtJrjXk8" .
+<https://pflow.xyz/o/z4EBG9jGPSLk6JGxoZ4FaTDLRgKwKJZiDBuzHo3LdyRCtJrjXk8> <https://ontology.pflow.xyz/ns#sealedUnder> <https://ontology.pflow.xyz/ns#sealingContractV2> .
+<https://pflow.xyz/o/z4EBG9jGPSLk6JGxoZ4FaTDLRgKwKJZiDBuzHo3LdyRCtJrjXk8> <https://ontology.pflow.xyz/ns#verifiedBy> <https://ontology.pflow.xyz/receipt/lean-vault-shares> .
+<https://pflow.xyz/o/z4EBG9jGPSLk6JGxoZ4FaTDLRgKwKJZiDBuzHo3LdyRCtJrjXk8> <https://schema.org/isBasedOn> <https://eips.ethereum.org/EIPS/eip-4626> .

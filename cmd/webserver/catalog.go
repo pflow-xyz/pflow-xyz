@@ -272,11 +272,13 @@ func catalogNetByCID(cid string) ([]byte, bool) {
 	if body, ok := cat.nets[cid]; ok {
 		return body, true
 	}
-	// The tutorial's syllabus is a net too (mcp_tutorial.go), and not a catalog
-	// entry: it is generated from the lessons that use the entries.
-	if st, err := loadTutorial(); err == nil && cid == st.syllabus.CID {
-		body, err := netFileBytes(st.syllabus.Net(tutorial.Marking{}))
-		return body, err == nil
+	// The tutorial's syllabuses are nets too (mcp_tutorial.go), and not catalog
+	// entries: they are generated from the lessons that use the entries.
+	if st, err := loadTutorial(); err == nil {
+		if s := st.byCID(cid); s != nil {
+			body, err := netFileBytes(s.Net(tutorial.Marking{}))
+			return body, err == nil
+		}
 	}
 	return nil, false
 }

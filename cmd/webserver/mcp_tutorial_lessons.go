@@ -41,17 +41,34 @@ type tutorialQuestion struct {
 	text    string
 	choices []tutorialChoice
 	change  func(net map[string]any) // the one change a review makes; nil for the lesson's own net
-	args    map[string]any           // the engine call, beside the net
-	base    map[string]any           // a second call to compare with, when the question is about a change
-	read    func(result, base map[string]any) (value string, facts map[string]string, err error)
-	expect  string
-	reveal  say
-	targets []string // what the reveal points at
+	// instances is that change for a lesson about a composition: other parts
+	instances []any
+	args      map[string]any // the engine call, beside the net
+	second    *secondCall    // when the answer takes two calls
+	read      func(result, second map[string]any) (value string, facts map[string]string, err error)
+	expect    string
+	reveal    say
+	targets   []string // what the reveal points at
+}
+
+// secondCall is another engine call on the same model: a run to compare with, or
+// the first call's own answer put to another tool. It stands beside the first in
+// the answer's engine part, under `as`.
+type secondCall struct {
+	as   string
+	tool string // the lesson's own when empty
+	args func(result map[string]any) (map[string]any, error)
+}
+
+// comparedWith is a second call whose arguments do not depend on the first.
+func comparedWith(args map[string]any) *secondCall {
+	return &secondCall{as: "compared_with", args: func(map[string]any) (map[string]any, error) { return args, nil }}
 }
 
 type tutorialLesson struct {
 	id          string
 	tool        string
+	instances   []any // the parts of the composition the lesson is about; nil for a plain net
 	setup       say
 	ask, review tutorialQuestion
 	simplify    string // what the model leaves out
@@ -107,8 +124,19 @@ func readEnabled(result, _ map[string]any) (string, map[string]string, error) {
 }
 
 func readFired(result, _ map[string]any) (string, map[string]string, error) {
-	m, _ := result["marking"].(map[string]any)
-	return fmt.Sprint(result["fired"]), map[string]string{"beans": number(m["beans"]), "cups": number(m["cups"]), "enabled": strings.Join(names(result["enabled"]), ", ")}, nil
+	facts := counts(result["marking"])
+	facts["enabled"] = strings.Join(names(result["enabled"]), ", ")
+	return fmt.Sprint(result["fired"]), facts, nil
+}
+
+// counts is a marking as facts a line can name.
+func counts(marking any) map[string]string {
+	out := map[string]string{}
+	m, _ := marking.(map[string]any)
+	for id, n := range m {
+		out[id] = number(n)
+	}
+	return out
 }
 
 // readTotal says whether the plain total of every place is one of the
@@ -154,15 +182,14 @@ func readHolds(result, _ map[string]any) (string, map[string]string, error) {
 		return "", nil, fmt.Errorf("%d verdicts", len(verdicts))
 	}
 	v, _ := verdicts[0].(map[string]any)
-	facts := map[string]string{}
+	ce, _ := v["counterexample"].(map[string]any)
+	facts := counts(ce["marking"])
 	facts["evidence"], _ = v["evidence"].(string)
 	switch v["status"] {
 	case "proved":
 		return "no", facts, nil
 	case "refuted":
-		ce, _ := v["counterexample"].(map[string]any)
-		m, _ := ce["marking"].(map[string]any)
-		facts["items"], facts["steps"] = number(m["items"]), fmt.Sprint(len(names(ce["trace"])))
+		facts["steps"], facts["trace"] = fmt.Sprint(len(names(ce["trace"]))), strings.Join(names(ce["trace"]), ", then ")
 		return "yes", facts, nil
 	}
 	return "", nil, fmt.Errorf("the verdict is %v", v["status"])
@@ -201,7 +228,11 @@ func readPeak(result, base map[string]any) (string, map[string]string, error) {
 	return "same", facts, nil
 }
 
-var tutorialLessons = []tutorialLesson{
+// tutorialLessons is every lesson, by its position in the ontology: path A's
+// here, and those the other paths add in mcp_tutorial_paths.go.
+var tutorialLessons = slices.Concat(firstLessons, moreLessons)
+
+var firstLessons = []tutorialLesson{
 	{
 		id:   "tokens",
 		tool: "pflow_fire",
@@ -444,7 +475,7 @@ var tutorialLessons = []tutorialLesson{
 			text:    "It now spreads twice as fast. What happens to the worst moment, when the most people are sick at once?",
 			choices: []tutorialChoice{{"a", "More are sick at once", "up"}, {"b", "Fewer are sick at once", "down"}, {"c", "The same number, only sooner", "same"}},
 			args:    map[string]any{"t_end": float64(10), "points": float64(41), "rates": map[string]any{"infect": float64(2)}},
-			base:    map[string]any{"t_end": float64(10), "points": float64(41), "rates": map[string]any{"infect": float64(1)}},
+			second:  comparedWith(map[string]any{"t_end": float64(10), "points": float64(41), "rates": map[string]any{"infect": float64(1)}}),
 			read:    readPeak, expect: "up",
 			reveal: say{
 				"More. The worst moment goes from about {before} sick at once to about {after}. It comes sooner too, but the height is what fills a hospital.",
@@ -457,7 +488,7 @@ var tutorialLessons = []tutorialLesson{
 			text:    "Put the spread back as it was, and let people get better twice as fast instead. What happens to the worst moment?",
 			choices: []tutorialChoice{{"a", "More are sick at once", "up"}, {"b", "Fewer are sick at once", "down"}, {"c", "The same number, only sooner", "same"}},
 			args:    map[string]any{"t_end": float64(10), "points": float64(41), "rates": map[string]any{"recover": float64(2)}},
-			base:    map[string]any{"t_end": float64(10), "points": float64(41), "rates": map[string]any{"recover": float64(1)}},
+			second:  comparedWith(map[string]any{"t_end": float64(10), "points": float64(41), "rates": map[string]any{"recover": float64(1)}}),
 			read:    readPeak, expect: "down",
 			reveal: say{
 				"Fewer: about {after} at the worst moment instead of about {before}.",
@@ -503,4 +534,10 @@ var tutorialEngines = map[string]func(*Server, *http.Request, map[string]any) (a
 	"pflow_reachability": mcpReachability,
 	"pflow_verify":       mcpVerify,
 	"pflow_simulate":     mcpSimulate,
+
+	"pflow_bundle_run":        mcpBundleRun,
+	"pflow_bundle_candidates": mcpBundleCandidates,
+	"pflow_what_if":           mcpWhatIf,
+	"pflow_ssa":               mcpSSA,
+	"pflow_lean":              mcpLean,
 }

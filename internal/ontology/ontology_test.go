@@ -32,7 +32,7 @@ func TestCopyMatchesTheLock(t *testing.T) {
 
 func TestCatalogIsWhole(t *testing.T) {
 	c := load(t)
-	if len(c.Parts) != 13 || len(c.Lessons) != 8 || len(c.Levels) != 5 || len(c.Paths) != 1 {
+	if len(c.Parts) != 13 || len(c.Lessons) != 19 || len(c.Levels) != 5 || len(c.Paths) != 5 {
 		t.Fatalf("%d parts, %d lessons, %d levels, %d paths", len(c.Parts), len(c.Lessons), len(c.Levels), len(c.Paths))
 	}
 	for _, p := range c.Parts {

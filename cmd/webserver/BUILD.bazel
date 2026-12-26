@@ -43,6 +43,7 @@ go_library(
         "mcp_skill.go",
         "mcp_tutorial.go",
         "mcp_tutorial_lessons.go",
+        "mcp_tutorial_paths.go",
         "mcp_workbench.go",
         "mcp_workbench_engine.go",
         "metrics.go",
