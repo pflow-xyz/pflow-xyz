@@ -60,6 +60,8 @@ Contracts are generated from a model and checked against it by pflow-rs, from a 
   enumerated and are few enough (64 markings).
 - **A replayable refutation:** a property that fails comes back as a concrete firing sequence.
 - **Unknown, with no Lean written:** a net too big to enumerate. A search that stopped is never reported as a pass.
+- **Unchecked:** the file is written and Lean has not accepted it (the check is still pending, or it was skipped).
+  `if_lean_passes` is what the file states. Only a file the kernel accepted answers proved or refuted.
 - **Refused:** guards and data places, as `pflow_bundle_prove` refuses them; also more than one token colour.
   Read arcs, inhibitor arcs and capacities are stated in the Lean net (pflow-lean's `ANet`): they only restrict
   when a transition may fire, so a conservation law still holds with no enumeration, and the enumeration and the

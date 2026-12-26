@@ -172,9 +172,10 @@ var statusGoldenCalls = map[string]func(t *testing.T){
 		if !strings.Contains(src, "theorem") {
 			t.Fatalf("pflow_lean wrote no theorem")
 		}
+		// check:false runs no Lean, so what the file certifies is stated as unchecked.
 		proved := 0
 		for _, p := range got["properties"].([]any) {
-			if p.(map[string]any)["status"] == "proved" {
+			if m := p.(map[string]any); m["status"] == "unchecked" && m["if_lean_passes"] == "proved" {
 				proved++
 			}
 		}

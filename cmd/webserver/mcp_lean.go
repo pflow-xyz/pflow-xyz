@@ -35,8 +35,8 @@ func leanTools() []mcpTool {
 		Name: "pflow_lean",
 		Description: "Turn a net and properties (the same {kind, …} list as pflow_verify) into a Lean 4 file that imports pflow-lean's Core, defines the net as the specification, and states each property it can certify as a theorem; the server then runs the Lean kernel on it. " +
 			"Certificates: an invariant, mutual-exclusion, conserves or bounded property from a P-invariant (y·C = 0 checked by decide, true on every reachable marking, no enumeration); deadlock-free, unreachable and the rest only when the reachable state space is finite and small enough for the kernel to enumerate (64 markings, states²×places ≤ 50000), else unknown with no Lean; a refuted property as a concrete firing-sequence theorem whose trace and marking are returned. " +
-			"Returns {lean_source, checked: pass|fail|skipped|pending, job, properties: [{status, engine, certificate, theorem, statement, trace, marking, note}]}: status is what the Lean file certifies (proved, refuted, unknown), engine is pflow_verify's verdict. live, l4-live and terminating are unknown here. " +
-			"Read arcs, inhibitor arcs and capacities are stated in the Lean net (pflow-lean's ANet): they only restrict enabling, so a P-invariant still certifies with no enumeration, and the enumeration and firing-sequence certificates use the extended enabling rule. Refused: more than one colour, guards, data places. Deterministic; no model calls. check:false returns the file without running Lean. The kernel runs on a separate worker machine: a check that takes longer than the call answers checked: pending with a job to pass to pflow_lean_status (a fail there voids every certificate in the file). " +
+			"Returns {lean_source, checked: pass|fail|skipped|pending, job, check_note, properties: [{status, if_lean_passes, engine, certificate, theorem, statement, trace, marking, note}]}: status is proved or refuted only when the Lean kernel accepted the file (checked: pass). While the check is pending, or when it was skipped, status is unchecked and if_lean_passes is what the file states; unknown means the file certifies nothing about the property. engine is pflow_verify's verdict, not Lean's. live, l4-live and terminating are unknown here. " +
+			"Read arcs, inhibitor arcs and capacities are stated in the Lean net (pflow-lean's ANet): they only restrict enabling, so a P-invariant still certifies with no enumeration, and the enumeration and firing-sequence certificates use the extended enabling rule. Refused: more than one colour, guards, data places. Deterministic; no model calls. check:false returns the file without running Lean (status unchecked). The kernel runs on a separate worker machine: a check that takes longer than the call answers checked: pending with a job to pass to pflow_lean_status (a fail there voids every certificate in the file). " +
 			"The file imports pflow-lean's Core alone (no Mathlib); mathlib:true also restates each proved result over Mathlib's Set (and the reachable set as Set.Finite), so the file imports the verification package instead (requires: verify).",
 		InputSchema: obj(map[string]any{
 			"net":        netArg,
@@ -49,8 +49,8 @@ func leanTools() []mcpTool {
 	}, {
 		Name: "pflow_lean_status",
 		Description: "The result of a pflow_lean check that answered checked: pending (the server queues Lean checks for a worker machine when one takes longer than the call). " +
-			"Pass the job pflow_lean returned. Returns {job, state: pending|running|done|unknown, checked: pass|fail|skipped|pending, check_output, worker, wall_ms}. " +
-			"A fail means the kernel rejected the file, so none of its certificates hold.",
+			"Pass the job pflow_lean returned. Returns {job, state: pending|running|done|unknown, checked: pass|fail|skipped|pending, check_output, worker, wall_ms, note}. " +
+			"Only a pass makes the file's certificates hold. A fail means the kernel rejected the file, so none of its certificates hold.",
 		InputSchema: obj(map[string]any{
 			"job": map[string]any{"type": "string", "description": "the job pflow_lean returned (a sha256 of the Lean file)"},
 		}, "job"),
@@ -78,9 +78,19 @@ func mcpLeanStatus(_ *Server, _ *http.Request, args map[string]any) (any, error)
 		reply["worker"] = res.Worker
 		reply["wall_ms"] = res.WallMS
 		reply["library"] = library(res.Requires)
+		switch res.Checked {
+		case leancert.CheckPass:
+			reply["note"] = "Lean accepted the file: its certificates hold, and the same pflow_lean call now answers with them as proved or refuted"
+		case leancert.CheckFail:
+			reply["note"] = "Lean rejected the file: none of its certificates hold"
+		default:
+			reply["note"] = "Lean did not check the file, so nothing in it is proved; the same pflow_lean call queues the check again"
+		}
 	case state == leancert.JobUnknown:
 		delete(reply, "checked")
 		reply["note"] = "no such job here: run pflow_lean again"
+	default:
+		reply["note"] = "Lean has not finished checking the file, so nothing in it is proved yet"
 	}
 	return reply, nil
 }
@@ -149,15 +159,7 @@ func mcpLean(_ *Server, r *http.Request, args map[string]any) (any, error) {
 			out = leancert.Outcome{Checked: leancert.CheckSkipped, Output: "cancelled while waiting for a Lean slot"}
 		}
 	}
-	if out.Checked == leancert.CheckFail {
-		// A certificate the kernel rejected certifies nothing.
-		for i := range res.Properties {
-			if res.Properties[i].Certificate != "" {
-				res.Properties[i].Status = leancert.Unknown
-				res.Properties[i].Note = "the Lean kernel rejected the file"
-			}
-		}
-	}
+	unchecked := res.Settle(out.Checked)
 	reply := map[string]any{
 		"ok":          true,
 		"lean_source": res.LeanSource,
@@ -175,6 +177,9 @@ func mcpLean(_ *Server, r *http.Request, args map[string]any) (any, error) {
 	if job != "" {
 		reply["job"] = job
 	}
+	if unchecked {
+		reply["check_note"] = leanUncheckedNote(out.Checked)
+	}
 	for _, p := range res.Properties {
 		if p.Status == leancert.Unknown {
 			if note := leanSizeNote(res, int(max)); note != "" {
@@ -184,6 +189,15 @@ func mcpLean(_ *Server, r *http.Request, args map[string]any) (any, error) {
 		}
 	}
 	return reply, nil
+}
+
+// leanUncheckedNote says in words what checked: pending or skipped means for
+// the certificates in the file.
+func leanUncheckedNote(checked string) string {
+	if checked == leancert.CheckPending {
+		return "Lean has not finished checking this file, so nothing in it is proved yet; pflow_lean_status gives the result for this job"
+	}
+	return "Lean did not check this file, so nothing in it is proved; check_output says why"
 }
 
 func library(req string) string {
