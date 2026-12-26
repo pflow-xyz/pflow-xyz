@@ -31,7 +31,7 @@ covered. The logic is in small DOM-free modules with deno tests; the DOM side is
 Every port, part, scenario and replay step is a real button with visible words, at least 44 px high, so it
 is also a target for a finger. A click or a tap on a port picks it and lights its legal joins; a second one on a lit port joins them,
 and `Esc` lets go. `Enter` on a port starts the same link mode as in every other view (below), and a mouse
-can drag. A finger on a port scrolls the page. At the outcome level link mode, the announcements and the names use the view's plain
+can drag. A finger on a port scrolls the page. At the outcome level the names and reasons in link mode, and what is announced for a change, are the view's plain
 words (`ctx.snap.words`, a view's `says`), and a view change is announced by the view's title alone, because no tabs are shown to count.
 A run's words and each replay step are announced; a replay button at the end of its range is `aria-disabled`, so it keeps the focus.
 

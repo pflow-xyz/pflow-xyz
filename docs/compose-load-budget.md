@@ -431,6 +431,30 @@ loads (`startModelPanel`, held by `compose/identity_test.ts`):
 The guard test holds that last line: `model-cid.mjs` and the jsonld bundle are not in the
 static graph. None of this is in the tables above, which measure the page with no cid.
 
+## The page opens on the parts (roadmap item 2.4, 2026-12-26)
+
+One machine, one after the other: the page before the change (e07e1b6) and after it, `4g` and `none`,
+median of 3. Fast 3G was not measured. In this run Chrome sent its first request about 25 s after a cold
+navigation, for the old page and the new one alike; the cold times below count from that first request (25.1 s in,
+25.0 s unthrottled), so set them against each other and not against the budget table.
+
+| what | before (opens on Cospans) | after (opens on the parts) |
+|---|---:|---:|
+| cold, first view drawn, 4G + 4x CPU | 3.1 s | 2.7 s |
+| warm, first view drawn, 4G + 4x CPU | 2,972 ms | 2,494 ms |
+| warm, first view drawn, no throttling | 419 ms | 325 ms |
+| cold, requests until the first view | 38 | 40 |
+| cold, wire until the first view | 1,353 KB | 1,416 KB |
+| cold, wire once quiet, 4G | 1,606 KB, 52 requests | 1,416 KB, 40 requests |
+| warm, body bytes re-fetched | 0 | 0 |
+
+The wasm's reported wire size moved between 1,221 and 1,393 KB from cell to cell with the bytes unchanged, which is more than
+the difference in the "until the first view" row. Without it the page's own files until the first view shrank: the parts
+module is 5.4 KB where Cospans is 28.5 KB, against two more shared modules (`levels.js`, `parts-canvas.js`). The
+other views are no longer fetched ahead below the math level, which is the 12 requests saved once quiet; choosing
+Math fetches them. `readback.js` loads when a run first fails. 40 requests is the whole budget: the next module on
+the first screen has to replace one.
+
 ## Budget
 
 For `compose.html` on a mid-range phone (profile `4g`: 9 Mbps, 170 ms, 4x CPU;
@@ -452,7 +476,7 @@ section (next section) would put the wasm back near the old 1,300 KB.
 | cold, wire bytes including the other nine views | 1,950 KB (was 1,800 KB) | 1,785 KB |
 | warm, body bytes re-fetched | 0 (304s only) | 0 |
 | warm, first view drawn, 4G + 4x CPU | 3 s | 2.9 s (under load) |
-| cold, requests until the first view | 40 (was 35: the view registry's modules) | 36 |
+| cold, requests until the first view | 40 (was 35: the view registry's modules) | 40 (2026-12-26) |
 | third-party requests before the Laws view is opened | 0 (the guard test reads the file) | 0 from the file; with `GOOGLE_ANALYTICS_ID` set the served page adds Google's `gtag.js` and `g/collect` (2) |
 | the Laws view's live check, bytes | 6,500 KB | 6,324 KB |
 | the Laws view's live layout, bytes | not in the budget: opt in | 17,489 KB |

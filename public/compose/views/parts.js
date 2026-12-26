@@ -14,7 +14,7 @@
 import { CATALOG, SCENARIOS, RULE_CITES, FLATTEN_CITES, defaultLinks, exportBundle, linkKey, liveScenario } from '../model.js';
 import { linkCandidates } from '../state.js';
 import { partsCanvas, runFailed, CANVAS_CSS, CANVAS_WORDS } from '../parts-canvas.js';
-import { readBack, plainName } from '../readback.js';
+import { plainName } from '../a11y-text.js';
 import { announce, requestFocus } from '../a11y-bus.js';
 
 // --- the words ------------------------------------------------------------------------------------
@@ -131,7 +131,8 @@ function told(result) {
   if (!result.told) {
     result.told = { state: 'asking' };
     const shown = () => canvas.state.result === result && ctx.shown();
-    Promise.resolve().then(() => readBack(exportBundle(), result.steps.map((s) => s.member))).then(
+    // Loaded when a run first fails: nothing on the first screen needs it.
+    import('../readback.js').then(({ readBack }) => readBack(exportBundle(), result.steps.map((s) => s.member))).then(
       (words) => { result.told = { state: 'told', ...words }; if (shown()) announce(words.run.join(' ')); },
       (e) => { result.told = { state: 'silent', why: e.message }; },
     ).then(() => { if (shown()) ctx.rerender(); });

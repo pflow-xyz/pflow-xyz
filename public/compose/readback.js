@@ -7,13 +7,9 @@
 // the net each part's step became. Nothing here decides anything about the run: the
 // registry in the page already ran it.
 
-const NAME = 60;
+import { plainName } from './a11y-text.js';
 
-/** A step or a count of the flat net in words: "fused:orders/dequeue+workers/acquire" -> "orders dequeue and workers acquire". */
-export function plainName(id) {
-  const parts = String(id).replace(/^(fused|wire)[:~]/, '').split('+').map((p) => p.replace(/[/~_:]+/g, ' ').trim());
-  return parts.length < 2 ? parts[0] : `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`;
-}
+const NAME = 60;
 
 async function post(url, body, doFetch) {
   const r = await doFetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });

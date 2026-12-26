@@ -2,7 +2,8 @@
 // back is shown as it came. The words themselves are internal/notation's, tested there; the round trip
 // against a real server is in scripts/views-smoke.ts.
 import { assertEquals, assertRejects, assertThrows } from "https://deno.land/std@0.224.0/assert/mod.ts";
-import { flatSteps, plainName, readBack } from "./readback.js";
+import { plainName } from "./a11y-text.js";
+import { flatSteps, readBack } from "./readback.js";
 
 // deno-lint-ignore-file no-explicit-any
 Deno.test("names: the parts' own, in words", () => {

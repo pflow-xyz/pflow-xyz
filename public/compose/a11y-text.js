@@ -150,3 +150,9 @@ export function viewNews({ lastKey, drawn, key, broken = false }) {
 export function newStatus(said, text) {
   return text && text !== said ? text : '';
 }
+
+/** A step or a count of the flat net in words: "fused:orders/dequeue+workers/acquire" -> "orders dequeue and workers acquire". */
+export function plainName(id) {
+  const parts = String(id).replace(/^(fused|wire)[:~]/, '').split('+').map((p) => p.replace(/[/~_:]+/g, ' ').trim());
+  return parts.length < 2 ? parts[0] : `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`;
+}
