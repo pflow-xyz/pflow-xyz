@@ -316,6 +316,10 @@ and the L2 composer's row.
 - **What it is.** ONBOARDING-DESIGN M0: an immutable `https://pflow.xyz/schema/v1` that names its sealing version, a
   one-page `COMPATIBILITY.md`, go-pflow `main` (38 commits past `v0.36.0`) tagged as the next minor, and one answer
   for pflow-rs's three version numbers (git `v0.12.0`, Cargo `0.3.0`, crates.io `0.3.0`).
+  Built: `internal/schemaversion`, `cmd/webserver/schema_version.go`, `docs/COMPATIBILITY.md`. v1 is a draft and
+  `/schema/v1` answers 404 until `make schema-version FREEZE=1`: open decisions on the context (the order of a token
+  list, fractional amounts, a guard term) would change its bytes, and a served version cannot change. Also open: the
+  nginx line for `/schema/v1`, the go-pflow tag `v0.37.0` and the pflow-rs 0.12.1 release.
 - **Cells.** None flips. It is the groundwork 3.1 stands on, and it makes V4's version a property of the document.
 - **Personas.** Verifier (V4), Contract builder.
 - **Imperatives.** Consistent not right; one source many views.
