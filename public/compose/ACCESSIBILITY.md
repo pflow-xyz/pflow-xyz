@@ -10,6 +10,7 @@ covered. The logic is in small DOM-free modules with deno tests; the DOM side is
 
 | Where | Keys | Does |
 |---|---|---|
+| the header | `Tab` to it | Outcome, Model, Math: how much the page shows (`aria-pressed`). The view keys below work at the math level only, where the tabs are |
 | anywhere | `1`-`9`, `0` | switch to view 1-10 (Cospans, Spiders, Operad, String, Flat net, Boundaries, Lenses, Incidence, Processes, Laws). Ignored with Ctrl, Cmd or Alt held, in a form field, a select, a contenteditable region or an ARIA text box, and during link mode (where a press says the view keys are off) |
 | anywhere | `[`, `]` | previous or next view, wrapping; the way to a view past the tenth, which has no number |
 | anywhere | `V` | the index of all views, with their links |
@@ -24,6 +25,15 @@ covered. The logic is in small DOM-free modules with deno tests; the DOM side is
 | any other thing | `Enter` / `Space` | what a click does: a view's own handler (fire an enabled transition in the Flat view, remove or reorder a piece with `×` `◀` `▶`, "go to the Operad view"), else pin the inspector. A real button or link (the Laws view's tabs and chips) is pressed by the browser itself |
 | any thing | `I` | pin the inspector on it (`I` again lets go) |
 | anywhere | `Esc` | let go of a pinned inspector (the key is left alone when nothing is pinned) |
+
+### The parts view
+
+Every port, part, scenario and replay step is a real button with visible words, at least 44 px high, so it
+is also a target for a finger. A click or a tap on a port picks it and lights its legal joins; a second one on a lit port joins them,
+and `Esc` lets go. `Enter` on a port starts the same link mode as in every other view (below), and a mouse
+can drag. A finger on a port scrolls the page. At the outcome level link mode, the announcements and the names use the view's plain
+words (`ctx.snap.words`, a view's `says`), and a view change is announced by the view's title alone, because no tabs are shown to count.
+A run's words and each replay step are announced; a replay button at the end of its range is `aria-disabled`, so it keeps the focus.
 
 ### Linking by keyboard
 
@@ -86,10 +96,10 @@ the wording fails the test until the quote is updated.
 - the inspector pinned: "Inspector pinned: port orders:in. Press Escape to dismiss."
 - the inspector dismissed: "Inspector dismissed."
 - the pin released because a redraw no longer has its thing (a link removed while its row was pinned): "Inspector released: the pinned thing is no longer in the view."
-- the view changed ("View 3 of 10: ..."), and also at the first drawing when the view or example was chosen while the page was still loading (keys, tabs, a changed address); a page that opens on the view in its address says nothing about it
+- the view changed ("View 3 of 11: ..."), and also at the first drawing when the view or example was chosen while the page was still loading (keys, tabs, a changed address); a page that opens on the view in its address says nothing about it
 - loading, once per change of text, not at every repaint: "Loading pflow-native's registry (wasm)…", then "Loading the Laws view…" when a view's module is fetched on first use. While it shows, the stage is labelled by the tab that is selected now
 - the registry did not load: "The registry did not load: Failed to fetch." The stage shows that line first, with the stack behind a "Technical details" disclosure, the tabs and example buttons disabled, and focus on the message (the tab that had it is disabled)
-- a view whose module did not load: "The Lenses view failed to load: TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:8080/compose/views/lens.js." It takes the place of "View 7 of 10: ...", is written into the stage too, and the tab's name says "7. Lenses (failed to load)"
+- a view whose module did not load: "The Lenses view failed to load: TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:8080/compose/views/lens.js." It takes the place of "View 7 of 11: ...", is written into the stage too, and the tab's name says "7. Lenses (failed to load)"
 
 Ports, pieces, slots and every inspectable thing have an accessible name
 (`orders:out, out port on a place, schema queue:items`); the focused thing is
@@ -223,7 +233,7 @@ modules; this is what covers the DOM glue.
 - **Focus after a view change**: if the focused thing is not in the new view, focus
   goes to the diagram region, not to a similar thing. (After a link, a second drawing
   that is gone falls back to the first drawing of the same thing.)
-- **Touch dragging** is as before (the pointer path is unchanged); the keyboard path
+- **Touch dragging** (the ten math views; the parts view is tapped) is as before (the pointer path is unchanged); the keyboard path
   is the alternative, there is no touch-specific linking gesture.
 - The token game's firing in the Flat view is not announced (only the inspector
   facts, which follow it, change).
