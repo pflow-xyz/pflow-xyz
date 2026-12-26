@@ -43,6 +43,13 @@ catalog:
 	@PFLOW_UPDATE_CATALOG=1 go test ./cmd/webserver/ -run 'TestCatalogIsCurrent|TestSyllabusFileIsCurrent' -count=1
 	@echo "rewrote public/catalog/ (add new files to public/files.bzl), run 'make test' to verify"
 
+# The numbered copy of the JSON-LD context (internal/schemaversion, docs/COMPATIBILITY.md).
+# `make schema-version` rewrites the draft from public/schema. `make schema-version FREEZE=1`
+# also freezes it: from then on the server serves it as immutable and nothing rewrites it.
+.PHONY: schema-version
+schema-version:
+	@PFLOW_SCHEMA_VERSION=$(if $(FREEZE),freeze,draft) go test ./internal/schemaversion/ -run TestVersionsKeepTheirBytes -count=1 -v | grep wrote
+
 learn-goldens:
 	@go run ./parity/learn/gen
 	@echo "regenerated parity/learn/goldens.json — run 'make test-js' to verify"

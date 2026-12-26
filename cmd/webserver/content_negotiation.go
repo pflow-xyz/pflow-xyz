@@ -190,6 +190,10 @@ func (s *Server) handleSchema(w http.ResponseWriter, r *http.Request) {
 	w.Header().Add("Link", `<https://ontology.pflow.xyz/ns.ttl>; rel="describedby"; type="text/turtle"`)
 	// The JSON Schema a net using this context is checked against (net_schema.go).
 	w.Header().Add("Link", netSchemaLink)
+	// The immutable copy of this context, once there is one (schema_version.go).
+	if v := schemaVersions[len(schemaVersions)-1]; v.Frozen {
+		w.Header().Add("Link", `<https://pflow.xyz`+v.Path()+`>; rel="latest-version"`)
+	}
 	if wantsHTML(r) {
 		if err := renderSchemaHTML(w, s.schemaCache.vocab, terms); err != nil {
 			http.Error(w, "render error", http.StatusInternalServerError)

@@ -1,0 +1,23 @@
+load("@io_bazel_rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "schemaversion",
+    srcs = ["schemaversion.go"],
+    # keep: a new version is picked up without an edit here.
+    embedsrcs = glob(["v*.jsonld"]) + ["versions.json"],
+    importpath = "github.com/pflow-xyz/pflow-xyz/internal/schemaversion",
+    visibility = ["//:__subpackages__"],
+)
+
+go_test(
+    name = "schemaversion_test",
+    srcs = ["schemaversion_test.go"],
+    # keep: the tests hold the versions to public/schema and public/seal-cid.mjs,
+    # and read the catalog's nets.
+    data = ["//public:public_files"],
+    embed = [":schemaversion"],
+    deps = [
+        "//internal/seal",
+        "@com_github_piprate_json_gold//ld",
+    ],
+)
