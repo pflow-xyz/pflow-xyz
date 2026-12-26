@@ -18,7 +18,7 @@ The status column is [`public/status.json`](../public/status.json)'s, the one fi
 | Step | What happens | Who does it | Status |
 |---|---|---|---|
 | Describe | The person says what the system does, in plain words | the person, to their own AI | live |
-| Build | The assistant writes a model with `pflow_edit` or joins parts with `pflow_bundle_*` | the person's AI, over MCP | live |
+| Build | The assistant writes a model with `pflow_edit` or joins parts with `pflow_bundle_*`; `pflow_edit` says the model back in plain words (the read-back, below) | the person's AI, over MCP | live |
 | Check | The engine answers: deadlocks, what is conserved, bounds, a replayable counterexample | go-pflow, deterministic | live (`pflow_verify`, `pflow_reachability`, `pflow_invariants`, `pflow_bundle_prove`) |
 | Prove | The properties that hold are written out as a Lean file that imports `pflow-lean`; Lean checks it | deterministic codegen, then the Lean kernel on a separate worker | live (`pflow_lean`, `pflow_lean_status`) |
 
@@ -26,9 +26,22 @@ Two rules shape every line of copy:
 
 1. **The proof is about the model.** pflow promises consistent, re-runnable results, not that the model is the right
    one. The fidelity question ("does the model say what I meant?") is the person's, and the Build step is built for it:
-   the model is short enough to read. Never write "guaranteed correct".
+   the model is short enough to read, and the read-back says it in plain words. Never write "guaranteed correct".
 2. **No server-side model calls.** The person brings their own AI; the sites never call a model. The checking and
    the proving are deterministic code. Only the describing and the building use a model, and it is the person's.
+
+## The read-back: "here is what your model says"
+
+After Build, code writes a plain-words account of the net (`internal/notation/readback.go`): what it keeps count of,
+what each step takes and puts, the limits, which steps can ever happen, and one replayed run. `pflow_edit` returns it
+with every edit, `pflow_info` when asked (`read_back`, and `scenario` for a run of your own), and `POST /api/notation`
+returns the same words to a page.
+
+- **It is the engine's output.** The same net gives the same text, no language model is asked, and the answer says so.
+- **It is not a verdict.** There is no pass and no fail. The person compares it with what they meant, or their own AI
+  does and calls that its judgment. A test refuses wording that judges the model.
+- **Unknown stays unknown.** "Can never happen" is said only when the search finished.
+- **It is short.** A big net is said with parts left out, and the text and `left_out` say what.
 
 ## The net is the spec
 

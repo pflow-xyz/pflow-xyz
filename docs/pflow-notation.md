@@ -1523,6 +1523,36 @@ An `info` is drawn as an inlay hint at the end of the line, not a squiggle; a `w
 
 The editor already runs pflow-native's command registry in WebAssembly (`public/petri-wasm.js`, 88 commands exposed), its Structure dialog (`petri-analysis-ui.js`: invariants, siphons, verify, reach, the reachability graph) calls checks of the kind the advisor needs, and the MCP tools are the same checks (`pflow_validate`, `pflow_verify`, `pflow_reachability`). So the advisor's third tier is a **call to those commands on the compiled document**, not a new engine in a new place, and the first two tiers want to sit in the same wasm module so the editor, the MCP server and a CLI cannot disagree (§5). The Go prototype calls the same checks from go-pflow.
 
+### 4.9 The read-back: the net in plain words
+
+The third rendering of a net, after the JSON-LD and the text, is for a person who reads neither: `Read` in `readback.go` says what the net says, in its own labels and without the modelling vocabulary (a place is a thing it keeps count of, a transition a step, a capacity a limit). For `public/catalog/nets/part-approval.jsonld`:
+
+```
+Here is what your model "Approval desk" says.
+
+It keeps count of 3 things and has 2 steps.
+At the start, "requests" holds 2; "approved" and "rejected" are empty.
+Nothing has an upper limit.
+
+The steps:
+- "approve" takes 1 from "requests", and puts 1 in "approved".
+- "reject" takes 1 from "requests", and puts 1 in "rejected".
+
+Every step can happen in some run.
+One possible run: "approve", then "reject". Then "approved" holds 1 and "rejected" holds 1; "requests" is empty. Nothing more can happen then.
+```
+
+| what | rule |
+|---|---|
+| input | go-pflow's own net, unfolded by colour, so a default weight, a null capacity or a missing colour means what the firing rule makes of it |
+| same net, same words | key order and arc order do not matter; the steps are in the order they can first come up, then by id |
+| what can happen | the search behind `pflow_verify`'s `live`, at 2,000 states (fewer on a very large net, by a bound on the work): **can**, **can never** (only when the search finished) or **unknown** |
+| the run | `pflow_fire`'s rule. The engine takes the enabled step used least so far, up to 8; or it replays the run it is given and, where that stops, says which conditions were not met |
+| short | at most 4,000 bytes: names are cut, lists say "and 5 more", and `left_out` counts what is not named |
+| no verdict | no pass, no fail, and no word that judges the model (`readback_test.go` holds a word list); `note` says whose words these are and whose judgment the comparison is |
+
+It is one-way: the words do not compile back. `POST /api/notation` returns it with `"read_back": true`, for a net or a text: `{text, note, can_happen: {yes, never, unknown, states, complete}, scenario: {chosen_by, sequence, fired, failed_at, failed_transition, marking}, left_out}`; `"scenario": [ids]` gives the run to replay. The words in `readback.txt` change only with `go test ./internal/notation -run TestReadBackGolden -update`.
+
 ## 5. Tooling reuse
 
 The request was: what to share with BeatScript, and where shared code lives. What the prototype and the unmodified-reader experiment (§2) show:
@@ -1553,7 +1583,7 @@ Where shared code lives: three honest choices.
 
 ## 6. The prototype
 
-`internal/notation` (MIT, about 2,700 lines of Go and 1,450 of tests): `lex.go`, `parse.go` (a line at a time, with recovery), `ast.go`, `check.go`, `compile.go`, `print.go`, `ojson.go` (an order-preserving JSON reader and writer, because key order and number text matter), `diag.go`, `advise.go`, `cmd/pflowtext`. Imports only `internal/seal` and go-pflow (`parser`, `reachability`, `verify`); served by `POST /api/notation` (`cmd/webserver/notation.go`) for the IDE shell's notation panel.
+`internal/notation` (MIT, about 2,700 lines of Go and 1,450 of tests): `lex.go`, `parse.go` (a line at a time, with recovery), `ast.go`, `check.go`, `compile.go`, `print.go`, `ojson.go` (an order-preserving JSON reader and writer, because key order and number text matter), `diag.go`, `advise.go`, `readback.go` (§4.9), `cmd/pflowtext`. Imports only `internal/seal` and go-pflow (`parser`, `petri`, `reachability`, `verify`); served by `POST /api/notation` (`cmd/webserver/notation.go`) for the IDE shell's notation panel.
 
 | subset | in | out |
 |---|---|---|

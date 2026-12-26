@@ -222,7 +222,8 @@ curl -s https://pflow.xyz/mcp -H 'Content-Type: application/json' \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
 ```
 
-**Nets:** pflow_edit, pflow_info, pflow_check, pflow_validate, pflow_verify,
+**Nets:** pflow_edit, pflow_info (with read_back, what the net says in plain words, which steps can
+ever happen and one replayed run; pflow_edit answers with the same), pflow_check, pflow_validate, pflow_verify,
 pflow_fire, pflow_reachability, pflow_invariants, pflow_incidence,
 pflow_simulate, pflow_ssa, pflow_sde, pflow_what_if, pflow_rate_scan,
 pflow_optimize, pflow_cid, pflow_get, pflow_export, pflow_links, pflow_save,
