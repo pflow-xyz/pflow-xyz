@@ -1,15 +1,15 @@
 {
   "runs": {
     "deno": {
-      "commit": "fbfefddd4de88e8c90e98e42006dc8d494ca02da",
+      "commit": "70e36a2b49301dc86301ce50f74b674e424d0296",
       "date": "2026-12-26"
     },
     "go": {
-      "commit": "fbfefddd4de88e8c90e98e42006dc8d494ca02da",
+      "commit": "70e36a2b49301dc86301ce50f74b674e424d0296",
       "date": "2026-12-26"
     },
     "smoke": {
-      "commit": "fbfefddd4de88e8c90e98e42006dc8d494ca02da",
+      "commit": "70e36a2b49301dc86301ce50f74b674e424d0296",
       "date": "2026-12-26"
     }
   },
@@ -20,6 +20,8 @@
     "deno:public/examples_test.ts:examples.json: every curated view replays to the digests it was recorded with": "pass",
     "deno:public/petri-place_test.ts:placement: nothing the first screen can show uses a modelling term": "pass",
     "go:cmd/webserver:TestCatalogNetsSealToTheirCIDs": "pass",
+    "go:cmd/webserver:TestCertificatesAreCurrent": "pass",
+    "go:cmd/webserver:TestContractCopyNeverSaysCorrect": "pass",
     "go:cmd/webserver:TestEveryPartHasItsTerm": "pass",
     "go:cmd/webserver:TestFindReturnsAModelWithACID": "pass",
     "go:cmd/webserver:TestFindSaysWhatItMatched": "pass",
@@ -51,6 +53,7 @@
     "go:cmd/webserver:TestStatusOpenGatesHaveEvidence": "pass",
     "go:cmd/webserver:TestStatusSignInMatchesTheServer": "pass",
     "go:cmd/webserver:TestStatusSurfacesAgree": "pass",
+    "go:cmd/webserver:TestSupplyNetsKeepTheirLaw": "pass",
     "go:cmd/webserver:TestTutorialOnlyPredictReveals": "pass",
     "go:cmd/webserver:TestTutorialPlace": "pass",
     "go:cmd/webserver:TestTutorialPlainLinesArePlain": "pass",
@@ -75,7 +78,10 @@
     "smoke:links:copy link: the copied link opens in a fresh page": "pass",
     "smoke:links:tampered digest: the chip says so": "pass",
     "smoke:shell:a first visit opens on the outcome level, with no canvas": "pass",
+    "smoke:shell:its Lean file is served, and the page says what accepted it": "pass",
     "smoke:shell:no modelling term is on the first screen": "pass",
+    "smoke:shell:the contract goal offers the token supply, and its link keeps the placement": "pass",
+    "smoke:shell:the contract goal opens at the model level": "pass",
     "smoke:shell:the first thing to open is an example, as a plain link": "pass",
     "smoke:shell:the workflow goal says where mining stands, in the status file's words": "pass",
     "smoke:views:desktop, a failed run: no modelling term is on screen": "pass",
@@ -94,8 +100,8 @@
   },
   "smokes": {
     "canvas": "39d71a68609d5da01ad17ca2924e14e3614cfccc95e756c163fca997af531257",
-    "links": "02ec1e6703687d13ce951e01681735fa0b3ec8661a3a610338909e2fee964b63",
-    "shell": "4da677f8c1b0fb2d224bf75b7920791cf739153de1a1c79391545df93936764a",
+    "links": "21118d57b3a76af67d0adc5102ad9629264dc733202be4bb640aef98eed7a9d8",
+    "shell": "1da567f3871af18af55cfb0beff2669c0293126356771e8da8c5ffeb1d1f2fb0",
     "views": "2269b773b4124998beabf6597615b602f0f670ca82f18254bde3040464a69022"
   }
 }
