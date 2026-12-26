@@ -95,9 +95,9 @@ func TestRubricOwnSystemNeedsNoSignIn(t *testing.T) {
 	}
 }
 
-// supplyNet is the token net the landing's contract card opens: USDC moving
+// rubricSupplyNet is the token net the landing's contract card opens: USDC moving
 // between three chains.
-func supplyNet(t *testing.T) (net map[string]any, law string) {
+func rubricSupplyNet(t *testing.T) (net map[string]any, law string) {
 	t.Helper()
 	if err := json.Unmarshal([]byte(readRepoFile(t, "examples/landing/usdc-bridge.jsonld")), &net); err != nil {
 		t.Fatal(err)
@@ -117,7 +117,7 @@ func supplyNet(t *testing.T) (net map[string]any, law string) {
 // that says so comes from the hosted tools, with nothing installed. The kernel
 // checks that file in internal/leancert's TestGoldenSupplyChecksInLean.
 func TestRubricTokenNetConservesSupply(t *testing.T) {
-	net, law := supplyNet(t)
+	net, law := rubricSupplyNet(t)
 	verdicts := call(t, "pflow_verify", mustArgs(t, map[string]any{"net": net, "properties": []any{map[string]any{"kind": "conserves"}, map[string]any{"kind": "invariant", "expr": law}}}))["verdicts"].([]any)
 	for _, v := range verdicts {
 		if v.(map[string]any)["status"] != "proved" {
@@ -175,7 +175,7 @@ func TestRubricVerdictReplaysFromItsProvenance(t *testing.T) {
 // V3: a search that stopped is not a yes, on the engine or in the Lean file.
 // The bridge's four million tokens are past what either enumerates.
 func TestRubricTooLargeANetIsUnknown(t *testing.T) {
-	net, _ := supplyNet(t)
+	net, _ := rubricSupplyNet(t)
 	// one token a hop instead of the whole supply: more markings than any search visits
 	for _, a := range net["arcs"].([]any) {
 		a.(map[string]any)["weight"] = []any{1}
