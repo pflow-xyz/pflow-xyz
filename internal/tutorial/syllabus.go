@@ -269,6 +269,23 @@ func (s *Syllabus) Progress(m Marking) Progress {
 	return p
 }
 
+// Shared is the part of some progress that is about lessons on this path: what
+// a learner brings along from another one. A lesson's prerequisites are on every
+// path the lesson is on (New refuses a path without them), so what is left is
+// progress this path could have reached.
+func (s *Syllabus) Shared(p Progress) Progress {
+	keep := func(ids []string) []string {
+		out := []string{}
+		for _, id := range ids {
+			if _, ok := s.Lesson(id); ok {
+				out = append(out, id)
+			}
+		}
+		return out
+	}
+	return Progress{Learned: keep(p.Learned), Shaky: keep(p.Shaky)}
+}
+
 func (s *Syllabus) missing(l ontology.Lesson, m Marking) []string {
 	out := []string{}
 	for _, need := range l.Needs {

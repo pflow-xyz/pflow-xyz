@@ -44,7 +44,7 @@
       "go:cmd/webserver:TestRubricOwnSystemNeedsNoSignIn"]},
     {"id": "D2.meant", "says": "the model says what the person meant, and no tool name reached them", "judgment": "the person's own AI turns words into the model, in a conversation pflow does not see"},
     {"id": "D2.lessons", "says": "the first path runs start to end with no sign-in and no page, in plain words", "tests": [
-      "go:cmd/webserver:TestTutorialWalksPathAAnonymously",
+      "go:cmd/webserver:TestTutorialWalksEveryPathAnonymously",
       "go:cmd/webserver:TestTutorialPlainLinesArePlain",
       "go:cmd/webserver:TestTutorialOnlyPredictReveals",
       "go:internal/tutorial:TestSyllabusNeverWallsAnyoneOff"]},
@@ -78,7 +78,9 @@
     {"id": "C1.kernel", "says": "the Lean kernel accepts that file", "tests": [
       "go:internal/leancert:TestGoldenSupplyChecksInLean"]},
     {"id": "C1.first", "says": "the contract goal opens on a supply net and its Lean file", "tests": ["smoke:shell:the contract goal opens at the model level", "smoke:shell:the contract goal offers the token supply, and its link keeps the placement", "smoke:shell:its Lean file is served, and the page says what accepted it"]},
-    {"id": "C2.hosted", "says": "the contract path has hosted lessons", "waits": ["2.5"]},
+    {"id": "C2.hosted", "says": "the contract path has hosted lessons", "tests": [
+      "go:cmd/webserver:TestTutorialWalksEveryPathAnonymously",
+      "go:cmd/webserver:TestTutorialLessonsMatchTheOntology"]},
     {"id": "C2.install", "says": "a generated contract passes its vectors from a registry install", "waits": ["3.1"]},
     {"id": "C2.book", "says": "chapter 14's listing builds", "elsewhere": "book-pflow-xyz, chapter 14"},
     {"id": "C3.path", "says": "a refused guard or data place names the path that handles it", "tests": [
@@ -112,7 +114,9 @@
       "smoke:views:phone: the replay is one click away",
       "go:internal/notation:TestReadBackWords",
       "go:internal/notation:TestReadBackAgreesWithTheEngine"]},
-    {"id": "P2.lessons", "says": "the systems path has lessons", "waits": ["2.5"]},
+    {"id": "P2.lessons", "says": "the systems path has lessons", "tests": [
+      "go:cmd/webserver:TestTutorialWalksEveryPathAnonymously",
+      "go:cmd/webserver:TestTutorialLessonsMatchTheOntology"]},
     {"id": "P3.find", "says": "an everyday name returns a net with a CID in one call", "tests": [
       "go:cmd/webserver:TestFindReturnsAModelWithACID",
       "go:cmd/webserver:TestFindSaysWhatItMatched",
@@ -133,7 +137,9 @@
       "deno:public/examples_test.ts:examples.json: every curated view replays to the digests it was recorded with",
       "smoke:links:copy link: the copied link opens in a fresh page",
       "smoke:links:tampered digest: the chip says so"]},
-    {"id": "V1.lessons", "says": "the prove path has lessons", "waits": ["2.5"]},
+    {"id": "V1.lessons", "says": "the prove path has lessons", "tests": [
+      "go:cmd/webserver:TestTutorialWalksEveryPathAnonymously",
+      "go:cmd/webserver:TestTutorialLessonsMatchTheOntology"]},
     {"id": "V2.one", "says": "one file says what is live, the server bears it out, and no surface contradicts it", "tests": [
       "go:cmd/webserver:TestStatusSurfacesAgree",
       "go:cmd/webserver:TestStatusLiveStepsHaveEvidence",
@@ -166,7 +172,7 @@
     {"id": "A1.run", "says": "a cold agent picks the right first tool for both questions, with no trial call", "recorded": "cold-agent"},
     {"id": "A1.lessons", "says": "\"teach me\" is a menu line, and the tutorial answers with no sign-in and no page", "tests": [
       "go:cmd/webserver:TestPromptLearnPflow",
-      "go:cmd/webserver:TestTutorialWalksPathAAnonymously",
+      "go:cmd/webserver:TestTutorialWalksEveryPathAnonymously",
       "go:cmd/webserver:TestTutorialRunsWithTabPushOff"]},
     {"id": "A1.depth", "says": "the agent is told the depth its person was placed at", "tests": [
       "go:cmd/webserver:TestTutorialPlace",

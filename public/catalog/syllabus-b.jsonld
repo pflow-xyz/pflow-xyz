@@ -1,0 +1,485 @@
+{
+  "@context": "https://pflow.xyz/schema",
+  "@type": "PetriNet",
+  "@version": "1.1",
+  "arcs": [
+    {
+      "@type": "Arrow",
+      "inhibitTransition": true,
+      "source": "knows.tokens",
+      "target": "learn.tokens.hit",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "learn.tokens.hit",
+      "target": "knows.tokens",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": true,
+      "source": "knows.tokens",
+      "target": "learn.tokens.miss",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "learn.tokens.miss",
+      "target": "knows.tokens",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "learn.tokens.miss",
+      "target": "shaky.tokens",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "shaky.tokens",
+      "target": "review.tokens",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": true,
+      "source": "knows.enabled",
+      "target": "learn.enabled.hit",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "learn.enabled.hit",
+      "target": "knows.enabled",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": true,
+      "source": "learn.enabled.hit",
+      "target": "knows.tokens",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": true,
+      "source": "knows.enabled",
+      "target": "learn.enabled.miss",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "learn.enabled.miss",
+      "target": "knows.enabled",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": true,
+      "source": "learn.enabled.miss",
+      "target": "knows.tokens",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "learn.enabled.miss",
+      "target": "shaky.enabled",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "shaky.enabled",
+      "target": "review.enabled",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": true,
+      "source": "knows.supply",
+      "target": "learn.supply.hit",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "learn.supply.hit",
+      "target": "knows.supply",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": true,
+      "source": "learn.supply.hit",
+      "target": "knows.enabled",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": true,
+      "source": "knows.supply",
+      "target": "learn.supply.miss",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "learn.supply.miss",
+      "target": "knows.supply",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": true,
+      "source": "learn.supply.miss",
+      "target": "knows.enabled",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "learn.supply.miss",
+      "target": "shaky.supply",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "shaky.supply",
+      "target": "review.supply",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": true,
+      "source": "knows.guard",
+      "target": "learn.guard.hit",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "learn.guard.hit",
+      "target": "knows.guard",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": true,
+      "source": "learn.guard.hit",
+      "target": "knows.enabled",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": true,
+      "source": "knows.guard",
+      "target": "learn.guard.miss",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "learn.guard.miss",
+      "target": "knows.guard",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": true,
+      "source": "learn.guard.miss",
+      "target": "knows.enabled",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "learn.guard.miss",
+      "target": "shaky.guard",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "shaky.guard",
+      "target": "review.guard",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": true,
+      "source": "reached.L0",
+      "target": "reach.L0",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "reach.L0",
+      "target": "reached.L0",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": true,
+      "source": "reach.L0",
+      "target": "knows.tokens",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": true,
+      "source": "reach.L0",
+      "target": "knows.enabled",
+      "weight": [
+        1
+      ]
+    }
+  ],
+  "name": "Syllabus: Contracts",
+  "places": {
+    "knows.enabled": {
+      "@type": "Place",
+      "capacity": [
+        1
+      ],
+      "initial": [
+        0
+      ],
+      "x": 420,
+      "y": 230
+    },
+    "knows.guard": {
+      "@type": "Place",
+      "capacity": [
+        1
+      ],
+      "initial": [
+        0
+      ],
+      "x": 420,
+      "y": 530
+    },
+    "knows.supply": {
+      "@type": "Place",
+      "capacity": [
+        1
+      ],
+      "initial": [
+        0
+      ],
+      "x": 420,
+      "y": 380
+    },
+    "knows.tokens": {
+      "@type": "Place",
+      "capacity": [
+        1
+      ],
+      "initial": [
+        0
+      ],
+      "x": 420,
+      "y": 80
+    },
+    "reached.L0": {
+      "@type": "Place",
+      "capacity": [
+        1
+      ],
+      "initial": [
+        0
+      ],
+      "x": 920,
+      "y": 80
+    },
+    "shaky.enabled": {
+      "@type": "Place",
+      "capacity": [
+        1
+      ],
+      "initial": [
+        0
+      ],
+      "x": 420,
+      "y": 290
+    },
+    "shaky.guard": {
+      "@type": "Place",
+      "capacity": [
+        1
+      ],
+      "initial": [
+        0
+      ],
+      "x": 420,
+      "y": 590
+    },
+    "shaky.supply": {
+      "@type": "Place",
+      "capacity": [
+        1
+      ],
+      "initial": [
+        0
+      ],
+      "x": 420,
+      "y": 440
+    },
+    "shaky.tokens": {
+      "@type": "Place",
+      "capacity": [
+        1
+      ],
+      "initial": [
+        0
+      ],
+      "x": 420,
+      "y": 140
+    }
+  },
+  "token": [
+    "https://pflow.xyz/tokens/black"
+  ],
+  "transitions": {
+    "learn.enabled.hit": {
+      "@type": "Transition",
+      "x": 220,
+      "y": 230
+    },
+    "learn.enabled.miss": {
+      "@type": "Transition",
+      "x": 220,
+      "y": 290
+    },
+    "learn.guard.hit": {
+      "@type": "Transition",
+      "x": 220,
+      "y": 530
+    },
+    "learn.guard.miss": {
+      "@type": "Transition",
+      "x": 220,
+      "y": 590
+    },
+    "learn.supply.hit": {
+      "@type": "Transition",
+      "x": 220,
+      "y": 380
+    },
+    "learn.supply.miss": {
+      "@type": "Transition",
+      "x": 220,
+      "y": 440
+    },
+    "learn.tokens.hit": {
+      "@type": "Transition",
+      "x": 220,
+      "y": 80
+    },
+    "learn.tokens.miss": {
+      "@type": "Transition",
+      "x": 220,
+      "y": 140
+    },
+    "reach.L0": {
+      "@type": "Transition",
+      "x": 760,
+      "y": 80
+    },
+    "review.enabled": {
+      "@type": "Transition",
+      "x": 580,
+      "y": 290
+    },
+    "review.guard": {
+      "@type": "Transition",
+      "x": 580,
+      "y": 590
+    },
+    "review.supply": {
+      "@type": "Transition",
+      "x": 580,
+      "y": 440
+    },
+    "review.tokens": {
+      "@type": "Transition",
+      "x": 580,
+      "y": 140
+    }
+  }
+}

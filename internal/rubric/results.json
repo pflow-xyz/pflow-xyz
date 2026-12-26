@@ -1,11 +1,11 @@
 {
   "runs": {
     "deno": {
-      "commit": "70e36a2b49301dc86301ce50f74b674e424d0296",
+      "commit": "8f97e1ddfb2dd47eea14693bb8f39b3152a514d8",
       "date": "2026-12-26"
     },
     "go": {
-      "commit": "70e36a2b49301dc86301ce50f74b674e424d0296",
+      "commit": "8f97e1ddfb2dd47eea14693bb8f39b3152a514d8",
       "date": "2026-12-26"
     },
     "smoke": {
@@ -54,12 +54,13 @@
     "go:cmd/webserver:TestStatusSignInMatchesTheServer": "pass",
     "go:cmd/webserver:TestStatusSurfacesAgree": "pass",
     "go:cmd/webserver:TestSupplyNetsKeepTheirLaw": "pass",
+    "go:cmd/webserver:TestTutorialLessonsMatchTheOntology": "pass",
     "go:cmd/webserver:TestTutorialOnlyPredictReveals": "pass",
     "go:cmd/webserver:TestTutorialPlace": "pass",
     "go:cmd/webserver:TestTutorialPlainLinesArePlain": "pass",
     "go:cmd/webserver:TestTutorialRunsWithTabPushOff": "pass",
     "go:cmd/webserver:TestTutorialTeachesOntologyTerms": "pass",
-    "go:cmd/webserver:TestTutorialWalksPathAAnonymously": "pass",
+    "go:cmd/webserver:TestTutorialWalksEveryPathAnonymously": "pass",
     "go:internal/leancert:TestGoldenChecksInLean/mutex": "pass",
     "go:internal/leancert:TestGoldenSupplyChecksInLean": "pass",
     "go:internal/notation:TestReadBackAgreesWithTheEngine": "pass",

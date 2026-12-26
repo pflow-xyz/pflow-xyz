@@ -122,7 +122,7 @@ Seven items. After this phase the Describer's row passes on four of six surfaces
   `learn-pflow`, gives clients a "teach me" menu line.
   Built: `internal/tutorial` (the syllabus net from the ontology's lessons, and the server's copy of the placement
   rule), `cmd/webserver/mcp_tutorial.go` and `mcp_tutorial_lessons.go`, `public/catalog/syllabus.jsonld`. Paths B to
-  F answer "no lessons here yet" and name path A.
+  F answered "no lessons here yet" and named path A until 2.5; F still does.
 - **Cells.** `D/Tutorial` fail to pass. `A/Tutorial` fail to pass. `C/Tutorial`, `P/Tutorial` and `V/Tutorial` fail to
   partial (the path A lessons are offered as a skippable challenge; their own paths are 2.5 and 3.1). `A/Editor`
   partial to pass (with 1.5 and 1.7: the agent no longer needs the page, is told the depth, and a page refusal names
@@ -295,6 +295,16 @@ and the L2 composer's row.
   payment, what-if), D "Prove it" (the verdict taxonomy, replaying a refutation, the same doubles in three
   languages, the Lean file), E "Teach it" (path A plus a class's shared progress string), and B's hosted lessons
   (supply, guard as an arc weight). The syllabus generator and its CI proof cover them unchanged.
+  Built: 11 lessons and paths B to E in the ontology (`ns/catalog.ttl`, 0.9.0), their questions in
+  `cmd/webserver/mcp_tutorial_paths.go`. The generator is unchanged; each path is a net of its own
+  (`public/catalog/syllabus*.jsonld`), and both proofs now loop over all five. Three things path A did not need, each
+  data on a lesson: `instances` (the lesson is about a composition, and its net is what the parts flatten to), `second`
+  (the answer rests on two calls: a run to compare with, or a refutation replayed by `pflow_fire`), and
+  `tutorialPathNotes` (what a path does not have yet). `progress` says which path a call is on, and lessons two paths
+  share stay learned when a person moves over. Path B says in every answer that generate and conform wait for 3.1, and
+  no lesson counts toward L2 until then. D's `counterexample` and `lean` count toward L3. What the `reproduce` lesson
+  says about Go, JavaScript and Rust is `testdata/tab-teach/reproduce.json`, held in all three. The `lean` lesson calls
+  a file accepted only when the kernel answered `pass` in that call, or for the catalog's stored copy of the same bytes.
 - **Cells.** `P/Tutorial` partial to pass. `V/Tutorial` partial to pass. `C/Tutorial` stays partial until 3.1.
 - **Personas.** Process owner, Verifier, Contract builder, the teaching variant.
 - **Imperatives.** North star; generic or nothing (lessons are data over one mechanism).

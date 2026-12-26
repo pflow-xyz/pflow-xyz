@@ -1,0 +1,449 @@
+{
+  "@context": "https://pflow.xyz/schema",
+  "@type": "PetriNet",
+  "@version": "1.1",
+  "arcs": [
+    {
+      "@type": "Arrow",
+      "inhibitTransition": true,
+      "source": "knows.verdicts",
+      "target": "learn.verdicts.hit",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "learn.verdicts.hit",
+      "target": "knows.verdicts",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": true,
+      "source": "knows.verdicts",
+      "target": "learn.verdicts.miss",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "learn.verdicts.miss",
+      "target": "knows.verdicts",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "learn.verdicts.miss",
+      "target": "shaky.verdicts",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "shaky.verdicts",
+      "target": "review.verdicts",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": true,
+      "source": "knows.counterexample",
+      "target": "learn.counterexample.hit",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "learn.counterexample.hit",
+      "target": "knows.counterexample",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": true,
+      "source": "knows.counterexample",
+      "target": "learn.counterexample.miss",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "learn.counterexample.miss",
+      "target": "knows.counterexample",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "learn.counterexample.miss",
+      "target": "shaky.counterexample",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "shaky.counterexample",
+      "target": "review.counterexample",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": true,
+      "source": "knows.reproduce",
+      "target": "learn.reproduce.hit",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "learn.reproduce.hit",
+      "target": "knows.reproduce",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": true,
+      "source": "knows.reproduce",
+      "target": "learn.reproduce.miss",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "learn.reproduce.miss",
+      "target": "knows.reproduce",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "learn.reproduce.miss",
+      "target": "shaky.reproduce",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "shaky.reproduce",
+      "target": "review.reproduce",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": true,
+      "source": "knows.lean",
+      "target": "learn.lean.hit",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "learn.lean.hit",
+      "target": "knows.lean",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": true,
+      "source": "learn.lean.hit",
+      "target": "knows.verdicts",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": true,
+      "source": "knows.lean",
+      "target": "learn.lean.miss",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "learn.lean.miss",
+      "target": "knows.lean",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": true,
+      "source": "learn.lean.miss",
+      "target": "knows.verdicts",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "learn.lean.miss",
+      "target": "shaky.lean",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "shaky.lean",
+      "target": "review.lean",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": true,
+      "source": "reached.L3",
+      "target": "reach.L3",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "reach.L3",
+      "target": "reached.L3",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": true,
+      "source": "reach.L3",
+      "target": "knows.counterexample",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": true,
+      "source": "reach.L3",
+      "target": "knows.lean",
+      "weight": [
+        1
+      ]
+    }
+  ],
+  "name": "Syllabus: Prove it",
+  "places": {
+    "knows.counterexample": {
+      "@type": "Place",
+      "capacity": [
+        1
+      ],
+      "initial": [
+        0
+      ],
+      "x": 420,
+      "y": 230
+    },
+    "knows.lean": {
+      "@type": "Place",
+      "capacity": [
+        1
+      ],
+      "initial": [
+        0
+      ],
+      "x": 420,
+      "y": 530
+    },
+    "knows.reproduce": {
+      "@type": "Place",
+      "capacity": [
+        1
+      ],
+      "initial": [
+        0
+      ],
+      "x": 420,
+      "y": 380
+    },
+    "knows.verdicts": {
+      "@type": "Place",
+      "capacity": [
+        1
+      ],
+      "initial": [
+        0
+      ],
+      "x": 420,
+      "y": 80
+    },
+    "reached.L3": {
+      "@type": "Place",
+      "capacity": [
+        1
+      ],
+      "initial": [
+        0
+      ],
+      "x": 920,
+      "y": 80
+    },
+    "shaky.counterexample": {
+      "@type": "Place",
+      "capacity": [
+        1
+      ],
+      "initial": [
+        0
+      ],
+      "x": 420,
+      "y": 290
+    },
+    "shaky.lean": {
+      "@type": "Place",
+      "capacity": [
+        1
+      ],
+      "initial": [
+        0
+      ],
+      "x": 420,
+      "y": 590
+    },
+    "shaky.reproduce": {
+      "@type": "Place",
+      "capacity": [
+        1
+      ],
+      "initial": [
+        0
+      ],
+      "x": 420,
+      "y": 440
+    },
+    "shaky.verdicts": {
+      "@type": "Place",
+      "capacity": [
+        1
+      ],
+      "initial": [
+        0
+      ],
+      "x": 420,
+      "y": 140
+    }
+  },
+  "token": [
+    "https://pflow.xyz/tokens/black"
+  ],
+  "transitions": {
+    "learn.counterexample.hit": {
+      "@type": "Transition",
+      "x": 220,
+      "y": 230
+    },
+    "learn.counterexample.miss": {
+      "@type": "Transition",
+      "x": 220,
+      "y": 290
+    },
+    "learn.lean.hit": {
+      "@type": "Transition",
+      "x": 220,
+      "y": 530
+    },
+    "learn.lean.miss": {
+      "@type": "Transition",
+      "x": 220,
+      "y": 590
+    },
+    "learn.reproduce.hit": {
+      "@type": "Transition",
+      "x": 220,
+      "y": 380
+    },
+    "learn.reproduce.miss": {
+      "@type": "Transition",
+      "x": 220,
+      "y": 440
+    },
+    "learn.verdicts.hit": {
+      "@type": "Transition",
+      "x": 220,
+      "y": 80
+    },
+    "learn.verdicts.miss": {
+      "@type": "Transition",
+      "x": 220,
+      "y": 140
+    },
+    "reach.L3": {
+      "@type": "Transition",
+      "x": 760,
+      "y": 80
+    },
+    "review.counterexample": {
+      "@type": "Transition",
+      "x": 580,
+      "y": 290
+    },
+    "review.lean": {
+      "@type": "Transition",
+      "x": 580,
+      "y": 590
+    },
+    "review.reproduce": {
+      "@type": "Transition",
+      "x": 580,
+      "y": 440
+    },
+    "review.verdicts": {
+      "@type": "Transition",
+      "x": 580,
+      "y": 140
+    }
+  }
+}

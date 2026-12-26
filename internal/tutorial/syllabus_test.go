@@ -31,15 +31,56 @@ func pathA(t *testing.T) *Syllabus {
 	return s
 }
 
+// everyPath runs a check on each path of the ontology that has lessons.
+func everyPath(t *testing.T, check func(t *testing.T, s *Syllabus)) {
+	t.Helper()
+	cat, err := ontology.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	n := 0
+	for _, p := range cat.Paths {
+		s, err := New(cat, p.ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(s.Lessons) > 0 {
+			n++
+			t.Run(p.ID, func(t *testing.T) { check(t, s) })
+		}
+	}
+	if n != 5 {
+		t.Errorf("%d paths have lessons", n)
+	}
+}
+
+// A level is reached by lessons, so a path that counts toward one has all of its
+// lessons: nobody is told they reached a level they saw half of.
+func TestAPathHasAllOfALevelOrNoneOfIt(t *testing.T) {
+	cat, _ := ontology.Load()
+	everyPath(t, func(t *testing.T, s *Syllabus) {
+		for _, lv := range s.Levels {
+			for _, l := range cat.Lessons {
+				if _, on := s.Lesson(l.ID); contains(l.Levels, lv.ID) && !on {
+					t.Errorf("path %s counts toward %s without its lesson %s", s.Path.ID, lv.ID, l.ID)
+				}
+			}
+		}
+	})
+}
+
 // The curriculum is checked with the tools a learner is taught: the syllabus is
 // 1-safe, every transition (so every lesson, review and level) fires in some
 // reachable marking, and the state with everything learned and nothing shaky
 // can still be reached from every state.
 func TestSyllabusIsSafeAndEveryLessonIsLive(t *testing.T) {
-	s := pathA(t)
-	if len(s.Lessons) != 8 || len(s.Levels) != 2 {
+	if s := pathA(t); len(s.Lessons) != 8 || len(s.Levels) != 2 {
 		t.Fatalf("path A has %d lessons and %d levels", len(s.Lessons), len(s.Levels))
 	}
+	everyPath(t, safeAndLive)
+}
+
+func safeAndLive(t *testing.T, s *Syllabus) {
 	// Without the declared capacities, so that 1-safe is a fact about the arcs
 	// and not a limit the engine enforces.
 	doc := s.Net(Marking{})
@@ -69,7 +110,7 @@ func TestSyllabusIsSafeAndEveryLessonIsLive(t *testing.T) {
 			t.Errorf("%s: these can never happen: %v", name, res.DeadTrans)
 		}
 		// The only place to stop moving is the end: everything learned, nothing
-		// shaky, both levels reached. No choice walls a lesson off.
+		// shaky, every level reached. No choice walls a lesson off.
 		if len(res.DeadMarkings) != 1 {
 			t.Fatalf("%s: %d markings with nothing left to do", name, len(res.DeadMarkings))
 		}
@@ -84,8 +125,9 @@ func TestSyllabusIsSafeAndEveryLessonIsLive(t *testing.T) {
 
 // From every reachable state each lesson not yet learned can still be learned:
 // no choice a learner makes walls off a lesson or a level.
-func TestSyllabusNeverWallsAnyoneOff(t *testing.T) {
-	s := pathA(t)
+func TestSyllabusNeverWallsAnyoneOff(t *testing.T) { everyPath(t, neverWalled) }
+
+func neverWalled(t *testing.T, s *Syllabus) {
 	rng := rand.New(rand.NewSource(1))
 	for range 40 {
 		m := Marking{}
@@ -105,8 +147,13 @@ func TestSyllabusNeverWallsAnyoneOff(t *testing.T) {
 			}
 		}
 		p := s.Progress(m)
-		if len(p.Learned) != len(s.Lessons) || len(p.Shaky) != 0 || m["reached.L0"] != 1 || m["reached.L1"] != 1 {
+		if len(p.Learned) != len(s.Lessons) || len(p.Shaky) != 0 {
 			t.Fatalf("a walk ended early: %v", m)
+		}
+		for _, lv := range s.Levels {
+			if m["reached."+lv.ID] != 1 {
+				t.Fatalf("a walk ended without %s: %v", lv.ID, m)
+			}
 		}
 	}
 }

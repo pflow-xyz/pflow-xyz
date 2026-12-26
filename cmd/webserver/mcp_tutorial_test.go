@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"fmt"
 	"math"
 	"net/http"
 	"os"
@@ -12,6 +13,7 @@ import (
 	"testing"
 
 	"github.com/pflow-xyz/pflow-xyz/internal/ontology"
+	"github.com/pflow-xyz/pflow-xyz/internal/seal"
 	"github.com/pflow-xyz/pflow-xyz/internal/tutorial"
 )
 
@@ -28,6 +30,22 @@ func tutorState(t *testing.T) *tutorialState {
 		t.Fatal(err)
 	}
 	return st
+}
+
+// anyone is a call with no account behind it.
+func anyone() *http.Request {
+	r, _ := http.NewRequest("POST", "/mcp", nil)
+	return r
+}
+
+// ontologyLessons is every lesson of every path, by position.
+func ontologyLessons(t *testing.T) []ontology.Lesson {
+	t.Helper()
+	cat, err := ontology.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	return cat.Lessons
 }
 
 func standing(t *testing.T, out map[string]any) (progress string, cid string, enabled []string) {
@@ -47,14 +65,27 @@ func standing(t *testing.T, out map[string]any) (progress string, cid string, en
 // the tool its term names, on a net the catalog has.
 func TestTutorialLessonsMatchTheOntology(t *testing.T) {
 	st := tutorState(t)
-	var have []string
+	var have, want []string
 	for _, l := range tutorialLessons {
 		have = append(have, l.id)
 	}
-	if got, want := strings.Join(have, " "), strings.Join(st.syllabus.IDs(), " "); got != want {
+	lessons := ontologyLessons(t)
+	for _, l := range lessons {
+		want = append(want, l.ID)
+	}
+	if got, want := strings.Join(have, " "), strings.Join(want, " "); got != want {
 		t.Fatalf("lessons here: %s; in the ontology: %s", got, want)
 	}
-	for _, l := range st.syllabus.Lessons {
+	if got := st.titles(); got != "A (First verdict), B (Contracts), C (Systems), D (Prove it), E (Teach it)" {
+		t.Errorf("the paths with lessons are %s", got)
+	}
+	// The placement table and the ontology name the same paths.
+	for _, s := range st.paths {
+		if st.table.Paths[s.Path.ID] != s.Path.Label {
+			t.Errorf("path %s is %q in placement.json and %q in the ontology", s.Path.ID, st.table.Paths[s.Path.ID], s.Path.Label)
+		}
+	}
+	for _, l := range lessons {
 		run, _ := tutorialLessonByID(l.ID)
 		if tutorial.Free(l) {
 			if run.tool != "" || len(run.ask.choices) > 0 {
@@ -74,15 +105,14 @@ func TestTutorialLessonsMatchTheOntology(t *testing.T) {
 // Every question, and every review, has the answer its words were written for,
 // by the engine; and the lines around it point at nodes the net has.
 func TestTutorialEveryQuestionRunsOnTheEngine(t *testing.T) {
-	st := tutorState(t)
-	for _, l := range st.syllabus.Lessons {
+	for _, l := range ontologyLessons(t) {
 		run, _ := tutorialLessonByID(l.ID)
 		if tutorial.Free(l) {
 			continue
 		}
 		answers := map[string]bool{}
 		for name, q := range map[string]tutorialQuestion{"lesson": run.ask, "review": run.review} {
-			right, facts, engine, err := tutorialAnswer(&Server{}, nil, l, run, q)
+			right, facts, _, err := tutorialAnswer(&Server{}, anyone(), l, run, q)
 			if err != nil {
 				t.Errorf("%s %s: %v", l.ID, name, err)
 				continue
@@ -93,7 +123,11 @@ func TestTutorialEveryQuestionRunsOnTheEngine(t *testing.T) {
 					t.Errorf("%s %s at %s: %q", l.ID, name, depth, line)
 				}
 			}
-			net := engine["args"].(map[string]any)["net"].(map[string]any)
+			m, err := modelOf(l, run, q)
+			if err != nil {
+				t.Fatal(err)
+			}
+			net := m.net
 			for _, target := range q.targets {
 				id := strings.TrimPrefix(target, "node:")
 				if net["places"].(map[string]any)[id] == nil && net["transitions"].(map[string]any)[id] == nil {
@@ -111,9 +145,9 @@ func TestTutorialEveryQuestionRunsOnTheEngine(t *testing.T) {
 // What the 'How fast' lesson says about timing is in the engine's own numbers.
 func TestTutorialFasterSpreadPeaksSooner(t *testing.T) {
 	st := tutorState(t)
-	l, _ := st.syllabus.Lesson("rates")
+	l, _ := st.path("A").Lesson("rates")
 	run, _ := tutorialLessonByID("rates")
-	_, _, engine, err := tutorialAnswer(&Server{}, nil, l, run, run.ask)
+	_, _, engine, err := tutorialAnswer(&Server{}, anyone(), l, run, run.ask)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -154,7 +188,27 @@ func TestTutorialPlainLinesArePlain(t *testing.T) {
 			}
 		}
 	}
+	for _, note := range tutorialPathNotes {
+		plain("a path's note", note)
+	}
+	for _, s := range tutorState(t).paths {
+		plain("path "+s.Path.ID, s.Path.Description)
+	}
+	for _, l := range ontologyLessons(t) {
+		plain(l.ID+" title", l.Label)
+		plain(l.ID+" payoff", l.Payoff)
+	}
 	for _, l := range tutorialLessons {
+		// at no depth is a model or a contract called correct, and nobody passes, fails or scores
+		all := []string{l.simplify}
+		for _, q := range []say{l.setup, l.ask.reveal, l.review.reveal} {
+			all = append(all, q.outcome, q.model, q.math)
+		}
+		for _, text := range append(all, l.ask.text, l.review.text) {
+			if m := regexp.MustCompile(`(?i)\b(correct(ness|ly)?|score[ds]?|wrong answer|you failed)\b`).FindString(text); m != "" {
+				t.Errorf("%s says %q: %s", l.id, m, text)
+			}
+		}
 		plain(l.id+" setup", l.setup.outcome)
 		for _, q := range []tutorialQuestion{l.ask, l.review} {
 			plain(l.id, q.text)
@@ -169,7 +223,6 @@ func TestTutorialPlainLinesArePlain(t *testing.T) {
 // predict is the only call that returns a reveal. A lesson, a menu and a
 // refused prediction carry no answer, no reveal line and no engine result.
 func TestTutorialOnlyPredictReveals(t *testing.T) {
-	st := tutorState(t)
 	leaks := func(where string, out map[string]any, run tutorialLesson) {
 		delete(out, "provenance") // names the engine's version, not a result
 		text, _ := json.Marshal(out)
@@ -187,41 +240,57 @@ func TestTutorialOnlyPredictReveals(t *testing.T) {
 			}
 		}
 	}
+	for _, s := range tutorState(t).paths {
+		onlyPredictReveals(t, s, leaks)
+	}
+}
+
+func onlyPredictReveals(t *testing.T, s *tutorial.Syllabus, leaks func(string, map[string]any, tutorialLesson)) {
 	learned := []string{}
-	for _, l := range st.syllabus.Lessons {
+	for _, l := range s.Lessons {
 		run, _ := tutorialLessonByID(l.ID)
 		p, _ := json.Marshal(map[string]any{"learned": learned})
 		for _, depth := range shellLevels {
-			leaks("lesson "+l.ID+" at "+depth, tutor(t, `{"op":"lesson","lesson":"`+l.ID+`","depth":"`+depth+`","progress":`+string(p)+`}`), run)
+			leaks("lesson "+l.ID+" at "+depth, tutor(t, `{"path":"`+s.Path.ID+`","op":"lesson","lesson":"`+l.ID+`","depth":"`+depth+`","progress":`+string(p)+`}`), run)
 		}
 		if !tutorial.Free(l) {
-			_, out := mcpCall(t, &Server{}, toolCall("pflow_tour", `{"tutorial":{"op":"predict","lesson":"`+l.ID+`","prediction":"zz","progress":`+string(p)+`}}`))
+			_, out := mcpCall(t, &Server{}, toolCall("pflow_tour", `{"tutorial":{"path":"`+s.Path.ID+`","op":"predict","lesson":"`+l.ID+`","prediction":"zz","progress":`+string(p)+`}}`))
 			if out["result"].(map[string]any)["isError"] != true {
 				t.Errorf("%s took a prediction that is not one of its choices", l.ID)
 			}
 			leaks("a refused prediction on "+l.ID, out, run)
 			shaky, _ := json.Marshal(map[string]any{"learned": append(learned, l.ID), "shaky": []string{l.ID}})
-			leaks("review of "+l.ID, tutor(t, `{"op":"lesson","lesson":"`+l.ID+`","progress":`+string(shaky)+`}`), run)
+			leaks("review of "+l.ID, tutor(t, `{"path":"`+s.Path.ID+`","op":"lesson","lesson":"`+l.ID+`","progress":`+string(shaky)+`}`), run)
 		}
 		learned = append(learned, l.ID)
 	}
 }
 
-// A stranger with no account goes from nothing to both levels: guess, reveal,
-// carry the progress. The path ends where the syllabus net says it does.
-func TestTutorialWalksPathAAnonymously(t *testing.T) {
-	st := tutorState(t)
-	menu := tutor(t, `{}`)
+// A stranger with no account goes from nothing to the end of a path and to every
+// level it has: guess, reveal, carry the progress. The path ends where the
+// syllabus net says it does. Only the first call names the path: from then on
+// the progress does.
+func TestTutorialWalksEveryPathAnonymously(t *testing.T) {
+	for _, s := range tutorState(t).paths {
+		t.Run(s.Path.ID, func(t *testing.T) { walkPath(t, s) })
+	}
+	if _, cid, enabled := standing(t, tutor(t, `{}`)); strings.Join(enabled, " ") != "tokens" || cid != tutorState(t).path("A").CID {
+		t.Errorf("a call with no path starts with %v at %s", enabled, cid)
+	}
+}
+
+func walkPath(t *testing.T, s *tutorial.Syllabus) {
+	menu := tutor(t, `{"path":"`+s.Path.ID+`"}`)
 	progress, cid, enabled := standing(t, menu)
-	if strings.Join(enabled, " ") != "tokens" || cid != st.syllabus.CID {
-		t.Fatalf("a start offers %v at %s", enabled, cid)
+	if cid != s.CID {
+		t.Fatalf("a start is at %s", cid)
 	}
 	for i := 0; len(enabled) > 0; i++ {
 		if i > 20 {
 			t.Fatal("the walk does not end")
 		}
 		id := enabled[0]
-		l, _ := st.syllabus.Lesson(id)
+		l, _ := s.Lesson(id)
 		lesson := tutor(t, `{"op":"lesson","lesson":"`+id+`","progress":`+progress+`}`)
 		if q := lesson["lesson"].(map[string]any)["question"].(map[string]any); q["text"] == "" {
 			t.Fatalf("%s asks nothing", id)
@@ -229,7 +298,7 @@ func TestTutorialWalksPathAAnonymously(t *testing.T) {
 		guess, want := `"a kitchen that runs out of plates"`, "taught"
 		if !tutorial.Free(l) {
 			run, _ := tutorialLessonByID(id)
-			right, _, _, err := tutorialAnswer(&Server{}, nil, l, run, run.ask)
+			right, _, _, err := tutorialAnswer(&Server{}, anyone(), l, run, run.ask)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -256,6 +325,20 @@ func TestTutorialWalksPathAAnonymously(t *testing.T) {
 			delete(again, "glossary")
 			if !sameAnswer(engine["result"], any(again), engine["tool"] == "pflow_simulate") {
 				t.Errorf("%s: %s answers differently when the caller runs it", id, engine["tool"])
+			}
+			// and so does the second call, where the answer rests on two
+			for _, as := range []string{"compared_with", "replayed_with"} {
+				second, ok := engine[as].(map[string]any)
+				if !ok {
+					continue
+				}
+				args, _ := json.Marshal(second["args"])
+				again := call(t, second["tool"].(string), string(args))
+				delete(again, "provenance")
+				delete(again, "glossary")
+				if !sameAnswer(second["result"], any(again), second["tool"] == "pflow_simulate") {
+					t.Errorf("%s: %s of %s answers differently when the caller runs it", id, as, second["tool"])
+				}
 			}
 		}
 		progress, cid, enabled = standing(t, out)
@@ -311,9 +394,29 @@ func TestTutorialPlace(t *testing.T) {
 		if got := out["offered_challenges"].([]any); len(got) != 2 || got[0] != "tokens" {
 			t.Errorf("challenges %v", got)
 		}
-		if !strings.Contains(out["path_note"].(string), "has no lessons here yet") {
-			t.Errorf("a path with no lessons is not said: %v", out["path_note"])
+		tut := out["tutorial"].(map[string]any)
+		if tut["path"] != "B" || out["path_note"] != nil {
+			t.Errorf("a contract's path: %v, %v", tut["path"], out["path_note"])
 		}
+		// what the path does not have yet is said where the path is offered and on the path
+		if !strings.Contains(fmt.Sprint(tut["not_here_yet"]), "checking that the code conforms to it") {
+			t.Errorf("path B does not say what is missing: %v", tut["not_here_yet"])
+		}
+	}
+	musician := tutor(t, `{"op":"place","answers":{"goal":"music"}}`)
+	if note := fmt.Sprint(musician["path_note"]); !strings.Contains(note, "has no lessons here yet") || !strings.Contains(note, "D (Prove it)") {
+		t.Errorf("a path with no lessons is not said: %v", note)
+	}
+	if got := musician["paths"].([]any); len(got) != 5 {
+		t.Errorf("%d paths offered", len(got))
+	}
+	prover := tutor(t, `{"op":"place","answers":{"goal":"prove"}}`)
+	if tut := prover["tutorial"].(map[string]any); tut["path"] != "D" || prover["offered_challenges"] != nil || tut["not_here_yet"] != nil {
+		t.Errorf("path D: %v, challenges %v", tut["path"], prover["offered_challenges"])
+	}
+	// a call that names a path keeps it
+	if tut := tutor(t, `{"op":"place","path":"teach-it","answers":{"goal":"prove"}}`)["tutorial"].(map[string]any); tut["path"] != "E" {
+		t.Errorf("path E was asked for, and the answer is on %v", tut["path"])
 	}
 	learner := tutor(t, `{"op":"place","answers":{"goal":"understand"}}`)
 	if learner["path_note"] != nil || learner["offered_challenges"] != nil {
@@ -465,41 +568,248 @@ func TestPromptLearnPflow(t *testing.T) {
 	}
 }
 
-const syllabusFile = catalogDir + "/syllabus.jsonld"
+// syllabusFile is where a path's syllabus is served: path A's under the name it
+// has had since it was the only one.
+func syllabusFile(path string) string {
+	if path == tutorialPath {
+		return catalogDir + "/syllabus.jsonld"
+	}
+	return catalogDir + "/syllabus-" + strings.ToLower(path) + ".jsonld"
+}
 
-// The syllabus is a net anyone can open: public/catalog/syllabus.jsonld is the
-// net the tool runs, and its CID reads like a stored net. `make catalog`
-// writes the file from the ontology's lessons.
+// A syllabus is a net anyone can open: public/catalog/syllabus*.jsonld are the
+// nets the tool runs, and their CIDs read like a stored net's. `make catalog`
+// writes the files from the ontology's lessons.
 func TestSyllabusFileIsCurrent(t *testing.T) {
 	st := tutorState(t)
-	want, err := netFileBytes(st.syllabus.Net(tutorial.Marking{}))
+	listed := readRepoFile(t, "public/files.bzl")
+	s := &Server{storage: NewFSStorage(filepath.Join(t.TempDir(), "store"))}
+	for _, syl := range st.paths {
+		file := syllabusFile(syl.Path.ID)
+		want, err := netFileBytes(syl.Net(tutorial.Marking{}))
+		if err != nil {
+			t.Fatal(err)
+		}
+		path := filepath.Join(catalogPublic, file)
+		if os.Getenv("PFLOW_UPDATE_CATALOG") == "1" {
+			if err := os.WriteFile(path, want, 0o644); err != nil {
+				t.Fatal(err)
+			}
+		}
+		got, err := os.ReadFile(path)
+		if err != nil || string(got) != string(want) {
+			t.Fatalf("public/%s is not the syllabus the tool runs (run `make catalog`): %v", file, err)
+		}
+		if !strings.Contains(listed, `"`+file+`"`) {
+			t.Errorf("public/files.bzl does not list %q", file)
+		}
+		_, out := mcpCall(t, s, toolCall("pflow_get", `{"cid":"`+syl.CID+`"}`))
+		net, _ := structured(t, out)["net"].(map[string]any)
+		if net == nil || net["name"] != "Syllabus: "+syl.Path.Label {
+			t.Errorf("pflow_get %s: %v", syl.CID, out["result"])
+			continue
+		}
+		// and the tools a learner is taught read it: what can happen first is what needs nothing
+		first := []string{}
+		for _, l := range syl.Lessons {
+			if len(l.Needs) == 0 {
+				first = append(first, "learn."+l.ID+".hit", "learn."+l.ID+".miss")
+			}
+		}
+		slices.Sort(first)
+		args, _ := json.Marshal(map[string]any{"net": net})
+		info := call(t, "pflow_info", string(args))
+		if got := strings.Join(names(info["enabled"]), " "); got != strings.Join(first, " ") {
+			t.Errorf("path %s: pflow_info says %s can happen first, want %v", syl.Path.ID, got, first)
+		}
+	}
+}
+
+// A lesson learned on one path counts on every path it is on, and a string from
+// a path this server does not have is refused with the one it does.
+func TestTutorialProgressCarriesAcrossPaths(t *testing.T) {
+	out := tutor(t, `{"op":"predict","lesson":"tokens","prediction":"b"}`)
+	out = tutor(t, `{"op":"predict","lesson":"enabled","prediction":"c","progress":`+progressOf(t, out)+`}`)
+	out = tutor(t, `{"op":"predict","lesson":"stuck","prediction":"a","progress":`+progressOf(t, out)+`}`)
+	onA := progressOf(t, out)
+	for path, want := range map[string]string{
+		"B": `"learned":["tokens","enabled"],"shaky":["enabled"]`,
+		"C": `"learned":["tokens","enabled"],"shaky":["enabled"]`,
+		"D": `"learned":[],"shaky":[]`,
+		"E": `"learned":["tokens","enabled","stuck"],"shaky":["enabled"]`,
+	} {
+		moved := tutor(t, `{"path":"`+path+`","progress":`+onA+`}`)
+		if got := progressOf(t, moved); !strings.Contains(got, want) {
+			t.Errorf("from A to %s: %s, want %s", path, got, want)
+		}
+		// and from there the progress alone says which path it is
+		if again := tutor(t, `{"progress":`+progressOf(t, moved)+`}`); again["tutorial"].(map[string]any)["path"] != path {
+			t.Errorf("path %s's progress came back on %v", path, again["tutorial"].(map[string]any)["path"])
+		}
+	}
+	_, out = mcpCall(t, &Server{}, toolCall("pflow_tour", `{"tutorial":{"op":"lesson","lesson":"lean"}}`))
+	if text, _ := json.Marshal(out["result"]); !strings.Contains(string(text), "it is on path D (Prove it)") {
+		t.Errorf("a lesson of another path: %s", text)
+	}
+}
+
+func progressOf(t *testing.T, out map[string]any) string {
+	t.Helper()
+	p, _, _ := standing(t, out)
+	return p
+}
+
+// A lesson about a composition describes the net its parts flatten to, which is
+// the catalog net the lesson names: same places, steps, arcs and first marking.
+func TestTutorialCompositionIsTheCatalogNet(t *testing.T) {
+	n := 0
+	for _, l := range ontologyLessons(t) {
+		run, _ := tutorialLessonByID(l.ID)
+		if run.instances == nil {
+			continue
+		}
+		n++
+		m, err := modelOf(l, run, run.ask)
+		if err != nil {
+			t.Fatal(err)
+		}
+		flat, err := flatNetOf(m.bundle)
+		if err != nil {
+			t.Fatal(err)
+		}
+		flat["name"] = m.net["name"]
+		text, _ := json.Marshal(flat)
+		if cid, _, err := seal.SealJSONLD(text); err != nil || cid != l.CID {
+			t.Errorf("%s: the parts flatten to %s, and the lesson names %s (%v)", l.ID, cid, l.CID, err)
+		}
+	}
+	if n != 3 {
+		t.Errorf("%d lessons about a composition", n)
+	}
+}
+
+// Numbers and claims a line states in its own words, held to the engine.
+func TestTutorialWordsThatStateANumber(t *testing.T) {
+	answer := func(id string, review bool) (map[string]string, map[string]any) {
+		t.Helper()
+		i := slices.IndexFunc(ontologyLessons(t), func(l ontology.Lesson) bool { return l.ID == id })
+		l := ontologyLessons(t)[i]
+		run, _ := tutorialLessonByID(id)
+		q := run.ask
+		if review {
+			q = run.review
+		}
+		_, facts, engine, err := tutorialAnswer(&Server{}, anyone(), l, run, q)
+		if err != nil {
+			t.Fatalf("%s: %v", id, err)
+		}
+		return facts, engine
+	}
+	// supply: one new coin for Bob is enough
+	if f, _ := answer("supply", true); f["steps"] != "1" || f["trace"] != "mint_to_bob" || f["bob"] != "4" || f["total_supply"] != "10" {
+		t.Errorf("supply, review: %v", f)
+	}
+	// verdicts: the budget the question names is the one the engine stopped at
+	if f, _ := answer("verdicts", false); f["states"] != "2000" || f["method"] != "partial" {
+		t.Errorf("verdicts: %v", f)
+	}
+	// counterexample: both questions say the engine gives two steps
+	for _, review := range []bool{false, true} {
+		if f, _ := answer("counterexample", review); f["steps"] != "2" {
+			t.Errorf("counterexample: %v", f)
+		}
+	}
+	// failure: the worker does not come back later either. From the end of the
+	// refund the only thing that can happen is a new order, until the line is full.
+	_, engine := answer("failure", false)
+	end := engine["result"].(map[string]any)["final_marking"].(map[string]any)
+	raw, _ := catalogNetByCID("z4EBG9j1qU2XaDD1FYHHmCE2NhMQ4k5hkhJs5hKomZvd6r9batP")
+	var net map[string]any
+	json.Unmarshal(raw, &net)
+	for id, n := range end {
+		placeOf(net, id)["initial"] = []any{n}
+	}
+	left, taken := "orders/enqueue", []string{}
+	for range 2 {
+		args, _ := json.Marshal(map[string]any{"net": net, "sequence": taken})
+		if got := strings.Join(names(call(t, "pflow_fire", string(args))["enabled"]), " "); got != left {
+			t.Errorf("after the refund and %d new orders, what can happen is %q", len(taken), got)
+		}
+		taken = append(taken, left)
+	}
+	args, _ := json.Marshal(map[string]any{"net": net, "sequence": taken})
+	if last := call(t, "pflow_fire", string(args)); last["fired"] != true || len(names(last["enabled"])) != 0 || counts(last["marking"])["workers/available"] != "1" {
+		t.Errorf("a full line after the refund: %v", last["enabled"])
+	}
+	// what-if: the shop was never short of bikes, in any of the runs
+	_, engine = answer("what-if", false)
+	for _, raw := range engine["result"].(map[string]any)["finals"].([]any) {
+		table := raw.(map[string]any)
+		least := slices.Index(names(table["columns"]), "final_min")
+		for _, row := range table["rows"].([]any) {
+			if cells := row.([]any); cells[0] == "bikes_waiting" && !(cells[least].(float64) > 0) {
+				t.Errorf("what-if: a run ended with no bikes waiting: %v", cells)
+			}
+		}
+	}
+	// lean: the file is the one Lean accepted, and it says so only as far as that goes
+	f, engine := answer("lean", false)
+	source, _ := engine["result"].(map[string]any)["lean_source"].(string)
+	if kept := keptCertificate(source); kept != "catalog/certs/token-supply.lean" || !strings.Contains(f["lean"], kept) {
+		t.Errorf("lean: the kept certificate is %q; %s", kept, f["lean"])
+	}
+	if n := len(engine["args"].(map[string]any)["net"].(map[string]any)["transitions"].(map[string]any)); n != 12 {
+		t.Errorf("lean: the lesson says twelve steps, and the net has %d", n)
+	}
+	accepted := strings.Contains(f["lean"], "read this file here and accepted it")
+	if checked := engine["result"].(map[string]any)["checked"]; accepted != (checked == "pass") {
+		t.Errorf("lean: checked is %v and the line says %q", checked, f["lean"])
+	}
+	for _, checked := range []string{"pending", "skipped", "anything"} {
+		f, err := leanSaid(map[string]any{"checked": checked, "lean_source": "no such file"})
+		if err != nil || !strings.Contains(f["lean"], "nothing in it counts as proved") || strings.Contains(f["lean"], "accept") {
+			t.Errorf("checked %s reads as %q (%v)", checked, f["lean"], err)
+		}
+	}
+	if _, err := leanSaid(map[string]any{"checked": "fail"}); err == nil {
+		t.Error("a file Lean rejected is narrated")
+	}
+}
+
+// reproduceGolden is go-pflow's run in the "reproduce" lesson. The page's
+// JavaScript and pflow-rs's wasm are held to it, bit for bit, by
+// public/syllabus_test.ts: that is what the lesson says about three languages.
+const reproduceGolden = "../../testdata/tab-teach/reproduce.json"
+
+func TestTutorialReproduceGolden(t *testing.T) {
+	i := slices.IndexFunc(ontologyLessons(t), func(l ontology.Lesson) bool { return l.ID == "reproduce" })
+	l := ontologyLessons(t)[i]
+	run, _ := tutorialLessonByID("reproduce")
+	m, err := modelOf(l, run, run.ask)
 	if err != nil {
 		t.Fatal(err)
 	}
-	path := filepath.Join(catalogPublic, syllabusFile)
+	// The lesson's two seeds, sampled far more finely than the lesson does: the
+	// counts are whole numbers, so it is the moments they change that tell two runs apart.
+	runs := []any{}
+	for _, seed := range []float64{1, 2} {
+		args := map[string]any{"net": m.net, "t_end": run.ask.args["t_end"], "points": float64(401), "seed": seed}
+		text, _ := json.Marshal(args)
+		result := call(t, "pflow_ssa", string(text))
+		runs = append(runs, map[string]any{"t_end": args["t_end"], "points": args["points"], "seed": seed, "series": result["series"]})
+	}
+	got, err := json.Marshal(map[string]any{"net": m.net, "runs": runs})
+	if err != nil {
+		t.Fatal(err)
+	}
+	got = append(got, '\n')
 	if os.Getenv("PFLOW_UPDATE_CATALOG") == "1" {
-		if err := os.WriteFile(path, want, 0o644); err != nil {
+		if err := os.WriteFile(reproduceGolden, got, 0o644); err != nil {
 			t.Fatal(err)
 		}
 	}
-	got, err := os.ReadFile(path)
-	if err != nil || string(got) != string(want) {
-		t.Fatalf("public/%s is not the syllabus the tool runs (run `make catalog`): %v", syllabusFile, err)
-	}
-	if !strings.Contains(readRepoFile(t, "public/files.bzl"), `"`+syllabusFile+`"`) {
-		t.Errorf("public/files.bzl does not list %q", syllabusFile)
-	}
-	s := &Server{storage: NewFSStorage(filepath.Join(t.TempDir(), "store"))}
-	_, out := mcpCall(t, s, toolCall("pflow_get", `{"cid":"`+st.syllabus.CID+`"}`))
-	net, _ := structured(t, out)["net"].(map[string]any)
-	if net == nil || net["name"] != "Syllabus: First verdict" {
-		t.Errorf("pflow_get %s: %v", st.syllabus.CID, out["result"])
-	}
-	// and the tools a learner is taught read it: at the start, only tokens can be learned
-	args, _ := json.Marshal(map[string]any{"net": net})
-	info := call(t, "pflow_info", string(args))
-	if got := strings.Join(names(info["enabled"]), " "); got != "learn.tokens.hit learn.tokens.miss" {
-		t.Errorf("pflow_info says %s can happen first", got)
+	if want, err := os.ReadFile(reproduceGolden); err != nil || string(want) != string(got) {
+		t.Errorf("%s is not go-pflow's run (run `make catalog`): %v", reproduceGolden, err)
 	}
 }
 
