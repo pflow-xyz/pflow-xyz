@@ -20,7 +20,8 @@ same set of files, named once here.
 
 load(":files.bzl", "PUBLIC_FILES")
 
-exports_files(PUBLIC_FILES)
+# files.bzl too: cmd/webserver/catalog_test.go holds the catalog to it.
+exports_files(["files.bzl"] + PUBLIC_FILES)
 
 # The modules consumers vendor. Anything added here should be added to the
 # relevant pflow-js.lock too, or the two mechanisms disagree about what

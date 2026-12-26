@@ -43,7 +43,8 @@ Deno.test("examples.json: each net file is the one that was recorded against (sh
         const bytes = await bytesOf(e);
         assertEquals(await sha256(bytes), e.sha256, `${e.id}: ${e.file} changed; re-record with scripts/record-example-views.mjs and review every view`);
         const net = JSON.parse(new TextDecoder().decode(bytes));
-        // Not asserted: that the CID recomputes. These nets were stored under an older context and do not.
+        // Not asserted here: that the CID recomputes. The file is the net as served, not as sealed (the server adds
+        // `author`); internal/seal/landing_test.go seals each one as it was stored and gets this CID.
         assertEquals(net["@id"], e.cid, `${e.id}: the file's @id`);
     }
 });
