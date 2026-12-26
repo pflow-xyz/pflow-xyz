@@ -251,6 +251,11 @@ for (const e of examples) {
     ok(eng ? r.rows["Engine"]?.startsWith(eng) : !r.rows["Engine"], `${label}: the footer's engine is ${eng ?? "absent (the calls run none)"}`, r.rows["Engine"]);
     ok(r.rows["Version"]?.includes(e.spec.engine.registry), `${label}: the footer's version is the spec's engine`, r.rows["Version"]);
     ok(r.rows["Version"]?.includes(`net ${e.cid.slice(0, 5)}`), `${label}: the footer names the net`, r.rows["Version"]);
+    // The page says the sealing version when it has sealed that net again and got its CID (petri-seal-check.js): not for the
+    // two nets stored under an older recipe, and tic-tac-toe takes longer than the page waits on most machines.
+    const sealed = `/sealed under contract version 2/.test([...document.querySelectorAll('.pv-chat [data-prov-version]')].at(-1)?.textContent ?? '')`;
+    if (e.id === "coffee-shop" || e.id === "usdc-bridge") { await sleep(1500); ok(!(await p.eval(sealed)), `${label}: the footer claims no sealing version for a net it cannot seal to its CID`); }
+    else if (e.id !== "tic-tac-toe") ok(await p.waitFor(sealed, 12000), `${label}: the footer states the sealing version beside the CID`);
     ok(r.evidence >= e.spec.expect.artifacts.length, `${label}: every recorded result is drawn`, `${r.evidence} of ${e.spec.expect.artifacts.length}`);
     ok(r.warnings.some((w: string) => w.startsWith("engine caution: ODE on a net where the engine recommends SSA")) === (eng === "ODE"), `${label}: the engine guard's caution appears exactly for the ODE views`, JSON.stringify(r.warnings));
     ok(!r.warnings.some((w: string) => /differs|refused|partial|not reproducible/.test(w)), `${label}: no drift, refusal or partial notice`, JSON.stringify(r.warnings));

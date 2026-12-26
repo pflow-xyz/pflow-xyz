@@ -38,7 +38,7 @@
 //
 // The logic (what a card shows, what a Change patches) is petri-ask-pane.js; this file draws it and wires the events.
 
-import { footerHtml, mcpCallText, wireFooter } from './petri-provenance.js';
+import { footerHtml, mcpCallText, versionHtml, wireFooter } from './petri-provenance.js';
 import { renderMarkdown } from './petri-markdown.js';
 import { announcement, cardModel, editSettings, isStaleResult, patchForChange, patchFromEdit, sameEvidence, withChange } from './petri-ask-pane.js';
 import { readForm, renderFormHtml, showFormErrors } from './petri-schema-form.js';
@@ -141,6 +141,7 @@ export class ResultsList {
         this.renderFooter(item, { open: this.items.size === 1 });
         el.addEventListener('click', (e) => this.onClick(item, e));
         wireFooter(el, result.record, this.handlers(item));
+        this.stateSeal(item);
         this.refreshStale();
         this.env.announce?.(announcement(result));
         this.env.scrolled?.(el);
@@ -242,6 +243,19 @@ export class ResultsList {
         const was = box.querySelector('details');
         const opened = open ?? (was ? was.open : false);
         box.innerHTML = footerHtml(item.result.record, { open: opened, stale: item.stale });
+    }
+
+    /** The sealing version beside the net's CID, once the page has proved it (view._sealedUnder); until then, and if it cannot, nothing is said. */
+    async stateSeal(item) {
+        const { record } = item.result;
+        const cid = record?.net?.cid;
+        if (!cid || record.net.sealVersion || typeof this.env.view._sealedUnder !== 'function') return;
+        const version = await this.env.view._sealedUnder(cid);
+        if (!version || record.net.cid !== cid) return;
+        record.net.sealVersion = version;
+        // Only this row: the footer may hold the keyboard's focus by now.
+        const row = this.$(item, '.pv-ask-footer [data-prov-version]');
+        if (row) row.innerHTML = versionHtml(record);
     }
 
     // ---- staleness ----

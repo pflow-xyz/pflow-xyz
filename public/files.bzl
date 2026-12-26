@@ -205,6 +205,8 @@ PUBLIC_FILES = [
     "petri-roles_test.ts",
     "petri-schema-form.js",
     "petri-schema-form_test.ts",
+    "petri-seal-check.js",
+    "petri-seal-check_test.ts",
     "petri-shell-boot.js",
     "petri-shell-guide.js",
     "petri-shell-notation.js",
