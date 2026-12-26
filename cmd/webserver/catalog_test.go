@@ -302,6 +302,126 @@ func forksAndJoins(t *testing.T, net, fork, join, left, right string) string {
 	return ""
 }
 
+// supplySteps are the steps that may move each place that counts a supply: the
+// step's name starts with one of these.
+var supplySteps = map[string]string{
+	"total_supply": "mint_to_|burn_from_",                                                                                // ERC-20
+	"cat_unminted": "mint_cat_|alice_burns_cat|bob_burns_cat", "dog_unminted": "mint_dog_|alice_burns_dog|bob_burns_dog", // ERC-721
+	"gold_supply": "mint_gold_|alice_burns_gold|bob_burns_gold", "silver_supply": "mint_silver_|alice_burns_silver|bob_burns_silver", // ERC-1155
+	"asset_supply": "fund_", "share_supply": "alice_deposits|bob_deposits|alice_redeems|bob_redeems", // ERC-4626
+	"payout_supply": "fund_creator", // ERC-5725
+}
+
+func lawProperties(laws []string) []any {
+	out := []any{}
+	for _, law := range laws {
+		out = append(out, map[string]any{"kind": "invariant", "expr": law})
+	}
+	return out
+}
+
+// Each supply net keeps its standard's law at every marking it can reach, by
+// the way it is drawn: the engine proves it from the arcs, listing no states.
+// Only the steps named may move a supply. And the check has content: a step
+// that forgets one of its arcs breaks a law.
+func TestSupplyNetsKeepTheirLaw(t *testing.T) {
+	nets := teachingNets(t)
+	verdicts := func(net any, laws []string) (proved, refuted int, all []any) {
+		out := call(t, "pflow_verify", mustArgs(t, map[string]any{"net": net, "properties": lawProperties(laws)}))
+		return int(out["proved"].(float64)), int(out["refuted"].(float64)), out["verdicts"].([]any)
+	}
+	for _, s := range supplyNets {
+		var net map[string]any
+		if err := json.Unmarshal(nets["teach-"+s.net+".jsonld"], &net); err != nil {
+			t.Fatalf("%s: %v", s.net, err)
+		}
+		proved, _, all := verdicts(net, s.laws)
+		if proved != len(s.laws) {
+			t.Errorf("%s (%s): %v", s.net, s.standard, all)
+		}
+		for _, v := range all {
+			if m := v.(map[string]any)["method"]; m != "structural" {
+				t.Errorf("%s: a law is proved by %v, want structural: %v", s.net, m, v)
+			}
+		}
+		arcs := net["arcs"].([]any)
+		for _, raw := range arcs {
+			arc := raw.(map[string]any)
+			source, target := arc["source"].(string), arc["target"].(string)
+			for place, steps := range supplySteps {
+				step := ""
+				if source == place {
+					step = target
+				} else if target == place {
+					step = source
+				} else {
+					continue
+				}
+				named := false
+				for _, prefix := range strings.Split(steps, "|") {
+					named = named || strings.HasPrefix(step, prefix)
+				}
+				if !named {
+					t.Errorf("%s: %s moves %s, and only %s may", s.net, step, place, steps)
+				}
+			}
+		}
+		// Every arc is needed: with any one of them left out, some law is refuted.
+		for i := range arcs {
+			broken := map[string]any{}
+			for k, v := range net {
+				broken[k] = v
+			}
+			broken["arcs"] = append(append([]any{}, arcs[:i]...), arcs[i+1:]...)
+			if proved, _, _ := verdicts(broken, s.laws); proved == len(s.laws) {
+				t.Errorf("%s: without the arc %v every law still holds", s.net, arcs[i])
+			}
+		}
+	}
+}
+
+// The nets behind the lessons on systems and contracts: each does what its
+// lesson says, by the engine.
+func TestCatalogLessonNetsDoWhatTheySay(t *testing.T) {
+	nets := teachingNets(t)
+	fire := func(net string, steps ...any) map[string]any {
+		return call(t, "pflow_fire", mustArgs(t, map[string]any{"net": json.RawMessage(nets["teach-"+net+".jsonld"]), "sequence": steps}))
+	}
+	// a payment of 5 waits until the account holds 5
+	if out := fire("guarded-transfer", "alice_pays_bob_5"); out["fired"] != false {
+		t.Errorf("an account holding 3 pays 5: %v", out)
+	}
+	if out := fire("guarded-transfer", "bob_pays_alice_2", "alice_pays_bob_5"); out["fired"] != true {
+		t.Errorf("an account holding 5 does not pay 5: %v", out)
+	}
+	// the order, the worker and the payment are pflow_bundle_example's own
+	// composition as pflow_bundle_net writes it
+	example := call(t, "pflow_bundle_example", `{}`)
+	flat := call(t, "pflow_bundle_net", mustArgs(t, map[string]any{"bundle": example["bundle"]}))
+	net := flat["net"].(map[string]any)
+	net["name"] = "An order, a worker and a payment"
+	want, err := netFileBytes(net)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := nets["teach-order-payment.jsonld"]; !bytes.Equal(got, want) {
+		t.Error("teach-order-payment.jsonld is not the composition pflow_bundle_example returns")
+	}
+	// with one mechanic, more bikes in line finish no more bikes; a second mechanic does
+	done := func(place string, delta int) (before, after float64) {
+		out := call(t, "pflow_what_if", mustArgs(t, map[string]any{"net": json.RawMessage(nets["teach-repair-shop.jsonld"]), "place": place, "delta": delta, "runs": 50, "samples": 11}))
+		arms := out["scenarios"].([]any)
+		at := func(i int) float64 { return arms[i].(map[string]any)["final"].(map[string]any)["bikes_done"].(float64) }
+		return at(0), at(1)
+	}
+	if before, after := done("bikes_waiting", 5); after-before > 0.5 || before-after > 0.5 {
+		t.Errorf("five more bikes in line: %.2f done against %.2f", after, before)
+	}
+	if before, after := done("mechanics_free", 1); after < 1.5*before {
+		t.Errorf("a second mechanic: %.2f done against %.2f", after, before)
+	}
+}
+
 // markingOf reads the marking a pflow_fire answer ends in.
 func markingOf(t *testing.T, fired map[string]any) map[string]any {
 	t.Helper()

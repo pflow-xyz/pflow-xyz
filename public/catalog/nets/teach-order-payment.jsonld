@@ -1,0 +1,651 @@
+{
+  "@context": "https://pflow.xyz/schema",
+  "@type": "PetriNet",
+  "@version": "1.1",
+  "arcs": [
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "orders/slots",
+      "target": "orders/enqueue",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "orders/enqueue",
+      "target": "orders/items",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "orders/items",
+      "target": "fused~orders/dequeue+payment/do_reserve+workers/acquire",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "fused~orders/dequeue+payment/do_reserve+workers/acquire",
+      "target": "orders/slots",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "payment/next_reserve",
+      "target": "fused~orders/dequeue+payment/do_reserve+workers/acquire",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "payment/reserve_pending",
+      "target": "fused~orders/dequeue+payment/do_reserve+workers/acquire",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "fused~orders/dequeue+payment/do_reserve+workers/acquire",
+      "target": "payment/reserve_done",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "fused~orders/dequeue+payment/do_reserve+workers/acquire",
+      "target": "payment/next_charge",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "payment/next_reserve",
+      "target": "payment/fail_reserve",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "payment/reserve_pending",
+      "target": "payment/fail_reserve",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "payment/fail_reserve",
+      "target": "payment/reserve_failed",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "payment/fail_reserve",
+      "target": "payment/rolled_back",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "payment/unwind_reserve",
+      "target": "payment/undo_reserve",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "payment/reserve_done",
+      "target": "payment/undo_reserve",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "payment/undo_reserve",
+      "target": "payment/reserve_compensated",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "payment/undo_reserve",
+      "target": "payment/rolled_back",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "payment/next_charge",
+      "target": "payment/do_charge",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "payment/charge_pending",
+      "target": "payment/do_charge",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "payment/do_charge",
+      "target": "payment/charge_done",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "payment/do_charge",
+      "target": "payment/committing",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "payment/next_charge",
+      "target": "payment/fail_charge",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "payment/charge_pending",
+      "target": "payment/fail_charge",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "payment/fail_charge",
+      "target": "payment/charge_failed",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "payment/fail_charge",
+      "target": "payment/unwind_reserve",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "payment/unwind_charge",
+      "target": "payment/undo_charge",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "payment/charge_done",
+      "target": "payment/undo_charge",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "payment/undo_charge",
+      "target": "payment/charge_compensated",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "payment/undo_charge",
+      "target": "payment/unwind_reserve",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "payment/customer",
+      "target": "payment/do_charge",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "payment/undo_charge",
+      "target": "payment/customer",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "payment/do_charge",
+      "target": "payment/merchant",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "payment/merchant",
+      "target": "payment/undo_charge",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "payment/committing",
+      "target": "fused~payment/commit+workers/release",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "fused~payment/commit+workers/release",
+      "target": "payment/completed",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "payment/committing",
+      "target": "payment/fail_commit",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "payment/fail_commit",
+      "target": "payment/unwind_charge",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "workers/available",
+      "target": "fused~orders/dequeue+payment/do_reserve+workers/acquire",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "fused~orders/dequeue+payment/do_reserve+workers/acquire",
+      "target": "workers/in_use",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "workers/in_use",
+      "target": "fused~payment/commit+workers/release",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "fused~payment/commit+workers/release",
+      "target": "workers/available",
+      "weight": [
+        1
+      ]
+    }
+  ],
+  "name": "An order, a worker and a payment",
+  "places": {
+    "orders/items": {
+      "@type": "Place",
+      "capacity": [
+        3
+      ],
+      "initial": [
+        2
+      ],
+      "x": 0,
+      "y": 80
+    },
+    "orders/slots": {
+      "@type": "Place",
+      "capacity": [
+        3
+      ],
+      "initial": [
+        1
+      ],
+      "x": 110,
+      "y": 80
+    },
+    "payment/charge_compensated": {
+      "@type": "Place",
+      "capacity": [
+        0
+      ],
+      "initial": [
+        0
+      ],
+      "x": 940,
+      "y": 680
+    },
+    "payment/charge_done": {
+      "@type": "Place",
+      "capacity": [
+        0
+      ],
+      "initial": [
+        0
+      ],
+      "x": 720,
+      "y": 680
+    },
+    "payment/charge_failed": {
+      "@type": "Place",
+      "capacity": [
+        0
+      ],
+      "initial": [
+        0
+      ],
+      "x": 830,
+      "y": 680
+    },
+    "payment/charge_pending": {
+      "@type": "Place",
+      "capacity": [
+        0
+      ],
+      "initial": [
+        1
+      ],
+      "x": 940,
+      "y": 530
+    },
+    "payment/committing": {
+      "@type": "Place",
+      "capacity": [
+        0
+      ],
+      "initial": [
+        0
+      ],
+      "x": 940,
+      "y": 80
+    },
+    "payment/completed": {
+      "@type": "Place",
+      "capacity": [
+        0
+      ],
+      "initial": [
+        0
+      ],
+      "x": 940,
+      "y": 230
+    },
+    "payment/customer": {
+      "@type": "Place",
+      "capacity": [
+        0
+      ],
+      "initial": [
+        1
+      ],
+      "x": 720,
+      "y": 830
+    },
+    "payment/merchant": {
+      "@type": "Place",
+      "capacity": [
+        0
+      ],
+      "initial": [
+        0
+      ],
+      "x": 830,
+      "y": 830
+    },
+    "payment/next_charge": {
+      "@type": "Place",
+      "capacity": [
+        0
+      ],
+      "initial": [
+        0
+      ],
+      "x": 830,
+      "y": 80
+    },
+    "payment/next_reserve": {
+      "@type": "Place",
+      "capacity": [
+        0
+      ],
+      "initial": [
+        1
+      ],
+      "x": 720,
+      "y": 80
+    },
+    "payment/reserve_compensated": {
+      "@type": "Place",
+      "capacity": [
+        0
+      ],
+      "initial": [
+        0
+      ],
+      "x": 830,
+      "y": 530
+    },
+    "payment/reserve_done": {
+      "@type": "Place",
+      "capacity": [
+        0
+      ],
+      "initial": [
+        0
+      ],
+      "x": 940,
+      "y": 380
+    },
+    "payment/reserve_failed": {
+      "@type": "Place",
+      "capacity": [
+        0
+      ],
+      "initial": [
+        0
+      ],
+      "x": 720,
+      "y": 530
+    },
+    "payment/reserve_pending": {
+      "@type": "Place",
+      "capacity": [
+        0
+      ],
+      "initial": [
+        1
+      ],
+      "x": 830,
+      "y": 380
+    },
+    "payment/rolled_back": {
+      "@type": "Place",
+      "capacity": [
+        0
+      ],
+      "initial": [
+        0
+      ],
+      "x": 720,
+      "y": 380
+    },
+    "payment/unwind_charge": {
+      "@type": "Place",
+      "capacity": [
+        0
+      ],
+      "initial": [
+        0
+      ],
+      "x": 720,
+      "y": 230
+    },
+    "payment/unwind_reserve": {
+      "@type": "Place",
+      "capacity": [
+        0
+      ],
+      "initial": [
+        0
+      ],
+      "x": 830,
+      "y": 230
+    },
+    "workers/available": {
+      "@type": "Place",
+      "capacity": [
+        2
+      ],
+      "initial": [
+        2
+      ],
+      "x": 360,
+      "y": 80
+    },
+    "workers/in_use": {
+      "@type": "Place",
+      "capacity": [
+        2
+      ],
+      "initial": [
+        0
+      ],
+      "x": 470,
+      "y": 80
+    }
+  },
+  "token": [
+    "https://pflow.xyz/tokens/black"
+  ],
+  "transitions": {
+    "fused~orders/dequeue+payment/do_reserve+workers/acquire": {
+      "@type": "Transition",
+      "x": 165,
+      "y": 155
+    },
+    "fused~payment/commit+workers/release": {
+      "@type": "Transition",
+      "x": 415,
+      "y": 155
+    },
+    "orders/enqueue": {
+      "@type": "Transition",
+      "x": 55,
+      "y": 155
+    },
+    "payment/do_charge": {
+      "@type": "Transition",
+      "x": 995,
+      "y": 155
+    },
+    "payment/fail_charge": {
+      "@type": "Transition",
+      "x": 775,
+      "y": 305
+    },
+    "payment/fail_commit": {
+      "@type": "Transition",
+      "x": 995,
+      "y": 305
+    },
+    "payment/fail_reserve": {
+      "@type": "Transition",
+      "x": 775,
+      "y": 155
+    },
+    "payment/undo_charge": {
+      "@type": "Transition",
+      "x": 885,
+      "y": 305
+    },
+    "payment/undo_reserve": {
+      "@type": "Transition",
+      "x": 885,
+      "y": 155
+    }
+  }
+}

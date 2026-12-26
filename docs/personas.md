@@ -61,7 +61,7 @@ themselves). It is not sign-ups.
 
 - **An honest engine.** A search that stopped answers "unknown", never yes. Failures come back as firing sequences you can replay. Refusals name the element (guards, data places). This is "consistent, not right" built into the tools, not only stated in the copy.
 - **A real Prove step.** `pflow_lean` is deterministic codegen. The kernel runs on a separate worker that regenerates the file from the net itself. A fail voids every certificate in the file.
-- **No account and no AI at L0.** The six examples replay offline and are content-addressed. Phone layout and accessibility work (WCAG pinch-zoom, keyboard linking) are taken seriously.
+- **No account and no AI at L0.** The examples replay offline and are content-addressed. Phone layout and accessibility work (WCAG pinch-zoom, keyboard linking) are taken seriously.
 - **The three levels (outcome, model, math) already exist** as the UI's spine. The depth setting the teaching imperative asks for is half built.
 - **Copy discipline.** "Consistent, not right", open source and "the proof is about the model" appear on every surface.
 - **Parity and identity.** Byte-exact SSA and CID agreement across Go, JS and Rust. Provenance footers. ViewSpec links that replay with no model.

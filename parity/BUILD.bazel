@@ -42,3 +42,14 @@ filegroup(
     ]),
     visibility = ["//visibility:public"],
 )
+
+# The tutorial's texts and answers as pflow-rs vendors them
+# (cmd/webserver/mcp_offline_goldens_test.go).
+filegroup(
+    name = "native_tutorial",
+    srcs = [
+        "native/tutorial_goldens.json",
+        "native/tutorial_lessons.json",
+    ],
+    visibility = ["//cmd/webserver:__pkg__"],
+)

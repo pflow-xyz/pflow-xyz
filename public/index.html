@@ -46,7 +46,7 @@
         /* Example cards: drawn from the #pf-examples template by the shell's Examples window (petri-shell-guide.js). */
         .model-grid {
             display: grid;
-            /* three across: six examples fill two rows (four across left two orphans) */
+            /* three across: seven examples make two full rows and the contract example below them */
             grid-template-columns: repeat(3, minmax(0, 1fr));
             gap: 24px;
         }
@@ -239,7 +239,7 @@
                     </div>
                     <div class="model-card-body">
                         <h3>Producer-Consumer</h3>
-                        <p>Bounded buffer concurrency — capacity constraints prevent overflow, token counts prove correctness.</p>
+                        <p>Bounded buffer concurrency — capacity constraints prevent overflow, and the count of free slots is what keeps it from overflowing.</p>
                         <span class="model-card-opens">Opens to: the buffer never holds more than 3: bounded is proved across all 10 reachable states</span>
                     </div>
                 </a>
@@ -257,6 +257,20 @@
                     </div>
                 </a>
                 <a class="model-card-canvas" href="/?cid=z4EBG9jC6HtPfeMtyA5yt6HuzDspMH2B15FQZ7mx3D2zeBwBU1f&amp;title=USDC+Bridge">Open the canvas</a>
+            </div>
+            <div class="model-card" data-example="token-supply" data-cid="z4EBG9jDBswhYt71gjeNQaqdbDwYGmH43vXor5gPkgCYxF9HQiv" data-title="Token Supply">
+                <a class="model-card-main" href="/?cid=z4EBG9jDBswhYt71gjeNQaqdbDwYGmH43vXor5gPkgCYxF9HQiv&amp;title=Token+Supply#view=JY7BjoMgFEV_hbxtnQaLopL0N2YzaSYP-nRIEQhQHdP47xM7-3vPOS_IkcwnpWyDB1VXsFhaQYEJPlNa6A4VGHQug_p6gQnzjP4OCtCj27LN54WSHTeoANOUQb0gphApFUv_l4d9761fMFn0BSqg35gOhLOG2InpoNmJGUzBseuVlVDQfednjG6D_bbvtwrIT9bTQU802VzSBgri6ML64bHYhRg_92fOVswzk62oRdceSTGCgqd_-LB62N9mMuXgYCp2RFOOSMg_eGmlwo4E58JQO2hj9GhaaiT1umuk4FyTlL3u6wtJ6roGUfRmGDRSzUXfmI4T3CpI4env1k-ghn3_Aw">
+                    <div class="model-card-img">
+                        <img alt="Token Supply" src="/img/z4EBG9jDBswhYt71gjeNQaqdbDwYGmH43vXor5gPkgCYxF9HQiv.svg" loading="lazy"/>
+                    </div>
+                    <div class="model-card-body">
+                        <h3>Token Supply</h3>
+                        <p>The supply law of an ERC-20 as a plain net: three accounts that pay each other, and coins that are minted and burned.</p>
+                        <span class="model-card-opens">Opens to: the balances always add up to the supply: proved from how the arcs are drawn, whatever the amounts</span>
+                    </div>
+                </a>
+                <a class="model-card-canvas" href="/?cid=z4EBG9jDBswhYt71gjeNQaqdbDwYGmH43vXor5gPkgCYxF9HQiv&amp;title=Token+Supply">Open the canvas</a>
+                <a class="model-card-canvas model-card-proof" href="/catalog/certs/token-supply.lean" data-note="was accepted by the Lean kernel (pflow-lean v0.2.0). It proves this about the model; that a contract conforms to the model is checked separately.">The proof as a Lean file</a>
             </div>
             <!-- examples:cards:end -->
         </div>
