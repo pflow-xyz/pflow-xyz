@@ -252,7 +252,8 @@ func TestTutorialWalksPathAAnonymously(t *testing.T) {
 			engine := out["engine"].(map[string]any)
 			args, _ := json.Marshal(engine["args"])
 			again := call(t, engine["tool"].(string), string(args))
-			delete(again, "provenance")
+			delete(again, "provenance") // both are put around an answer by tools/call; the engine did not say them
+			delete(again, "glossary")
 			if !sameAnswer(engine["result"], any(again), engine["tool"] == "pflow_simulate") {
 				t.Errorf("%s: %s answers differently when the caller runs it", id, engine["tool"])
 			}
