@@ -10,7 +10,7 @@
 // a plain text field is left alone; focus never falls out of the dialog (a real click on Run, an unavailable question's
 // form, a click on plain text, a control that vanishes): Escape still closes it and the editor's Delete and x stay out.
 // The chord and the Tools button are the editor's own (the bar binds them, petri-menu-ui.js): their runs land in the
-// Ask pane as a result card with its footer (petri-results-pane.js: a card in the docked pane's log, not a dialog), and
+// Find a check pane as a result card with its footer (petri-results-pane.js: a card in the docked pane's log, not a dialog), and
 // Open in Tools in that footer comes back to the form with the arguments filled in; a run that fails stays in the dialog.
 // openPalette called without the view's default (a host that has no view._openPalette) draws the result in the dialog and
 // opens no pane at all, which is what the rest of this checks.
@@ -129,7 +129,7 @@ try {
   ok(call.command === "sim.ssa" && call.args.runs === 5 && call.args.t_end === 20, "the registry ran sim.ssa with the form's args");
   // the pane is not a modal: close it, so that what follows can tell whether anything opens it again
   await page.eval(`document.querySelector('.pv-chat [data-act=close]').click()`);
-  ok(await page.eval(`!document.querySelector('.pv-chat') && !document.querySelector('.pv-ask-card')`), "the Ask pane closes (the card goes with it from the page)");
+  ok(await page.eval(`!document.querySelector('.pv-chat') && !document.querySelector('.pv-ask-card')`), "the Find a check pane closes (the card goes with it from the page)");
 
   console.log("openPalette on its own draws the result in the dialog (a host with no view._openPalette)");
   await page.eval(`window.__ui.openPalette(document.querySelector('petri-view'))`);
@@ -140,7 +140,7 @@ try {
   await page.eval(`(() => { document.querySelector('[data-field=runs]').value = '5'; document.querySelector('[data-field=t_end]').value = '20'; document.querySelector('[data-act=run]').click(); })()`);
   ok(await page.waitFor("!!document.querySelector('[data-pane=form] svg')", 15000), "Run draws the result (a plot) in the dialog");
   ok(await page.eval(`document.querySelector('.pv-structure-status').textContent === 'Done.'`), "status says Done.", await page.eval(`document.querySelector('.pv-structure-status').textContent`));
-  ok(await page.eval(`!!document.querySelector('.pv-palette') && !document.querySelector('.pv-chat') && !document.querySelector('.pv-ask-card')`), "and nothing went to the results pane (the Ask pane did not even open)");
+  ok(await page.eval(`!!document.querySelector('.pv-palette') && !document.querySelector('.pv-chat') && !document.querySelector('.pv-ask-card')`), "and nothing went to the results pane (the Find a check pane did not even open)");
 
   console.log("back, then a goal with an input");
   await page.eval(`document.querySelector('[data-act=back]').click()`);

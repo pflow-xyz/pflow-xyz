@@ -18,7 +18,10 @@ Mathlib copy (7.6 GB on disk, 1.9 GB to check a file) or a large certificate
    runs `leancert.Lint`, then `lake env lean` in its prebuilt copy, and posts
    `POST /lean/v1/complete`.
 5. The call waits up to ~40 s; past that it answers `checked: pending` with a
-   `job`, and `pflow_lean_status` gives the result.
+   `job`, and `pflow_lean_status` gives the result. Until the kernel accepts
+   the file each certified property answers `status: unchecked`, with
+   `if_lean_passes` for what the file states (`Result.Settle`); the same call
+   after a pass answers `proved` or `refuted` from the cache.
 
 ## What keeps a job from running code
 

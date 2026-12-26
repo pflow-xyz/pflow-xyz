@@ -3,8 +3,8 @@
 // phrases rank the goals), give any inputs it asks for, see the plan as the
 // commands it will run, run it, and read each result with the answer's shape
 // and its caveat. Works signed out. When the model can be asked, "Ask instead"
-// hands the words to the Ask pane (nothing forced: the server labels them). The
-// same goals are the Ask pane's empty-state cards and its no-model router
+// hands the words to the Find a check pane (nothing forced: the server labels them). The
+// same goals are the Find a check pane's empty-state cards and its no-model router
 // (petri-chat-ui.js), which land their results in the pane's session list.
 
 function esc(s) {

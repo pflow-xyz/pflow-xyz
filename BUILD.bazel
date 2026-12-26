@@ -12,11 +12,21 @@ nogo(
 )
 
 # cmd/webserver's parity test checks that its native goldens were generated
-# from the pflow-native commit the vendored wasm names.
+# from the pflow-native commit the vendored wasm names. internal/notation holds
+# docs/pflow-notation.md to the files it quotes and runs scripts/check-nets.mjs,
+# and cmd/webserver replays the tab-teach frames.
 exports_files([
     "README.md",
     "docs/autoformalizer.md",
+    "docs/pflow-notation.md",
     "go.mod",
     "ontology.lock",
     "pflow-native-wasm.lock",
+    "scripts/check-nets.mjs",
 ])
+
+filegroup(
+    name = "tab_teach",
+    srcs = glob(["testdata/tab-teach/*.json"]),
+    visibility = ["//visibility:public"],
+)

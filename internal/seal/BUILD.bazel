@@ -17,11 +17,16 @@ go_test(
     name = "seal_test",
     srcs = [
         "cid_consistency_test.go",
+        "landing_test.go",
         "parity_test.go",
         "seal_test.go",
     ],
-    # keep: parity_test.go reads ../../parity/golden.json and its fixtures.
-    data = ["//parity:golden"],
+    # keep: parity_test.go reads ../../parity/golden.json and its fixtures,
+    # landing_test.go the example nets.
+    data = [
+        "//examples",
+        "//parity:golden",
+    ],
     embed = [":seal"],
     deps = [
         "@com_github_ipfs_go_cid//:go-cid",

@@ -25,7 +25,7 @@ clean:
 	@echo "Clean complete"
 
 # Run tests
-test: test-js test-parity test-parity-behavior test-publish test-npm-pack test-theme test-version test-smoke-gate
+test: test-js test-parity test-parity-behavior test-publish test-npm-pack test-theme test-version test-smoke-gate test-bazel-files
 	@go test ./...
 
 # Run JavaScript tests
@@ -141,6 +141,11 @@ smoke-gate:
 # smoke-gate.sh has to report a smoke's own exit status; a stand-in smoke holds it to that.
 test-smoke-gate:
 	@scripts/smoke-gate_test.sh
+
+# CI does not run Bazel: hold the BUILD.bazel files to the Go sources without it
+# (see scripts/check-bazel-files.py)
+test-bazel-files:
+	@python3 scripts/check-bazel-files.py
 
 # Guard the design-token contract (see scripts/check-theme-tokens.py)
 test-theme:

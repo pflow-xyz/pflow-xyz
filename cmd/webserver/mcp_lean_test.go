@@ -44,7 +44,7 @@ func TestMCPLean(t *testing.T) {
 		t.Fatalf("checked=%v, source empty=%v", m["checked"], m["lean_source"] == "")
 	}
 	ps := m["properties"].([]leancert.PropResult)
-	if ps[0].Status != leancert.Refuted || ps[0].Certificate != leancert.CertWitness || len(ps[0].Trace) != 2 {
+	if ps[0].Status != leancert.Unchecked || ps[0].IfPasses != leancert.Refuted || ps[0].Certificate != leancert.CertWitness || len(ps[0].Trace) != 2 {
 		t.Fatalf("mutual exclusion without a lock: %+v", ps[0])
 	}
 }

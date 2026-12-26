@@ -1,7 +1,7 @@
 // petri-chat.js — the editor's assistant: the tool loop, with no DOM.
 //
 // A ChatSession holds one conversation with a model (an injected post) and
-// runs the tools it asks for; the Ask pane also runs goal cards through its
+// runs the tools it asks for; the Find a check pane also runs goal cards through its
 // runCall with no model at all. Since 2026-12-06 the page has no model to
 // post to (people bring their own AI over MCP), so in the page only runCall
 // runs; the loop is exercised by the tests' scripted models. The model never
@@ -452,7 +452,7 @@ export class ChatSession {
      * @param {number} [o.maxRounds] model calls per message at most (default 6)
      * @param {(ms: number) => Promise<void>} [o.sleep] how a 429's wait is spent (tests pass a fake)
      * @param {number} [o.maxWaitS] the longest 429 advice worth waiting out, in seconds (default 90)
-     * @param {'goals'|'all'} [o.toolset] 'goals' (the default) is the Ask surface and needs the goal manifest as `manifest` and the
+     * @param {'goals'|'all'} [o.toolset] 'goals' (the default) is the Find a check surface and needs the goal manifest as `manifest` and the
      *   catalog as `goals`; given the full manifest instead, the session is an 'all' session, the Assistant's original surface
      * @param {{goals: Array}} [o.goals]  public/goals.json, for run_goal
      * @param {Object} [o.allManifest]  public/llm-tools.json: what a 'goals' session falls back to when the server lacks the goals toolset
@@ -926,7 +926,7 @@ export class ChatSession {
         if (entry.artifacts.length) entry.shown = this._commandResult(entry);
     }
 
-    /** A run_command that made artifacts, as a result the Ask pane can stack (no goal, no caveat). */
+    /** A run_command that made artifacts, as a result the Find a check pane can stack (no goal, no caveat). */
     _commandResult(entry) {
         const used = engineOf(entry.command, entry.commandArgs);
         const engine = used ? { name: used, reason: '', ...(entry.override ? { overridden: true } : {}), ...(entry.warning ? { warning: entry.warning } : {}) } : null;
@@ -1216,7 +1216,7 @@ export class ChatSession {
     }
 
     /**
-     * A described net (Describe, folded into the Ask pane's build flow) as the pending change: the finished, already
+     * A described net (Describe, folded into the Find a check pane's build flow) as the pending change: the finished, already
      * gated net goes into the sandbox in place of whatever it held, exactly as if the model had built it with edits,
      * so diff / apply / discard are the ones every edit has. `proposal` keeps the draft's notes and assumptions for
      * the pending-diff card until apply or discard clears it.

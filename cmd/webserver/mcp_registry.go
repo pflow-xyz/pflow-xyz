@@ -36,6 +36,7 @@ import (
 	"github.com/pflow-xyz/go-pflow/stochastic"
 	"github.com/pflow-xyz/go-pflow/validation"
 	"github.com/pflow-xyz/go-pflow/verify"
+	"github.com/pflow-xyz/pflow-xyz/internal/notation"
 	"github.com/pflow-xyz/pflow-xyz/internal/seal"
 	"github.com/pflow-xyz/pflow-xyz/internal/svg"
 )
@@ -372,7 +373,7 @@ func registryTools() []mcpTool {
 	return []mcpTool{
 		{
 			Name: "pflow_edit",
-			Description: "Build or edit a net. Give `net` (omit it to start from an empty net) and an ordered list of `ops`; all are applied or none (an error names the failing op). Returns the changed net, its CID and a size summary. Stores nothing: pass the returned net back in for the next edit, or to pflow_save. " +
+			Description: "Build or edit a net. Give `net` (omit it to start from an empty net) and an ordered list of `ops`; all are applied or none (an error names the failing op). Returns the changed net, its CID, a size summary and `read_back`: what the net now says in plain words, which steps can ever happen, and one replayed run. Those words are the engine's output; comparing them with what was meant is the person's judgment, or their own AI's. Stores nothing: pass the returned net back in for the next edit, or to pflow_save. " +
 				"Ops (each {op, ...}): add_place{id?,label?,initial?,capacity?,x?,y?}, add_transition{id?,label?,rate?,x?,y?}, add_arc{source,target,weight?,inhibit?}, set_arc{source,target,weight?,inhibit?}, delete_arc{source,target}, " +
 				"set_place{id,initial?,capacity?} (capacity 0/null = unbounded), add_tokens{id,delta?,color?}, set_rate{id,rate}, set_label{id,label}, rename{id,new_id}, move{id,x,y}, delete{ids}, set_details{name?,description?}. " +
 				"Ids default to p0,p1,… / t0,t1,…; x,y default to a tidy grid. An arc joins a place and a transition; inhibit on place→transition is an inhibitor arc, on transition→place a read arc.",
@@ -383,10 +384,16 @@ func registryTools() []mcpTool {
 			run: mcpEdit,
 		},
 		{
-			Name:        "pflow_info",
-			Description: "Summarise a net: name, colours, every place (initial, capacity), transition (rate) and arc, plus the current marking and which transitions are enabled in it.",
-			InputSchema: obj(map[string]any{"net": netArg}, "net"),
-			run:         mcpInfo,
+			Name: "pflow_info",
+			Description: "Summarise a net: name, colours, every place (initial, capacity), transition (rate) and arc, plus the current marking and which transitions are enabled in it. " +
+				"With read_back=true also `read_back`: what the net says in plain words, in its own labels, written by code with no language model (the same net always gives the same text); `can_happen`, which transitions some run fires and which none ever does, or unknown when the search stopped first; and one replayed run (`scenario`, or one the engine picks). " +
+				"The words are the engine's output and carry no verdict: comparing them with what was meant is the person's judgment, or their own AI's.",
+			InputSchema: obj(map[string]any{
+				"net":       netArg,
+				"read_back": map[string]any{"type": "boolean", "description": "also say the net back in plain words (default false)"},
+				"scenario":  map[string]any{"type": "array", "items": idArg, "maxItems": notation.ReadBackMaxScenario, "description": "a run to replay in the read-back: transition ids in order. A run that stops says where and why. Implies read_back"},
+			}, "net"),
+			run: mcpInfo,
 		},
 		{
 			Name:        "pflow_fire",
@@ -513,6 +520,10 @@ func mcpInfo(_ *Server, _ *http.Request, args map[string]any) (any, error) {
 	if err != nil {
 		return nil, err
 	}
+	wantReadBack, scenario, err := readBackArgs(args)
+	if err != nil {
+		return nil, err
+	}
 	places := []map[string]any{}
 	pm, _ := doc["places"].(map[string]any)
 	for _, id := range sortedKeys(pm) {
@@ -553,6 +564,21 @@ func mcpInfo(_ *Server, _ *http.Request, args map[string]any) (any, error) {
 		if v, ok := doc[k]; ok {
 			out[k] = v
 		}
+	}
+	if wantReadBack {
+		rb, err := readBack(doc, scenario)
+		if err != nil {
+			return nil, err
+		}
+		// The words were asked for: on a net whose listing fills the answer,
+		// the listing makes room.
+		if encodedLen(out)+encodedLen(rb) > mcpAnswerBytes-64 {
+			for _, k := range []string{"places", "transitions", "arcs", "marking", "enabled", "description"} {
+				delete(out, k)
+			}
+			out["listing_omitted"] = "the listing and the read-back do not fit in one answer; pflow_info without read_back returns the listing"
+		}
+		addReadBack(out, rb)
 	}
 	return out, nil
 }
@@ -978,6 +1004,8 @@ func mcpEdit(_ *Server, _ *http.Request, args map[string]any) (any, error) {
 	}
 	if _, err := parser.FromJSON(raw); err != nil {
 		out["warning"] = "go-pflow cannot read the result yet: " + err.Error()
+	} else if rb, err := readBack(doc, nil); err == nil {
+		addReadBack(out, rb)
 	}
 	return out, nil
 }

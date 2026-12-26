@@ -1,0 +1,443 @@
+=== public/catalog/nets/part-approval.jsonld
+Here is what your model "Approval desk" says.
+
+It keeps count of 3 things and has 2 steps.
+At the start, "requests" holds 2; "approved" and "rejected" are empty.
+Nothing has an upper limit.
+
+The steps:
+- "approve" takes 1 from "requests", and puts 1 in "approved".
+- "reject" takes 1 from "requests", and puts 1 in "rejected".
+
+Every step can happen in some run.
+One possible run: "approve", then "reject". Then "approved" holds 1 and "rejected" holds 1; "requests" is empty. Nothing more can happen then.
+
+=== public/catalog/nets/part-batcher.jsonld
+Here is what your model "Batcher" says.
+
+It keeps count of 2 things and has 1 step.
+At the start, everything is empty.
+"in" holds at most 4; a step that would go past a limit cannot happen. The other one has no upper limit.
+
+The steps:
+- "flush" takes 2 from "in", and puts 1 in "batches".
+
+No step can ever happen.
+
+=== public/catalog/nets/part-circuit-breaker.jsonld
+Here is what your model "Circuit breaker" says.
+
+It keeps count of 3 things and has 5 steps.
+At the start, "closed" holds 1; "open" and "half_open" are empty.
+"closed" holds at most 1, "open" holds at most 1 and "half_open" holds at most 1; a step that would go past a limit cannot happen.
+
+The steps:
+- "call" moves nothing. It needs 1 in "closed" and leaves it there.
+- "trip" takes 1 from "closed", and puts 1 in "open".
+- "probe" takes 1 from "open", and puts 1 in "half_open".
+- "recover" takes 1 from "half_open", and puts 1 in "closed".
+- "reopen" takes 1 from "half_open", and puts 1 in "open".
+
+Every step can happen in some run.
+One possible run: "call", then "trip", then "probe", then "recover", then "call", then "trip", then "probe", then "reopen". Then "open" holds 1; "closed" and "half_open" are empty. More can happen from there.
+
+=== public/catalog/nets/part-failover.jsonld
+Here is what your model "Machines that fail" says.
+
+It keeps count of 2 things and has 2 steps.
+At the start, "up" holds 2; "down" is empty.
+"up" holds at most 2 and "down" holds at most 2; a step that would go past a limit cannot happen.
+
+The steps:
+- "fail" takes 1 from "up", and puts 1 in "down".
+- "repair" takes 1 from "down", and puts 1 in "up".
+
+Every step can happen in some run.
+One possible run: "fail", then "repair". Then "up" holds 2; "down" is empty. More can happen from there.
+
+=== public/catalog/nets/part-inventory.jsonld
+Here is what your model "Stock with reordering" says.
+
+It keeps count of 2 things and has 3 steps.
+At the start, "on_hand" holds 3; "on_order" is empty.
+"on_hand" holds at most 3 and "on_order" holds at most 3; a step that would go past a limit cannot happen.
+
+The steps:
+- "consume" takes 1 from "on_hand" and puts nothing back.
+- "order" takes nothing and puts 1 in "on_order".
+- "arrive" takes 1 from "on_order", and puts 1 in "on_hand".
+
+Every step can happen in some run.
+One possible run: "consume", then "order", then "arrive". Then "on_hand" holds 3; "on_order" is empty. More can happen from there.
+
+=== public/catalog/nets/part-kanban.jsonld
+Here is what your model "WIP-limited stage" says.
+
+It keeps count of 3 things and has 2 steps.
+At the start, "ready" holds 2; "doing" and "done" are empty.
+"doing" holds at most 2; a step that would go past a limit cannot happen. The other 2 have no upper limit.
+
+The steps:
+- "start" takes 1 from "ready", and puts 1 in "doing".
+- "finish" takes 1 from "doing", and puts 1 in "done".
+
+Every step can happen in some run.
+One possible run: "start", then "finish". Then "ready" holds 1 and "done" holds 1; "doing" is empty. More can happen from there.
+
+=== public/catalog/nets/part-mutex.jsonld
+Here is what your model "Lock" says.
+
+It keeps count of 2 things and has 2 steps.
+At the start, "free" holds 1; "held" is empty.
+"free" holds at most 1 and "held" holds at most 1; a step that would go past a limit cannot happen.
+
+The steps:
+- "lock" takes 1 from "free", and puts 1 in "held".
+- "unlock" takes 1 from "held", and puts 1 in "free".
+
+Every step can happen in some run.
+One possible run: "lock", then "unlock". Then "free" holds 1; "held" is empty. More can happen from there.
+
+=== public/catalog/nets/part-queue.jsonld
+Here is what your model "Bounded queue" says.
+
+It keeps count of 2 things and has 2 steps.
+At the start, "slots" holds 3; "items" is empty.
+"slots" holds at most 3 and "items" holds at most 3; a step that would go past a limit cannot happen.
+
+The steps:
+- "enqueue" takes 1 from "slots", and puts 1 in "items".
+- "dequeue" takes 1 from "items", and puts 1 in "slots".
+
+Every step can happen in some run.
+One possible run: "enqueue", then "dequeue". Then "slots" holds 3; "items" is empty. More can happen from there.
+
+=== public/catalog/nets/part-resource-pool.jsonld
+Here is what your model "Resource pool" says.
+
+It keeps count of 2 things and has 2 steps.
+At the start, "available" holds 2; "in_use" is empty.
+"available" holds at most 2 and "in_use" holds at most 2; a step that would go past a limit cannot happen.
+
+The steps:
+- "acquire" takes 1 from "available", and puts 1 in "in_use".
+- "release" takes 1 from "in_use", and puts 1 in "available".
+
+Every step can happen in some run.
+One possible run: "acquire", then "release". Then "available" holds 2; "in_use" is empty. More can happen from there.
+
+=== public/catalog/nets/part-saga.jsonld
+Here is what your model "Two-step saga" says.
+
+It keeps count of 17 things and has 8 steps.
+At the start, "next_reserve" holds 1, "reserve_pending" holds 1, "charge_pending" holds 1 and "customer" holds 1; the other 13 are empty.
+Nothing has an upper limit.
+
+The steps:
+- "do_reserve" takes 1 from "next_reserve" and 1 from "reserve_pending", and puts 1 in "next_charge" and 1 in "reserve_done".
+- "fail_reserve" takes 1 from "next_reserve" and 1 from "reserve_pending", and puts 1 in "reserve_failed" and 1 in "rolled_back".
+- "do_charge" takes 1 from "charge_pending", 1 from "customer" and 1 from "next_charge", and puts 1 in "charge_done", 1 in "committing" and 1 in "merchant".
+- "fail_charge" takes 1 from "charge_pending" and 1 from "next_charge", and puts 1 in "charge_failed" and 1 in "unwind_reserve".
+- "commit" takes 1 from "committing", and puts 1 in "completed".
+- "fail_commit" takes 1 from "committing", and puts 1 in "unwind_charge".
+- "undo_reserve" takes 1 from "reserve_done" and 1 from "unwind_reserve", and puts 1 in "reserve_compensated" and 1 in "rolled_back".
+- "undo_charge" takes 1 from "charge_done", 1 from "merchant" and 1 from "unwind_charge", and puts 1 in "charge_compensated", 1 in "customer" and 1 in "unwind_reserve".
+
+Every step can happen in some run.
+One possible run: "do_reserve", then "do_charge", then "commit". Then "reserve_done" holds 1, "charge_done" holds 1, "merchant" holds 1 and "completed" holds 1; the other 13 are empty. Nothing more can happen then.
+
+=== public/catalog/nets/part-sir.jsonld
+Here is what your model "SIR epidemic" says.
+
+It keeps count of 3 things and has 2 steps.
+At the start, "infected" holds 1 and "susceptible" holds 5; "recovered" is empty.
+Nothing has an upper limit.
+
+The steps:
+- "infect" takes 1 from "infected" and 1 from "susceptible", and puts 2 back in "infected".
+- "recover" takes 1 from "infected", and puts 1 in "recovered".
+
+Every step can happen in some run.
+One possible run: "infect", then "recover". Then "infected" holds 1, "susceptible" holds 4 and "recovered" holds 1. More can happen from there.
+
+=== public/catalog/nets/part-token-bucket.jsonld
+Here is what your model "Token bucket" says.
+
+It keeps count of 1 thing and has 2 steps.
+At the start, "tokens" holds 3.
+"tokens" holds at most 3; a step that would go past a limit cannot happen.
+
+The steps:
+- "admit" takes 1 from "tokens" and puts nothing back.
+- "refill" takes nothing and puts 1 in "tokens".
+
+Every step can happen in some run.
+One possible run: "admit", then "refill". Then "tokens" holds 3. More can happen from there.
+
+=== public/catalog/nets/part-traffic-light.jsonld
+Here is what your model "Traffic light" says.
+
+It keeps count of 3 things and has 3 steps.
+At the start, "red" holds 1; "green" and "yellow" are empty.
+"red" holds at most 1, "green" holds at most 1 and "yellow" holds at most 1; a step that would go past a limit cannot happen.
+
+The steps:
+- "go" takes 1 from "red", and puts 1 in "green".
+- "slow" takes 1 from "green", and puts 1 in "yellow".
+- "stop" takes 1 from "yellow", and puts 1 in "red".
+
+Every step can happen in some run.
+One possible run: "go", then "slow", then "stop". Then "red" holds 1; "green" and "yellow" are empty. More can happen from there.
+
+=== public/catalog/nets/teach-breakfast-order.jsonld
+Here is what your model "Breakfast order" says.
+
+It keeps count of 6 things and has 4 steps.
+At the start, "ordered" holds 1; "eggs_to_cook", "toast_to_make", "eggs_ready", "toast_ready" and "served" are empty.
+Nothing has an upper limit.
+
+The steps:
+- "take_order" takes 1 from "ordered", and puts 1 in "eggs_to_cook" and 1 in "toast_to_make".
+- "cook_eggs" takes 1 from "eggs_to_cook", and puts 1 in "eggs_ready".
+- "make_toast" takes 1 from "toast_to_make", and puts 1 in "toast_ready".
+- "serve" takes 1 from "eggs_ready" and 1 from "toast_ready", and puts 1 in "served".
+
+Every step can happen in some run.
+One possible run: "take_order", then "cook_eggs", then "make_toast", then "serve". Then "served" holds 1; "ordered", "eggs_to_cook", "toast_to_make", "eggs_ready" and "toast_ready" are empty. Nothing more can happen then.
+
+=== public/catalog/nets/teach-coffee-recipe.jsonld
+Here is what your model "Coffee recipe" says.
+
+It keeps count of 4 things and has 2 steps.
+At the start, "beans" holds 1, "water" holds 2 and "bag" holds 1; "cups" is empty.
+Nothing has an upper limit.
+
+The steps:
+- "brew" takes 2 from "beans" and 1 from "water", and puts 1 in "cups".
+- "open_bag" takes 1 from "bag", and puts 3 in "beans".
+
+Every step can happen in some run.
+One possible run: "open_bag", then "brew". Then "beans" holds 2, "water" holds 1 and "cups" holds 1; "bag" is empty. More can happen from there.
+
+=== public/catalog/nets/teach-two-philosophers.jsonld
+Here is what your model "Two philosophers" says.
+
+It keeps count of 8 things and has 6 steps.
+At the start, "a_thinking" holds 1, "fork_1" holds 1, "b_thinking" holds 1 and "fork_2" holds 1; "a_waiting", "b_waiting", "a_eating" and "b_eating" are empty.
+Nothing has an upper limit.
+
+The steps:
+- "a_takes_left" takes 1 from "a_thinking" and 1 from "fork_1", and puts 1 in "a_waiting".
+- "b_takes_left" takes 1 from "b_thinking" and 1 from "fork_2", and puts 1 in "b_waiting".
+- "a_takes_right" takes 1 from "a_waiting" and 1 from "fork_2", and puts 1 in "a_eating".
+- "b_takes_right" takes 1 from "b_waiting" and 1 from "fork_1", and puts 1 in "b_eating".
+- "a_puts_down" takes 1 from "a_eating", and puts 1 in "a_thinking", 1 in "fork_1" and 1 in "fork_2".
+- "b_puts_down" takes 1 from "b_eating", and puts 1 in "b_thinking", 1 in "fork_1" and 1 in "fork_2".
+
+Every step can happen in some run.
+One possible run: "a_takes_left", then "b_takes_left". Then "a_waiting" holds 1 and "b_waiting" holds 1; "a_thinking", "fork_1", "b_thinking", "fork_2", "a_eating" and "b_eating" are empty. Nothing more can happen then.
+
+=== public/catalog/nets/teach-vending-machine.jsonld
+Here is what your model "Vending machine" says.
+
+It keeps count of 4 things and has 2 steps.
+At the start, "wallet" holds 3 and "stock" holds 2; "credit" and "sold" are empty.
+Nothing has an upper limit.
+
+The steps:
+- "insert_coin" takes 1 from "wallet", and puts 1 in "credit".
+- "vend" takes 1 from "credit" and 1 from "stock", and puts 1 in "sold".
+
+Every step can happen in some run.
+One possible run: "insert_coin", then "vend". Then "wallet" holds 2, "stock" holds 1 and "sold" holds 1; "credit" is empty. More can happen from there.
+
+=== examples/landing/coffee-shop.jsonld
+Here is what your model says.
+
+It keeps count of 4 things and has 5 steps.
+It tells 3 kinds apart: red, brown and blue.
+At the start, "Coffee Beans" holds 5 brown, "Empty Cups" holds 5 blue and "Waiting Customers" holds 2 red; "Served Coffee" is empty.
+"Coffee Beans" holds at most 10 brown, "Empty Cups" holds at most 10 blue, "Waiting Customers" holds at most 10 red and "Served Coffee" holds at most 5 red; a step that would go past a limit cannot happen.
+
+The steps:
+- "Brew Coffee" takes 1 brown from "Coffee Beans", 1 blue from "Empty Cups" and 1 red from "Waiting Customers", and puts 1 red in "Served Coffee".
+- "Customer Arrives" takes nothing and puts 1 red in "Waiting Customers".
+- "Restock Beans" takes nothing and puts 3 brown in "Coffee Beans".
+- "Restock Cups" takes nothing and puts 3 blue in "Empty Cups".
+- "Customer Leaves" takes 1 red from "Served Coffee" and puts nothing back.
+
+Every step can happen in some run.
+One possible run: "Brew Coffee", then "Customer Arrives", then "Restock Beans", then "Restock Cups", then "Customer Leaves". Then "Coffee Beans" holds 7 brown, "Empty Cups" holds 7 blue and "Waiting Customers" holds 2 red; "Served Coffee" is empty. More can happen from there.
+
+=== examples/landing/enzyme-kinetics.jsonld
+Here is what your model says.
+
+It keeps count of 4 things and has 3 steps.
+It tells 4 kinds apart: blue, green, brown and red.
+At the start, "Enzyme (E)" holds 10 green and "Substrate (S)" holds 50 blue; "Complex (C)" and "Product (P)" are empty.
+Nothing has an upper limit.
+
+The steps:
+- "bind" takes 1 green from "Enzyme (E)" and 1 blue from "Substrate (S)", and puts 1 brown in "Complex (C)".
+- "catalyze" takes 1 brown from "Complex (C)", and puts 1 green in "Enzyme (E)" and 1 red in "Product (P)".
+- "unbind" takes 1 brown from "Complex (C)", and puts 1 green in "Enzyme (E)" and 1 blue in "Substrate (S)".
+
+Every step can happen in some run.
+One possible run: "bind", then "catalyze", then "bind", then "unbind". Then "Enzyme (E)" holds 10 green, "Substrate (S)" holds 49 blue and "Product (P)" holds 1 red; "Complex (C)" is empty. More can happen from there.
+
+=== examples/landing/predator-prey.jsonld
+Here is what your model says.
+
+It keeps count of 2 things and has 3 steps.
+It tells 2 kinds apart: blue and red.
+At the start, "Prey" holds 40 blue and "Predator" holds 8 red.
+Nothing has an upper limit.
+
+The steps:
+- "prey_birth" takes 1 blue from "Prey", and puts 2 blue back in "Prey".
+- "predator_death" takes 1 red from "Predator" and puts nothing back.
+- "predation" takes 1 red from "Predator" and 1 blue from "Prey", and puts 2 red back in "Predator".
+
+Every step can happen in some run.
+One possible run: "prey_birth", then "predator_death", then "predation". Then "Prey" holds 40 blue and "Predator" holds 8 red. More can happen from there.
+
+=== examples/landing/producer-consumer.jsonld
+Here is what your model "Producer-Consumer" says.
+
+It keeps count of 4 things and has 2 steps.
+At the start, "slots" holds 3; "buffer", "produced" and "consumed" are empty.
+"slots" holds at most 3, "buffer" holds at most 3, "produced" holds at most 3 and "consumed" holds at most 3; a step that would go past a limit cannot happen.
+
+The steps:
+- "produce" takes 1 from "slots", and puts 1 in "buffer" and 1 in "produced".
+- "consume" takes 1 from "buffer", and puts 1 in "consumed" and 1 in "slots".
+
+Every step can happen in some run.
+One possible run: "produce", then "consume". Then "slots" holds 3, "produced" holds 1 and "consumed" holds 1; "buffer" is empty. More can happen from there.
+
+=== examples/landing/tic-tac-toe.jsonld
+Here is what your model says.
+
+It keeps count of 31 things and has 34 steps.
+At the start, "p00" holds 1, "x_turn" holds 1, "p01" holds 1, "p02" holds 1, "p10" holds 1, "p11" holds 1, "p12" holds 1, "p20" holds 1 and 2 more; the other 21 are empty.
+Nothing has an upper limit.
+
+The steps:
+- "x_play_00" takes 1 from "p00" and 1 from "x_turn", and puts 1 in "o_turn" and 1 in "x00".
+- "x_play_01" takes 1 from "p01" and 1 from "x_turn", and puts 1 in "o_turn" and 1 in "x01".
+- "x_play_02" takes 1 from "p02" and 1 from "x_turn", and puts 1 in "o_turn" and 1 in "x02".
+- "x_play_10" takes 1 from "p10" and 1 from "x_turn", and puts 1 in "o_turn" and 1 in "x10".
+- "x_play_11" takes 1 from "p11" and 1 from "x_turn", and puts 1 in "o_turn" and 1 in "x11".
+- "x_play_12" takes 1 from "p12" and 1 from "x_turn", and puts 1 in "o_turn" and 1 in "x12".
+- "x_play_20" takes 1 from "p20" and 1 from "x_turn", and puts 1 in "o_turn" and 1 in "x20".
+- "x_play_21" takes 1 from "p21" and 1 from "x_turn", and puts 1 in "o_turn" and 1 in "x21".
+- "x_play_22" takes 1 from "p22" and 1 from "x_turn", and puts 1 in "o_turn" and 1 in "x22".
+- "o_play_00" takes 1 from "o_turn" and 1 from "p00", and puts 1 in "o00" and 1 in "x_turn".
+- "o_play_01" takes 1 from "o_turn" and 1 from "p01", and puts 1 in "o01" and 1 in "x_turn".
+- "o_play_02" takes 1 from "o_turn" and 1 from "p02", and puts 1 in "o02" and 1 in "x_turn".
+- 22 more steps are not listed here.
+
+"x_play_00", "x_play_01", "x_play_02", "x_play_10", "x_play_11", "x_play_12" and 18 more can happen in some run.
+Unknown whether "x_win_row1", "x_win_row2", "o_win_anti", "o_win_col0", "o_win_col1", "o_win_col2" and 4 more can happen: the search stopped after 2002 situations.
+One possible run: "x_play_00", then "o_play_01", then "x_play_02", then "o_play_10", then "x_play_11", then "o_play_12", then "x_play_20", then "o_play_21". Then "x_turn" holds 1, "x00" holds 1, "x02" holds 1, "x11" holds 1, "x20" holds 1, "p22" holds 1, "o01" holds 1, "o10" holds 1 and 2 more; the other 21 are empty. More can happen from there.
+
+=== examples/landing/usdc-bridge.jsonld
+Here is what your model says.
+
+It keeps count of 5 things and has 4 steps.
+At the start, "USDC_Osmosis" holds 4000000; "IBC_OsmosisToNoble_InFlight", "USDC_Noble", "CCTP_NobleToBase_InFlight" and "USDC_Base" are empty.
+Nothing has an upper limit.
+
+The steps:
+- "SendIBC_OsmosisToNoble" takes 4000000 from "USDC_Osmosis", and puts 4000000 in "IBC_OsmosisToNoble_InFlight".
+- "RecvIBC_OnNoble" takes 4000000 from "IBC_OsmosisToNoble_InFlight", and puts 4000000 in "USDC_Noble".
+- "BurnForCCTP_OnNoble" takes 4000000 from "USDC_Noble", and puts 4000000 in "CCTP_NobleToBase_InFlight".
+- "MintUSDC_OnBase" takes 4000000 from "CCTP_NobleToBase_InFlight", and puts 4000000 in "USDC_Base".
+
+Every step can happen in some run.
+One possible run: "SendIBC_OsmosisToNoble", then "RecvIBC_OnNoble", then "BurnForCCTP_OnNoble", then "MintUSDC_OnBase". Then "USDC_Base" holds 4000000; "USDC_Osmosis", "IBC_OsmosisToNoble_InFlight", "USDC_Noble" and "CCTP_NobleToBase_InFlight" are empty. Nothing more can happen then.
+
+=== docs/notation/examples/bounded-buffer.jsonld
+Here is what your model "Bounded buffer" says.
+
+It keeps count of 2 things and has 2 steps.
+At the start, "slots" holds 3; "items" is empty.
+"slots" holds at most 3 and "items" holds at most 3; a step that would go past a limit cannot happen.
+
+The steps:
+- "produce" takes 1 from "slots", and puts 1 in "items".
+- "consume" takes 1 from "items", and puts 1 in "slots".
+
+Every step can happen in some run.
+One possible run: "produce", then "consume". Then "slots" holds 3; "items" is empty. More can happen from there.
+
+=== docs/notation/examples/coffee-shop.jsonld
+Here is what your model "coffee shop (with rates)" says.
+
+It keeps count of 4 things and has 5 steps.
+It tells 3 kinds apart: red, brown and blue.
+At the start, "Coffee Beans" holds 5 brown, "Empty Cups" holds 5 blue and "Waiting Customers" holds 2 red; "Served Coffee" is empty.
+"Coffee Beans" holds at most 10 brown, "Empty Cups" holds at most 10 blue, "Waiting Customers" holds at most 10 red and "Served Coffee" holds at most 5 red; a step that would go past a limit cannot happen.
+
+The steps:
+- "Brew Coffee" takes 1 brown from "Coffee Beans", 1 blue from "Empty Cups" and 1 red from "Waiting Customers", and puts 1 red in "Served Coffee".
+- "Customer Arrives" takes nothing and puts 1 red in "Waiting Customers".
+- "Restock Beans" takes nothing and puts 3 brown in "Coffee Beans".
+- "Restock Cups" takes nothing and puts 3 blue in "Empty Cups".
+- "Customer Leaves" takes 1 red from "Served Coffee" and puts nothing back.
+Speeds, used only when the model is played over time: "Brew Coffee" 0.25, "Customer Arrives" 2, "Restock Beans" 720, "Restock Cups" 0 and "Customer Leaves" 0.001.
+
+Every step can happen in some run.
+One possible run: "Brew Coffee", then "Customer Arrives", then "Restock Beans", then "Restock Cups", then "Customer Leaves". Then "Coffee Beans" holds 7 brown, "Empty Cups" holds 7 blue and "Waiting Customers" holds 2 red; "Served Coffee" is empty. More can happen from there.
+
+=== docs/notation/examples/knapsack.jsonld
+Here is what your model says.
+
+It keeps count of 7 things and has 4 steps.
+At the start, "capacity" holds 15, "item0" holds 1, "item1" holds 1, "item2" holds 1 and "item3" holds 1; "value" and "weight" are empty.
+Nothing has an upper limit.
+
+The steps:
+- "txn0" takes 2 from "capacity" and 1 from "item0", and puts 10 in "value" and 2 in "weight".
+- "txn1" takes 4 from "capacity" and 1 from "item1", and puts 10 in "value" and 4 in "weight".
+- "txn2" takes 6 from "capacity" and 1 from "item2", and puts 12 in "value" and 6 in "weight".
+- "txn3" takes 9 from "capacity" and 1 from "item3", and puts 18 in "value" and 9 in "weight".
+
+Every step can happen in some run.
+One possible run: "txn0", then "txn1", then "txn2". Then "capacity" holds 3, "value" holds 32, "weight" holds 12 and "item3" holds 1; "item0", "item1" and "item2" are empty. Nothing more can happen then.
+
+=== docs/notation/examples/lotka-volterra.jsonld
+Here is what your model "Lotka-Volterra" says.
+
+It keeps count of 2 things and has 3 steps.
+It tells 2 kinds apart: blue and red.
+At the start, "Predator" holds 8 red and "Prey" holds 40 blue.
+Nothing has an upper limit.
+
+The steps:
+- "predation" takes 1 red from "Predator" and 1 blue from "Prey", and puts 2 red back in "Predator".
+- "predator death" takes 1 red from "Predator" and puts nothing back.
+- "prey birth" takes 1 blue from "Prey", and puts 2 blue back in "Prey".
+Speeds, used only when the model is played over time: "predation" 0.02, "predator death" 0.4 and "prey birth" 0.5.
+
+Every step can happen in some run.
+One possible run: "predation", then "predator death", then "prey birth". Then "Predator" holds 8 red and "Prey" holds 40 blue. More can happen from there.
+
+=== docs/notation/examples/readers-writers.jsonld
+Here is what your model "Readers and writers" says.
+
+It keeps count of 6 things and has 6 steps.
+At the start, "online" holds 1, "Idle readers" holds 2 and "Idle writers" holds 1; "Reading", "Writing" and "offline" are empty.
+Nothing has an upper limit.
+
+The steps:
+- "shutdown" takes 1 from "online", and puts 1 in "offline". It can only happen while "Reading" is empty and "Writing" is empty.
+- "start_read" takes 1 from "Idle readers", and puts 1 in "Reading". It needs 1 in "online" and leaves it there. It can only happen while "Writing" is empty.
+- "start_write" takes 1 from "Idle writers", and puts 1 in "Writing". It needs 1 in "online" and leaves it there. It can only happen while "Reading" is empty.
+- "end_read" takes 1 from "Reading", and puts 1 in "Idle readers".
+- "end_write" takes 1 from "Writing", and puts 1 in "Idle writers".
+- "restart" takes 1 from "offline", and puts 1 in "online".
+
+Every step can happen in some run.
+One possible run: "shutdown", then "restart", then "start_read", then "end_read", then "start_write", then "end_write". Then "online" holds 1, "Idle readers" holds 2 and "Idle writers" holds 1; "Reading", "Writing" and "offline" are empty. More can happen from there.
+

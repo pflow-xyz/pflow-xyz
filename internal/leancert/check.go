@@ -59,6 +59,31 @@ type Outcome struct {
 	Output  string `json:"output,omitempty"` // Lean's messages on failure, or why it was skipped
 }
 
+// Settle fits each property's status to what the kernel said. Generate writes
+// what the file states; that is a result only once the kernel accepts the
+// file. After a fail a certificate certifies nothing (unknown). After any
+// answer but pass or fail (pending, skipped, or one not known here) it is
+// unchecked, with the status it would have in IfPasses. A property with no
+// certificate keeps its unknown. It reports whether any is left unchecked.
+func (r *Result) Settle(checked string) (unchecked bool) {
+	if checked == CheckPass {
+		return false
+	}
+	for i := range r.Properties {
+		p := &r.Properties[i]
+		if p.Certificate == "" {
+			continue
+		}
+		if checked == CheckFail {
+			p.Status, p.Note = Unknown, "the Lean kernel rejected the file"
+			continue
+		}
+		p.IfPasses, p.Status = p.Status, Unchecked
+		unchecked = true
+	}
+	return unchecked
+}
+
 func (c *Checker) lake() (string, error) {
 	if c.Lake != "" {
 		return c.Lake, nil

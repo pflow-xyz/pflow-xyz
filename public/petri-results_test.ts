@@ -63,7 +63,7 @@ Deno.test("finding 17: verdicts in a report read as sentences, not raw JSON, and
     assert(/\.pv-field-table td:last-child\s*\{[^}]*overflow-wrap:\s*anywhere/.test(css), "values wrap instead");
 });
 
-Deno.test("finding 17: the Ask pane docks beside the shell on a wide screen instead of covering it", async () => {
+Deno.test("finding 17: the Find a check pane docks beside the shell on a wide screen instead of covering it", async () => {
     const css = await Deno.readTextFile(new URL("./petri-shell.css", import.meta.url));
     const block = /@media \(min-width: 761px\)\s*\{([\s\S]*?)\n\}/.exec(css)?.[1] ?? "";
     assert(/body\.pv-ask-docked \.pf-shell[^{]*\{[^}]*padding-right:\s*var\(--pf-ask-w\)/.test(block), "the shell keeps a column for the pane");

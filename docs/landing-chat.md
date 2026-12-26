@@ -8,7 +8,7 @@ no new server state and no pairing, only what was already shipped put at the fro
 
 ## What it does
 
-`public/petri-landing.js`, on the hero of `public/index.html`: **one input and one Ask button**, then `Open the
+`public/petri-landing.js`, on the hero of `public/index.html`: **one input and one Find a check button**, then `Open the
 editor` and `Compose` as plain links. Per `docs/design/agent-first-analysis.md` section 16 (steps H0 and H1): one
 vocabulary, **Build, Analyse, Explain**, the same in the page, the Assistant and the server's labels ("Design" is
 now Build); and no mode picker. Forcing nothing is not a mode, so the hero forces nothing: the message goes to the
@@ -30,7 +30,7 @@ to `Open the editor` (and in the nav) to `/compose.html`, which needs no sign-in
 
 The chat is `petri-chat-ui.js` and the proxy is `/api/llm/turn`, unchanged: no second chat, and the mode is a
 suggestion, because a session can change mode on any message. The landing works against the Assistant as it is
-(`view._openChat({mode, message})`); relabelling the Assistant's own mode tabs is for the Ask pane.
+(`view._openChat({mode, message})`); relabelling the Assistant's own mode tabs is for the Find a check pane.
 
 `/api/llm/status` decides what the hero offers, before anyone types (the button says what a press does):
 
@@ -56,7 +56,7 @@ one (design 16.2). pflow and sim are one product with two surfaces:
   models, with the same three cards to sim.pflow.xyz and one line on what is different: models already tuned,
   turn the knobs, no editor needed, and to model your own start at the top. It is not a second place to describe.
 - **`Draw -> Run -> Prove`**: the middle card used to be `Check`, and said to describe a decision and start from
-  words, which is the Ask's job. It now says what sim is for ("Run a calibrated what-if and see which knob binds")
+  words, which is Find a check's job. It now says what sim is for ("Run a calibrated what-if and see which knob binds")
   and keeps its link. The word Check is kept for the editor, where it will mean the problems chip (design 3).
 - **Left out:** the mockup's `You have... / Take...` table. It needs a third row about `Copy for sim` and an `Open in
   sim` that does not exist yet, which would promise something on the page (16.2 says not to), and a table between the
@@ -114,21 +114,21 @@ Run the smokes before a push with `scripts/smoke-gate.sh` (or `make smoke-gate`)
 port, keeps each smoke's full log and exits non-zero if any smoke did. Do not pipe a smoke into `tail` by hand: `... |
 tail || exit 1` tests `tail`, which is how one crash got past a push.
 
-## The editor's bar: the same Ask, and where the old menu went
+## The editor's bar: the same input, and where the old menu went
 
 Inside the editor the hero's input has a counterpart, the bar over the canvas (`public/petri-menu-ui.js`, with
-`petri-menu.js` for the parts that need no DOM): **Ask**, **File**, **View**, **Help**, **Tools** (Ctrl K or ⌘K) and the
-problems chip, then the account button. Enter in its Ask input makes the call the hero makes, `view._openChat({mode:
+`petri-menu.js` for the parts that need no DOM): **Find a check** (called Ask until 2026-12-26), **File**, **View**, **Help**, **Tools** (Ctrl K or ⌘K) and the
+problems chip, then the account button. Enter in its Find a check input makes the call the hero makes, `view._openChat({mode:
 'auto', message})`, and sends nothing itself: a visitor who cannot chat (signed out, not on the allow-list, no chat on
-the server) still gets the pane (what the pane does with the words then is the Ask pane's, design section 9), and the
+the server) still gets the pane (what the pane does with the words then is the Find a check pane's, design section 9), and the
 bar never asks the model for anything a signed-out person would be refused. Focusing the input opens nothing. The bar is only in the pflow.xyz
 editor (`data-backend`); a standalone `<petri-view>` and `?ui=classic` keep the single hamburger for this release (Help >
 Classic menu is the one place that links to it).
 
 | the hamburger's entry | now |
 |---|---|
-| Describe a process, Draft notes, Assistant | the Ask input (the empty canvas's "Describe a process in words" button opens the Ask pane in `build`) |
-| What do you want to know? | the Ask input, and Tools > Questions; the dialog itself is in Tools > Classic tools |
+| Describe a process, Draft notes, Assistant | the Find a check input (the empty canvas's "Describe a process in words" button opens the Find a check pane in `build`) |
+| What do you want to know? | the Find a check input, and Tools > Questions; the dialog itself is in Tools > Classic tools |
 | Analysis, Simulate, Structure, Components, Results, Check net | Tools > Classic tools, each opening the same dialog; the key `9` still opens Analysis |
 | Check net | the problems chip: it checks on load and after each burst of edits; its list has Copy MCP call and Details (the old Check net dialog) |
 | App view | View > Open as app |
@@ -138,7 +138,7 @@ Classic menu is the one place that links to it).
 | Help, Sim, Book, Native App, GitHub, the version | Help |
 
 A run from Tools (or the palette's "Open in Tools" on a result's footer, which opens the command's form with its
-arguments filled in) lands in the same results pane as an Ask result, with the same "How this was computed" footer, and
+arguments filled in) lands in the same results pane as a Find a check result, with the same "How this was computed" footer, and
 works with no model: `scripts/menu-smoke.ts` runs it with every `/api/llm/*` answered 503. The smoke also covers the bar
 at 1280, 390 and 320 px, each menu from the keyboard, each removed entry's replacement, `?ui=classic` and the standalone
 component.

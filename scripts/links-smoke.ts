@@ -4,7 +4,7 @@
 //   deno run -A scripts/links-smoke.ts http://127.0.0.1:8080/ [--chrome /path/to/chrome]
 //
 // In headless Chrome: the six example cards open into their recorded views (a real click on each card, so the #view= the
-// card carries must survive the navigation) and reproduce with no model call, as a result CARD in the docked Ask pane
+// card carries must survive the navigation) and reproduce with no model call, as a result CARD in the docked Find a check pane
 // (petri-results-pane.js: `.pv-ask-card` in `.pv-chat`, with the link's status strip on top; there is no result dialog and
 // no modal over the page); a tampered digest says it differs, with both engine versions; a link that asks for an edit is
 // refused and runs nothing (no Worker is even started, and the net is the one a bare ?cid= link opens); a command this app
@@ -128,7 +128,7 @@ const shot = async (p: any, name: string) => {
 const model = (p: any) => p.eval(`JSON.stringify(document.querySelector('petri-view').getModel())`);
 const viewWorkers = (p: any) => p.eval(`window.__workers.filter((w) => w.endsWith('/petri-viewspec.js')).length`);
 const llm = (p: any) => p.eval(`window.__fx.filter((x) => x.startsWith('/api/llm/'))`);
-// What the result shows: the card in the Ask pane (the newest), with the link's strip at its top.
+// What the result shows: the card in the Find a check pane (the newest), with the link's strip at its top.
 const pane = (p: any) => p.eval(`(() => {
   const d = [...document.querySelectorAll('.pv-chat .pv-ask-card')].at(-1); if (!d) return null;
   const s = d.querySelector('[data-link-status]');
@@ -155,11 +155,11 @@ const pane = (p: any) => p.eval(`(() => {
 const notice = (p: any) => p.eval(`(() => { const n = document.querySelector('[data-link-notice="info"]'); return n ? n.textContent.replace('×', '').trim() : null; })()`);
 const noOverflow = (p: any) => p.eval(`document.documentElement.scrollWidth <= innerWidth + 1`);
 
-// A page that must not have made a model request, whatever else it did. `pane`: the link opened the Ask pane to show its result,
+// A page that must not have made a model request, whatever else it did. `pane`: the link opened the Find a check pane to show its result,
 // which reads the status probe once more (petri-chat-ui.js init); that is the only addition to what a bare ?cid= link asks.
 async function noModel(p: any, label: string, baseline: string[], { pane = true } = {}) {
   const seen = await llm(p);
-  ok(seen.length === 0, `${label}: the page asks no /api/llm/* at all${pane ? ", the Ask pane included" : ""}`, JSON.stringify(seen));
+  ok(seen.length === 0, `${label}: the page asks no /api/llm/* at all${pane ? ", the Find a check pane included" : ""}`, JSON.stringify(seen));
   same(seen, baseline, `${label}: it asks no more than a bare ?cid= link does`);
   ok(p.paused.length === 0, `${label}: nothing under /api/llm/ reached the network`, String(p.paused.length));
 }
@@ -241,7 +241,7 @@ for (const e of examples) {
   ok((await p.eval(`location.hash`)).startsWith("#view="), `${label}: the click kept the #view= in the URL`);
   ok(await p.eval(`!document.getElementById('landing') && !document.querySelector('dialog.pf-modal[open]')`), `${label}: the Examples window is not showing on the opened net`);
   const r = await pane(p);
-  ok(r, `${label}: a result card in the Ask pane`);
+  ok(r, `${label}: a result card in the Find a check pane`);
   if (r) {
     same(r.chips, ["Saved version of the net", "reproduced - no model call"], `${label}: saved version, reproduced with no model call`);
     same(r.calls, e.spec.calls.map((c: any) => c.command), `${label}: the footer lists the spec's calls, in order`);
@@ -254,7 +254,7 @@ for (const e of examples) {
     ok(!r.warnings.some((w: string) => /differs|refused|partial|not reproducible/.test(w)), `${label}: no drift, refusal or partial notice`, JSON.stringify(r.warnings));
     ok(r.netLine.includes("saved version of the net") && r.netLine.includes("Edit from here"), `${label}: says it is a saved version, and where to edit from`);
     ok(!r.netAlone, `${label}: no 'open the net alone' offered for a view that reproduced`);
-    ok(r.fits, `${label}: the Ask pane and its card fit the window`, JSON.stringify(r.box));
+    ok(r.fits, `${label}: the Find a check pane and its card fit the window`, JSON.stringify(r.box));
     if (e.spec.calls.some((c: any) => c.command === "sim.ode")) ok(r.svgs >= 1, `${label}: the curve is drawn`);
   }
   same(placeIds(JSON.parse(await model(p))), placeIds(nets[e.cid]), `${label}: the net is open in the editor`);
@@ -277,7 +277,7 @@ for (const e of examples) {
   await sleep(2000);
   ok(!(await p.eval(`location.hash`)), "'Open the canvas': no hash, the net alone");
   ok((await p.eval(`location.search`)).startsWith("?cid=z4EBG9jC6H"), "'Open the canvas': /?cid=<net> as before");
-  ok(!(await p.eval(`!!document.querySelector('.pv-chat, .pv-ask-card, [data-link-status], [data-link-notice]')`)), "'Open the canvas': no result, no Ask pane");
+  ok(!(await p.eval(`!!document.querySelector('.pv-chat, .pv-ask-card, [data-link-status], [data-link-notice]')`)), "'Open the canvas': no result, no Find a check pane");
   await p.close();
 }
 
@@ -496,7 +496,7 @@ const unsavedResult = `(async () => {
 const centre = (p: any, sel: string) => p.eval(`(() => { const e = document.querySelector(${q(sel)}); if (!e) return null; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
 const topmost = (p: any, x: number, y: number) => p.eval(`(() => { const e = document.elementFromPoint(${x}, ${y}); return e ? (e.className || e.tagName) : null; })()`);
 
-// The way a person gets there. The result is a card in the docked Ask pane, which leaves the bar alone, so the menu is reached
+// The way a person gets there. The result is a card in the docked Find a check pane, which leaves the bar alone, so the menu is reached
 // with the result still on screen; the dialog offers the view of the last result shown, and still does once the pane is closed.
 {
   const p = await open(await linkTo(coffee.spec), { signedIn: true });
@@ -504,7 +504,7 @@ const topmost = (p: any, x: number, y: number) => p.eval(`(() => { const e = doc
   ok(await p.waitFor(`!!document.querySelector('petri-view')._user`, 15000), "share: signed in (the menu offers Share to a signed-in person)");
   const pt = await centre(p, "[data-menu=file]");
   ok(pt, "share: the File menu button is there");
-  ok(await p.eval(`!!document.querySelector('.pv-chat .pv-ask-card') && !document.querySelector('.pv-modal-overlay')`), "share: the result is on screen as a card in the Ask pane, and nothing modal is over the page");
+  ok(await p.eval(`!!document.querySelector('.pv-chat .pv-ask-card') && !document.querySelector('.pv-modal-overlay')`), "share: the result is on screen as a card in the Find a check pane, and nothing modal is over the page");
   ok(await p.eval(`!!document.elementFromPoint(${pt[0]}, ${pt[1]})?.closest('[data-menu=file]')`), "share: the menu button is what the mouse hits, with the result still open (the pane does not cover the bar)", String(await topmost(p, pt[0], pt[1])));
   await p.click(pt[0], pt[1]);
   ok(await p.waitFor(`!!document.querySelector('.pv-appmenu-pop')`, 5000), "share: the File menu opens");
@@ -541,10 +541,10 @@ const topmost = (p: any, x: number, y: number) => p.eval(`(() => { const e = doc
   const md = await p.eval(`document.querySelector('.pv-share-textarea').value`);
   ok(!md.includes("#view=") && md.includes(`/?cid=${coffee.cid})`), "share: with the box off the snippet points at the net alone", md);
   same(await p.eval(`document.querySelector('[data-share-copy]').disabled`), false, "share: and Copy is not held (the net's link is what was asked for)");
-  // and again once the Ask pane is closed (the card goes with it): the last result shown is still the one the dialog offers
+  // and again once the Find a check pane is closed (the card goes with it): the last result shown is still the one the dialog offers
   await p.eval(`document.querySelectorAll('.pv-modal-overlay').forEach((o) => o.remove())`);
   await closePane(p);
-  ok(await p.eval(`!document.querySelector('.pv-chat') && !document.querySelector('.pv-ask-card')`), "share: the Ask pane is closed, and the card with it");
+  ok(await p.eval(`!document.querySelector('.pv-chat') && !document.querySelector('.pv-ask-card')`), "share: the Find a check pane is closed, and the card with it");
   await p.eval(`document.querySelector('petri-view')._showShareDialog()`);
   ok(await p.waitFor(`!!document.querySelector('[data-share-view-check]')`, 10000), "share, with the pane closed: 'Share this view' is still offered for the last result shown");
   same(problemsOf(p), [], "share: no page errors");

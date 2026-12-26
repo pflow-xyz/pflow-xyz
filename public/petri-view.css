@@ -2625,7 +2625,7 @@ canvas.pv-canvas {
     color: var(--pv-ink-muted);
 }
 /* A report's Field / Value table: a field name is a word and never breaks inside (it read "FIE/LD", "ver/dic/ts" in
-   the narrow Ask pane); a long value wraps anywhere instead of widening the table. */
+   the narrow Find a check pane); a long value wraps anywhere instead of widening the table. */
 .pv-field-table th:first-child,
 .pv-field-table td:first-child {
     white-space: nowrap;
@@ -4165,20 +4165,20 @@ canvas.pv-canvas {
 
 /* ============================================================
    The editor bar (petri-menu-ui.js)
-   Ask input, File / View / Help, Tools, the problems chip and the account button, in one row over the canvas. It
+   Find a check input, File / View / Help, Tools, the problems chip and the account button, in one row over the canvas. It
    replaces the hamburger (which stays behind ?ui=classic). docs/design/agent-first-analysis.md, section 3.
 
    Where it goes: on a desktop, to the right of the page's logo, on the logo's row. On a phone, on its own row under the
-   logo (top: 64px) because the docked Ask pane starts at 64px and covers it whole when it is open, instead of leaving
+   logo (top: 64px) because the docked Find a check pane starts at 64px and covers it whole when it is open, instead of leaving
    a sliver of the bar above it (those panels are z-index 1000 there, so the bar is under them: 900). The account
    button then takes the logo's row, at the right.
 
    How it narrows: the bar is a size container, so what it drops depends on the room it has, not on the window.
    Under 760px of bar the three menus fold into one "⋯" button; under 540px the Tools shortcut hint and the problems
-   label go (the chip keeps its mark and its accessible name) and the Ask button becomes an arrow. The Ask input takes
+   label go (the chip keeps its mark and its accessible name) and the Find a check button becomes an arrow. The Find a check input takes
    what is left and shrinks to 120px.
 
-   The menus' popovers hang off <body> (so they are above the Ask pane and the dialogs, which the bar is not), and are
+   The menus' popovers hang off <body> (so they are above the Find a check pane and the dialogs, which the bar is not), and are
    placed from the button's rectangle when they open. Tokens only, so both themes work.
    ============================================================ */
 .pv-sr-only {
@@ -4204,7 +4204,7 @@ html:has(petri-view[data-ui="bar"]) .fixed-title {
     top: 10px;
     left: 146px; /* clear of the logo: 10px + 120px + a gap */
     right: 10px;
-    z-index: 1190; /* under the Ask pane (1250), which docks at 64px, and the popovers (1300) */
+    z-index: 1190; /* under the Find a check pane (1250), which docks at 64px, and the popovers (1300) */
     display: flex;
     align-items: center;
     gap: 6px;
@@ -4227,7 +4227,7 @@ html:has(petri-view[data-ui="bar"]) .fixed-title {
     }
 }
 
-/* Ask: one pill, the input and its button inside it */
+/* Find a check: one pill, the input and its button inside it */
 .pv-appbar > .pv-ask {
     flex: 1 1 220px;
     min-width: 120px;
@@ -4383,7 +4383,7 @@ html:has(petri-view[data-ui="bar"]) .fixed-title {
         display: inline-flex;
     }
 }
-/* Narrower still: the shortcut hint and the problems label go; the arrow stands for "Ask" */
+/* Narrower still: the shortcut hint and the problems label go; the arrow stands for "Find" */
 @container pv-appbar (max-width: 540px) {
     .pv-appbar .pv-tools-kbd,
     .pv-appbar .pv-problems-label {
@@ -4466,7 +4466,7 @@ html:has(petri-view[data-ui="bar"]) .fixed-title {
         right: 10px;
         left: calc(10px + env(safe-area-inset-left, 0px));
         right: calc(10px + env(safe-area-inset-right, 0px));
-        /* The docked panels (the Ask pane, the App view) are z-index 1000 on a phone, and start at 64px: they cover the
+        /* The docked panels (the Find a check pane, the App view) are z-index 1000 on a phone, and start at 64px: they cover the
            bar whole, which is what they are for. The popovers are on <body>, above them, so a menu is not affected. */
         z-index: 900;
     }
@@ -4477,7 +4477,7 @@ html:has(petri-view[data-ui="bar"]) .fixed-title {
         margin: 0;
         max-width: min(180px, calc(100vw - 150px)); /* clear of the logo, which is 120px wide at the left edge */
     }
-    /* While a docked panel is open it covers the bar's row, all but the 16px gutters beside it, where the Ask pill would
+    /* While a docked panel is open it covers the bar's row, all but the 16px gutters beside it, where the Find a check pill would
        peek out: hide the row. The account button (the logo's row) stays. */
     body:has(.pv-chat) .pv-appbar > :not(.pv-top-right-btn),
     body:has(.pv-appview) .pv-appbar > :not(.pv-top-right-btn) {
@@ -4637,7 +4637,7 @@ html:has(petri-view[data-ui="bar"]) .fixed-title {
 }
 
 /* ============================================================
-   Ask pane (petri-chat-ui.js, petri-results-pane.js)
+   Find a check pane (petri-chat-ui.js, petri-results-pane.js)
    One docked panel: the head with the intent chip, the state line, the session list
    (messages, the router's cards, every result as a card), the pending card, Tools,
    the input. It is the .pv-chat panel above; these rules are what is new in it.

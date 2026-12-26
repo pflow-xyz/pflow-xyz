@@ -55,6 +55,9 @@ const (
 	Proved  = "proved"
 	Refuted = "refuted"
 	Unknown = "unknown"
+	// Unchecked is a certificate the kernel has not accepted (Settle): the
+	// file states it, and nothing has been proved yet.
+	Unchecked = "unchecked"
 )
 
 // Certificate kinds.
@@ -70,6 +73,7 @@ type PropResult struct {
 	Property    verify.Property `json:"property"`
 	Status      string          `json:"status"`
 	Engine      string          `json:"engine"`
+	IfPasses    string          `json:"if_lean_passes,omitempty"` // unchecked: what status becomes once the kernel accepts the file
 	Certificate string          `json:"certificate,omitempty"`
 	Theorem     string          `json:"theorem,omitempty"`
 	Statement   string          `json:"statement,omitempty"`
