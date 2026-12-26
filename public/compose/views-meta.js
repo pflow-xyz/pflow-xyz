@@ -8,18 +8,22 @@
 // format and the steps. Nothing else in the page names a view. load-budget_test.ts
 // holds each module's `title` and `short` equal to its entry, and
 // views_registry_test.ts holds what a view says it consumes to what it reads.
+//
+// `level` is the shallowest level of detail a view is offered at (levels.js): the page
+// opens on the parts at `outcome` and `model`, and on the first view at `math`.
 
 const ENTRIES = [
-  { id: 'cospan', short: 'Cospans', title: 'Open Petri nets as cospans', parity: true },
-  { id: 'spiders', short: 'Spiders', title: 'Sync points as spiders (ZX-style)', parity: true },
-  { id: 'operad', short: 'Operad', title: 'Wiring diagrams (operad nesting)', aliases: ['wiring'], parity: true },
-  { id: 'string', short: 'String', title: 'String diagram', parity: true },
-  { id: 'flat', short: 'Flat net', title: 'The flattened net', parity: true },
-  { id: 'boundaries', short: 'Boundaries', title: 'Nets with boundaries', parity: true },
-  { id: 'lens', short: 'Lenses', title: 'Open games / lenses (analogy)', aliases: ['lenses'], parity: true },
-  { id: 'incidence', short: 'Incidence', title: 'Incidence matrices', parity: true },
-  { id: 'process', short: 'Processes', title: 'Runs as processes', aliases: ['runs'], parity: true },
-  { id: 'laws', short: 'Laws', title: 'Composition laws (checked by Chyp)', parity: true },
+  { id: 'cospan', short: 'Cospans', title: 'Open Petri nets as cospans', level: 'math', parity: true },
+  { id: 'spiders', short: 'Spiders', title: 'Sync points as spiders (ZX-style)', level: 'math', parity: true },
+  { id: 'operad', short: 'Operad', title: 'Wiring diagrams (operad nesting)', aliases: ['wiring'], level: 'math', parity: true },
+  { id: 'string', short: 'String', title: 'String diagram', level: 'math', parity: true },
+  { id: 'flat', short: 'Flat net', title: 'The flattened net', level: 'math', parity: true },
+  { id: 'boundaries', short: 'Boundaries', title: 'Nets with boundaries', level: 'math', parity: true },
+  { id: 'lens', short: 'Lenses', title: 'Open games / lenses (analogy)', aliases: ['lenses'], level: 'math', parity: true },
+  { id: 'incidence', short: 'Incidence', title: 'Incidence matrices', level: 'math', parity: true },
+  { id: 'process', short: 'Processes', title: 'Runs as processes', aliases: ['runs'], level: 'math', parity: true },
+  { id: 'laws', short: 'Laws', title: 'Composition laws (checked by Chyp)', level: 'math', parity: true },
+  { id: 'parts', short: 'Parts', title: 'Parts and joins', level: 'outcome' },
 ];
 
 /** How a stored view is shown (stored-view.js). `module` is an ES module whose default export draws itself. */
@@ -51,6 +55,7 @@ export function entryProblems(e) {
   if (!/^[a-z0-9-]+$/.test(e.id || '')) out.push('its id must be lower-case letters, digits and hyphens: a link names it');
   if (e.id === INDEX_VIEW.id) out.push(`the id "${INDEX_VIEW.id}" is the page's index`);
   if (!e.short || !e.title) out.push('it needs a short label and a title');
+  if (!['outcome', 'model', 'math'].includes(e.level)) out.push(`no level "${e.level}" (outcome, model, math)`);
   if (!VIEW_KINDS.includes(e.kind)) out.push(`no kind "${e.kind}" (${VIEW_KINDS.join(', ')})`);
   if (e.kind === 'module' && !/^views\/[\w/-]+\.js$/.test(e.src || '')) out.push('a module is stored under views/');
   if (e.kind !== 'module' && !STORED_AT.test(e.src || '')) out.push('a stored file is a path under compose/ or a cdn.stackdump.com/ipfs/ URL');

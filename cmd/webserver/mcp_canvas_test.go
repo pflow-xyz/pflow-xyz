@@ -83,6 +83,28 @@ func TestCanvasPageIsSelfContained(t *testing.T) {
 	}
 }
 
+// The canvas is one source, public/compose/parts-canvas.js: compose.html imports it and
+// this page has it written in. A second copy would drift.
+func TestCanvasHasTheSharedModule(t *testing.T) {
+	if strings.Contains(canvasHTML, canvasMarker) || !strings.Contains(canvasHTML, "function partsCanvas(") {
+		t.Error("the shared canvas module is not in the page")
+	}
+	if strings.Contains(canvasTemplate, "function partsCanvas") || strings.Contains(canvasTemplate, "createElementNS") {
+		t.Error("mcpapp/canvas.html draws for itself: the drawing belongs in public/" + canvasModule)
+	}
+	if regexp.MustCompile(`(?m)^export `).MatchString(canvasHTML) {
+		t.Error("an export is left in a classic script")
+	}
+	for name, module := range map[string]string{"an import": "import { x } from './x.js';\n", "a closing tag": "const x = '</script>';\n"} {
+		if _, err := assembleCanvas(canvasTemplate, module); err == nil {
+			t.Errorf("a module with %s was written into the page", name)
+		}
+	}
+	if _, err := assembleCanvas("<script></script>", ""); err == nil {
+		t.Error("a page with no place for the module was accepted")
+	}
+}
+
 func canvasCall(t *testing.T, args string) (map[string]any, map[string]any) {
 	t.Helper()
 	_, out := mcpCall(t, &Server{}, toolCall("pflow_canvas", args))

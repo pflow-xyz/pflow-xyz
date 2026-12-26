@@ -28,11 +28,13 @@ import { announce, requestFocus, linkMode } from './a11y-bus.js';
 
 const SVGNS = 'http://www.w3.org/2000/svg';
 const SNAP_RADIUS = 30;
+const TREMOR = 5;
 
 let overlay, band, bandEnd, tip;
 const reg = { ports: new Map(), slots: new Map(), pieces: new Map() };
 const meta = new WeakMap(); // element -> {type, key, ...}: what the page registered it as
 let drag = null;
+let words = null;           // a view's own words for ports, joins and refusals (snap.words), until the next render
 let kb = null;              // keyboard link mode: {type, originEl, originKey, name?, verdicts, machine}
 
 export function initSnap() {
@@ -54,6 +56,7 @@ export function initSnap() {
   document.body.appendChild(tip);
   window.addEventListener('pointermove', onMove);
   window.addEventListener('pointerup', onUp);
+  window.addEventListener('pointercancel', () => { if (drag) cancel(); }); // the browser took the gesture (a scroll): no pointerup comes
   // In link mode the keys belong to the machine: it runs first (capture) and, for the keys it
   // takes, keeps them from the page's own shortcuts (number keys, e).
   window.addEventListener('keydown', onKbKey, true);
@@ -69,6 +72,7 @@ export function initSnap() {
 export function resetSnap() {
   if (kb) { announce('Linking cancelled: the view was redrawn.'); cancel(); } // its elements are about to be replaced
   reg.ports.clear(); reg.slots.clear(); reg.pieces.clear();
+  words = null;
 }
 
 function add(map, key, el) {
@@ -77,14 +81,24 @@ function add(map, key, el) {
 }
 
 export const snap = {
-  port(el, ref) {
+  /** `touchDrag: false`: a finger on the port scrolls and taps, as on any button; a mouse still drags. */
+  port(el, ref, { touchDrag = true } = {}) {
     const key = portKey(ref);
     el.dataset.port = key;
     el.classList.add('snap-port');
     add(reg.ports, key, el);
     meta.set(el, { type: 'port', key, ref });
-    el.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); startPort(ref, el, e); });
+    if (!touchDrag) el.style.touchAction = 'manipulation';
+    el.addEventListener('pointerdown', (e) => {
+      if (!touchDrag && (e.pointerType === 'touch' || e.button > 0)) return;
+      e.preventDefault(); e.stopPropagation(); startPort(ref, el, e);
+    });
   },
+  /**
+   * The words this render's targets are spoken and tipped in, where the registry's would be over the person's head:
+   * {label(ref), kind(kind), ok(candidate), refused(candidate)}. What is legal is not theirs to say.
+   */
+  words(w) { words = w; },
   slot(el, slotId, index = null) {
     el.dataset.slot = slotId;
     if (index !== null) el.dataset.slotIndex = index;
@@ -144,7 +158,7 @@ function startPort(ref, el, e) {
   let cands;
   try { cands = linkCandidates(ref); } catch (err) { status(`bundle.candidates refused: ${err.message}`); return; }
   const verdicts = lightPorts(ref, cands);
-  drag = { type: 'port', ref, origin: center(el), verdicts, hover: null };
+  drag = { type: 'port', ref, origin: center(el), from: [e.clientX, e.clientY], verdicts, hover: null };
   showBand(e.clientX, e.clientY, '#888');
   countLegal(cands.filter((c) => c.ok && reg.ports.has(c.key)).length, 'port');
 }
@@ -154,7 +168,7 @@ function startPiece(name, el, e) {
   let cands;
   try { cands = slotCandidates(name); } catch (err) { status(`plan.slot_candidates refused: ${err.message}`); return; }
   const verdicts = lightSlots(name, cands);
-  drag = { type: 'piece', name, origin: center(el), verdicts, hover: null };
+  drag = { type: 'piece', name, origin: center(el), from: [e.clientX, e.clientY], verdicts, hover: null };
   showBand(e.clientX, e.clientY, kindColor(name));
   countLegal(cands.filter((c) => c.ok && reg.slots.has(c.slot)).length, 'slot');
 }
@@ -183,6 +197,8 @@ function nearest(map, x, y, pred) {
 
 function onMove(e) {
   if (!drag) return;
+  // A press that has barely moved is a click with a tremor, not a drag: it must not snap to a close neighbour.
+  if (drag.from) { if (Math.hypot(e.clientX - drag.from[0], e.clientY - drag.from[1]) < TREMOR) return; drag.from = null; }
   const map = drag.type === 'port' ? reg.ports : reg.slots;
   const legal = nearest(map, e.clientX, e.clientY, (k) => drag.verdicts.get(k)?.ok);
   const any = nearest(map, e.clientX, e.clientY, (k) => k !== (drag.type === 'port' ? portKey(drag.ref) : ''));
@@ -192,14 +208,14 @@ function onMove(e) {
     const color = drag.type === 'port' ? LINK_STYLE[v.link.kind].color : kindColor(drag.name);
     showBand(legal.cx, legal.cy, color, false);
     tipAt(e, drag.type === 'port'
-      ? `${LINK_STYLE[v.link.kind].glyph} ${v.link.kind} link: ${portLegalReason(v)}`
+      ? words ? words.ok(v) : `${LINK_STYLE[v.link.kind].glyph} ${v.link.kind} link: ${portLegalReason(v)}`
       : slotLegalReason(v), 'ok');
     return;
   }
   drag.hover = null;
   if (any && any.d <= 6) {
     const v = drag.verdicts.get(any.key);
-    const why = drag.type === 'port' ? portRefusal(v) : slotRefusal(v);
+    const why = drag.type !== 'port' ? slotRefusal(v) : words ? words.refused(v) : portRefusal(v);
     showBand(e.clientX, e.clientY, '#c0392b', true);
     tipAt(e, `refused: ${why}`, 'bad');
     return;
@@ -278,6 +294,7 @@ function hideTip() { tip.className = 'snap-tip'; }
 
 function portName(key) {
   const { subnet, port } = parsePortKey(key);
+  if (words) return words.label({ subnet, port });
   const s = subnetsById()[subnet];
   const p = s && s.ports.find((q) => q.id === port);
   return p ? portLabel(subnet, p) : key;
@@ -297,6 +314,7 @@ export function startKeyboard(el) {
   if (m.type === 'port') {
     try { cands = linkCandidates(m.ref); } catch (err) { status(`bundle.candidates refused: ${err.message}`); announce(`Cannot link from ${m.key}: ${err.message}`); return false; }
     targets = portTargets(cands, { has: (k) => reg.ports.has(k), label: portName });
+    if (words) targets = targets.map((t) => ({ ...t, kind: null, reason: words[t.ok ? 'ok' : 'refused'](cands.find((c) => c.key === t.key)) }));
     originLabel = portName(m.key);
     noun = 'port';
   } else {

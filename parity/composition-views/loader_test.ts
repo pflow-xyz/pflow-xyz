@@ -155,9 +155,9 @@ Deno.test("start-up: a registry that fails leaves the page still", async () => {
 });
 
 Deno.test("keyView: 1..9 and 0, nothing else", () => {
-  assertEquals(VIEW_IDS.length, 10);
+  assertEquals(VIEW_IDS.length, 11); // the ten under the keys, and the parts, which have none
   for (let i = 1; i <= 9; i++) assertEquals(keyView(String(i), VIEW_IDS), VIEW_IDS[i - 1]);
-  assertEquals(keyView("0", VIEW_IDS), VIEW_IDS[9]);
+  assertEquals(keyView("0", VIEW_IDS), LAWS);
   for (const k of ["e", "Enter", "", " ", "1.5", "-1", "10", "ArrowLeft"]) assertEquals(keyView(k, VIEW_IDS), null, k);
 });
 

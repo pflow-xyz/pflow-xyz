@@ -64,7 +64,7 @@ weight component means "this color is not involved".
   JSON Schema (draft 2020-12, CC0), for validating a net or constraining a writer
 - [Book](https://book.pflow.xyz): Petri nets as a universal abstraction
 - [Composition views](https://pflow.xyz/compose.html): one composition of three Petri nets
-  drawn in many conventions (cospans, spiders, operad, string diagrams, flat net, …); every
+  drawn as parts and joins, and in many conventions (cospans, spiders, operad, string diagrams, flat net, …); every
   link rule runs in the page as WebAssembly. Each view has a link (#view=<id>&ex=<example>);
   the index is https://pflow.xyz/compose.html#view=index
 

@@ -282,6 +282,12 @@ and the L2 composer's row.
 - **Sprawl check.** Reuses the canvas view and the registry. No new rules: legality still comes from `bundle.*`.
 - **Size.** M.
 - **Depends on.** 1.5 (the depth), 2.1 (the words).
+  Built: `parts` in the view registry, drawn by `public/compose/parts-canvas.js`, which the `pflow_canvas` page now
+  draws with too. Every entry has a `level`; the page reads the depth from `#place=`, its own last choice, then the editor's
+  (`public/compose/levels.js`), and Outcome / Model / Math in the header changes it. A link that names a view opens it at any
+  level. A failed run shows the server's read-back word for word, with a step-by-step replay beside it.
+  `scripts/views-smoke.ts` checks the first screen, a picked port, a failed run and the replay for modelling terms, on a desktop
+  and a phone. Not built: a pflow-native golden for the view, which needs the view drawn there first.
 
 ### 2.5 Paths C, D and E, and the hosted half of B, as lesson lists
 

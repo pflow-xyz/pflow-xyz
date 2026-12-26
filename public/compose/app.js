@@ -18,7 +18,7 @@
 
 import * as registry from './registry.js';
 import { loadFacts, LINK_KINDS, LINK_STYLE, EXTRA_SPECS, PARAMS_NOTE, PIECES, PLAN_RS_REV, FACTS, readContent, modelLacks, checkContentEntry } from './model.js';
-import { state, subscribe, actions, subnetsById, orderLinks, flatOrders, planInfo, readHash, writeHash, linkTo, currentLink, startFromLink } from './state.js';
+import { state, subscribe, actions, openAt, subnetsById, orderLinks, flatOrders, planInfo, readHash, writeHash, linkTo, currentLink, startFromLink } from './state.js';
 import { initSnap, resetSnap, snap, kbActive, gestureActive } from './snap.js';
 import { initInspector, hover, renderInfo } from './inspect.js';
 import { el } from './dom.js';
@@ -26,6 +26,7 @@ import * as theme from './theme.js';
 import * as info from './info.js';
 import { citeLabel, citeURL, bibLabel, bibURL } from './sources.js';
 import { makeCtx } from './ctx.js';
+import { openingLevel, placedLevelOf, viewsAt, LEVEL_KEY, SHELL_KEY } from './levels.js';
 import { VIEWS, VIEW_IDS, VIEW_META, INDEX_VIEW, viewKey, entryProblems, viewProblems } from './views-meta.js';
 import { storedView } from './stored-view.js';
 import { makeIndexView } from './index-view.js';
@@ -79,7 +80,13 @@ function renderTabs(disabled = false) {
     const broken = !!views.get(m.id)?.broken; // the strike-through says it to the eye; the label says it to everyone else
     return el('button', { class: `tab${state.view === m.id ? ' active' : ''}${broken ? ' broken' : ''}`, 'data-view': m.id, title: m.title, 'aria-label': broken ? brokenTabLabel(label) : null, disabled: disabled ? true : null, onclick: () => actions.setView(m.id) }, label);
   };
-  fill(box, ...VIEWS.map((m, i) => tab(m, `${i + 1}. ${m.short}`)), tab(INDEX_VIEW, INDEX_VIEW.short));
+  document.body.dataset.level = state.level;
+  for (const b of document.querySelectorAll('.depth .seg')) b.classList.toggle('active', b.dataset.level === state.level);
+  // The views of the shallower levels come first and carry no number; the others keep the number of their key.
+  const offered = viewsAt(state.level);
+  const own = offered.filter((m) => m.level === 'math');
+  fill(box, ...offered.filter((m) => m.level !== 'math').map((m) => tab(m, m.short)), ...own.map((m) => tab(m, `${VIEWS.indexOf(m) + 1}. ${m.short}`)),
+    state.level === 'math' ? tab(INDEX_VIEW, INDEX_VIEW.short) : null);
   $('#ex-orders').classList.toggle('active', state.example === 'orders');
   $('#ex-connect4').classList.toggle('active', state.example === 'connect4');
   a11y.tabsAndToggles();
@@ -308,6 +315,7 @@ function renderShell(what) {
 const NOT_A_PLACE = new Set(['view-local', 'prefer', 'refused']);
 
 function render() {
+  if (state.event?.type === 'level') { remember(state.level); if (state.level === 'math') loadRest(); }
   a11y.beforeRender();
   // A view, example or composition the person chose is a place to come back to; a redraw is not, and neither is
   // arriving by a link or by back and forward (the hash already says it).
@@ -320,10 +328,12 @@ function render() {
     return;
   }
   renderTabs();
-  renderConvention(v);
-  renderRules();
-  renderComposition();
-  renderSources();
+  if (state.level !== 'outcome') { // the side column is not shown there
+    renderConvention(v);
+    renderRules();
+    renderComposition();
+    renderSources();
+  }
   const stage = $('#stage');
   const scroll = [stage.scrollLeft, stage.scrollTop];
   fill(stage);
@@ -357,6 +367,14 @@ function render() {
   document.body.dataset.ready = '1';
 }
 
+/** Keep the level the person chose, for the next visit to this page. Nothing else about them is stored. */
+function remember(level) {
+  try { localStorage.setItem(LEVEL_KEY, level); } catch { /* no storage here: the choice lasts as long as the page */ }
+}
+function remembered(key) {
+  try { return localStorage.getItem(key); } catch { return null; }
+}
+
 /**
  * The registry did not load: say why, and leave nothing that looks like it works (the tabs and example buttons are drawn,
  * disabled). The one-line message comes first, is spoken through the live region and is where focus goes (the disabled
@@ -387,6 +405,8 @@ async function main() {
   // /compose.html?cid=<cid>: the stored model this link names (identity.js).
   // Shown first and on its own, so it appears even if the registry is slow.
   startModelPanel($('#model'));
+  const level = async () => openingLevel({ placed: await placedLevelOf(location.hash), chosen: remembered(LEVEL_KEY), shell: remembered(SHELL_KEY), search: location.search });
+  openAt(await level());
   readHash();
   a11y.startedOn(state.view, state.example); // a different view at the first drawing was chosen while loading: say which
   initSnap();
@@ -394,6 +414,7 @@ async function main() {
   a11y.initA11y();
   $('#ex-orders').onclick = () => actions.setExample('orders');
   $('#ex-connect4').onclick = () => actions.setExample('connect4');
+  for (const b of document.querySelectorAll('.depth .seg')) b.onclick = () => actions.setLevel(b.dataset.level);
   $('#view-link-copy').onclick = (e) => copyLink(fullLink(currentLink()), e.currentTarget);
   $('#view-link').onfocus = (e) => e.target.select();
   $('#view-index').onclick = () => actions.setView(INDEX_VIEW.id);
@@ -408,7 +429,7 @@ async function main() {
     start: startFromLink, loadView, preloadView, indexView: INDEX_VIEW.id,
     // The wasm, the shown view's module (fetched, not yet evaluated) and the Connect-4 data are fetched together, not one after another.
     fetchAlongside: loadConnect4,
-    renderShell: (what) => renderShell(what),
+    renderShell: (what) => renderShell(state.level === 'outcome' ? 'Loading…' : what),
     render, failed: renderFailure,
     mark: (name) => performance.mark(name),
     // Test hook for screenshots: the same actions the UI calls, and what the last render drew.
@@ -421,10 +442,14 @@ async function main() {
       if (/^[0-9ev[\]]$/.test(e.key)) announce(VIEW_KEYS_OFF);
       return;
     }
-    startup.onKey(e);
+    if (state.level === 'math') startup.onKey(e); // the view keys move between the math level's views
   });
-  window.addEventListener('hashchange', () => startup.onHashChange());
-  if (await startup.run()) loadRest();
+  window.addEventListener('hashchange', async () => {
+    const placed = await placedLevelOf(location.hash); // a link that names a depth, followed on the open page
+    if (placed) state.level = placed;
+    startup.onHashChange();
+  });
+  if (await startup.run() && state.level === 'math') loadRest(); // elsewhere no other view is one key away
 }
 
 /**
@@ -432,7 +457,10 @@ async function main() {
  * when the browser is idle, so a switch does not wait for the network, keeps working if the network goes, and none of it stands
  * between the page and its first view. A tab pressed sooner imports its view at once (render).
  */
+let restAsked = false;
 function loadRest() {
+  if (restAsked) return;
+  restAsked = true;
   const idle = (f) => (window.requestIdleCallback ? window.requestIdleCallback(f, { timeout: 3000 }) : setTimeout(f, 200));
   const todo = VIEW_IDS.filter((id) => !views.has(id));
   todo.forEach((id) => preloadView(id, 'low'));

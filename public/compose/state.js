@@ -10,6 +10,7 @@
 // (session.dump_state), so start() opens both by command on every load.
 
 import { resolveView } from './views-meta.js';
+import { deeper, isDeepEnough, neededLevel, openingView, withoutDepth } from './levels.js';
 import { readLink, writeLink, encodeLinks, decodeLinks, encodePlan, decodePlan } from './links.js';
 import { IDIOMS, pieceByName, linkOf, linkKey, subnetOf, flattenLive, liveCommand, setLiveConfig, portKey, EXTRA_SPECS } from './model.js';
 
@@ -19,6 +20,7 @@ let bumping = false;
 export const state = {
   example: 'orders',
   view: 'cospan',
+  level: 'math',     // how much of itself the page shows (levels.js); the page sets the one it opens at (openAt)
   orders: {
     instances: [],   // instance ids, bundle.state order
     subnets: [],     // bundle.state subnets, in the views' shape (model.js subnetOf)
@@ -126,8 +128,16 @@ function refused(e) {
 }
 
 export const actions = {
-  setExample(ex) { if (state.example !== ex) { state.example = ex; notify({ type: 'example' }); } },
-  setView(v) { if (state.view !== v) { state.view = v; notify({ type: 'view' }); } },
+  setExample(ex) { if (state.example !== ex) { state.example = ex; reachView(); notify({ type: 'example' }); } },
+  setView(v) { if (state.view !== v) { state.view = v; reachView(); notify({ type: 'view' }); } },
+  /** The person chose a level. Going deeper keeps the view; a level too shallow for it opens on its own view. */
+  setLevel(level) {
+    if (state.level === level) return;
+    state.level = level;
+    if (!isDeepEnough(level, neededLevel(state.view, state.example))) { state.view = openingView(level); state.example = 'orders'; }
+    depthChosen = true; // the link's #place= depth no longer says where the page is
+    notify({ type: 'level', level });
+  },
   setPrefer(kind) { state.orders.prefer = kind; notify({ type: 'prefer' }); },
 
   /** bundle.add_link: added if the registry's rules allow it; returns {ok, verdict} either way. */
@@ -196,14 +206,25 @@ export { linkKey, portKey };
 // URL hash (links.js has the format). Back and forward land here too: a hash that names another composition
 // or plan opens it on the live engine, and whatever the registry refuses is said and not drawn.
 let linked = {};      // the inst, links and plan the hash last asked for
+let depthChosen = false; // has the person chosen a level since the hash was read?
 let defaults = null;  // what bundle.open {} and plan.open {} hold; set by startFromLink, when there is an engine
+
+/** Whatever is shown is shown at a level deep enough for it: a link that names a view opens it at any level. */
+function reachView() { state.level = deeper(state.level, neededLevel(state.view, state.example)); }
+
+/** The level the page opens at, and the view that goes with it, before the link is read (readHash). */
+export function openAt(level) { state.level = level; state.view = openingView(level); }
 
 export function readHash() {
   const l = readLink(location.hash);
+  depthChosen = false;
   if (l.ex === 'orders' || l.ex === 'connect4') state.example = l.ex;
   // An id no view has (a stale or mistyped link) leaves the view as it is: the next write puts the real one back.
   const view = resolveView(l.view);
   if (view) state.view = view;
+  const was = state.level;
+  reachView();
+  if (!view && was !== state.level) state.view = openingView(state.level); // the example alone asked for more depth
   linked = l;
   if (defaults) openLinked();
 }
@@ -266,7 +287,11 @@ function linkedState() {
 export function linkTo(view, ex) { return writeLink({ view, ex, ...linkedState() }); }
 
 /** The hash of what is shown, with the parameters a view keeps there. */
-export function currentLink() { return writeLink({ view: state.view, ex: state.example, ...linkedState(), own: readLink(location.hash).own }); }
+export function currentLink() {
+  let own = readLink(location.hash).own;
+  if (depthChosen) own = own.map(([k, v]) => [k, k === 'place' ? withoutDepth(v) : v]).filter(([k, v]) => k !== 'place' || v);
+  return writeLink({ view: state.view, ex: state.example, ...linkedState(), own });
+}
 
 /** Put what is shown in the address: as a new history entry when asked, so back returns to what was there. */
 export function writeHash({ push = false } = {}) {
