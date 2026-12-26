@@ -181,7 +181,7 @@ If the person wants to learn rather than to check something, run the tutorial: p
 {{end}}{{if eq .Focus "verify"}}
 ## Focus: verify
 
-Order of checks: pflow_validate, then pflow_reachability, then pflow_verify for named properties, then pflow_invariants. State each verdict as true, false or unknown, and say what a witness shows. Bounded searches that stop early prove nothing positive.{{if .Has "pflow_lean"}} When the person wants a proof they can check themselves, run pflow_lean with the same properties: it returns a Lean file and whether the Lean kernel accepted it. Report its status, not pflow_verify's, for anything you call proved.{{end}}
+Order of checks: pflow_validate, then pflow_reachability, then pflow_verify for named properties, then pflow_invariants. State each verdict as true, false or unknown, and say what a witness shows. Bounded searches that stop early prove nothing positive.{{if .Has "pflow_lean"}} When the person wants a proof they can check themselves, run pflow_lean with the same properties: it returns a Lean file and whether the Lean kernel accepted it. Report its status, not pflow_verify's, for anything you call proved: unchecked means Lean has not checked it, so it is not proved yet.{{end}}
 {{end}}{{if eq .Focus "compose"}}
 ## Focus: compose
 
