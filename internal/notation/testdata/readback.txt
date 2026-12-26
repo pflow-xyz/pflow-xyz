@@ -189,6 +189,22 @@ The steps:
 Every step can happen in some run.
 One possible run: "go", then "slow", then "stop". Then "red" holds 1; "green" and "yellow" are empty. More can happen from there.
 
+=== public/catalog/nets/teach-breakfast-order.jsonld
+Here is what your model "Breakfast order" says.
+
+It keeps count of 6 things and has 4 steps.
+At the start, "ordered" holds 1; "eggs_to_cook", "toast_to_make", "eggs_ready", "toast_ready" and "served" are empty.
+Nothing has an upper limit.
+
+The steps:
+- "take_order" takes 1 from "ordered", and puts 1 in "eggs_to_cook" and 1 in "toast_to_make".
+- "cook_eggs" takes 1 from "eggs_to_cook", and puts 1 in "eggs_ready".
+- "make_toast" takes 1 from "toast_to_make", and puts 1 in "toast_ready".
+- "serve" takes 1 from "eggs_ready" and 1 from "toast_ready", and puts 1 in "served".
+
+Every step can happen in some run.
+One possible run: "take_order", then "cook_eggs", then "make_toast", then "serve". Then "served" holds 1; "ordered", "eggs_to_cook", "toast_to_make", "eggs_ready" and "toast_ready" are empty. Nothing more can happen then.
+
 === public/catalog/nets/teach-coffee-recipe.jsonld
 Here is what your model "Coffee recipe" says.
 

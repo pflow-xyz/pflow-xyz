@@ -884,6 +884,17 @@
   "seal_version": 2,
   "teaching": [
     {
+      "id": "breakfast-order",
+      "net": {
+        "arcs": 10,
+        "cid": "z4EBG9j5JYp1XR8paBuTFMwFswR3AF78NFQhgGwZCWncQRQNDfE",
+        "file": "catalog/nets/teach-breakfast-order.jsonld",
+        "places": 6,
+        "transitions": 4
+      },
+      "title": "Breakfast order"
+    },
+    {
       "id": "coffee-recipe",
       "net": {
         "arcs": 5,
