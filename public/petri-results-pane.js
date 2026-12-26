@@ -1,9 +1,9 @@
 // petri-results-pane.js — where a result lands (docs/design/agent-first-analysis.md sections 4.5 and 6).
 //
-// Every way of getting a result (the Ask pane's goals, the Tools palette, an opened link) hands it to
+// Every way of getting a result (the Find a check pane's goals, the Tools palette, an opened link) hands it to
 // showResult(view, result), so a result looks the same wherever it came from: the answer, the evidence, and the
 // "How this was computed" footer with its five actions. This module is the one place that knows how. A result is a
-// CARD in the Ask pane's session list (petri-chat-ui.js owns the pane; ResultsList below owns the cards), which is
+// CARD in the Find a check pane's session list (petri-chat-ui.js owns the pane; ResultsList below owns the cards), which is
 // what replaces the Results dialog for agent results.
 //
 // A result:
@@ -57,7 +57,7 @@ export function netKey(model) {
 let cardSeq = 0;
 
 /**
- * The session list of results. `env` is the Ask pane:
+ * The session list of results. `env` is the Find a check pane:
  *   view, host (the element cards are appended to), catalog (goals.json), live (the editor's Registry),
  *   chat (the ChatSession: rerunResult, model(), runCall), runner (the session that runs a goal with no model),
  *   announce(text), toast(text), followUp(question), notThat(result), scrolled() (the log should stay pinned)
@@ -158,7 +158,7 @@ export class ResultsList {
     renderHead(item) {
         const m = this.model(item);
         this.$(item, '.pv-ask-head').innerHTML = `<h4 class="pv-ask-title">${esc(m.answered || m.title)}</h4>`
-            + `${m.notThat ? '<button type="button" class="pv-btn pv-btn-sm" data-ask="notthat" title="Ask again, and pick a different goal">Not that</button>' : ''}`;
+            + `${m.notThat ? '<button type="button" class="pv-btn pv-btn-sm" data-ask="notthat" title="Pick a different question">Not that</button>' : ''}`;
     }
 
     renderWarns(item) {
@@ -469,7 +469,7 @@ export class ResultsList {
 }
 
 /**
- * Show a result. Resolves to {close, element}: the card in the Ask pane's list (the pane opens if it is not open). `view`
+ * Show a result. Resolves to {close, element}: the card in the Find a check pane's list (the pane opens if it is not open). `view`
  * is the <petri-view>; the footer's actions call the view's optional hooks when it has them: view._copyToClipboard,
  * view._copyViewLink(record), view._openPaletteFor(record).
  */

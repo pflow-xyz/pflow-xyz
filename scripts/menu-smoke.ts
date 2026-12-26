@@ -11,20 +11,20 @@
 //                      runs the method it should (signed out, and signed in with the server's files), links open where
 //                      they should; the account line follows a sign-out; a row that only appears when the files status or
 //                      the sign-in arrives late (the menu already open) still runs
-//   reach              Tab from the start of the page gets to the Ask input, File, View, Help, Tools, the chip and the account
+//   reach              Tab from the start of the page gets to the Find a check input, File, View, Help, Tools, the chip and the account
 //                      button before the JSON editor (Ace keeps Tab for itself); and the JSON editor's own toolbar (Find,
 //                      Download, the layout toggle, Close) is under no part of the bar, stacked and side by side, and a real
 //                      click on the toggle in the side-by-side layout gets back to the stacked one
 //   removed entries    each one's replacement: Analysis, Simulate, Structure, Components, Results and the questions
 //                      dialog from Tools > Classic tools (each opens the dialog it always opened), the key 9, App view in
 //                      View, Check net as the problems chip (its list, its Details button, a re-check after an edit,
-//                      and after each command), the Ask input (Enter calls _openChat with the words; focusing opens
+//                      and after each command), the Find a check input (Enter calls _openChat with the words; focusing opens
 //                      nothing; a pane that will not open keeps the words; the pane takes the words, signed in or out,
 //                      and makes them the keyword router's cards (`.pv-ask-route`); the input is emptied, words typed
 //                      while the pane was opening are not wiped, and nothing is requested from a model),
 //                      no Describe prompt on an empty canvas (the page asks no model since 2026-12-06)
-//   Tools              the button and Cmd-K (also from the Ask input); a run lands in the results place, a card in the docked
-//                      Ask pane (not a dialog: results accumulate, a second run is a second card) with its five-action footer,
+//   Tools              the button and Cmd-K (also from the Find a check input); a run lands in the results place, a card in the docked
+//                      Find a check pane (not a dialog: results accumulate, a second run is a second card) with its five-action footer,
 //                      Open in Tools opens the form with the arguments filled in, a failed run stays in the palette and hands
 //                      the pane nothing; all of it with nothing requested from a model
 //   ?ui=classic        the old hamburger with every entry it had, no bar, no Cmd-K, no chip; Help > Classic menu goes there
@@ -132,12 +132,12 @@ try {
     ok(await barUp(p), "the bar mounts and the problems chip answers");
     ok(await p.eval(`document.querySelector('petri-view').dataset.ui === 'bar'`), "the view says it is in bar mode (data-ui=bar)");
     ok(await p.eval(`!document.querySelector('.pv-hamburger-btn') && !document.querySelector('.pv-hamburger-overlay')`), "no hamburger button and no hamburger panel");
-    ok(await p.eval(`document.querySelector('.pv-ask-input').placeholder === 'Ask about this net...'`), "the Ask input has the placeholder", await p.eval(`document.querySelector('.pv-ask-input').placeholder`));
-    ok(await p.eval(`!!document.querySelector('.pv-ask[role=search]') && document.querySelector('.pv-ask-input').getAttribute('aria-label').startsWith('Ask')`), "the Ask form is a search landmark and the input is labelled");
+    ok(await p.eval(`document.querySelector('.pv-ask-input').placeholder === 'Find a check: can it get stuck?'`), "the Find a check input has the placeholder", await p.eval(`document.querySelector('.pv-ask-input').placeholder`));
+    ok(await p.eval(`!!document.querySelector('.pv-ask[role=search]') && document.querySelector('.pv-ask-input').getAttribute('aria-label').startsWith('Find a check')`), "the Find a check form is a search landmark and the input is labelled");
     const order = [".pv-ask", "[data-menu=file]", "[data-menu=view]", "[data-menu=help]", ".pv-appbar-tools", ".pv-appbar-problems .pv-problems-chip", ".pv-appbar > .pv-top-right-btn"];
     const rects = [];
     for (const s of order) rects.push(await rect(p, s));
-    ok(rects.every(Boolean), "Ask, File, View, Help, Tools, the chip and the account button are all showing", order.filter((_, i) => !rects[i]).join());
+    ok(rects.every(Boolean), "Find a check, File, View, Help, Tools, the chip and the account button are all showing", order.filter((_, i) => !rects[i]).join());
     if (rects.every(Boolean)) {
       for (let i = 1; i < rects.length; i++) ok(rects[i]!.l >= rects[i - 1]!.r - 0.5, `${order[i]} is to the right of ${order[i - 1]}`, `${rects[i]!.l} < ${rects[i - 1]!.r}`);
       ok(rects.every((r) => Math.abs((r!.t + r!.b) / 2 - 30) < 4), "all on one row");
@@ -179,13 +179,13 @@ try {
     const rs: Record<string, any> = {};
     for (const [n, s] of Object.entries({ ask: ".pv-ask", input: ".pv-ask-input", go: ".pv-ask-go", more: "[data-menu=more]", file: "[data-menu=file]", tools: ".pv-appbar-tools", chip: ".pv-appbar-problems .pv-problems-chip", login: ".pv-appbar > .pv-top-right-btn", bar: ".pv-appbar", run: ".pv-run-bar" })) rs[n] = await rect(p, s);
     ok(rs.file === null, `${w}: the three menu buttons are folded away`);
-    ok(rs.more && rs.ask && rs.tools && rs.chip && rs.login, `${w}: Ask, the overflow button, Tools, the chip and the account button are showing`, Object.keys(rs).filter((k) => !rs[k]).join());
+    ok(rs.more && rs.ask && rs.tools && rs.chip && rs.login, `${w}: Find a check, the overflow button, Tools, the chip and the account button are showing`, Object.keys(rs).filter((k) => !rs[k]).join());
     if (rs.more && rs.ask && rs.tools && rs.chip) {
       ok(rs.ask.r <= rs.more.l && rs.more.r <= rs.tools.l && rs.tools.r <= rs.chip.l + 0.5, `${w}: in order, none on another`, JSON.stringify([rs.ask.r, rs.more.l, rs.more.r, rs.tools.l, rs.tools.r, rs.chip.l].map(Math.round)));
-      ok(rs.input.w >= 90, `${w}: the Ask input keeps a usable width`, String(Math.round(rs.input.w)));
+      ok(rs.input.w >= 90, `${w}: the Find a check input keeps a usable width`, String(Math.round(rs.input.w)));
       ok(rs.chip.r <= w - 4 && rs.ask.l >= 4, `${w}: inside the screen`, `${rs.ask.l}..${rs.chip.r} of ${w}`);
-      ok(rs.go.w >= 28 && rs.go.h >= 28, `${w}: the Ask button is still a target`, `${rs.go.w}x${rs.go.h}`);
-      ok(Math.abs(rs.ask.t - rs.more.t) < 4 || Math.abs((rs.ask.t + rs.ask.b) / 2 - (rs.more.t + rs.more.b) / 2) < 4, `${w}: Ask and the buttons share a row`);
+      ok(rs.go.w >= 28 && rs.go.h >= 28, `${w}: the Find a check button is still a target`, `${rs.go.w}x${rs.go.h}`);
+      ok(Math.abs(rs.ask.t - rs.more.t) < 4 || Math.abs((rs.ask.t + rs.ask.b) / 2 - (rs.more.t + rs.more.b) / 2) < 4, `${w}: Find a check and the buttons share a row`);
     }
     ok(rs.login && rs.bar && rs.login.b <= rs.bar.t + 1, `${w}: the account button is on the row above the bar (the logo's row)`, `${rs.login?.b} vs ${rs.bar?.t}`);
     ok(rs.login && rs.login.r <= w - 4, `${w}: and inside the screen`);
@@ -444,7 +444,7 @@ try {
       ok(await p.eval(`parseFloat(getComputedStyle(document.querySelector('.pv-json-editor')).paddingTop) >= 50`), `${w} side by side: the editor pane starts below the bar`, await p.eval(`getComputedStyle(document.querySelector('.pv-json-editor')).paddingTop`));
       const bar = await rect(p, ".pv-appbar"), ed = await rect(p, ".pv-json-editor");
       ok(bar && ed && ed.l > 0 && ed.l < bar.r, `${w} side by side: the bar does run over the editor's pane (so the padding is what keeps its toolbar clear)`, JSON.stringify([bar, ed]));
-      ok(await p.eval(`(() => { const i = document.querySelector('.pv-ask-input'); const r = i.getBoundingClientRect(); return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === i; })()`), `${w} side by side: and the Ask input is still what the mouse hits`);
+      ok(await p.eval(`(() => { const i = document.querySelector('.pv-ask-input'); const r = i.getBoundingClientRect(); return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === i; })()`), `${w} side by side: and the Find a check input is still what the mouse hits`);
       // and back, with the editor's own button: this was the click the bar swallowed
       at = await toggle();
       ok(horizontal.length > 0, `${w}: (the toggle is one of the buttons checked above)`);
@@ -479,7 +479,7 @@ try {
       }
       const want = ["ask", "ask-go", "menu:file", "menu:view", "menu:help", "tools", "chip", "account"];
       const at = want.map((w) => seen.indexOf(w));
-      ok(at.every((i) => i >= 0), "Tab from the start of the page reaches the Ask input, its button, File, View, Help, Tools, the chip and the account button", seen.join(" > "));
+      ok(at.every((i) => i >= 0), "Tab from the start of the page reaches the Find a check input, its button, File, View, Help, Tools, the chip and the account button", seen.join(" > "));
       ok(at.every((i, k) => k === 0 || i > at[k - 1]), "in that order", seen.join(" > "));
       ok(!seen.includes("editor") || seen.indexOf("editor") > at[at.length - 1], "and before the JSON editor, which keeps Tab for indenting", seen.join(" > "));
       await p.close();
@@ -487,7 +487,7 @@ try {
   }
 
   // =========================================================================================================
-  console.log("the Ask input hands its words to the pane, which takes them (the real pane)");
+  console.log("the Find a check input hands its words to the pane, which takes them (the real pane)");
   {
     // signed out: the pane takes the words and, with no model to ask, runs the keyword router: the closest questions as cards
     const p = await open("/", {});
@@ -503,7 +503,7 @@ try {
     ok(await p.eval(`/connect pflow in your AI client/.test(document.querySelector('.pv-ask-state').textContent) && !document.querySelector('.pv-ask-state').hidden`), "signed out: one quiet line says how to ask in your own words", await p.eval(`document.querySelector('.pv-ask-state').textContent`));
     ok(await p.eval(`!window.__reqs.some((r) => r.path.startsWith('/api/llm/'))`), "signed out: nothing was requested from the model");
     // (the pane has the words, so the bar lets go of them)
-    ok(await p.waitFor(`document.querySelector('.pv-ask-input').value === ''`, 3000), "signed out: the words are in the pane, so the Ask input is empty", await p.eval(`document.querySelector('.pv-ask-input').value`));
+    ok(await p.waitFor(`document.querySelector('.pv-ask-input').value === ''`, 3000), "signed out: the words are in the pane, so the Find a check input is empty", await p.eval(`document.querySelector('.pv-ask-input').value`));
     await p.close();
   }
   {
@@ -539,7 +539,7 @@ try {
       ok(await p.waitFor("document.querySelectorAll('.pv-chat-log .pv-ask-route .pv-ask-rcard').length >= 1", 15000), "signed in: the pane routes the words to cards", await p.eval(`document.querySelector('.pv-chat-log')?.textContent.slice(0, 200)`));
       ok(await p.eval(`!document.querySelector('.pv-ask-state').textContent.includes('Sign in')`), "signed in: with no sign-in nag", await p.eval(`document.querySelector('.pv-ask-state').textContent`));
       ok(await p.eval(`!window.__reqs.some((r) => r.path.startsWith('/api/llm/'))`), "signed in: nothing was requested from the model");
-      ok(await p.waitFor(`document.querySelector('.pv-ask-input').value === ''`, 3000), "signed in: the words are in the pane, so the Ask input is empty", await p.eval(`document.querySelector('.pv-ask-input').value`));
+      ok(await p.waitFor(`document.querySelector('.pv-ask-input').value === ''`, 3000), "signed in: the words are in the pane, so the Find a check input is empty", await p.eval(`document.querySelector('.pv-ask-input').value`));
       await p.close();
     }
   }
@@ -559,26 +559,26 @@ try {
     ok(await p.waitFor("!!document.querySelector('.pv-palette')", 10000), "Ctrl-K opens it");
     await chord(p);
     ok(await p.eval(`!document.querySelector('.pv-palette')`), "Ctrl-K again closes it, once (the chord is not bound twice)");
-    // from the Ask input too, but not from some other text field
+    // from the Find a check input too, but not from some other text field
     await p.eval(`document.querySelector('.pv-ask-input').focus()`);
     await chord(p);
-    ok(await p.waitFor("!!document.querySelector('.pv-palette')", 10000), "Ctrl-K in the Ask input opens it");
+    ok(await p.waitFor("!!document.querySelector('.pv-palette')", 10000), "Ctrl-K in the Find a check input opens it");
     await press(p, "Escape");
-    ok(await p.eval(`document.activeElement === document.querySelector('.pv-ask-input')`), "and focus goes back to the Ask input when it closes", await p.eval(`document.activeElement.className`));
+    ok(await p.eval(`document.activeElement === document.querySelector('.pv-ask-input')`), "and focus goes back to the Find a check input when it closes", await p.eval(`document.activeElement.className`));
     await p.eval(`(() => { const t = document.createElement('input'); t.type = 'text'; t.id = 'plain'; document.body.appendChild(t); t.focus(); })()`);
     await chord(p);
     await sleep(300);
     ok(await p.eval(`!document.querySelector('.pv-palette')`), "Ctrl-K in another text field is left alone");
     await p.eval(`document.getElementById('plain').remove(); document.activeElement.blur()`);
 
-    // run a command: it lands in the results place (a card in the Ask pane), with the footer
+    // run a command: it lands in the results place (a card in the Find a check pane), with the footer
     await chord(p);
     await p.waitFor("!!document.querySelector('.pv-palette')");
     await typeText(p, "sim.ssa");
     await press(p, "Enter");
     await p.waitFor("!document.querySelector('[data-pane=form]').hidden");
     await p.eval(`(() => { document.querySelector('[data-field=t_end]').value = '12'; document.querySelector('[data-field=runs]').value = '4'; document.querySelector('[data-act=run]').click(); })()`);
-    ok(await p.waitFor("!!document.querySelector('.pv-chat .pv-ask-card .pv-prov')", 20000), "the run lands in the results pane (a card in the Ask pane), with the How this was computed footer");
+    ok(await p.waitFor("!!document.querySelector('.pv-chat .pv-ask-card .pv-prov')", 20000), "the run lands in the results pane (a card in the Find a check pane), with the How this was computed footer");
     ok(await p.eval(`!document.querySelector('.pv-palette')`), "and the palette is gone");
     ok(await p.eval(`document.querySelector('.pv-ask-card .pv-prov').textContent.includes('sim.ssa') && document.querySelector('.pv-ask-card .pv-prov').textContent.includes('"runs":4')`), "the footer names the call and its arguments");
     ok(await p.eval(`!!document.querySelector('.pv-ask-card svg')`), "the evidence is drawn (a plot)");
@@ -729,7 +729,7 @@ try {
     await p.eval(`(() => { const v = document.querySelector('petri-view'); for (let i = 0; i < 20; i++) { v._model.places.S.x += 1; v._syncLD(); } })()`);
     await sleep(1500);
     ok((await p.eval(`window.__checks`)) - n3 <= 2, "a burst of twenty edits runs one check (two at most)", String((await p.eval(`window.__checks`)) - n3));
-    // the Apply gate the Ask pane calls
+    // the Apply gate the Find a check pane calls
     const gate = await p.eval(`document.querySelector('petri-view')._problemsGate(${JSON.stringify(BAD_NET)}).then((g) => g)`);
     ok(gate && gate.block === false && gate.warn === true && /error/.test(gate.message), "_problemsGate(net) warns about a net with errors and never blocks", JSON.stringify(gate));
     const gate2 = await p.eval(`document.querySelector('petri-view')._problemsGate(${JSON.stringify(NET)})`);
@@ -741,14 +741,14 @@ try {
   }
 
   // =========================================================================================================
-  console.log("the Ask input");
+  console.log("the Find a check input");
   {
     const p = await open("/", { signedIn: true });
     await barUp(p);
     await p.eval(`window.__chat = []; document.querySelector('petri-view')._openChat = async (o) => { window.__chat.push(o); };`);
     await p.eval(`document.querySelector('.pv-ask-input').focus()`);
     await sleep(300);
-    ok(await p.eval(`window.__chat.length === 0 && !document.querySelector('.pv-chat')`), "focusing the Ask input opens nothing");
+    ok(await p.eval(`window.__chat.length === 0 && !document.querySelector('.pv-chat')`), "focusing the Find a check input opens nothing");
     await typeText(p, "can it get stuck?");
     await sleep(200);
     ok(await p.eval(`window.__chat.length === 0`), "typing opens nothing either");
@@ -758,7 +758,7 @@ try {
     ok(await p.eval(`document.querySelector('.pv-ask-input').value === ''`), "the words go to the pane: the input is empty again");
     await typeText(p, "  make the queue bounded  ");
     await p.eval(`document.querySelector('.pv-ask-go').click()`);
-    ok(await p.waitFor("window.__chat.length === 2", 5000) && same(await p.eval(`window.__chat[1]`), { mode: "auto", message: "make the queue bounded" }), "the Ask button does the same, trimmed", JSON.stringify(await p.eval(`window.__chat[1]`)));
+    ok(await p.waitFor("window.__chat.length === 2", 5000) && same(await p.eval(`window.__chat[1]`), { mode: "auto", message: "make the queue bounded" }), "the Find a check button does the same, trimmed", JSON.stringify(await p.eval(`window.__chat[1]`)));
     await p.eval(`document.querySelector('.pv-ask-input').focus()`);
     await press(p, "Enter");
     ok(await p.waitFor("window.__chat.length === 3", 5000) && same(await p.eval(`window.__chat[2]`), { mode: "auto" }), "Enter with nothing typed still opens the pane: never a dead input", JSON.stringify(await p.eval(`window.__chat[2]`)));
@@ -914,7 +914,7 @@ try {
     await clickItem(p, "help", "Help");
     ok(await p.waitFor("!!document.querySelector('.pv-help-content')", 10000), "Help opens");
     const t = await p.eval(`document.querySelector('.pv-help-content').textContent`);
-    ok(t.includes("Finding your way around") && t.includes("Tools") && t.includes("problems chip") && t.includes("Classic tools"), "it has the section on Ask, Tools, the chip and Classic tools");
+    ok(t.includes("Finding your way around") && t.includes("Tools") && t.includes("problems chip") && t.includes("Classic tools"), "it has the section on Find a check, Tools, the chip and Classic tools");
     ok(t.includes("Tools (Ctrl K, or ⌘K) under Classic tools → Analysis, or press 9"), "Analysis is named where it is now", t.slice(t.indexOf("Analysis Workbench"), t.indexOf("Analysis Workbench") + 200));
     ok(t.includes("View → Layout Algorithms"), "Layout Algorithms is named in View");
     ok(!t.includes("hamburger menu") && !t.includes("🧮 Analysis"), "and nothing sends the reader to the hamburger");
@@ -925,7 +925,7 @@ try {
     await p.eval(`document.querySelectorAll('.pv-appview [data-act=close]').forEach((b) => b.click())`);
     await p.eval(`(async () => { await document.querySelector('petri-view')._showResultsDialog(); })()`);
     ok(await dialogLabel(p, "[role=dialog][aria-label='Results']"), "(Results, reached from code, opens)");
-    ok(await p.eval(`document.querySelector('[role=dialog][aria-label=Results]').textContent.includes('Ask a question in the Ask box, run something from Tools')`), "and its empty state points at Ask and Tools, not at 🧮 and ✅");
+    ok(await p.eval(`document.querySelector('[role=dialog][aria-label=Results]').textContent.includes('Use Find a check at the top, run something from Tools')`), "and its empty state points at Find a check and Tools, not at 🧮 and ✅");
     await p.close();
   }
 } finally {

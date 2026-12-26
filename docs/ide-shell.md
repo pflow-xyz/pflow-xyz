@@ -26,15 +26,15 @@ file imports. "Verified" means I opened the code; the rest is from file headers 
 | `/` landing (chat prompt, six example cards, JSON-LD) | marketing and entry; the crawlers' page | **cut** (section 9) | `/` is the IDE; the cards live in the Examples window, the links in Connect |
 | `<petri-view>` canvas, toolbar, run bar, fire sheet | the editor | **keep** | the `canvas` view, center; not moved in the DOM |
 | JSON-LD pane (Ace) with a divider and a stacked / side-by-side toggle | second editor under the canvas | **hide** at the model level, show at math | a `jsonld` panel (not done; see section 8) |
-| Top bar: Ask input, File / View / Help, Tools, problems chip, account | the appbar | **keep for now**, **merge** the entry points | Ask input = Ask panel; Tools = the palette; chip = Diagnostics tab |
+| Top bar: Find a check input, File / View / Help, Tools, problems chip, account | the appbar | **keep for now**, **merge** the entry points | Find a check input = Find a check panel; Tools = the palette; chip = Diagnostics tab |
 | Hamburger (`?ui=classic`) | the old menu, kept one release | **cut** after that release | gone |
 | Tools palette (Ctrl/Cmd-K): every registry command and goal as a form | the deterministic escape hatch | **keep** | reachable from the shell palette ("Tools…") |
-| Goals dialog ("What do you want to know?"), Tools > Questions, the Ask input's router | three doors to the same goal catalogue | **merge** | one: the palette and the Ask panel |
+| Goals dialog ("What do you want to know?"), Tools > Questions, the Find a check input's router | three doors to the same goal catalogue | **merge** | one: the palette and the Find a check panel |
 | Results dialog, Analysis dialog, Check dialog, Structure dialog, Simulate dialog | five dialogs that show an artifact | **merge** | panels `plot`, `invariants`, `reachability`, `diagnostics` (moved: four of them) and the `result` modal for anything else |
-| Ask pane (chat, result cards, pending-edit card) | docked pane, `position: fixed` | **keep**, **dock** | an `ask` panel in the right dock (not done) |
+| Find a check pane (chat, result cards, pending-edit card) | docked pane, `position: fixed` | **keep**, **dock** | an `ask` panel in the right dock (not done) |
 | App view (the net as an operator's console) | docked pane | **keep**, it is an outcome-level view | an `appview` panel at the outcome level (not done) |
 | Components palette | dialog | **merge** into the left dock | `components` panel (not done) |
-| Describe / Draft dialog, Draft notes | LLM drafting | **keep**, **dock** | the Ask panel's build mode |
+| Describe / Draft dialog, Draft notes | LLM drafting | **keep**, **dock** | the Find a check panel's build mode |
 | Share dialog, My diagrams, Account save, Account files, Edit diagram details | five dialogs about saved things | **merge** | one `files` modal and one `share` modal (not done) |
 | Layout algorithms, Display settings, Help, Edit details, token breakdown, label editor, Open URL | small dialogs | **hide** | `settings` modal (moved: its shell part) and the palette |
 | String-diagram modal and `/compose.html` (ten composition views, its own registry in `public/compose/views-meta.js`) | the categorical views | **keep as a page**, **frame** it | the `categorical` modal (moved), later one registry entry per composition view |
@@ -281,7 +281,7 @@ SMOKES=shell scripts/smoke-gate.sh     # this one
 
 ## 8. Not done, and taste calls
 
-Not done: the Ask pane, App view and Components as panels; the `jsonld` panel (the editor's built-in JSON pane still sits
+Not done: the Find a check pane, App view and Components as panels; the `jsonld` panel (the editor's built-in JSON pane still sits
 under the canvas inside `<petri-view>`); the `files` and `share` modals; `reachability` and `invariants` rely on the wasm
 engine and say so when it is not loaded; pointer hover on a plot is not wired (the plotter's SVG draws, its hover script
 is the dialog's); the `categorical` modal frames `/compose.html` and needs a stored `cid`; a `cid` on `show` is noted but
@@ -320,8 +320,8 @@ makes no model calls. So the landing page is gone:
   how to Link to Claude and drive this page, and links to the book, blog, ontology, GitHub and Compose.
 * No link to sim.pflow.xyz (being retired) on the page, in the Help menu or in the classic menu.
 * The server's Gemini proxy is **gone** (2026-12-06): no `/api/llm/*` route, no key, no model call from the server or
-  the page. The Ask input is the offline keyword router and goal cards, with one line pointing at the Connect window: a
+  the page. The Find a check input is the offline keyword router and goal cards, with one line pointing at the Connect window: a
   person who wants to work in their own words connects pflow in their own AI client, which drives this page over MCP.
   Tab push is on by default (`PFLOW_TAB_PUSH=0` turns it off).
-* `menu-smoke.ts` and `ask-smoke.ts` measure the classic editor bar's geometry and the Ask pane's DOM, so they opt out
+* `menu-smoke.ts` and `ask-smoke.ts` measure the classic editor bar's geometry and the Find a check pane's DOM, so they opt out
   (`localStorage.pflow_shell = '0'`); `links-smoke.ts`, `palette-smoke.ts` and `shell-smoke.ts` run on the default page.

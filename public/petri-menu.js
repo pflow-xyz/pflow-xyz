@@ -6,7 +6,7 @@
 //   the bar                        uiMode (the new bar, or the old hamburger behind ?ui=classic), menuModel (the entries
 //                                  of File, View and Help, with the conditions the old hamburger had on sign-in and on
 //                                  /api/files/status), flattenMenus (the same entries as one overflow menu on a narrow
-//                                  bar), askSubmit (what Enter in the Ask input hands to the Ask pane), and the keyboard
+//                                  bar), askSubmit (what Enter in the Find a check input hands to the Find a check pane), and the keyboard
 //                                  of a menu (menuStep, typeahead, triggerKey).
 //   the palette's `open` option    parseOpen, findOpenEntry, prefillModel, openTargetFromRecord: "open this command (or
 //                                  goal) straight on its form, with these arguments filled in". The result footer's
@@ -14,15 +14,15 @@
 //   the hand-over                  resultFromOutcome, showsInline: the palette's outcome ({kind, title, goal, inputs,
 //                                  calls, steps, artifacts: ids, error, warnings}) as a result of the shape
 //                                  petri-results-pane.js documents (artifact OBJECTS, a provenance record, source
-//                                  'palette'), so a palette run lands where an Ask result lands, with the same footer.
+//                                  'palette'), so a palette run lands where a Find a check result lands, with the same footer.
 //                                  showsInline says when a run is better left in the palette: nothing ran, so there is
 //                                  no result to show, and the form with the error beside it is where the person fixes it.
 //
 // Removed as menu entries, and where each one went (the old hamburger keeps them all behind ?ui=classic):
-//   Describe a process, Draft notes, Assistant      the Ask input (the Ask pane, mode build for the empty-canvas prompt)
+//   Describe a process, Draft notes, Assistant      the Find a check input (the Find a check pane, mode build for the empty-canvas prompt)
 //   Analysis, Simulate, Structure, Components,
 //   Results, What do you want to know?, Check net   Tools > Classic tools (petri-palette-ui.js classicTools: the same
-//                                                   dialogs); the questions are also Tools > Questions and the Ask input
+//                                                   dialogs); the questions are also Tools > Questions and the Find a check input
 //   Check net                                       the problems chip (petri-problems.js), whose list has a Details button
 //   App view                                        View > Open as app
 //   Composition Views                               View > Compose
@@ -51,7 +51,7 @@ export const UI_BAR = 'bar';
 export const UI_CLASSIC = 'classic';
 
 /**
- * Which menu the editor shows. The bar (Ask, File, View, Help, Tools, the problems chip) needs the server (the Ask
+ * Which menu the editor shows. The bar (Find a check, File, View, Help, Tools, the problems chip) needs the server (the Find a check
  * pane and the palette's results pane are served with it), so a standalone component, one with no data-backend, keeps
  * the single hamburger it has always had; and ?ui=classic keeps it for the one release the design promises
  * (agent-first-analysis.md, Step 5). petri-view.js _uiMode makes the same decision in three lines (it cannot import
@@ -90,7 +90,10 @@ export function classicHref(href) {
 
 export const MENU_ORDER = ['file', 'view', 'help'];
 export const MENU_LABELS = { file: 'File', view: 'View', help: 'Help' };
-export const ASK_PLACEHOLDER = 'Ask about this net...';
+// The offline keyword router's name everywhere a person sees it. "Ask" is kept for the person's own AI (docs/roadmap-rubric.md
+// item 2.3). Class names, ids, routes and module names still say `ask`: stored links, layouts and tests use them.
+export const FIND_CHECK_LABEL = 'Find a check';
+export const ASK_PLACEHOLDER = 'Find a check: can it get stuck?';
 
 export const LINKS = {
     book: 'https://book.pflow.xyz',
@@ -216,11 +219,11 @@ export function flattenMenus(model) {
 export const isFocusable = (entry) => entry?.kind === 'item' || entry?.kind === 'link';
 
 // ---------------------------------------------------------------------------
-// The Ask input
+// The Find a check input
 // ---------------------------------------------------------------------------
 
 /**
- * What Enter in the Ask input (or its button) hands to view._openChat: the words, when there are any. Empty words still
+ * What Enter in the Find a check input (or its button) hands to view._openChat: the words, when there are any. Empty words still
  * open the pane, which then offers what to ask, so the input is never one that does nothing. The pane routes the words
  * to goal cards; no model is asked (to ask in your own words, connect pflow in your AI client).
  * @param {*} value the input's text

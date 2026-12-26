@@ -113,7 +113,7 @@
 .pf-pitem[aria-selected="true"], .pf-pitem:hover { background: var(--pv-hover-soft); }
 .pf-pgroup { color: var(--pv-ink-muted); font-size: 12px; }
 
-/* The Ask pane, docked (petri-chat-ui.js dockAsk): on a wide screen the shell keeps a column on its right for the
+/* The Find a check pane, docked (petri-chat-ui.js dockAsk): on a wide screen the shell keeps a column on its right for the
    pane, which fills it, so the pane sits beside the canvas and the panels instead of over them (finding 17). */
 @media (min-width: 761px) {
     body.pv-ask-docked { --pf-ask-w: min(420px, 38vw); }

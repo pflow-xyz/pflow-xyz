@@ -1,4 +1,4 @@
-// petri-chat-ui.js — the Ask pane: one docked panel beside the net (docs/design/agent-first-analysis.md sections 3, 4, 6, 9).
+// petri-chat-ui.js — the Find a check pane: one docked panel beside the net (docs/design/agent-first-analysis.md sections 3, 4, 6, 9).
 //
 // The page asks no model (2026-12-06): a person who wants to build or change a net in their own words connects pflow to
 // their own AI client over MCP, and that client drives this canvas (docs/design/tab-push.md). What is left here needs no
@@ -20,6 +20,7 @@
 
 import { fitPanel } from './petri-panel-frame.js';
 import { renderMarkdown } from './petri-markdown.js';
+import { FIND_CHECK_LABEL } from './petri-menu.js';
 import { askState, suggestPrompts, suggestPromptsFor } from './petri-ask.js';
 import {
     availableGoals, cardForm, emptyCanvas, gateOf, goalCard, routeCards, toolsInfo,
@@ -135,10 +136,10 @@ class AskPane {
     build() {
         const panel = document.createElement('aside');
         panel.className = 'pv-chat pv-ask';
-        panel.setAttribute('aria-label', 'Ask');
+        panel.setAttribute('aria-label', FIND_CHECK_LABEL);
         panel.innerHTML = `
             <div class="pv-chat-head">
-                <strong>Ask</strong>
+                <strong>${FIND_CHECK_LABEL}</strong>
                 <button type="button" class="pv-btn" data-act="new" title="Start a new conversation">New</button>
                 <button type="button" class="pv-dialog-close-icon" data-act="close" title="Close" aria-label="Close">×</button>
             </div>
@@ -159,7 +160,7 @@ class AskPane {
             <div class="pv-chat-status pv-result-dim"></div>
             <div class="pv-ask-sr" aria-live="polite" aria-atomic="true"></div>
             <form class="pv-chat-form">
-                <textarea class="pv-chat-input" rows="2" aria-label="Ask"></textarea>
+                <textarea class="pv-chat-input" rows="2" aria-label="${FIND_CHECK_LABEL}"></textarea>
                 <button type="submit" class="pv-btn pv-btn-primary">Find questions</button>
             </form>`;
         this.panel = panel;
@@ -413,7 +414,7 @@ class AskPane {
         block.setAttribute('role', 'group');
         block.setAttribute('aria-label', 'Closest questions');
         if (emptyCanvas(model)) {
-            block.innerHTML = '<p class="pv-ask-hint">The net is empty, so there is nothing to ask about yet. Add a place and a transition, or open an example. To build one from a description, connect pflow in your AI client.</p>';
+            block.innerHTML = '<p class="pv-ask-hint">The net is empty, so there is nothing to check yet. Add a place and a transition, or open an example. To build one from a description, connect pflow in your AI client.</p>';
             this.log.appendChild(block);
             this.scrolled();
             return;
@@ -620,7 +621,7 @@ class AskPane {
         const groups = new Map();
         for (const t of tools) {
             const prefix = t.command ? t.command.split('.')[0] : '';
-            const name = t.command ? TOOL_GROUPS[prefix] || prefix[0].toUpperCase() + prefix.slice(1) : 'Ask';
+            const name = t.command ? TOOL_GROUPS[prefix] || prefix[0].toUpperCase() + prefix.slice(1) : FIND_CHECK_LABEL;
             groups.set(name, [...(groups.get(name) || []), t]);
         }
         this.$('.pv-chat-avail').innerHTML = [...groups].map(([name, ts]) => `<details class="pv-chat-avail-group"><summary>${esc(name)} <span class="pv-result-dim">(${ts.length})</span></summary>
@@ -681,7 +682,7 @@ class AskPane {
 }
 
 /**
- * Open (or focus) the Ask pane. `message` goes to the router (the menu's Ask bar, words kept across a sign-in). A `mode` a
+ * Open (or focus) the Find a check pane. `message` goes to the router (the menu's Find a check bar, words kept across a sign-in). A `mode` a
  * caller passes (an old /?route=build link) is ignored: there is no model to give it to. `focus: false` opens it without
  * taking the keyboard (a result landing). Resolves to the panel element; its `_ask` is the pane.
  */

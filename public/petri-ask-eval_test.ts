@@ -6,7 +6,7 @@ import { footerHtml, mcpCallText } from "./petri-provenance.js";
 import { specFromRecord } from "./petri-viewspec.js";
 import { loadEngine } from "./petri-wasm.js";
 
-// The scripted eval of the Ask core (docs/design/agent-first-analysis.md, Step 2): parity/ask/goal-cases.json
+// The scripted eval of Find a check core (docs/design/agent-first-analysis.md, Step 2): parity/ask/goal-cases.json
 // (44 questions on six of the repo's nets) through ChatSession on the goals toolset, with a scripted post() that
 // answers each case the way a correct model would: the case's own run_goal call (or an ask_user card, for the six
 // ambiguous ones), then a one-line summary.

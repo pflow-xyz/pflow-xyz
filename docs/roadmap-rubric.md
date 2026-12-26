@@ -252,6 +252,10 @@ and the L2 composer's row.
   (`ask.go`, `llm.go`); it is off in production. Remove that path and add a test like pflow-xyz's `no_llm_test.go`;
   its box becomes the deterministic everyday-name match the graph already supports (`cq/12`, `search_terms`). The
   editor's offline keyword router takes a name that says what it is. "Ask" then means the person's own AI.
+  Built (the editor half): the bar's input, its button, the docked pane, the help and the empty states say "Find a
+  check"; `petri-menu_test.ts` refuses "Ask" as a name for it in the page's modules. Kept, because stored links, layouts
+  and tests use them: `pv-ask*` classes, `data-ask`, `source: 'ask'`, the `petri-ask*.js` modules, `?route=auto`. The
+  ontology half is its own change.
 - **Cells.** `D/Ontology` partial to pass (with 2.2: a plain-words way in).
 - **Personas.** Describer.
 - **Imperatives.** Bring your own AI (no server-side model calls, on every pflow property); cozy design space.

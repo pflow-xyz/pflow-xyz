@@ -1,6 +1,6 @@
 import { assert, assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import {
-    ASK_PLACEHOLDER, MENU_ORDER, askSubmit, classicHref, findOpenEntry, flattenMenus, isFocusable, menuModel, menuStep,
+    ASK_PLACEHOLDER, FIND_CHECK_LABEL, MENU_ORDER, askSubmit, classicHref, findOpenEntry, flattenMenus, isFocusable, menuModel, menuStep,
     openTargetFromRecord, parseOpen, prefillModel, releaseHref, resultFromOutcome, showsInline, triggerKey, typeahead,
     uiMode, userLine,
 } from "./petri-menu.js";
@@ -246,7 +246,7 @@ Deno.test("bindPaletteKey: installed once per view and document, and the chord g
     rebound();
 });
 
-Deno.test("isTextFieldTarget: a field that asks for the chord (the Ask input) is not a text field to it", () => {
+Deno.test("isTextFieldTarget: a field that asks for the chord (the Find a check input) is not a text field to it", () => {
     assertEquals(isTextFieldTarget({ target: { tagName: "INPUT", type: "text", dataset: { paletteKey: "ok" } } }), false);
     assertEquals(isTextFieldTarget({ target: { tagName: "INPUT", type: "text", dataset: {} } }), true);
     assertEquals(isTextFieldTarget({ target: { tagName: "TEXTAREA", dataset: { paletteKey: "no" } } }), true, "only 'ok' opts out");
@@ -392,7 +392,7 @@ Deno.test("every action a menu entry runs is one the bar can run, and the view h
     for (const [id, method] of Object.entries(METHOD_OF)) {
         assert(new RegExp(`^\\s+(async\\s+)?${method}\\(`, "m").test(view), `${id}: petri-view.js has no ${method}()`);
     }
-    // the bar's three ways to reach the Ask pane, the palette and the problems chip exist on the view too
+    // the bar's three ways to reach the Find a check pane, the palette and the problems chip exist on the view too
     for (const method of ["_openChat", "_openPalette", "_openPaletteFor", "_showProblems", "_problemsGate", "_mountProblems", "_uiMode", "_createAppBar"]) {
         assert(new RegExp(`^\\s+(async\\s+)?${method}\\(`, "m").test(view), `petri-view.js has no ${method}()`);
     }
@@ -425,16 +425,17 @@ Deno.test("flattenMenus: the three menus as one list under headings, in order", 
     assertEquals(flattenMenus(null as any), []);
 });
 
-// ---- the Ask input ----
+// ---- the Find a check input ----
 
-Deno.test("askSubmit: the words go to the Ask pane with the intent left to the server; empty words still open it", () => {
+Deno.test("askSubmit: the words go to the Find a check pane with the intent left to the server; empty words still open it", () => {
     assertEquals(askSubmit("  can it get stuck?  "), { mode: "auto", message: "can it get stuck?" });
     assertEquals(askSubmit(""), { mode: "auto" });
     assertEquals(askSubmit("   "), { mode: "auto" });
     assertEquals(askSubmit(undefined), { mode: "auto" });
     assertEquals(askSubmit(42 as any), { mode: "auto" });
     assertEquals(askSubmit("a\nb"), { mode: "auto", message: "a\nb" });
-    assertEquals(ASK_PLACEHOLDER, "Ask about this net...");
+    assertEquals(ASK_PLACEHOLDER, "Find a check: can it get stuck?");
+    assert(ASK_PLACEHOLDER.startsWith(FIND_CHECK_LABEL));
 });
 
 // ---- a menu's keyboard ----
@@ -492,4 +493,16 @@ Deno.test("menuModel: Link to Claude is offered only to a signed-in page whose s
     assertEquals(label({ ...SIGNED_IN, tabEnabled: true }), "Link to Claude");
     assertEquals(label({ ...SIGNED_IN, tabEnabled: true, tabLinked: true }), "Unlink from Claude");
     assertEquals(label({ ...SIGNED_OUT, tabEnabled: true }), undefined); // a tab belongs to an account
+});
+
+// The offline router is "Find a check"; "Ask" is only ever the person's own AI (docs/roadmap-rubric.md item 2.3). This reads
+// the modules that draw it and refuses "Ask" as a word in their code, comments aside.
+Deno.test("the offline router is never called Ask on the page", async () => {
+    for (const f of ["petri-menu.js", "petri-menu-ui.js", "petri-chat-ui.js", "petri-ask.js", "petri-ask-pane.js", "petri-goals-ui.js", "petri-results-pane.js", "petri-palette.js", "petri-palette-ui.js", "petri-landing.js", "petri-problems.js", "petri-view.js", "index.html"]) {
+        const src = await Deno.readTextFile(new URL(`./${f}`, import.meta.url));
+        src.split("\n").forEach((line, i) => {
+            const code = line.replace(/^\s*(\/\/|\/?\*).*$/, "").replace(/\s\/\/ .*$/, "").replace(/\bAsk (Claude|your (own )?(AI|assistant))\b/g, "");
+            assert(!/\bAsk\b/.test(code), `${f}:${i + 1} calls something Ask: ${line.trim()}`);
+        });
+    }
 });
