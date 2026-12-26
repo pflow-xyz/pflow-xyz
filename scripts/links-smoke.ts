@@ -40,6 +40,7 @@ let failures = 0, checks = 0;
 const ok = (cond: unknown, what: string, detail = "") => {
   checks++;
   if (!cond) { failures++; console.log(`  FAIL ${what}${detail ? `: ${detail}` : ""}`); }
+  else if (Deno.env.get("SMOKE_STEPS")) console.log(`  ok ${what}`); // cmd/rubric-matrix records the steps that held
 };
 const same = (a: unknown, b: unknown, what: string) => ok(JSON.stringify(a) === JSON.stringify(b), what, `${JSON.stringify(a)} !== ${JSON.stringify(b)}`);
 const q = (s: string) => JSON.stringify(s);
