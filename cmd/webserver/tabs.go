@@ -300,6 +300,11 @@ func (svc *tabService) serveEvents(w http.ResponseWriter, r *http.Request, id st
 
 // ---- MCP tools ----
 
+// tourAnnotation is pflow_tour's, listed with tab push on or off: with steps it
+// drives a linked page, so it is not read-only, although its tutorial argument
+// answers with data alone.
+var tourAnnotation = mcpAnnotation{"Learn pflow, or tour a linked page", false, false, false}
+
 // setTabPush turns the four tools on or off together with their annotations
 // (TestMCPEveryToolIsAnnotated holds annotations to the tools that are listed).
 func setTabPush(on bool) {
@@ -316,7 +321,6 @@ func setTabPush(on bool) {
 		"pflow_highlight": {"Highlight nodes or notation lines in a linked page", false, false, true},
 		"pflow_annotate":  {"Narrate a line in a linked page", false, false, false},
 		"pflow_focus":     {"Bring a node, line or panel into view in a linked page", false, false, true},
-		"pflow_tour":      {"Run a guided tour in a linked page", false, false, false},
 	} {
 		if on {
 			mcpAnnotations[name] = a
@@ -601,4 +605,14 @@ func mcpTabStop(s *Server, r *http.Request, args map[string]any) (any, error) {
 		return nil, hubMessage(err)
 	}
 	return map[string]any{"sent": n > 0, "tabs": n}, nil
+}
+
+// live reports whether this account has a linked page with its stream open.
+func (t *tabService) live(owner string) bool {
+	for _, tab := range t.hub.List(owner) {
+		if tab.Connected {
+			return true
+		}
+	}
+	return false
 }

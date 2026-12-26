@@ -215,6 +215,13 @@ func TestStatusLiveStepsHaveEvidence(t *testing.T) {
 // openGateGoldenCalls is one call per gate that is open, and what it must answer.
 var openGateGoldenCalls = map[string]func(t *testing.T){
 	"library": func(t *testing.T) { findPart(t, "approval desk", "approval") },
+	"tutorial": func(t *testing.T) {
+		// a guess with no account and no page: the engine answers and progress comes back
+		out := tutor(t, `{"op":"predict","lesson":"tokens","prediction":"b"}`)
+		if progress, _, _ := standing(t, out); out["outcome"] != "hit" || out["engine"] == nil || !strings.Contains(progress, "tokens") {
+			t.Errorf("the first lesson: %v %s", out["outcome"], progress)
+		}
+	},
 }
 
 // A gate is open only while the tool it names does what the gate says.

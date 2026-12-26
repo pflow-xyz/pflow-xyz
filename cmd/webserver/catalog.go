@@ -13,6 +13,7 @@ import (
 	"github.com/pflow-xyz/go-pflow/composite"
 	"github.com/pflow-xyz/pflow-xyz/internal/seal"
 	"github.com/pflow-xyz/pflow-xyz/internal/static"
+	"github.com/pflow-xyz/pflow-xyz/internal/tutorial"
 )
 
 // The catalog: every net pflow offers ready-made, as a file with a content ID
@@ -268,6 +269,14 @@ func catalogNetByCID(cid string) ([]byte, bool) {
 	if err != nil {
 		return nil, false
 	}
-	body, ok := cat.nets[cid]
-	return body, ok
+	if body, ok := cat.nets[cid]; ok {
+		return body, true
+	}
+	// The tutorial's syllabus is a net too (mcp_tutorial.go), and not a catalog
+	// entry: it is generated from the lessons that use the entries.
+	if st, err := loadTutorial(); err == nil && cid == st.syllabus.CID {
+		body, err := netFileBytes(st.syllabus.Net(tutorial.Marking{}))
+		return body, err == nil
+	}
+	return nil, false
 }

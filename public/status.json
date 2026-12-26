@@ -101,7 +101,8 @@
     },
     {
       "id": "tutorial",
-      "status": "closed",
+      "status": "open",
+      "evidence_tool": "pflow_tour",
       "text": "A guided tutorial your assistant runs with you, with no sign-in."
     }
   ]

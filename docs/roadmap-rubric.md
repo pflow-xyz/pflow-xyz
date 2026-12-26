@@ -120,6 +120,9 @@ Seven items. After this phase the Describer's row passes on four of six surfaces
   lesson live, in CI. Progress is a marking with a CID that the caller carries, so a class can compare one string.
   `predict` is the only call that returns a reveal. Path A ("First verdict") ships first. One `prompts` entry,
   `learn-pflow`, gives clients a "teach me" menu line.
+  Built: `internal/tutorial` (the syllabus net from the ontology's lessons, and the server's copy of the placement
+  rule), `cmd/webserver/mcp_tutorial.go` and `mcp_tutorial_lessons.go`, `public/catalog/syllabus.jsonld`. Paths B to
+  F answer "no lessons here yet" and name path A.
 - **Cells.** `D/Tutorial` fail to pass. `A/Tutorial` fail to pass. `C/Tutorial`, `P/Tutorial` and `V/Tutorial` fail to
   partial (the path A lessons are offered as a skippable challenge; their own paths are 2.5 and 3.1). `A/Editor`
   partial to pass (with 1.5 and 1.7: the agent no longer needs the page, is told the depth, and a page refusal names

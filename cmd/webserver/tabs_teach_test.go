@@ -161,15 +161,21 @@ func TestTabTeachEndToEnd(t *testing.T) {
 		t.Fatalf("tour steps on the wire: %v", tour)
 	}
 
+	holdFrames(t, teachGolden, golden)
+}
+
+// holdFrames holds what a page received to the recording the browser smoke replays.
+func holdFrames(t *testing.T, file string, golden []map[string]any) {
+	t.Helper()
 	got, _ := json.MarshalIndent(golden, "", "  ")
 	got = append(got, '\n')
 	if os.Getenv("UPDATE_GOLDEN") == "1" {
-		os.MkdirAll(filepath.Dir(teachGolden), 0o755)
-		if err := os.WriteFile(teachGolden, got, 0o644); err != nil {
+		os.MkdirAll(filepath.Dir(file), 0o755)
+		if err := os.WriteFile(file, got, 0o644); err != nil {
 			t.Fatal(err)
 		}
 	}
-	wantBytes, err := os.ReadFile(teachGolden)
+	wantBytes, err := os.ReadFile(file)
 	if err != nil {
 		t.Fatalf("%v (run with UPDATE_GOLDEN=1 to write it)", err)
 	}
@@ -179,7 +185,7 @@ func TestTabTeachEndToEnd(t *testing.T) {
 	ga, _ := json.Marshal(a)
 	gb, _ := json.Marshal(b)
 	if string(ga) != string(gb) {
-		t.Fatalf("frames differ from %s (UPDATE_GOLDEN=1 rewrites it):\n%s", teachGolden, got)
+		t.Fatalf("frames differ from %s (UPDATE_GOLDEN=1 rewrites it):\n%s", file, got)
 	}
 }
 

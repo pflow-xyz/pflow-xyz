@@ -57,13 +57,17 @@ td:first-child{white-space:nowrap}nav a{margin-right:1rem}.lede{font-size:1.1rem
 
 <h2>Signing in</h2>
 <p>Every tool works without an account except <code>pflow_save</code> and the tools that drive a linked pflow.xyz page. The first time you save, your client opens a pflow.xyz page where you sign in with GitHub or Google. The saved model is then recorded as yours. Saved models are public, so don't save anything private. pflow.xyz keeps only your account id (and your GitHub username), never a password; see the <a href="/privacy.html">privacy policy</a>.</p>
-<p>Sign-in is OAuth 2.0 with dynamic client registration; a client asks for one or both scopes: <code>pflow:save</code> for <code>pflow_save</code>, and <code>pflow:tabs</code> for the tools that drive a linked page (<code>pflow_tabs</code>, <code>pflow_show</code>, <code>pflow_tab_get</code>, <code>pflow_tab_stop</code> and the teaching tools below). A token without <code>pflow:tabs</code> cannot reach a linked page.</p>
+<p>Sign-in is OAuth 2.0 with dynamic client registration; a client asks for one or both scopes: <code>pflow:save</code> for <code>pflow_save</code>, and <code>pflow:tabs</code> for the tools that drive a linked page (<code>pflow_tabs</code>, <code>pflow_show</code>, <code>pflow_tab_get</code>, <code>pflow_tab_stop</code> and the teaching tools below). A token without <code>pflow:tabs</code> cannot reach a linked page. The tutorial in <code>pflow_tour</code> needs neither scope, unless you ask for it on your page.</p>
+
+<h2>Learning with your assistant</h2>
+<p>Ask Claude to teach you pflow. It asks what you would like to do, then takes you through small systems one at a time: a drinks machine, a waiting line, two people sharing two forks. You guess, and only then does an engine answer. There is no account, no score and nothing stored: your progress is a short record your assistant carries, with a content ID, so a class can compare one string. It uses <code>pflow_tour</code> with its <code>tutorial</code> argument, and clients that list prompts show it as <b>Teach me pflow</b>. The first path has eight lessons and ends with a system of your own. The answers are the engine's and re-run; the narration is your assistant's.</p>
 
 <h2>Teaching in a linked page</h2>
 <p>Open <a href="/">pflow.xyz</a>, which opens in the IDE, and choose <b>Link to Claude</b> while signed in to the same account as your connector. The page shows one model at three levels of detail: <b>outcome</b> (answers and plots, no Petri-net terms), <b>model</b> (the canvas, the notation, an outline and checks) and <b>math</b> (invariants, reachability, categorical views). Claude drives it with <code>pflow_show</code>, <code>pflow_level</code>, <code>pflow_highlight</code>, <code>pflow_annotate</code>, <code>pflow_focus</code> and <code>pflow_tour</code>; you can change the level yourself, and a tour moves when you press Next.</p>
 
 <h2>Try asking</h2>
 <ul>
+<li>"Teach me what pflow can tell me about a system, starting from nothing."</li>
 <li>"Find me a ready-made pflow part for an approval desk, tell me what it always conserves, and check that with the engine."</li>
 <li>"Join an order queue, a worker pool and a payment saga with pflow, show me which links the queue's dequeue could take, then run the failed-payment scenario."</li>
 <li>"Model two philosophers sharing two forks with pflow and tell me whether they can deadlock."</li>
@@ -119,7 +123,7 @@ td:first-child{white-space:nowrap}nav a{margin-right:1rem}.lede{font-size:1.1rem
 <tr><td><code>pflow_highlight</code></td><td>Highlight places, transitions or notation lines in a linked page; an empty list clears.</td></tr>
 <tr><td><code>pflow_annotate</code></td><td>Put a line of narration in a linked page, optionally pointing at a part. The page labels it as the assistant's.</td></tr>
 <tr><td><code>pflow_focus</code></td><td>Bring a node, a notation line or a panel into view in a linked page.</td></tr>
-<tr><td><code>pflow_tour</code></td><td>A guided tour in a linked page: up to 30 steps, each showing a view, setting the level, highlighting or narrating, with a line to say. The person moves with Back, Next and End tour.</td></tr>
+<tr><td><code>pflow_tour</code></td><td>With <code>tutorial</code>: a short course with no sign-in and no page (ops <code>place</code>, <code>menu</code>, <code>lesson</code> and <code>predict</code>, the only one that returns an answer). With <code>steps</code>: a guided tour in a linked page: up to 30 steps, each showing a view, setting the level, highlighting or narrating, with a line to say. The person moves with Back, Next and End tour.</td></tr>
 <tr><td><code>pflow_tab_get</code></td><td>What a linked page shows: its net's size and marking, the open view and level, the results on screen, unsaved edits.</td></tr>
 <tr><td><code>pflow_tab_stop</code></td><td>Close what <code>pflow_show</code> opened in your linked pages. It never touches the net on the canvas.</td></tr>
 </table>
@@ -157,7 +161,6 @@ td:first-child{white-space:nowrap}nav a{margin-right:1rem}.lede{font-size:1.1rem
 <ul>
 <li data-gate="canvas">The composition canvas rendered inline in Claude. Today it is a web page: <a href="/compose.html">the composition views</a>.</li>
 <li data-gate="theorems">The theorem or paper behind each library part.</li>
-<li data-gate="tutorial">A guided tutorial your assistant runs with you, with no sign-in.</li>
 </ul>
 </section>
 

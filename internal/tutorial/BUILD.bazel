@@ -1,0 +1,32 @@
+load("@io_bazel_rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "tutorial",
+    srcs = [
+        "place.go",
+        "syllabus.go",
+    ],
+    importpath = "github.com/pflow-xyz/pflow-xyz/internal/tutorial",
+    visibility = ["//:__subpackages__"],
+    deps = [
+        "//internal/ontology",
+        "//internal/seal",
+        "@com_github_pflow_xyz_go_pflow//parser",
+        "@com_github_pflow_xyz_go_pflow//petri",
+        "@com_github_pflow_xyz_go_pflow//reachability",
+    ],
+)
+
+go_test(
+    name = "tutorial_test",
+    srcs = ["syllabus_test.go"],
+    # keep: the placement test reads the page's table and runs its code.
+    data = ["//public:public_files"],
+    embed = [":tutorial"],
+    deps = [
+        "//internal/ontology",
+        "@com_github_pflow_xyz_go_pflow//parser",
+        "@com_github_pflow_xyz_go_pflow//reachability",
+        "@com_github_pflow_xyz_go_pflow//verify",
+    ],
+)
