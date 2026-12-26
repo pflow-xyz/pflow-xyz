@@ -52,7 +52,7 @@ func sayJSON(s say) map[string]any {
 // questionJSON is a question with everything the engine call and the reveal
 // need. How the engine's result is read (`read`) is code and is not here; what
 // it must read as (`expect`) is.
-func questionJSON(l ontology.Lesson, q tutorialQuestion) (map[string]any, error) {
+func questionJSON(l ontology.Lesson, run tutorialLesson, q tutorialQuestion) (map[string]any, error) {
 	out := map[string]any{"text": q.text, "reveal": sayJSON(q.reveal)}
 	if tutorial.Free(l) {
 		return out, nil
@@ -62,15 +62,33 @@ func questionJSON(l ontology.Lesson, q tutorialQuestion) (map[string]any, error)
 		choices = append(choices, map[string]any{"id": c.ID, "text": c.Text, "value": c.value})
 	}
 	out["choices"], out["args"], out["expect"], out["targets"] = choices, q.args, q.expect, q.targets
-	if q.base != nil {
-		out["base"] = q.base
-	}
-	if q.change != nil {
-		net, cid, err := lessonNet(l, q)
+	if q.second != nil {
+		// The second call may be made of the first one's answer, so it is
+		// written as it was made.
+		_, _, engine, err := tutorialAnswer(&Server{}, anyone(), l, run, q)
 		if err != nil {
 			return nil, err
 		}
-		out["changed_net"] = map[string]any{"cid": cid, "net": net}
+		result, _ := engine["result"].(map[string]any)
+		args, err := q.second.args(result)
+		if err != nil {
+			return nil, err
+		}
+		if q.second.as == "compared_with" {
+			out["base"] = args
+		} else {
+			out["second"] = map[string]any{"as": q.second.as, "tool": q.second.tool, "args": args}
+		}
+	}
+	if q.change != nil || q.instances != nil {
+		m, err := modelOf(l, run, q)
+		if err != nil {
+			return nil, err
+		}
+		out["changed_net"] = map[string]any{"cid": m.cid, "net": m.net}
+		if m.bundle != nil {
+			out["changed_bundle"] = m.bundle
+		}
 	}
 	return out, nil
 }
@@ -82,18 +100,31 @@ func offlineLessons() (map[string]any, error) {
 	}
 	lessons := []any{}
 	for _, run := range tutorialLessons {
-		l, ok := st.syllabus.Lesson(run.id)
-		if !ok {
-			return nil, fmt.Errorf("lesson %s is not on the path", run.id)
+		var l ontology.Lesson
+		on := []any{}
+		for _, s := range st.paths {
+			if found, ok := s.Lesson(run.id); ok {
+				l, on = found, append(on, s.Path.ID)
+			}
 		}
-		ask, err := questionJSON(l, run.ask)
+		if len(on) == 0 {
+			return nil, fmt.Errorf("lesson %s is on no path", run.id)
+		}
+		ask, err := questionJSON(l, run, run.ask)
 		if err != nil {
 			return nil, err
 		}
-		row := map[string]any{"id": run.id, "setup": sayJSON(run.setup), "simplify": run.simplify, "ask": ask}
+		row := map[string]any{"id": run.id, "setup": sayJSON(run.setup), "simplify": run.simplify, "ask": ask, "paths": on}
+		if run.instances != nil {
+			m, err := modelOf(l, run, tutorialQuestion{})
+			if err != nil {
+				return nil, err
+			}
+			row["bundle"] = m.bundle
+		}
 		if !tutorial.Free(l) {
 			row["tool"] = run.tool
-			if row["review"], err = questionJSON(l, run.review); err != nil {
+			if row["review"], err = questionJSON(l, run, run.review); err != nil {
 				return nil, err
 			}
 		}
@@ -107,7 +138,7 @@ func offlineLessons() (map[string]any, error) {
 	// Lines that stand inside the handlers are read off an answer, so they are
 	// the ones a caller gets.
 	answer := func(in map[string]any) (map[string]any, error) {
-		out, err := mcpTour(nil, nil, map[string]any{"tutorial": in})
+		out, err := mcpTour(&Server{}, anyone(), map[string]any{"tutorial": in})
 		if err != nil {
 			return nil, err
 		}
@@ -176,7 +207,7 @@ func (c *offlineCase) run() error {
 	if c.Tool == "pflow_tour" {
 		handler = mcpTour
 	}
-	out, err := handler(nil, nil, args)
+	out, err := handler(&Server{}, anyone(), args)
 	if err != nil {
 		c.Error = err.Error()
 		return nil
@@ -212,44 +243,68 @@ func offlineCalls() ([]offlineCase, error) {
 	tour("place, music, from a link", m{"op": "place", "answers": "#place=goal:music,depth:math"})
 	tour("place, an empty link", m{"op": "place", "answers": ""})
 
-	// Every lesson, in path order, as a learner reaches it.
+	// Every lesson, in path order, as a learner reaches it. One that is on two
+	// paths is recorded on the first.
 	depths := shellLevels
-	learned := []any{}
-	for i, l := range st.syllabus.Lessons {
-		run, _ := tutorialLessonByID(l.ID)
-		before := m{"syllabus": st.syllabus.CID, "learned": slices.Clone(learned)}
-		tour(l.ID+", asked", m{"op": "lesson", "lesson": l.ID, "progress": before, "depth": depths[i%3]})
-		if tutorial.Free(l) {
-			for _, depth := range depths {
-				tour(l.ID+", told at "+depth, m{"op": "predict", "lesson": l.ID, "progress": before, "depth": depth, "prediction": "our kitchen; the pass backs up"})
+	recorded := map[string]bool{}
+	first := []any{} // what the default path teaches
+	for _, s := range st.paths {
+		learned := []any{}
+		tour := func(name string, in m) {
+			if s.Path.ID != tutorialPath {
+				in["path"] = s.Path.ID
 			}
-			tour(l.ID+", nothing said", m{"op": "predict", "lesson": l.ID, "progress": before, "prediction": "  "})
-			learned = append(learned, l.ID)
-			continue
+			tour(name, in)
 		}
-		right := func(q tutorialQuestion) (hit, miss string) {
-			for _, c := range q.choices {
-				if c.value == q.expect {
-					hit = c.ID
-				} else {
-					miss = c.ID
+		if s.Path.ID != tutorialPath {
+			tour("menu, path "+s.Path.ID, m{"op": "menu"})
+		}
+		for i, l := range s.Lessons {
+			if recorded[l.ID] {
+				learned = append(learned, l.ID)
+				continue
+			}
+			recorded[l.ID] = true
+			run, _ := tutorialLessonByID(l.ID)
+			before := m{"syllabus": s.CID, "learned": slices.Clone(learned)}
+			tour(l.ID+", asked", m{"op": "lesson", "lesson": l.ID, "progress": before, "depth": depths[i%3]})
+			if tutorial.Free(l) {
+				for _, depth := range depths {
+					tour(l.ID+", told at "+depth, m{"op": "predict", "lesson": l.ID, "progress": before, "depth": depth, "prediction": "our kitchen; the pass backs up"})
 				}
+				tour(l.ID+", nothing said", m{"op": "predict", "lesson": l.ID, "progress": before, "prediction": "  "})
+				learned = append(learned, l.ID)
+				continue
 			}
-			return
+			right := func(q tutorialQuestion) (hit, miss string) {
+				for _, c := range q.choices {
+					if c.value == q.expect {
+						hit = c.ID
+					} else {
+						miss = c.ID
+					}
+				}
+				return
+			}
+			hit, miss := right(run.ask)
+			for _, depth := range depths {
+				tour(l.ID+", right at "+depth, m{"op": "predict", "lesson": l.ID, "progress": before, "depth": depth, "prediction": hit})
+			}
+			tour(l.ID+", wrong", m{"op": "predict", "lesson": l.ID, "progress": before, "depth": depths[(i+1)%3], "prediction": strings.ToUpper(miss)})
+			learned = append(learned, l.ID)
+			shaky := m{"learned": slices.Clone(learned), "shaky": []any{l.ID}}
+			hit, miss = right(run.review)
+			tour(l.ID+", review asked", m{"op": "lesson", "lesson": l.ID, "progress": shaky, "depth": depths[(i+2)%3]})
+			tour(l.ID+", review right", m{"op": "predict", "lesson": l.ID, "progress": shaky, "depth": depths[i%3], "prediction": hit})
+			tour(l.ID+", review wrong", m{"op": "predict", "lesson": l.ID, "progress": shaky, "depth": depths[(i+1)%3], "prediction": miss, "deliver": "inline"})
 		}
-		hit, miss := right(run.ask)
-		for _, depth := range depths {
-			tour(l.ID+", right at "+depth, m{"op": "predict", "lesson": l.ID, "progress": before, "depth": depth, "prediction": hit})
+		if s.Path.ID == tutorialPath {
+			first = learned
 		}
-		tour(l.ID+", wrong", m{"op": "predict", "lesson": l.ID, "progress": before, "depth": depths[(i+1)%3], "prediction": strings.ToUpper(miss)})
-		learned = append(learned, l.ID)
-		shaky := m{"learned": slices.Clone(learned), "shaky": []any{l.ID}}
-		hit, miss = right(run.review)
-		tour(l.ID+", review asked", m{"op": "lesson", "lesson": l.ID, "progress": shaky, "depth": depths[(i+2)%3]})
-		tour(l.ID+", review right", m{"op": "predict", "lesson": l.ID, "progress": shaky, "depth": depths[i%3], "prediction": hit})
-		tour(l.ID+", review wrong", m{"op": "predict", "lesson": l.ID, "progress": shaky, "depth": depths[(i+1)%3], "prediction": miss, "deliver": "inline"})
 	}
-	tour("menu, all learned", m{"op": "menu", "progress": m{"learned": learned}})
+	tour("menu, all learned", m{"op": "menu", "progress": m{"learned": first}})
+	tour("menu, another path, on progress from the first", m{"op": "menu", "path": "C", "progress": m{"syllabus": st.path(tutorialPath).CID, "learned": first}})
+	tour("a lesson of another path", m{"op": "lesson", "lesson": "compose"})
 
 	// Refusals: each names the next step.
 	tour("tutorial is not an object", "menu")
@@ -274,7 +329,7 @@ func offlineCalls() ([]offlineCase, error) {
 	tour("no such lesson", m{"op": "lesson", "lesson": "liveness"})
 	tour("a lesson that is blocked", m{"op": "lesson", "lesson": "stuck"})
 	tour("a lesson that is done", m{"op": "predict", "lesson": "tokens", "prediction": "b", "progress": m{"learned": []any{"tokens"}}})
-	tour("every lesson is done", m{"op": "lesson", "lesson": "tokens", "progress": m{"learned": learned}})
+	tour("every lesson is done", m{"op": "lesson", "lesson": "tokens", "progress": m{"learned": first}})
 	tour("no such choice", m{"op": "predict", "lesson": "tokens", "prediction": "one"})
 	tour("answers is a list", m{"op": "place", "answers": []any{"goal"}})
 	tour("an answer is a number", m{"op": "place", "answers": m{"goal": 1}})
@@ -417,11 +472,16 @@ var offlineGoldens = sync.OnceValues(func() (map[string]any, error) {
 		}
 		found = append(found, map[string]any{"find": phrase, "matches": rows})
 	}
+	syllabi := map[string]any{}
+	for _, s := range st.paths {
+		syllabi[s.Path.ID] = s.CID
+	}
 	return clientView(map[string]any{
 		"_about":       "What pflow.xyz/mcp's handlers answer to the tutorial (pflow_tour) and the joined parts catalog (pflow_bundle_parts), where placement puts every combination of answers, which parts each phrase finds, and the `call` half of the provenance record. Generated by `PFLOW_UPDATE_OFFLINE=1 go test ./cmd/webserver -run TestOfflineMirrorFiles`: do not edit by hand. pflow-rs's offline mirror is held to it. The numbers of a continuous run (lesson rates) repeat to about 12 digits and are compared within 1e-9.",
 		"go_pflow":     goPflowPinned,
 		"seal_version": seal.SealVersion,
-		"syllabus":     st.syllabus.CID,
+		"syllabus":     st.path(tutorialPath).CID,
+		"syllabi":      syllabi,
 		"part_ids":     composite.PartIDs(),
 		"cases":        calls,
 		"placements":   placements,
