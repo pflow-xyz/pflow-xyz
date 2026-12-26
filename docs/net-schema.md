@@ -106,9 +106,11 @@ it fixes a mistake, which the change then names.
      (`getWeightSum`), which read `[0]` as "nothing required"; and go-pflow's
      `Arc.GetWeightSum` and pflow-rs's `Arc::weight_sum`, which did too, so that go-pflow's
      reachability graph and the ODE solvers parted from the firing rule.
-   - A stored `[0]` is not rewritten, so no CID moves. `examples/landing/producer-consumer.jsonld`
-     carries one (`produced → produce`), and `produced` starts empty: `produce` is now never
-     enabled in the editor, as it already was in go-pflow's and pflow-rs's simulators.
+   - A stored `[0]` is not rewritten, so no stored net's CID moves. The landing example
+     `examples/landing/producer-consumer.jsonld` carried one (`produced → produce`), a drawing
+     artefact that under this rule would have left `produce` never enabled (`produced` starts
+     empty). The arc was deleted, so that example has a new CID; the net stored under the old
+     CID keeps the arc.
    - Not yet: the server's workbench tools (`executableDoc`) and the vendored pflow-native
      wasm still drop an all-zero arc before the engines see it. They are one change, made in
      pflow-native first, because `parity/native` holds the server to it. The server's
