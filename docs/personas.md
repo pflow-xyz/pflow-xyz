@@ -117,7 +117,7 @@ uses only what is live: the connector, the engine, Lean and `pflow_artifact`. It
 Two strong alternatives, and why they come second:
 - **The Contract builder** fits construction and codegen well. But blockchain is one domain among several, and their
   path is gated on publishing packages. Designing for them first would bias the vocabulary toward Solidity.
-- **The Verifier** is already the best-served persona (section 4). Putting them first would raise the floor and leave
+- **The Verifier** is already the best-served persona (section 4.2). Putting them first would raise the floor and leave
   S3, S4 and S6 in place.
 
 ### **The Contract builder**
@@ -224,7 +224,102 @@ Two strong alternatives, and why they come second:
 
 ---
 
-## 4. Rubric matrix: today
+## 4. Rubric matrix
+
+### 4.1 From mechanisms
+
+What the tests say, not what a reader thinks: each check of section 2 is split into claims, and each claim names what
+decides it (`internal/rubric/checks.json`). "Landing" and "Connector setup" mean what they mean in 4.2. The tests ran in
+this repository; what needs the live site or another repository is named and not claimed.
+
+<!-- rubric-matrix:begin (written by `make matrix`; change internal/rubric/checks.json, not this) -->
+
+**0 pass, 2 judgment, 17 waiting on an item, 0 fail, 17 not run**, of 36 cells.
+
+A cell is **pass** only when every claim behind it passes. Otherwise it is the first of these that any claim is in: **fail**, **waits** (its mechanism belongs to a roadmap item that is not built), **not run** (it did not run here, or nobody has recorded it) or **judgment** (no mechanism can decide it). The minutes in the checks are targets: nothing here measures them, so no cell claims them.
+
+- Go tests: never recorded.
+- deno tests: never recorded.
+- browser smokes: never recorded.
+
+| Persona | Landing | Connector setup | Editor / IDE | MCP tutorial | Ontology | Book |
+|---|---|---|---|---|---|---|
+| **Describer** | **not run**: D1.words, D1.cold, D1.verdict, D1.moves | **not run**: D2.chain, D4.answers, D5.keep; judgment: D2.meant | **waits on 2.2**: D3.links; not run: D3.nets, D4.page, D5.keep | **not run**: D2.lessons, D5.class | **waits on 2.2, 2.3**: D3.links, D3.ask; not run: D3.nets | **waits on 2.2**: D3.book |
+| **Contract builder** | **waits on 2.6**: C1.first, C4.words | **not run**: C1.supply, C1.kernel, C3.path, C4.promise | **waits on 3.1**: C2.install; not run: C3.path | **waits on 2.5, 3.1**: C2.hosted, C2.install | **waits on 2.6**: C4.terms, C4.words | **waits on 3.1**: C2.book |
+| **Process owner** | **not run**: P4.first | **not run**: P1.joins, P3.find | **waits on 2.1, 2.4**: P1.plain, P2.words; not run: P1.joins | **waits on 2.5**: P2.lessons | **not run**: P3.term, P3.served (needs the live site ontology.pflow.xyz) | **judgment**: P4.book |
+| **Verifier** | **not run**: V2.one | **not run**: V1.connector, V3.kernel, V3.unknown, V4.connector | **not run**: V1.page, V4.page | **waits on 2.5**: V1.lessons | **not run**: V4.term, V4.served (needs the live site ontology.pflow.xyz) | **not run**: V3.book (needs book-pflow-xyz, its proofs workflow) |
+| **L2 composer** | **waits on 3.3**: L1.first | **waits on 3.2**: L1.cid, L2.words, L3.words | **waits on 3.2**: L1.cid, L3.words | **waits on 3.3**: L1.lessons | **waits on 3.3**: L1.terms | **judgment**: L1.book |
+| **Cold agent** | **not run**: A4.same | **not run**: A1.text, A1.run (not recorded), A2.answers, A3.next, A4.same | **not run**: A1.depth, A3.next | **not run**: A1.lessons, A3.next | **not run**: A2.terms (needs the live site ontology.pflow.xyz (its MCP server)) | **waits on 2.2**: A1.book |
+
+**What decides each claim**
+
+| Claim | It says | Decided by | Now |
+|---|---|---|---|
+| D1.words | nothing on the first screen is a modelling term | shell smoke: no modelling term is on the first screen; `public/petri-place_test.ts`: placement: nothing the first screen can show uses a modelling term | **not run** |
+| D1.cold | a first visit opens on the outcome level, and the first example opens with no account and no model call | shell smoke: a first visit opens on the outcome level, with no canvas; shell smoke: the first thing to open is an example, as a plain link; links smoke: card coffee-shop: a result opens; links smoke: card coffee-shop: saved version, reproduced with no model call; `TestNoModelRoutes` | **not run** |
+| D1.verdict | each example shows what the engine answers today, not a stored picture of it | `public/examples_test.ts`: examples.json: every curated view replays to the digests it was recorded with | **not run** |
+| D1.moves | an example shows the move sequence that produced its verdict | a test that holds the gap: `internal/rubric/gaps_test.ts`: gap D1.moves: no example shows the moves behind its verdict | **not run** |
+| D2.chain | build, check, link and CID answer a caller with no sign-in, and the refuted property comes with its moves | `TestRubricOwnSystemNeedsNoSignIn` | **not run** |
+| D2.meant | the model says what the person meant, and no tool name reached them | a person | **judgment**: the person's own AI turns words into the model, in a conversation pflow does not see |
+| D2.lessons | the first path runs start to end with no sign-in and no page, in plain words | `TestTutorialWalksPathAAnonymously`; `TestTutorialPlainLinesArePlain`; `TestTutorialOnlyPredictReveals`; `TestSyllabusNeverWallsAnyoneOff` | **not run** |
+| D3.nets | every catalog part and lesson has a net that seals to the CID its term states | `TestEveryPartHasItsTerm`; `TestCatalogNetsSealToTheirCIDs`; `TestTutorialTeachesOntologyTerms` | **not run** |
+| D3.links | a term above the outcome level links to its definition and its net | item 2.2 | **waits** |
+| D3.ask | the ontology has a plain-words way in | item 2.3 | **waits** |
+| D3.book | a chapter's terms open a net, and a tool answer names the chapter | item 2.2 | **waits** |
+| D4.answers | an engine answer carries its provenance, and a refusal does not | `TestMCPAnswersCarryProvenance`; `TestMCPArtifactSummaryCarriesProvenance`; `TestMCPRefusalCarriesNoProvenance` | **not run** |
+| D4.page | a result on the page names the engine that made it | links smoke: card coffee-shop: the footer's version is the spec's engine | **not run** |
+| D5.keep | an unsaved model travels in a link, with no account | `TestRubricOwnSystemNeedsNoSignIn`; links smoke: copy link, unsaved small net: /?data=&lt;permalink&gt;#view= | **not run** |
+| D5.class | the same lessons learned give one progress CID, whatever the order | `TestProgressIsAStateNotAnOrder` | **not run** |
+| C1.supply | the hosted tools find a token net's supply law and write a Lean file for it | `TestRubricTokenNetConservesSupply` | **not run** |
+| C1.kernel | the Lean kernel accepts that file | `TestGoldenSupplyChecksInLean` | **not run** |
+| C1.first | the contract goal opens on a supply net and its Lean file | item 2.6 | **waits** |
+| C2.hosted | the contract path has hosted lessons | item 2.5 | **waits** |
+| C2.install | a generated contract passes its vectors from a registry install | item 3.1 | **waits** |
+| C2.book | chapter 14's listing builds | item 3.1 | **waits** |
+| C3.path | a refused guard or data place names the path that handles it | `TestMCPEveryRefusalNamesTheNextStep`; `TestMCPBundleNetGuardRefusalNamesThePath`; `TestRubricDataPlaceRefusalNamesThePath` | **not run** |
+| C4.promise | the connector promises consistent results, not right ones | `TestStatusFileIsWellFormed`; `TestStatusSurfacesAgree` | **not run** |
+| C4.words | a word list refuses "correct" in contract copy | item 2.6 | **waits** |
+| C4.terms | each contract term has a net and a certificate | item 2.6 | **waits** |
+| P1.joins | picking a port shows the joins the server allows, and a part can be found and composed | canvas smoke: picking a port lights its targets; canvas smoke: the legal targets come from pflow_bundle_candidates; `TestFindReturnsAModelWithACID` | **not run** |
+| P1.plain | the composition page opens on parts and joins, with no categorical term | item 2.4 | **waits** |
+| P2.words | a failed run is told in plain words with the replay one click away | item 2.1 and item 2.4 | **waits** |
+| P2.lessons | the systems path has lessons | item 2.5 | **waits** |
+| P3.find | an everyday name returns a net with a CID in one call | `TestFindReturnsAModelWithACID`; `TestFindSaysWhatItMatched`; `TestFindByEverydayName` | **not run** |
+| P3.term | each part is an ontology term with that net | `TestEveryPartHasItsTerm`; `TestCopyMatchesTheLock` | **not run** |
+| P3.served | the served ontology has those terms | the live site ontology.pflow.xyz | **not run** |
+| P4.first | the first page says where mining stands, in the status file's words | shell smoke: the workflow goal says where mining stands, in the status file's words; `TestStatusSurfacesAgree` | **not run** |
+| P4.book | chapters 5, 10 and 11 answer a process owner's questions | a person | **judgment**: whether a chapter teaches its reader is a reading, not a test |
+| V1.connector | the call an answer names gives the same verdict again, on the engine go.mod pins | `TestRubricVerdictReplaysFromItsProvenance`; `TestProvenanceEngineIsGoMods` | **not run** |
+| V1.page | a view on the page replays from its link, and says so when it differs | `public/examples_test.ts`: examples.json: every curated view replays to the digests it was recorded with; links smoke: copy link: the copied link opens in a fresh page; links smoke: tampered digest: the chip says so | **not run** |
+| V1.lessons | the prove path has lessons | item 2.5 | **waits** |
+| V2.one | one file says what is live, the server bears it out, and no surface contradicts it | `TestStatusSurfacesAgree`; `TestStatusLiveStepsHaveEvidence`; `TestStatusOpenGatesHaveEvidence`; `TestStatusOnTheWayIsTheClosedGates`; `TestStatusFileIsServed` | **not run** |
+| V3.kernel | the Lean kernel accepts a small net's file | `TestGoldenChecksInLean/mutex` | **not run** |
+| V3.unknown | a net too large to enumerate answers unknown, never a pass | `TestRubricTooLargeANetIsUnknown` | **not run** |
+| V3.book | the book's Lean proofs build | book-pflow-xyz, its proofs workflow | **not run** |
+| V4.connector | every answer states the sealing version of its CIDs | `TestMCPAnswersCarryProvenance` | **not run** |
+| V4.page | the page states the sealing version beside a CID | a test that holds the gap: `internal/rubric/gaps_test.ts`: gap V4.page: a result's footer does not say the sealing version | **not run** |
+| V4.term | each catalog net's term states the sealing contract it was sealed under | `TestEveryPartHasItsTerm` | **not run** |
+| V4.served | the served release is the one its manifest states | the live site ontology.pflow.xyz | **not run** |
+| L1.first | the music goal opens their path, not an honest "not yet" | item 3.3 | **waits** |
+| L1.cid | a program of their language opens as a net by CID, with their labels | item 3.2 | **waits** |
+| L1.lessons | the track path has lessons | item 3.3 | **waits** |
+| L1.terms | the ontology has the lowering terms | item 3.3 | **waits** |
+| L1.book | chapter 21 takes a BeatScript reader to a net | a person | **judgment**: whether a chapter teaches its reader is a reading, not a test |
+| L2.words | a verdict is worded in the program's own terms | item 3.2 | **waits** |
+| L3.words | a word list refuses an L1 term below the math level | item 3.2 | **waits** |
+| A1.text | the initialize text opens with the loop and says where to start for both questions | `TestStatusInitializeLeadsWithTheLoop` | **not run** |
+| A1.run | a cold agent picks the right first tool for both questions, with no trial call | a recorded run (`internal/rubric/cold-agent.json`; format in `internal/rubric/coldagent.go`) | **not run**: not recorded |
+| A1.lessons | "teach me" is a menu line, and the tutorial answers with no sign-in and no page | `TestPromptLearnPflow`; `TestTutorialWalksPathAAnonymously`; `TestTutorialRunsWithTabPushOff` | **not run** |
+| A1.depth | the agent is told the depth its person was placed at | `TestTutorialPlace`; `TestPlacementAgreesWithThePage` | **not run** |
+| A1.book | a tool answer cites the chapter that explains it | item 2.2 | **waits** |
+| A2.answers | each step's evidence tool answers with provenance | `TestStatusLiveStepsHaveEvidence`; `TestMCPAnswersCarryProvenance` | **not run** |
+| A2.terms | a term's meaning comes from the ontology's own tools, with no sign-in | the live site ontology.pflow.xyz (its MCP server) | **not run** |
+| A3.next | every tool's refusal names a next step | `TestMCPEveryRefusalNamesTheNextStep`; `TestNextStepRule` | **not run** |
+| A4.same | live and sign-in read the same in initialize, the tool descriptions, llms.txt and mcp.html | `TestStatusSurfacesAgree`; `TestStatusSignInMatchesTheServer`; `TestRubricToolDescriptionsAgreeOnSignIn`; `TestMCPDocsListEveryTool` | **not run** |
+
+<!-- rubric-matrix:end -->
+
+### 4.2 The first matrix, 2026-12-13 (a reading, kept as history)
 
 Each cell is **pass**, **partial** or **fail**, measured 2026-12-13 against the persona's checks, with one line of
 evidence. "Landing" means the first thing each persona meets: pflow.xyz's first screen for people, `llms.txt` for the

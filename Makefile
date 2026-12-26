@@ -217,3 +217,20 @@ bazel-test:
 # single list //public and //internal/static both read.
 bazel-gazelle:
 	@bazel run //:gazelle
+
+# The persona matrix (docs/personas.md section 4) from the tests behind it (internal/rubric, docs/roadmap-rubric.md
+# item 3.5). `make matrix` runs those tests, records them in internal/rubric/results.json and writes the page; it needs
+# a clean checkout, deno, and Chrome for the browser smokes. RECORD=go,deno leaves the smokes' last record as it is.
+# `make matrix-write` only writes the page from the record: enough after a change to checks.json or to a smoke script.
+.PHONY: matrix matrix-write test-rubric
+RECORD ?= go,deno,smoke
+matrix:
+	@go run ./cmd/rubric-matrix -record "$(RECORD)"
+
+matrix-write:
+	@go run ./cmd/rubric-matrix
+
+# The rubric checks that are not met today, each held by a test that fails when it is.
+test: test-rubric
+test-rubric:
+	@deno test --allow-read=public,examples internal/rubric/gaps_test.ts
