@@ -166,10 +166,23 @@
       "go:cmd/webserver:TestEveryPartHasItsTerm"]},
     {"id": "V4.served", "says": "the served release is the one its manifest states", "elsewhere": "the live site ontology.pflow.xyz"},
 
-    {"id": "L1.first", "says": "the music goal opens their path, not an honest \"not yet\"", "waits": ["3.3"]},
-    {"id": "L1.cid", "says": "a program of their language opens as a net by CID, with their labels", "waits": ["3.2"]},
-    {"id": "L1.lessons", "says": "the track path has lessons", "waits": ["3.3"]},
-    {"id": "L1.terms", "says": "the ontology has the lowering terms", "waits": ["3.3"]},
+    {"id": "L1.first", "says": "the music goal opens their path, not an honest \"not yet\"", "tests": [
+      "smoke:shell:the music goal opens on a track",
+      "smoke:shell:and its path is the one about a track",
+      "smoke:shell:with the music goal no modelling term is on the first screen",
+      "go:cmd/webserver:TestTutorialPlace"]},
+    {"id": "L1.cid", "says": "a program of their language opens as a net by CID, with their labels", "tests": [
+      "smoke:links:card lost-outro: the verdict names the outro as the program does",
+      "smoke:links:card lost-outro: the way to the loop, step by step, in the program's words",
+      "deno:public/examples_test.ts:examples.json: the track opens in its program's words, says the outro is never reached, and links the program",
+      "go:cmd/webserver:TestProgramNetsAreHeldToTheirCID",
+      "go:cmd/webserver:TestLostOutroSpeaksTheProgramsWords"]},
+    {"id": "L1.lessons", "says": "the track path has lessons", "tests": [
+      "go:cmd/webserver:TestTutorialTrackPath",
+      "go:cmd/webserver:TestTutorialWalksEveryPathAnonymously",
+      "go:cmd/webserver:TestTutorialLessonsMatchTheOntology"]},
+    {"id": "L1.terms", "says": "the ontology has the lowering terms", "tests": [
+      "go:internal/ontology:TestCopyHasTheLoweringTerms"]},
     {"id": "L1.book", "says": "chapter 21 takes a BeatScript reader to a net", "judgment": "whether a chapter teaches its reader is a reading, not a test"},
     {"id": "L2.words", "says": "a verdict is worded in the program's own terms", "waits": ["3.2"]},
     {"id": "L3.words", "says": "a word list refuses an L1 term below the math level", "waits": ["3.2"]},

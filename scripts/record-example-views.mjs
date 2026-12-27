@@ -154,6 +154,25 @@ export const PLAN = [
             return `it can get stuck, in ${n(moves.length)} moves: ${moves.join(', then ')}, and each waits for the fork the other holds`;
         },
     },
+    {
+        // A program of another language, by the net its own tool made (public/catalog/programs.json). Two calls: the outro
+        // is never reached, and the song's way to the last bar before it goes round, whose words are the program's own.
+        id: 'lost-outro', title: 'Lost Outro', net: 'lost-outro', cid: 'z4EBG9j2BobWkUk5MAehMsYHeqj1cu6xNaie1jkMPFusw4HBWjT',
+        blurb: 'A track written in BeatScript: an intro, a call and a reply that loop, and an outro. Two basses take turns.',
+        goal: 'can_happen', inputs: { to: '{"in_section_outro": 1}' },
+        plan: [
+            { command: 'analysis.verify', args: { properties: [{ kind: 'unreachable', target: { in_section_outro: 1 } }] } },
+            { command: 'analysis.reach', args: { to: { bar9: 1 } } },
+        ],
+        opens(f) {
+            const r = f.step('analysis.verify').result;
+            const v = r.verdicts[0];
+            need(v.status === 'proved' && v.method === 'exhaustive', 'lost-outro: the outro is not shown to be out of reach', v);
+            const { steps } = f.artifact('analysis.reach').data;
+            need(steps[1].transition === 'to_bar0' && steps.at(-1).transition === 'to_bar9', 'lost-outro: the walk is not the song up to its loop', steps);
+            return `the outro is written and never plays: the song goes round before it gets there, and the engine checked all ${n(r.state_count)} spots it can be in`;
+        },
+    },
 ];
 
 /** Where a card's net is: a landing file as served, or a net of the catalog, whose CID the catalog's index gives. */
@@ -173,6 +192,12 @@ function certificateOf(ex) {
     if (!c) return {};
     need(c.lean.checked === 'pass', `${ex.id}: the Lean kernel has not accepted ${c.file}`, c.lean);
     return { certificate: { file: c.file, note: `was accepted by the Lean kernel (${c.lean.library.replace(/ \(.*/, '')}). It proves this about the model; that a contract conforms to the model is checked separately.` } };
+}
+
+/** The program a card's net was made from, when another language's tool made it: its source file, at the commit that did. */
+function programOf(ex) {
+    const p = JSON.parse(read('public/catalog/programs.json').toString('utf8')).programs.find((x) => x.cid === ex.cid);
+    return p ? { program: { language: p.language, source: p.source } } : {};
 }
 
 function need(ok, msg, detail) {
@@ -255,7 +280,7 @@ export async function record() {
 
         examples.push({
             id: ex.id, title: ex.title, cid: ex.cid, file, sha256: sha256(bytes),
-            blurb: ex.blurb, opensTo, goal: ex.goal, spec, payload, ...certificateOf(ex),
+            blurb: ex.blurb, opensTo, goal: ex.goal, spec, payload, ...certificateOf(ex), ...programOf(ex),
         });
     }
     return {

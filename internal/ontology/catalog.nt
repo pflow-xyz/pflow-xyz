@@ -151,6 +151,65 @@
 <https://ontology.pflow.xyz/lesson/reproduce> <https://schema.org/position> "18"^^<http://www.w3.org/2001/XMLSchema#integer> .
 <https://ontology.pflow.xyz/lesson/reproduce> <https://schema.org/teaches> <https://ontology.pflow.xyz/term/golden-trace> .
 <https://ontology.pflow.xyz/lesson/reproduce> <https://schema.org/timeRequired> "PT3M"^^<http://www.w3.org/2001/XMLSchema#duration> .
+<https://ontology.pflow.xyz/lesson/song-loop> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#Lesson> .
+<https://ontology.pflow.xyz/lesson/song-loop> <http://www.w3.org/2000/01/rdf-schema#label> "Does it ever end?"@en .
+<https://ontology.pflow.xyz/lesson/song-loop> <http://www.w3.org/2004/02/skos/core#notation> "song-loop" .
+<https://ontology.pflow.xyz/lesson/song-loop> <https://ontology.pflow.xyz/ns#coveredInChapter> "21"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/lesson/song-loop> <https://ontology.pflow.xyz/ns#exampleNet> <https://pflow.xyz/o/z4EBG9j2BobWkUk5MAehMsYHeqj1cu6xNaie1jkMPFusw4HBWjT> .
+<https://ontology.pflow.xyz/lesson/song-loop> <https://ontology.pflow.xyz/ns#inPath> <https://ontology.pflow.xyz/path/F> .
+<https://ontology.pflow.xyz/lesson/song-loop> <https://ontology.pflow.xyz/ns#tool> "pflow_reachability" .
+<https://ontology.pflow.xyz/lesson/song-loop> <https://schema.org/competencyRequired> <https://ontology.pflow.xyz/lesson/song-position> .
+<https://ontology.pflow.xyz/lesson/song-loop> <https://schema.org/description> "You can ask whether a song comes to an end by itself, and trust the answer."@en .
+<https://ontology.pflow.xyz/lesson/song-loop> <https://schema.org/position> "22"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/lesson/song-loop> <https://schema.org/teaches> <https://ontology.pflow.xyz/term/reachability-graph> .
+<https://ontology.pflow.xyz/lesson/song-loop> <https://schema.org/timeRequired> "PT2M"^^<http://www.w3.org/2001/XMLSchema#duration> .
+<https://ontology.pflow.xyz/lesson/song-parts> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#Lesson> .
+<https://ontology.pflow.xyz/lesson/song-parts> <http://www.w3.org/2000/01/rdf-schema#label> "What comes in, and when"@en .
+<https://ontology.pflow.xyz/lesson/song-parts> <http://www.w3.org/2004/02/skos/core#notation> "song-parts" .
+<https://ontology.pflow.xyz/lesson/song-parts> <https://ontology.pflow.xyz/ns#coveredInChapter> "21"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/lesson/song-parts> <https://ontology.pflow.xyz/ns#exampleNet> <https://pflow.xyz/o/z4EBG9j2BobWkUk5MAehMsYHeqj1cu6xNaie1jkMPFusw4HBWjT> .
+<https://ontology.pflow.xyz/lesson/song-parts> <https://ontology.pflow.xyz/ns#inPath> <https://ontology.pflow.xyz/path/F> .
+<https://ontology.pflow.xyz/lesson/song-parts> <https://ontology.pflow.xyz/ns#tool> "pflow_fire" .
+<https://ontology.pflow.xyz/lesson/song-parts> <https://schema.org/competencyRequired> <https://ontology.pflow.xyz/lesson/song-position> .
+<https://ontology.pflow.xyz/lesson/song-parts> <https://schema.org/description> "You can say which parts are playing at any point, and which step brought them in."@en .
+<https://ontology.pflow.xyz/lesson/song-parts> <https://schema.org/position> "21"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/lesson/song-parts> <https://schema.org/teaches> <https://ontology.pflow.xyz/term/transition> .
+<https://ontology.pflow.xyz/lesson/song-parts> <https://schema.org/timeRequired> "PT2M"^^<http://www.w3.org/2001/XMLSchema#duration> .
+<https://ontology.pflow.xyz/lesson/song-position> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#Lesson> .
+<https://ontology.pflow.xyz/lesson/song-position> <http://www.w3.org/2000/01/rdf-schema#label> "Where the song is"@en .
+<https://ontology.pflow.xyz/lesson/song-position> <http://www.w3.org/2004/02/skos/core#notation> "song-position" .
+<https://ontology.pflow.xyz/lesson/song-position> <https://ontology.pflow.xyz/ns#coveredInChapter> "21"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/lesson/song-position> <https://ontology.pflow.xyz/ns#exampleNet> <https://pflow.xyz/o/z4EBG9j2BobWkUk5MAehMsYHeqj1cu6xNaie1jkMPFusw4HBWjT> .
+<https://ontology.pflow.xyz/lesson/song-position> <https://ontology.pflow.xyz/ns#inPath> <https://ontology.pflow.xyz/path/F> .
+<https://ontology.pflow.xyz/lesson/song-position> <https://ontology.pflow.xyz/ns#tool> "pflow_fire" .
+<https://ontology.pflow.xyz/lesson/song-position> <https://schema.org/description> "You can follow a song from step to step, and say which stretch of it comes next."@en .
+<https://ontology.pflow.xyz/lesson/song-position> <https://schema.org/position> "20"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/lesson/song-position> <https://schema.org/teaches> <https://ontology.pflow.xyz/term/marking> .
+<https://ontology.pflow.xyz/lesson/song-position> <https://schema.org/timeRequired> "PT2M"^^<http://www.w3.org/2001/XMLSchema#duration> .
+<https://ontology.pflow.xyz/lesson/song-turns> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#Lesson> .
+<https://ontology.pflow.xyz/lesson/song-turns> <http://www.w3.org/2000/01/rdf-schema#label> "Two basses, one at a time"@en .
+<https://ontology.pflow.xyz/lesson/song-turns> <http://www.w3.org/2004/02/skos/core#notation> "song-turns" .
+<https://ontology.pflow.xyz/lesson/song-turns> <https://ontology.pflow.xyz/ns#coveredInChapter> "21"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/lesson/song-turns> <https://ontology.pflow.xyz/ns#exampleNet> <https://pflow.xyz/o/z4EBG9j2BobWkUk5MAehMsYHeqj1cu6xNaie1jkMPFusw4HBWjT> .
+<https://ontology.pflow.xyz/lesson/song-turns> <https://ontology.pflow.xyz/ns#inPath> <https://ontology.pflow.xyz/path/F> .
+<https://ontology.pflow.xyz/lesson/song-turns> <https://ontology.pflow.xyz/ns#tool> "pflow_verify" .
+<https://ontology.pflow.xyz/lesson/song-turns> <https://schema.org/competencyRequired> <https://ontology.pflow.xyz/lesson/song-parts> .
+<https://ontology.pflow.xyz/lesson/song-turns> <https://schema.org/description> "You can have it proved that two parts never play at once, or see the bar where they do."@en .
+<https://ontology.pflow.xyz/lesson/song-turns> <https://schema.org/position> "24"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/lesson/song-turns> <https://schema.org/teaches> <https://ontology.pflow.xyz/term/p-invariant> .
+<https://ontology.pflow.xyz/lesson/song-turns> <https://schema.org/timeRequired> "PT2M"^^<http://www.w3.org/2001/XMLSchema#duration> .
+<https://ontology.pflow.xyz/lesson/song-unheard> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#Lesson> .
+<https://ontology.pflow.xyz/lesson/song-unheard> <http://www.w3.org/2000/01/rdf-schema#label> "Written and never heard"@en .
+<https://ontology.pflow.xyz/lesson/song-unheard> <http://www.w3.org/2004/02/skos/core#notation> "song-unheard" .
+<https://ontology.pflow.xyz/lesson/song-unheard> <https://ontology.pflow.xyz/ns#coveredInChapter> "21"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/lesson/song-unheard> <https://ontology.pflow.xyz/ns#exampleNet> <https://pflow.xyz/o/z4EBG9j2BobWkUk5MAehMsYHeqj1cu6xNaie1jkMPFusw4HBWjT> .
+<https://ontology.pflow.xyz/lesson/song-unheard> <https://ontology.pflow.xyz/ns#inPath> <https://ontology.pflow.xyz/path/F> .
+<https://ontology.pflow.xyz/lesson/song-unheard> <https://ontology.pflow.xyz/ns#tool> "pflow_reachability" .
+<https://ontology.pflow.xyz/lesson/song-unheard> <https://schema.org/competencyRequired> <https://ontology.pflow.xyz/lesson/song-loop> .
+<https://ontology.pflow.xyz/lesson/song-unheard> <https://schema.org/description> "You can find the parts of a song that are written down and never play."@en .
+<https://ontology.pflow.xyz/lesson/song-unheard> <https://schema.org/position> "23"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/lesson/song-unheard> <https://schema.org/teaches> <https://ontology.pflow.xyz/term/liveness> .
+<https://ontology.pflow.xyz/lesson/song-unheard> <https://schema.org/timeRequired> "PT2M"^^<http://www.w3.org/2001/XMLSchema#duration> .
 <https://ontology.pflow.xyz/lesson/stuck> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#Lesson> .
 <https://ontology.pflow.xyz/lesson/stuck> <http://www.w3.org/2000/01/rdf-schema#label> "Can it get stuck?"@en .
 <https://ontology.pflow.xyz/lesson/stuck> <http://www.w3.org/2004/02/skos/core#notation> "stuck" .
@@ -268,6 +327,13 @@
 <https://ontology.pflow.xyz/level/L4> <http://www.w3.org/2004/02/skos/core#inScheme> <https://ontology.pflow.xyz/scheme/adoption-levels> .
 <https://ontology.pflow.xyz/level/L4> <http://www.w3.org/2004/02/skos/core#notation> "L4" .
 <https://ontology.pflow.xyz/level/L4> <http://www.w3.org/2004/02/skos/core#prefLabel> "Compose and propose"@en .
+<https://ontology.pflow.xyz/ns#L2Language> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://ontology.pflow.xyz/ns#L2Language> <http://www.w3.org/2000/01/rdf-schema#comment> "A language for one kind of system whose programs are lowered to nets: a person writes in the language's own words, and a tool of the language makes a net of what they wrote. The nets are the layer underneath, L1, where one set of engines answers for every such language. The language has its own vocabulary and its own program IDs, which are not defined here. L2 names a layer: it is not the adoption level L2, and not a second chain."@en .
+<https://ontology.pflow.xyz/ns#L2Language> <http://www.w3.org/2000/01/rdf-schema#label> "L2 language"@en .
+<https://ontology.pflow.xyz/ns#lowersTo> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#ObjectProperty> .
+<https://ontology.pflow.xyz/ns#lowersTo> <http://www.w3.org/2000/01/rdf-schema#comment> "The net a program is lowered to. The language's own tool makes it from the program's text, so one version of the tool gives one net for one program, and its labels are the program's words. The net says less than the program, so an answer about it is about the structure of the program as written and not about everything the program does. Two programs can lower to one net, since what tells them apart may be left out. No rdfs:domain: a program is described by its language's ontology."@en .
+<https://ontology.pflow.xyz/ns#lowersTo> <http://www.w3.org/2000/01/rdf-schema#label> "lowersTo"@en .
+<https://ontology.pflow.xyz/ns#lowersTo> <http://www.w3.org/2000/01/rdf-schema#range> <https://ontology.pflow.xyz/ns#PetriNet> .
 <https://ontology.pflow.xyz/part/approval-law-1> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternInvariant> .
 <https://ontology.pflow.xyz/part/approval-law-1> <http://www.w3.org/2000/01/rdf-schema#comment> "The law the catalog states for the part at its default parameters."@en .
 <https://ontology.pflow.xyz/part/approval-law-1> <https://ontology.pflow.xyz/ns#assertedBy> "editor" .
@@ -337,7 +403,7 @@
 <https://ontology.pflow.xyz/part/approval> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/approval-port-requests> .
 <https://ontology.pflow.xyz/part/approval> <https://ontology.pflow.xyz/ns#intent> "Each request is approved or rejected, never both: requests + approved + rejected is conserved."@en .
 <https://ontology.pflow.xyz/part/approval> <https://ontology.pflow.xyz/ns#sourceFile> "public/catalog/catalog.json" .
-<https://ontology.pflow.xyz/part/approval> <https://ontology.pflow.xyz/ns#sourceRevision> "pflow-xyz origin/main 5b14cb3" .
+<https://ontology.pflow.xyz/part/approval> <https://ontology.pflow.xyz/ns#sourceRevision> "pflow-xyz origin/main 0311984" .
 <https://ontology.pflow.xyz/part/batcher-param-capacity> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternParameter> .
 <https://ontology.pflow.xyz/part/batcher-param-capacity> <http://www.w3.org/2000/01/rdf-schema#comment> "buffer slots"@en .
 <https://ontology.pflow.xyz/part/batcher-param-capacity> <http://www.w3.org/2004/02/skos/core#notation> "capacity" .
@@ -394,7 +460,7 @@
 <https://ontology.pflow.xyz/part/batcher> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/batcher-port-in> .
 <https://ontology.pflow.xyz/part/batcher> <https://ontology.pflow.xyz/ns#intent> "Collects `size` items and emits one batch. Joined to a queue it consumes the queue's items, which changes the queue's own law (a worked 'explained' case)."@en .
 <https://ontology.pflow.xyz/part/batcher> <https://ontology.pflow.xyz/ns#sourceFile> "public/catalog/catalog.json" .
-<https://ontology.pflow.xyz/part/batcher> <https://ontology.pflow.xyz/ns#sourceRevision> "pflow-xyz origin/main 5b14cb3" .
+<https://ontology.pflow.xyz/part/batcher> <https://ontology.pflow.xyz/ns#sourceRevision> "pflow-xyz origin/main 0311984" .
 <https://ontology.pflow.xyz/part/circuit-breaker-law-1> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternInvariant> .
 <https://ontology.pflow.xyz/part/circuit-breaker-law-1> <http://www.w3.org/2000/01/rdf-schema#comment> "The law the catalog states for the part at its default parameters."@en .
 <https://ontology.pflow.xyz/part/circuit-breaker-law-1> <https://ontology.pflow.xyz/ns#assertedBy> "editor" .
@@ -444,7 +510,7 @@
 <https://ontology.pflow.xyz/part/circuit-breaker> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/circuit-breaker-port-trip> .
 <https://ontology.pflow.xyz/part/circuit-breaker> <https://ontology.pflow.xyz/ns#intent> "Calls pass only while closed; trips on failure, probes, then recovers or reopens. Exactly one of the three states is marked."@en .
 <https://ontology.pflow.xyz/part/circuit-breaker> <https://ontology.pflow.xyz/ns#sourceFile> "public/catalog/catalog.json" .
-<https://ontology.pflow.xyz/part/circuit-breaker> <https://ontology.pflow.xyz/ns#sourceRevision> "pflow-xyz origin/main 5b14cb3" .
+<https://ontology.pflow.xyz/part/circuit-breaker> <https://ontology.pflow.xyz/ns#sourceRevision> "pflow-xyz origin/main 0311984" .
 <https://ontology.pflow.xyz/part/failover-law-1> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternInvariant> .
 <https://ontology.pflow.xyz/part/failover-law-1> <http://www.w3.org/2000/01/rdf-schema#comment> "The law the catalog states for the part at its default parameters."@en .
 <https://ontology.pflow.xyz/part/failover-law-1> <https://ontology.pflow.xyz/ns#assertedBy> "editor" .
@@ -505,7 +571,7 @@
 <https://ontology.pflow.xyz/part/failover> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/failover-port-up> .
 <https://ontology.pflow.xyz/part/failover> <https://ontology.pflow.xyz/ns#intent> "Of `machines`, some are up and some down: up + down is conserved. Joined to a pool's `available` it makes the pool's size a moving target, which breaks the pool's own law."@en .
 <https://ontology.pflow.xyz/part/failover> <https://ontology.pflow.xyz/ns#sourceFile> "public/catalog/catalog.json" .
-<https://ontology.pflow.xyz/part/failover> <https://ontology.pflow.xyz/ns#sourceRevision> "pflow-xyz origin/main 5b14cb3" .
+<https://ontology.pflow.xyz/part/failover> <https://ontology.pflow.xyz/ns#sourceRevision> "pflow-xyz origin/main 0311984" .
 <https://ontology.pflow.xyz/part/inventory-param-stock> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternParameter> .
 <https://ontology.pflow.xyz/part/inventory-param-stock> <http://www.w3.org/2000/01/rdf-schema#comment> "stock level (the cap on hand and on order)"@en .
 <https://ontology.pflow.xyz/part/inventory-param-stock> <http://www.w3.org/2004/02/skos/core#notation> "stock" .
@@ -552,7 +618,7 @@
 <https://ontology.pflow.xyz/part/inventory> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/inventory-port-on-hand> .
 <https://ontology.pflow.xyz/part/inventory> <https://ontology.pflow.xyz/ns#intent> "On hand and on order are both capped by the stock level; consumption is a sink, ordering a source. Bounded by capacity alone."@en .
 <https://ontology.pflow.xyz/part/inventory> <https://ontology.pflow.xyz/ns#sourceFile> "public/catalog/catalog.json" .
-<https://ontology.pflow.xyz/part/inventory> <https://ontology.pflow.xyz/ns#sourceRevision> "pflow-xyz origin/main 5b14cb3" .
+<https://ontology.pflow.xyz/part/inventory> <https://ontology.pflow.xyz/ns#sourceRevision> "pflow-xyz origin/main 0311984" .
 <https://ontology.pflow.xyz/part/kanban-law-1> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternInvariant> .
 <https://ontology.pflow.xyz/part/kanban-law-1> <http://www.w3.org/2000/01/rdf-schema#comment> "The law the catalog states for the part at its default parameters."@en .
 <https://ontology.pflow.xyz/part/kanban-law-1> <https://ontology.pflow.xyz/ns#assertedBy> "editor" .
@@ -631,7 +697,7 @@
 <https://ontology.pflow.xyz/part/kanban> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/kanban-port-start> .
 <https://ontology.pflow.xyz/part/kanban> <https://ontology.pflow.xyz/ns#intent> "Work moves ready, doing, done; `doing` is capped so the stage never holds more than `wip`."@en .
 <https://ontology.pflow.xyz/part/kanban> <https://ontology.pflow.xyz/ns#sourceFile> "public/catalog/catalog.json" .
-<https://ontology.pflow.xyz/part/kanban> <https://ontology.pflow.xyz/ns#sourceRevision> "pflow-xyz origin/main 5b14cb3" .
+<https://ontology.pflow.xyz/part/kanban> <https://ontology.pflow.xyz/ns#sourceRevision> "pflow-xyz origin/main 0311984" .
 <https://ontology.pflow.xyz/part/mutex-law-1> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternInvariant> .
 <https://ontology.pflow.xyz/part/mutex-law-1> <http://www.w3.org/2000/01/rdf-schema#comment> "The law the catalog states for the part at its default parameters."@en .
 <https://ontology.pflow.xyz/part/mutex-law-1> <https://ontology.pflow.xyz/ns#assertedBy> "editor" .
@@ -684,7 +750,7 @@
 <https://ontology.pflow.xyz/part/mutex> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/mutex-port-unlock> .
 <https://ontology.pflow.xyz/part/mutex> <https://ontology.pflow.xyz/ns#intent> "One holder at a time. The `held` port is what a guard link reads to keep another part out."@en .
 <https://ontology.pflow.xyz/part/mutex> <https://ontology.pflow.xyz/ns#sourceFile> "public/catalog/catalog.json" .
-<https://ontology.pflow.xyz/part/mutex> <https://ontology.pflow.xyz/ns#sourceRevision> "pflow-xyz origin/main 5b14cb3" .
+<https://ontology.pflow.xyz/part/mutex> <https://ontology.pflow.xyz/ns#sourceRevision> "pflow-xyz origin/main 0311984" .
 <https://ontology.pflow.xyz/part/queue-law-1> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternInvariant> .
 <https://ontology.pflow.xyz/part/queue-law-1> <http://www.w3.org/2000/01/rdf-schema#comment> "The law the catalog states for the part at its default parameters."@en .
 <https://ontology.pflow.xyz/part/queue-law-1> <https://ontology.pflow.xyz/ns#assertedBy> "editor" .
@@ -775,7 +841,7 @@
 <https://ontology.pflow.xyz/part/queue> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/queue-port-out> .
 <https://ontology.pflow.xyz/part/queue> <https://ontology.pflow.xyz/ns#intent> "Work waiting to be taken; capacity makes the slots a conserved resource."@en .
 <https://ontology.pflow.xyz/part/queue> <https://ontology.pflow.xyz/ns#sourceFile> "public/catalog/catalog.json" .
-<https://ontology.pflow.xyz/part/queue> <https://ontology.pflow.xyz/ns#sourceRevision> "pflow-xyz origin/main 5b14cb3" .
+<https://ontology.pflow.xyz/part/queue> <https://ontology.pflow.xyz/ns#sourceRevision> "pflow-xyz origin/main 0311984" .
 <https://ontology.pflow.xyz/part/resource-pool-law-1> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternInvariant> .
 <https://ontology.pflow.xyz/part/resource-pool-law-1> <http://www.w3.org/2000/01/rdf-schema#comment> "The law the catalog states for the part at its default parameters."@en .
 <https://ontology.pflow.xyz/part/resource-pool-law-1> <https://ontology.pflow.xyz/ns#assertedBy> "editor" .
@@ -844,7 +910,7 @@
 <https://ontology.pflow.xyz/part/resource-pool> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/resource-pool-port-release> .
 <https://ontology.pflow.xyz/part/resource-pool> <https://ontology.pflow.xyz/ns#intent> "A fixed number of interchangeable workers, machines or seats."@en .
 <https://ontology.pflow.xyz/part/resource-pool> <https://ontology.pflow.xyz/ns#sourceFile> "public/catalog/catalog.json" .
-<https://ontology.pflow.xyz/part/resource-pool> <https://ontology.pflow.xyz/ns#sourceRevision> "pflow-xyz origin/main 5b14cb3" .
+<https://ontology.pflow.xyz/part/resource-pool> <https://ontology.pflow.xyz/ns#sourceRevision> "pflow-xyz origin/main 0311984" .
 <https://ontology.pflow.xyz/part/saga-law-1> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternInvariant> .
 <https://ontology.pflow.xyz/part/saga-law-1> <http://www.w3.org/2000/01/rdf-schema#comment> "The law the catalog states for the part at its default parameters."@en .
 <https://ontology.pflow.xyz/part/saga-law-1> <https://ontology.pflow.xyz/ns#assertedBy> "editor" .
@@ -987,7 +1053,7 @@
 <https://ontology.pflow.xyz/part/saga> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/saga-port-undo-reserve> .
 <https://ontology.pflow.xyz/part/saga> <https://ontology.pflow.xyz/ns#intent> "A reserve-then-charge transaction with compensation."@en .
 <https://ontology.pflow.xyz/part/saga> <https://ontology.pflow.xyz/ns#sourceFile> "public/catalog/catalog.json" .
-<https://ontology.pflow.xyz/part/saga> <https://ontology.pflow.xyz/ns#sourceRevision> "pflow-xyz origin/main 5b14cb3" .
+<https://ontology.pflow.xyz/part/saga> <https://ontology.pflow.xyz/ns#sourceRevision> "pflow-xyz origin/main 0311984" .
 <https://ontology.pflow.xyz/part/sir-law-1> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternInvariant> .
 <https://ontology.pflow.xyz/part/sir-law-1> <http://www.w3.org/2000/01/rdf-schema#comment> "The law the catalog states for the part at its default parameters."@en .
 <https://ontology.pflow.xyz/part/sir-law-1> <https://ontology.pflow.xyz/ns#assertedBy> "editor" .
@@ -1059,7 +1125,7 @@
 <https://ontology.pflow.xyz/part/sir> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/sir-port-susceptible> .
 <https://ontology.pflow.xyz/part/sir> <https://ontology.pflow.xyz/ns#intent> "Susceptible, infected, recovered: S + I + R = N. Infection needs one of each of S and I."@en .
 <https://ontology.pflow.xyz/part/sir> <https://ontology.pflow.xyz/ns#sourceFile> "public/catalog/catalog.json" .
-<https://ontology.pflow.xyz/part/sir> <https://ontology.pflow.xyz/ns#sourceRevision> "pflow-xyz origin/main 5b14cb3" .
+<https://ontology.pflow.xyz/part/sir> <https://ontology.pflow.xyz/ns#sourceRevision> "pflow-xyz origin/main 0311984" .
 <https://ontology.pflow.xyz/part/token-bucket-param-capacity> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternParameter> .
 <https://ontology.pflow.xyz/part/token-bucket-param-capacity> <http://www.w3.org/2000/01/rdf-schema#comment> "burst size"@en .
 <https://ontology.pflow.xyz/part/token-bucket-param-capacity> <http://www.w3.org/2004/02/skos/core#notation> "capacity" .
@@ -1116,7 +1182,7 @@
 <https://ontology.pflow.xyz/part/token-bucket> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/token-bucket-port-tokens> .
 <https://ontology.pflow.xyz/part/token-bucket> <https://ontology.pflow.xyz/ns#intent> "At most `capacity` calls in a burst, refilled one at a time. Bounded by its capacity, not by a conservation law: a source and a sink."@en .
 <https://ontology.pflow.xyz/part/token-bucket> <https://ontology.pflow.xyz/ns#sourceFile> "public/catalog/catalog.json" .
-<https://ontology.pflow.xyz/part/token-bucket> <https://ontology.pflow.xyz/ns#sourceRevision> "pflow-xyz origin/main 5b14cb3" .
+<https://ontology.pflow.xyz/part/token-bucket> <https://ontology.pflow.xyz/ns#sourceRevision> "pflow-xyz origin/main 0311984" .
 <https://ontology.pflow.xyz/part/traffic-light-law-1> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PatternInvariant> .
 <https://ontology.pflow.xyz/part/traffic-light-law-1> <http://www.w3.org/2000/01/rdf-schema#comment> "The law the catalog states for the part at its default parameters."@en .
 <https://ontology.pflow.xyz/part/traffic-light-law-1> <https://ontology.pflow.xyz/ns#assertedBy> "editor" .
@@ -1162,7 +1228,7 @@
 <https://ontology.pflow.xyz/part/traffic-light> <https://ontology.pflow.xyz/ns#hasPort> <https://ontology.pflow.xyz/part/traffic-light-port-yellow> .
 <https://ontology.pflow.xyz/part/traffic-light> <https://ontology.pflow.xyz/ns#intent> "Red, green, yellow in a ring; one is marked. A guard link from `green` lets a queue's dequeue through only on green."@en .
 <https://ontology.pflow.xyz/part/traffic-light> <https://ontology.pflow.xyz/ns#sourceFile> "public/catalog/catalog.json" .
-<https://ontology.pflow.xyz/part/traffic-light> <https://ontology.pflow.xyz/ns#sourceRevision> "pflow-xyz origin/main 5b14cb3" .
+<https://ontology.pflow.xyz/part/traffic-light> <https://ontology.pflow.xyz/ns#sourceRevision> "pflow-xyz origin/main 0311984" .
 <https://ontology.pflow.xyz/path/A> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#LearningPath> .
 <https://ontology.pflow.xyz/path/A> <http://www.w3.org/2000/01/rdf-schema#label> "First verdict"@en .
 <https://ontology.pflow.xyz/path/A> <http://www.w3.org/2004/02/skos/core#notation> "A" .
@@ -1214,8 +1280,20 @@
 <https://ontology.pflow.xyz/path/E> <https://schema.org/hasPart> <https://ontology.pflow.xyz/lesson/tokens> .
 <https://ontology.pflow.xyz/path/E> <https://schema.org/hasPart> <https://ontology.pflow.xyz/lesson/weights> .
 <https://ontology.pflow.xyz/path/E> <https://schema.org/hasPart> <https://ontology.pflow.xyz/lesson/yours> .
+<https://ontology.pflow.xyz/path/F> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#LearningPath> .
+<https://ontology.pflow.xyz/path/F> <http://www.w3.org/2000/01/rdf-schema#label> "Your track, taken apart"@en .
+<https://ontology.pflow.xyz/path/F> <http://www.w3.org/2004/02/skos/core#notation> "F" .
+<https://ontology.pflow.xyz/path/F> <https://schema.org/description> "One BeatScript track, and only how it is put together: where it is, what comes in, whether it ends, what never plays, and which parts take turns. No code, no account."@en .
+<https://ontology.pflow.xyz/path/F> <https://schema.org/hasPart> <https://ontology.pflow.xyz/lesson/song-loop> .
+<https://ontology.pflow.xyz/path/F> <https://schema.org/hasPart> <https://ontology.pflow.xyz/lesson/song-parts> .
+<https://ontology.pflow.xyz/path/F> <https://schema.org/hasPart> <https://ontology.pflow.xyz/lesson/song-position> .
+<https://ontology.pflow.xyz/path/F> <https://schema.org/hasPart> <https://ontology.pflow.xyz/lesson/song-turns> .
+<https://ontology.pflow.xyz/path/F> <https://schema.org/hasPart> <https://ontology.pflow.xyz/lesson/song-unheard> .
 <https://ontology.pflow.xyz/term/alpha-beta-search> <http://www.w3.org/2004/02/skos/core#prefLabel> "Alpha-beta search"@en .
 <https://ontology.pflow.xyz/term/arc> <http://www.w3.org/2004/02/skos/core#prefLabel> "Arc"@en .
+<https://ontology.pflow.xyz/term/beatscript> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2004/02/skos/core#Concept> .
+<https://ontology.pflow.xyz/term/beatscript> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#L2Language> .
+<https://ontology.pflow.xyz/term/beatscript> <http://www.w3.org/2004/02/skos/core#closeMatch> <https://beatscript.app/ontology/concept/product-beatscript-language> .
 <https://ontology.pflow.xyz/term/beatscript> <http://www.w3.org/2004/02/skos/core#prefLabel> "BeatScript"@en .
 <https://ontology.pflow.xyz/term/bipartite-graph> <http://www.w3.org/2004/02/skos/core#prefLabel> "Bipartite graph"@en .
 <https://ontology.pflow.xyz/term/bitwrap> <http://www.w3.org/2004/02/skos/core#prefLabel> "bitwrap"@en .
@@ -1268,6 +1346,7 @@
 <https://ontology.pflow.xyz/term/liveness> <http://www.w3.org/2004/02/skos/core#definition> "A transition is live if it can eventually fire from every reachable marking (possibly after other transitions fire first). A net is live if all transitions are live. Liveness means the system never permanently loses capability. go-pflow reports this as `Live`, and the weaker *quasi-liveness* — every transition fires in some reachable marking — as `QuasiLive`; a quasi-live net can still deadlock ([`reachability/analyzer.go`](https://github.com/pflow-xyz/go-pflow/blob/main/reachability/analyzer.go)). Its `verify` package names the weaker check `live` and the textbook one `l4-live` ([`verify/property.go`](https://github.com/pflow-xyz/go-pflow/blob/main/verify/property.go); Chapter 1)."@en .
 <https://ontology.pflow.xyz/term/liveness> <http://www.w3.org/2004/02/skos/core#prefLabel> "Liveness"@en .
 <https://ontology.pflow.xyz/term/manifest> <http://www.w3.org/2004/02/skos/core#prefLabel> "Manifest"@en .
+<https://ontology.pflow.xyz/term/marking> <http://www.w3.org/2004/02/skos/core#definition> "The distribution of tokens across all places at a given moment; the state of the Petri net. Written as a vector $M$ where $M(p)$ is the token count at place $p$. The initial marking $M_0$ is the starting state."@en .
 <https://ontology.pflow.xyz/term/marking> <http://www.w3.org/2004/02/skos/core#prefLabel> "Marking"@en .
 <https://ontology.pflow.xyz/term/mass-action-kinetics> <http://www.w3.org/2004/02/skos/core#definition> "A rate law from chemistry where the rate of a reaction is proportional to the product of reactant concentrations. As go-pflow implements it, the continuous firing rate of transition $t$ is $v(t, M) = k(t) \\prod_{p \\in \\bullet t} M(p)$, where $k(t)$ is the rate constant: first order in every input place, whatever the arc weight. The weight $W(p, t)$ enters only the stoichiometry, so place $p$ drains at $W(p, t)$ times the flux ([`solver/ode.go`](https://github.com/pflow-xyz/go-pflow/blob/main/solver/ode.go); Chapter 3)."@en .
 <https://ontology.pflow.xyz/term/mass-action-kinetics> <http://www.w3.org/2004/02/skos/core#prefLabel> "Mass-action kinetics"@en .
@@ -1309,6 +1388,7 @@
 <https://ontology.pflow.xyz/term/text-and-net> <http://www.w3.org/2004/02/skos/core#prefLabel> "Text and net"@en .
 <https://ontology.pflow.xyz/term/token> <http://www.w3.org/2004/02/skos/core#definition> "A marker in a place. Tokens represent the presence of a resource, the truth of a condition, or a unit of something being processed. In the discrete model, tokens are non-negative integers. In the continuous relaxation, they become non-negative real numbers."@en .
 <https://ontology.pflow.xyz/term/token> <http://www.w3.org/2004/02/skos/core#prefLabel> "Token"@en .
+<https://ontology.pflow.xyz/term/transition> <http://www.w3.org/2004/02/skos/core#definition> "A node in a Petri net representing an event, action, or chemical reaction. Transitions consume tokens from input places and produce tokens in output places. Drawn as rectangles. In the continuous relaxation, transitions have firing rates."@en .
 <https://ontology.pflow.xyz/term/transition> <http://www.w3.org/2004/02/skos/core#prefLabel> "Transition"@en .
 <https://ontology.pflow.xyz/term/tropical-past-predicate-future> <http://www.w3.org/2004/02/skos/core#prefLabel> "Tropical past, predicate future"@en .
 <https://ontology.pflow.xyz/term/tsit5> <http://www.w3.org/2004/02/skos/core#prefLabel> "Tsit5"@en .
@@ -1321,6 +1401,14 @@
 <https://ontology.pflow.xyz/term/yoneda-embedding> <http://www.w3.org/2004/02/skos/core#prefLabel> "Yoneda embedding"@en .
 <https://ontology.pflow.xyz/term/yoneda-lemma> <http://www.w3.org/2004/02/skos/core#prefLabel> "Yoneda lemma"@en .
 <https://ontology.pflow.xyz/term/zero-knowledge-proof> <http://www.w3.org/2004/02/skos/core#prefLabel> "Zero-knowledge proof"@en .
+<https://pflow.xyz/catalog/programs/lost-outro.beatscript> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://beatscript.app/ontology/ns#Program> .
+<https://pflow.xyz/catalog/programs/lost-outro.beatscript> <http://www.w3.org/2000/01/rdf-schema#comment> "The net leaves out: the notes, patterns and sounds of every part; how far a moving line has got, and a later line taking over its knob; the tempo, the key and the swing."@en .
+<https://pflow.xyz/catalog/programs/lost-outro.beatscript> <http://www.w3.org/2000/01/rdf-schema#label> "lost-outro"@en .
+<https://pflow.xyz/catalog/programs/lost-outro.beatscript> <https://beatscript.app/ontology/ns#programCid> "z4EBG9jFs1BSFwnsQAzidYLEyVczsEU88qsL1JBgFgJiDRaQKwA" .
+<https://pflow.xyz/catalog/programs/lost-outro.beatscript> <https://ontology.pflow.xyz/ns#lowersTo> <https://pflow.xyz/o/z4EBG9j2BobWkUk5MAehMsYHeqj1cu6xNaie1jkMPFusw4HBWjT> .
+<https://pflow.xyz/catalog/programs/lost-outro.beatscript> <https://ontology.pflow.xyz/ns#sourceFile> "public/catalog/programs/lost-outro.beatscript" .
+<https://pflow.xyz/catalog/programs/lost-outro.beatscript> <https://ontology.pflow.xyz/ns#sourceRevision> "pflow-xyz origin/main 0311984" .
+<https://pflow.xyz/catalog/programs/lost-outro.beatscript> <https://schema.org/programmingLanguage> <https://ontology.pflow.xyz/term/beatscript> .
 <https://pflow.xyz/o/z4EBG9izQLd9Aae1XqPe1ZbemWVsmJEWcBvzY9KCt38qozo1k4b> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PetriNet> .
 <https://pflow.xyz/o/z4EBG9izQLd9Aae1XqPe1ZbemWVsmJEWcBvzY9KCt38qozo1k4b> <http://www.w3.org/2000/01/rdf-schema#label> "Traffic light"@en .
 <https://pflow.xyz/o/z4EBG9izQLd9Aae1XqPe1ZbemWVsmJEWcBvzY9KCt38qozo1k4b> <https://ontology.pflow.xyz/ns#modelCID> "z4EBG9izQLd9Aae1XqPe1ZbemWVsmJEWcBvzY9KCt38qozo1k4b" .
@@ -1333,6 +1421,10 @@
 <https://pflow.xyz/o/z4EBG9j274ATFfvpqx4TroGoM1tZ55oBKU117BzCgapPRHq5TfZ> <http://www.w3.org/2000/01/rdf-schema#label> "Coffee recipe"@en .
 <https://pflow.xyz/o/z4EBG9j274ATFfvpqx4TroGoM1tZ55oBKU117BzCgapPRHq5TfZ> <https://ontology.pflow.xyz/ns#modelCID> "z4EBG9j274ATFfvpqx4TroGoM1tZ55oBKU117BzCgapPRHq5TfZ" .
 <https://pflow.xyz/o/z4EBG9j274ATFfvpqx4TroGoM1tZ55oBKU117BzCgapPRHq5TfZ> <https://ontology.pflow.xyz/ns#sealedUnder> <https://ontology.pflow.xyz/ns#sealingContractV2> .
+<https://pflow.xyz/o/z4EBG9j2BobWkUk5MAehMsYHeqj1cu6xNaie1jkMPFusw4HBWjT> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PetriNet> .
+<https://pflow.xyz/o/z4EBG9j2BobWkUk5MAehMsYHeqj1cu6xNaie1jkMPFusw4HBWjT> <http://www.w3.org/2000/01/rdf-schema#label> "BeatScript song"@en .
+<https://pflow.xyz/o/z4EBG9j2BobWkUk5MAehMsYHeqj1cu6xNaie1jkMPFusw4HBWjT> <https://ontology.pflow.xyz/ns#modelCID> "z4EBG9j2BobWkUk5MAehMsYHeqj1cu6xNaie1jkMPFusw4HBWjT" .
+<https://pflow.xyz/o/z4EBG9j2BobWkUk5MAehMsYHeqj1cu6xNaie1jkMPFusw4HBWjT> <https://ontology.pflow.xyz/ns#sealedUnder> <https://ontology.pflow.xyz/ns#sealingContractV2> .
 <https://pflow.xyz/o/z4EBG9j2nKF5WKCwc9dicDaHgmV56TKdzsFKrwDgJokdr7yXsi5> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#PetriNet> .
 <https://pflow.xyz/o/z4EBG9j2nKF5WKCwc9dicDaHgmV56TKdzsFKrwDgJokdr7yXsi5> <http://www.w3.org/2000/01/rdf-schema#label> "Machines that fail"@en .
 <https://pflow.xyz/o/z4EBG9j2nKF5WKCwc9dicDaHgmV56TKdzsFKrwDgJokdr7yXsi5> <https://ontology.pflow.xyz/ns#modelCID> "z4EBG9j2nKF5WKCwc9dicDaHgmV56TKdzsFKrwDgJokdr7yXsi5" .

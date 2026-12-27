@@ -9,7 +9,7 @@ import { simulate } from "./petri-ssa.js";
 
 const gz = await Deno.readFile(new URL("./vendor/pflow-native-wasm/pflow_native_wasm_bg.wasm.gz", import.meta.url));
 const { glue } = await loadEngine({ bytes: new Uint8Array(await new Response(new Blob([gz as BufferSource]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()) });
-const paths: [string, any][] = await Promise.all([["A", "syllabus"], ["B", "syllabus-b"], ["C", "syllabus-c"], ["D", "syllabus-d"], ["E", "syllabus-e"]]
+const paths: [string, any][] = await Promise.all([["A", "syllabus"], ["B", "syllabus-b"], ["C", "syllabus-c"], ["D", "syllabus-d"], ["E", "syllabus-e"], ["F", "syllabus-f"]]
     .map(async ([path, file]): Promise<[string, any]> => [path, JSON.parse(await Deno.readTextFile(new URL(`./catalog/${file}.jsonld`, import.meta.url)))]));
 const syllabus = paths[0][1];
 const engine = (net: any): any => new Registry(createHeadlessHost(structuredClone(net)));
@@ -37,6 +37,7 @@ Deno.test("syllabus: a lesson is never open before the ones it builds on", async
         C: [["compose", "enabled"], ["legal-links", "compose"], ["failure", "compose"], ["what-if", "enabled"]],
         D: [["lean", "verdicts"]],
         E: [["classroom", "enabled"], ["yours", "stuck"]],
+        F: [["song-parts", "song-position"], ["song-loop", "song-position"], ["song-unheard", "song-loop"], ["song-turns", "song-parts"]],
     };
     for (const [path, net] of paths) for (const [lesson, need] of needs[path]) {
         const r = await engine(net).execute("analysis.reach", { to: { [`knows.${lesson}`]: 1, [`knows.${need}`]: 0 }, max_states: 100000 });

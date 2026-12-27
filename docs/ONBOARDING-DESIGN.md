@@ -100,7 +100,7 @@ Notes per persona:
 - **P3** includes process mining. Honest status: `mine.pflow.xyz` is a landing page and roadmap only; the engine is go-pflow `eventlog` and `mining`. Path C therefore ends at Go for now and says so.
 - **P4** is the audience for the "consistent, not right" copy: they will check the claim, so the claim must be exactly "re-runnable and re-checkable".
 - **P5** needs the Play rung with no AI and no account; any AI step is adult-driven (Claude's consumer terms are 18+). Never aim the AI link at a child.
-- **P6** depends on BeatScript programs lowering to nets (BeatScript imperative 3, pflow imperative 7). **I did not verify** that a BeatScript-to-pflow-net export exists today; if it does not, path F is a roadmap item (T5 asks whether it ships in the first cut).
+- **P6** depends on BeatScript programs lowering to nets (BeatScript imperative 3, pflow imperative 7). **I did not verify** that a BeatScript-to-pflow-net export exists today; if it does not, path F is a roadmap item (T5 asks whether it ships in the first cut). Since then `beatscript net` does this, and path F is built on one program (`docs/roadmap-rubric.md` item 3.3).
 
 ---
 

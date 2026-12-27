@@ -119,7 +119,10 @@ const noise = (p: any) => p.problems.filter((x: string) => !/\/img\/z\w+\.svg|fa
   ok(await p.waitFor(`/title=Token\\+Supply.*#view=.*&place=goal:contract$/.test(document.querySelector('.pf-first a.pf-first-card')?.getAttribute('href') || '')`), "the contract goal offers the token supply, and its link keeps the placement", await p.eval(`document.querySelector('.pf-first a.pf-first-card')?.getAttribute('href')`));
   ok(await p.eval(`(async () => { const a = document.querySelector('.pf-first-proof a'); const r = await fetch(a.getAttribute('href')); return r.ok && (await r.text()).includes('theorem prop0') && /accepted by the Lean kernel/.test(a.parentElement.textContent); })()`), "its Lean file is served, and the page says what accepted it");
   await pick("goal", "music");
-  ok(await p.waitFor(`!document.querySelector('.pf-first a.pf-first-card') && /not built yet/.test(document.querySelector('.pf-first').textContent)`), "the music goal gets one honest line and no card");
+  ok(await p.waitFor(`/title=Lost\\+Outro.*#view=.*&place=goal:music$/.test(document.querySelector('.pf-first a.pf-first-card')?.getAttribute('href') || '')`), "the music goal opens on a track", await p.eval(`document.querySelector('.pf-first a.pf-first-card')?.getAttribute('href')`));
+  ok(await p.eval(`/Path: Your track, taken apart/.test(document.querySelector('.pf-chip-line').textContent) && /never plays/.test(document.querySelector('.pf-first').textContent) && !/not built yet/.test(document.querySelector('.pf-start').textContent)`), "and its path is the one about a track", await p.eval(`document.querySelector('.pf-first').textContent`));
+  const musicTerms = await p.eval(`import('/petri-place.js').then((m) => m.modelTerms(document.body.innerText))`);
+  ok(Array.isArray(musicTerms) && musicTerms.length === 0, "with the music goal no modelling term is on the first screen", JSON.stringify(musicTerms));
   await pick("depth", "built");
   ok(await p.waitFor(`${wrap}.dataset.level === 'model' && location.hash === '#place=goal:music,depth:built'`), "choosing a depth sets the level", await p.eval(`location.hash + ' ' + ${wrap}.dataset.level`));
   ok(noise(p).length === 0, "no console errors on the first screen", noise(p).join(" | "));

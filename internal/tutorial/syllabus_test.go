@@ -49,7 +49,7 @@ func everyPath(t *testing.T, check func(t *testing.T, s *Syllabus)) {
 			t.Run(p.ID, func(t *testing.T) { check(t, s) })
 		}
 	}
-	if n != 5 {
+	if n != 6 {
 		t.Errorf("%d paths have lessons", n)
 	}
 }
