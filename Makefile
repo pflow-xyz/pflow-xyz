@@ -43,13 +43,14 @@ catalog:
 	@PFLOW_UPDATE_CATALOG=1 go test ./cmd/webserver/ -run 'TestCatalogIsCurrent|TestSyllabusFileIsCurrent|TestTutorialReproduceGolden' -count=1
 	@echo "rewrote public/catalog/ (add new files to public/files.bzl), run 'make test' to verify"
 
-# Rewrite the catalog's Lean certificates (public/catalog/certs/ and
-# certificates.json). Needs PFLOW_LEAN_DIR, a built pflow-lean checkout: a file
-# is written only when the Lean kernel accepts it.
+# Rewrite public/petri-terms.js, the page's copy of the glossary (cmd/webserver/mcp_glossary.go).
 terms:
 	@PFLOW_UPDATE_TERMS=1 go test ./cmd/webserver/ -run 'TestPageTermsAreCurrent' -count=1
 	@echo "rewrote public/petri-terms.js"
 
+# Rewrite the catalog's Lean certificates (public/catalog/certs/ and
+# certificates.json). Needs PFLOW_LEAN_DIR, a built pflow-lean checkout: a file
+# is written only when the Lean kernel accepts it.
 catalog-certs:
 	@PFLOW_UPDATE_CERTS=1 go test ./cmd/webserver/ -run 'TestCertificatesAreCurrent' -count=1 -v
 	@echo "rewrote public/catalog/certificates.json and certs/ (add new files to public/files.bzl)"
