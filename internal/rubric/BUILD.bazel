@@ -1,0 +1,20 @@
+load("@io_bazel_rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "rubric",
+    srcs = [
+        "coldagent.go",
+        "render.go",
+        "rubric.go",
+    ],
+    importpath = "github.com/pflow-xyz/pflow-xyz/internal/rubric",
+    visibility = ["//:__subpackages__"],
+)
+
+# The tests that read the checkout (the page, the test sources) skip in Bazel's
+# sandbox; `make test` runs them.
+go_test(
+    name = "rubric_test",
+    srcs = ["rubric_test.go"],
+    embed = [":rubric"],
+)

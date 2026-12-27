@@ -69,20 +69,26 @@
   <link rel="stylesheet" href="compose/compose.css">
   <script type="module" src="compose/app.js"></script>
 </head>
-<body>
+<body data-level="outcome">
   <a class="skip" href="#stage">Skip to the diagram</a>
-  <a class="skip" href="#inspector">Skip to the inspector</a>
+  <a class="skip not-outcome" href="#inspector">Skip to the inspector</a>
   <header class="top">
     <div class="brand">
       <div><a href="/" class="home" title="back to the pflow.xyz editor">pflow.xyz</a> · <a href="/" class="home" title="open the editor; to build one in your own words, connect pflow in your AI client">build one</a></div>
-      <h1><b>composition views</b></h1>
-      <span class="muted">one composition, many conventions · every link rule, Flatten and run is pflow-native's registry (pflow-compose); every plan rule is pflow-rs's</span>
+      <h1><b class="math-only">composition views</b><b class="not-math">Parts and joins</b></h1>
+      <span class="muted not-math">join ready-made parts, then see what happens</span>
+      <span class="muted math-only">one composition, many conventions · every link rule, Flatten and run is pflow-native's registry (pflow-compose); every plan rule is pflow-rs's</span>
     </div>
-    <div class="examples" role="group" aria-label="Example">
+    <div class="depth" role="group" aria-label="How much to show">
+      <button type="button" class="seg" data-level="outcome" title="Plain words only">Outcome</button>
+      <button type="button" class="seg" data-level="model" title="The parts, the rules and what each join means">Model</button>
+      <button type="button" class="seg" data-level="math" title="The ten mathematical pictures of the same parts">Math</button>
+    </div>
+    <div class="examples math-only" role="group" aria-label="Example">
       <button id="ex-orders" class="seg">orders / workers / refund</button>
       <button id="ex-connect4" class="seg">connect-4 exact plan</button>
     </div>
-    <nav class="tabs-nav" aria-label="Views">
+    <nav class="tabs-nav math-only" aria-label="Views">
       <div id="tabs" class="tabs" role="tablist" aria-label="Composition views"></div>
     </nav>
   </header>
@@ -93,7 +99,7 @@
         <label class="tb-label" for="view-link">Link to this view</label>
         <input id="view-link" class="view-link" type="text" readonly spellcheck="false" autocomplete="off" data-lpignore="true">
         <button id="view-link-copy" class="btn" type="button">Copy link</button>
-        <button id="view-index" class="btn" type="button">All views</button>
+        <button id="view-index" class="btn math-only" type="button">All views</button>
         <p id="view-link-warning" class="warn small" hidden></p>
       </div>
       <div id="toolbar" class="toolbar" role="group" aria-label="Linking and plan tools"></div>
@@ -112,7 +118,7 @@
       <section id="keys" class="card" aria-labelledby="keys-h">
         <h3 id="keys-h">Keyboard</h3>
         <ul class="keys-list">
-          <li id="keys-views"></li>
+          <li id="keys-views" class="math-only"></li>
           <li><kbd>Tab</kbd> reaches the toolbar, then one stop each for the ports, the palette pieces and the rest of the diagram; the arrow keys move within a stop by position, <kbd>Home</kbd>/<kbd>End</kbd> to its ends.</li>
           <li>Linking: <kbd>Enter</kbd> or <kbd>Space</kbd> on a port or piece lights the legal targets; <kbd>Tab</kbd> or the arrows walk the lit ones; <kbd>R</kbd> walks the refused ones and says why; <kbd>Enter</kbd> links; <kbd>Esc</kbd> cancels.</li>
           <li>Inspector: focus shows it; <kbd>Enter</kbd> or <kbd>I</kbd> on a thing pins it (a click or tap does too); <kbd>Esc</kbd>, a second tap or Dismiss lets go.</li>

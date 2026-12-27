@@ -26,6 +26,7 @@ file by rewriting `views-meta.js` alone, in flight, and drives them in Chrome.
 | `id` | required | Lower-case letters, digits, hyphens. The link's `view=`. `index` is taken. |
 | `short`, `title` | required | The tab's label; the tab's tooltip and the view's heading. |
 | `kind` | default `module` | How it is shown: `module`, `image`, `video`, `html`, `text`, `json`, `file`. |
+| `level` | required | The shallowest level of detail the view is offered at: `outcome`, `model` or `math` (Levels, below). |
 | `src` | default `views/<id>.js` | Relative to `compose/`. A module must be under `views/`: it runs in the page, so it comes from this repository. A stored file may also be a `https://cdn.stackdump.com/ipfs/…` URL. |
 | `aliases` | default `[]` | Other names a link may use (`#view=wiring` opens `operad`). The page writes the id back. |
 | `examples` | default both | A stored file about one example. It says so when the other is selected, and the index links only to the ones listed. |
@@ -35,7 +36,7 @@ file by rewriting `views-meta.js` alone, in flight, and drives them in Chrome.
 
 ```js
 { id: 'pushout-sketch', short: 'Sketch', title: 'A pushout, by hand', kind: 'image',
-  src: 'views/stored/pushout-sketch.svg', alt: 'Two places glued into one', examples: ['orders'],
+  level: 'math', src: 'views/stored/pushout-sketch.svg', alt: 'Two places glued into one', examples: ['orders'],
   source: 'drawn by hand, 2026-10-30', consumes: [],
   convention: { summary: 'What the file shows.', honesty: ['Drawn by hand: judgment, not the registry\'s output.'], bib: ['baez-master'] } },
 ```
@@ -73,6 +74,40 @@ examples and fails if the list is not exactly what was read. It says nothing abo
 what a click does: an edit goes through `ctx.actions`.
 
 A view added without `parity: true` has no goldens to meet, but is still measured.
+
+## Levels
+
+The page has the editor shell's three levels of detail (`levels.js`; `levels_test.ts` holds it to
+`petri-shell.js`). It opens at the first of these that says something: the depth in the link's
+`#place=` (`petri-place.js`), the level last chosen on this page, the level the editor was left at,
+else `outcome`. `?cid=` opens at `model` at least. The choice made here is kept under its own
+key (`pflow_compose_level`): written into the editor's layout, it would stop `/` opening on its first screen.
+
+| Level | Opens on | Shows |
+|---|---|---|
+| `outcome` | `parts` | the parts, in plain words; no tabs, no side column |
+| `model` | `parts` | the same parts with their declared names, and the side column (rules, content, inspector) |
+| `math` | the first view of that level | every view, the tabs, the view keys, the example switch |
+
+A link that names a view opens it whatever the level: the page goes as deep as the view needs, and
+does not remember that. The Connect-4 example is at the math level.
+
+## The parts view
+
+`parts` (`views/parts.js`) is the canvas of the MCP App page `pflow_canvas`: both draw with
+`parts-canvas.js`, which imports nothing, so the server writes it into that page
+(`cmd/webserver/mcp_canvas.go`). Each host supplies the model, the legal joins and the words. Here they are
+`state.js` and `model.js` (`bundle.*`); there, the `pflow_bundle_*` tools.
+
+- **Words.** At `outcome` its own table (`PLAIN`) replaces every word of the canvas, and the registry's
+  reasons and notes are not shown. `parts_test.ts` refuses a modelling term in anything it draws, names
+  or announces; `scripts/views-smoke.ts` reads the real page.
+- **A run that failed** (it stopped, or an expectation did not hold) is told by the server's read-back,
+  word for word (`readback.js`: `pflow_bundle_net`, then `POST /api/notation` with the run). The
+  replay beside it comes from the run the page's engine did. With no server the page says the words could not be fetched.
+- **No goldens.** pflow-native has no renderer for this view, so there is no scene golden to compare with and the
+  entry does not claim `parity`. It still emits a manifest (subnets, ports, links), and `parts_test.ts` holds
+  that to the open composition. A golden needs the view drawn in pflow-native first.
 
 ## What a view says about the model comes from the model
 
@@ -184,7 +219,7 @@ redirect would map these links, and these parameters would need to travel with i
 
 ## Keys
 
-`1`–`9`, `0`: the first ten views, by position. `[` `]`: the previous or next view,
+At the math level only: `1`–`9`, `0`: the first ten views, by position. `[` `]`: the previous or next view,
 wrapping, whichever it is, so no view is out of reach however many there are. `V`: the
 index. `E`: the other example. A view past the tenth has no number key and no
 `aria-keyshortcuts`, and the key help says so.

@@ -185,7 +185,7 @@
       "cid": "z4EBG9jDW9ike1veSLWu9Et2dMTiPEWTMkai8TkjUtEaUVtyrda",
       "file": "examples/landing/producer-consumer.jsonld",
       "sha256": "cce4b057884463e7c92242cba2abc5b294fbcb4b55adc175f59837186fe9ab3c",
-      "blurb": "Bounded buffer concurrency — capacity constraints prevent overflow, token counts prove correctness.",
+      "blurb": "Bounded buffer concurrency — capacity constraints prevent overflow, and the count of free slots is what keeps it from overflowing.",
       "opensTo": "the buffer never holds more than 3: bounded is proved across all 10 reachable states",
       "goal": "unbounded",
       "spec": {
@@ -265,6 +265,94 @@
         "parents": []
       },
       "payload": "Nc7NboMwEATgV4n2TCNs4x_8IL1UOazXC7VCDLIJNIp494pKvc6MPs0b6sL0yaWmOYMXDWyJd_BAc65cNo7QAOE0VfBfb6D58cAcwQNmnF411WvKG5aEea3QAJaxgn_DPf2NFjiOWwOcx5T5zAuPqa7ldXbDNO8fGde08aW9umt72bE-LkYroaw-sWUBD898z_Oe4WiAfxam9XSwrGlAWs9XUL9RauMDIppISJ3sg43aDCEq7pSVUVrRB9u1ThMq54KTrIO2mgbUZIKgjpGh-Zda1KpvhVTKCSEFWXIGrSNJqAMP2J6caGOUxtneDgKVUUKFICx3WhHcGijzM8eUR_D9cfwC"
+    },
+    {
+      "id": "token-supply",
+      "title": "Token Supply",
+      "cid": "z4EBG9jDBswhYt71gjeNQaqdbDwYGmH43vXor5gPkgCYxF9HQiv",
+      "file": "public/catalog/nets/teach-token-supply.jsonld",
+      "sha256": "24f35ebe7b92d65c393c8208bdc811cfe7a44583bd2f79d8820af59f4286c126",
+      "blurb": "The supply law of an ERC-20 as a plain net: three accounts that pay each other, and coins that are minted and burned.",
+      "opensTo": "the balances always add up to the supply: proved from how the arcs are drawn, whatever the amounts",
+      "goal": "conserved",
+      "spec": {
+        "@type": "ViewSpec",
+        "specVersion": 1,
+        "net": "z4EBG9jDBswhYt71gjeNQaqdbDwYGmH43vXor5gPkgCYxF9HQiv",
+        "view": "conserved",
+        "calls": [
+          {
+            "command": "analysis.verify",
+            "args": {
+              "properties": [
+                {
+                  "kind": "invariant",
+                  "expr": "alice + bob + carol == total_supply"
+                }
+              ]
+            }
+          }
+        ],
+        "engine": {
+          "registry": "pflow-native 0.8.0 wasm 6531375",
+          "app": "unknown"
+        },
+        "expect": {
+          "artifacts": [
+            "sha256:a7e3003ce59bccbfc5e46e8b746300be668b812e6e774aa38c99bae10384c70e"
+          ],
+          "rounding": 9
+        },
+        "note": null,
+        "parents": []
+      },
+      "payload": "JY7BjoMgFEV_hbxtnQaLopL0N2YzaSYP-nRIEQhQHdP47xM7-3vPOS_IkcwnpWyDB1VXsFhaQYEJPlNa6A4VGHQug_p6gQnzjP4OCtCj27LN54WSHTeoANOUQb0gphApFUv_l4d9761fMFn0BSqg35gOhLOG2InpoNmJGUzBseuVlVDQfednjG6D_bbvtwrIT9bTQU802VzSBgri6ML64bHYhRg_92fOVswzk62oRdceSTGCgqd_-LB62N9mMuXgYCp2RFOOSMg_eGmlwo4E58JQO2hj9GhaaiT1umuk4FyTlL3u6wtJ6roGUfRmGDRSzUXfmI4T3CpI4env1k-ghn3_Aw",
+      "certificate": {
+        "file": "catalog/certs/token-supply.lean",
+        "note": "was accepted by the Lean kernel (pflow-lean v0.2.0). It proves this about the model; that a contract conforms to the model is checked separately."
+      }
+    },
+    {
+      "id": "two-philosophers",
+      "title": "Two Philosophers",
+      "cid": "z4EBG9jCPCvLajA8Wsndp6kksaSNHsNDVfmbPnHoCn4Q5UmFoSf",
+      "file": "public/catalog/nets/teach-two-philosophers.jsonld",
+      "sha256": "e744128c3c056eb29619ac12657750bdf728785ca0b1908ec9a0cac8e04df9d2",
+      "blurb": "Two people share two forks, and each needs both to eat. Each picks up the fork on their left first.",
+      "opensTo": "it can get stuck, in 2 moves: a takes left, then b takes left, and each waits for the fork the other holds",
+      "goal": "stuck",
+      "spec": {
+        "@type": "ViewSpec",
+        "specVersion": 1,
+        "net": "z4EBG9jCPCvLajA8Wsndp6kksaSNHsNDVfmbPnHoCn4Q5UmFoSf",
+        "view": "stuck",
+        "calls": [
+          {
+            "command": "analysis.verify",
+            "args": {
+              "properties": [
+                {
+                  "kind": "deadlock-free"
+                }
+              ]
+            }
+          }
+        ],
+        "engine": {
+          "registry": "pflow-native 0.8.0 wasm 6531375",
+          "app": "unknown"
+        },
+        "expect": {
+          "artifacts": [
+            "sha256:33ab99dacfb16a1974d42b0161df4c3372007110a3f44cdb5d61854ff6ae117b",
+            "sha256:48c9f44d965c0cb309ec49518dffaf0cc8c05aef6b738e3f48670ff5803dd274"
+          ],
+          "rounding": 9
+        },
+        "note": null,
+        "parents": []
+      },
+      "payload": "NY1LboMwEECvEs2aRHb8AXyQbqoshvEMtUIMsknSKOLuFa26f5831IXpg0tNc4agG3gkfkKAut7pCg0QTlOF8PkGmm83zBECYMbpVVM9PbgkeUEDWMYK4Q1LmRcua-I_5Zp--cgYp5muRynMsF227dIA5zFl3qXCY6preUGARab5ecy4pgcf1Kk7qcMT6-3gndGmdftpWSDAPV_z_MywNcDfC9O6d7CsSZDW_Q31C8_OB2Nw6PuIJIP2qPvWRnselPY6iiVj2rNSrdYKjVhLcXDR685ZEY-sdTtA81-yHfVibey9I0WDUT2T7Z3uogiKIupIOWTxQ2s6NmI73yoR1ykT47m1cGmgzPccUx4h9Nv2Aw"
     }
   ]
 }

@@ -1,0 +1,251 @@
+{
+  "_about": "What decides each check of docs/personas.md (docs/roadmap-rubric.md item 3.5). A claim is the part of a check one mechanism can settle. Its fate is exactly one of: tests (named tests or browser smoke steps; it passes when every one of them passed in results.json), gap (the check is not met today; its tests hold that fact and fail when it is no longer true), waits (the mechanism belongs to a roadmap item that is not built), elsewhere (it needs another repository or the live site), recorded (a record a person makes) or judgment (one line on why no mechanism can decide it). A cell lists its claims. After a change here, or a new run of the tests, `make matrix` writes the matrix into docs/personas.md; internal/rubric's tests fail when it is stale. Test names: go:<package dir>:<test>, deno:<file>:<name>, smoke:<smoke>:<step>.",
+  "checks": {
+    "D1": "a verdict on an example, cold, with the moves behind it",
+    "D2": "their own system to a verdict, a link and a CID",
+    "D3": "every term one click from a definition and a net",
+    "D4": "engine sentences told from assistant sentences",
+    "D5": "stop anywhere and keep it, no account",
+    "C1": "supply conserved, and a Lean file that passes",
+    "C2": "a generated contract from a registry install",
+    "C3": "a refused guard names the path that handles it",
+    "C4": "no surface says the contract is correct",
+    "P1": "compose from the catalog and see the legal joins",
+    "P2": "replay a failure, told in plain words",
+    "P3": "a pattern by its everyday name, in one step",
+    "P4": "whether mining works, from the first page",
+    "V1": "any verdict re-runs from its provenance",
+    "V2": "what is live, in one place, uncontradicted",
+    "V3": "a kernel-checked file, and an honest unknown",
+    "V4": "the sealing version of a CID, without reading code",
+    "L1": "a program of their language as a net, by CID",
+    "L2": "a verdict in their language's words",
+    "L3": "no L1 term below the math level",
+    "A1": "the right first tool from the initialize text",
+    "A2": "every claim has a tool that returns it with provenance",
+    "A3": "every error names a next step",
+    "A4": "status and sign-in read the same everywhere"
+  },
+  "claims": [
+    {"id": "D1.words", "says": "nothing on the first screen is a modelling term", "tests": [
+      "smoke:shell:no modelling term is on the first screen",
+      "deno:public/petri-place_test.ts:placement: nothing the first screen can show uses a modelling term"]},
+    {"id": "D1.cold", "says": "a first visit opens on the outcome level, and the first example opens with no account and no model call", "tests": [
+      "smoke:shell:a first visit opens on the outcome level, with no canvas",
+      "smoke:shell:the first thing to open is an example, as a plain link",
+      "smoke:links:card coffee-shop: a result opens",
+      "smoke:links:card coffee-shop: saved version, reproduced with no model call",
+      "go:cmd/webserver:TestNoModelRoutes"]},
+    {"id": "D1.verdict", "says": "each example shows what the engine answers today, not a stored picture of it", "tests": [
+      "deno:public/examples_test.ts:examples.json: every curated view replays to the digests it was recorded with"]},
+    {"id": "D1.moves", "says": "an example shows the move sequence that produced its verdict", "tests": [
+      "deno:public/examples_test.ts:examples.json: an example shows the moves behind its verdict, in order and in plain words, and the net can make them",
+      "smoke:links:card two-philosophers: the moves behind the verdict are shown in order",
+      "smoke:links:card two-philosophers: Go replays each move on the canvas, and goes back to the start"]},
+    {"id": "D2.chain", "says": "build, check, link and CID answer a caller with no sign-in, and the refuted property comes with its moves", "tests": [
+      "go:cmd/webserver:TestRubricOwnSystemNeedsNoSignIn"]},
+    {"id": "D2.meant", "says": "the model says what the person meant, and no tool name reached them", "judgment": "the person's own AI turns words into the model, in a conversation pflow does not see"},
+    {"id": "D2.lessons", "says": "the first path runs start to end with no sign-in and no page, in plain words", "tests": [
+      "go:cmd/webserver:TestTutorialWalksEveryPathAnonymously",
+      "go:cmd/webserver:TestTutorialPlainLinesArePlain",
+      "go:cmd/webserver:TestTutorialOnlyPredictReveals",
+      "go:internal/tutorial:TestSyllabusNeverWallsAnyoneOff"]},
+    {"id": "D3.nets", "says": "every catalog part and lesson has a net that seals to the CID its term states", "tests": [
+      "go:cmd/webserver:TestEveryPartHasItsTerm",
+      "go:cmd/webserver:TestCatalogNetsSealToTheirCIDs",
+      "go:cmd/webserver:TestTutorialTeachesOntologyTerms"]},
+    {"id": "D3.answers", "says": "a tool answer that uses a modelling term names it, with the term's page in the ontology", "tests": [
+      "go:cmd/webserver:TestMCPAnswersNameTheirTerms",
+      "go:cmd/webserver:TestMCPArtifactSummaryNamesItsTerms",
+      "go:cmd/webserver:TestGlossaryTablesAreWhole"]},
+    {"id": "D3.page", "says": "a modelling term on the page links to its definition and its net", "tests": [
+      "smoke:links:card two-philosophers: the first use of a term links to the page that explains it",
+      "deno:public/petri-term-links_test.ts:a report links the fields the server's glossary names, for the command that answers with them, and only those",
+      "go:cmd/webserver:TestPageTermsAreCurrent"]},
+    {"id": "D3.served", "says": "a term's page gives its definition and a net that shows it", "elsewhere": "the live site ontology.pflow.xyz"},
+    {"id": "D3.ask", "says": "the ontology has a plain-words way in", "waits": ["2.3"]},
+    {"id": "D3.book", "says": "a chapter's terms open a net", "elsewhere": "book-pflow-xyz, its generated links (trylinks.py)"},
+    {"id": "D4.answers", "says": "an engine answer carries its provenance, and a refusal does not", "tests": [
+      "go:cmd/webserver:TestMCPAnswersCarryProvenance",
+      "go:cmd/webserver:TestMCPArtifactSummaryCarriesProvenance",
+      "go:cmd/webserver:TestMCPRefusalCarriesNoProvenance"]},
+    {"id": "D4.page", "says": "a result on the page names the engine that made it", "tests": [
+      "smoke:links:card coffee-shop: the footer's version is the spec's engine"]},
+    {"id": "D5.keep", "says": "an unsaved model travels in a link, with no account", "tests": [
+      "go:cmd/webserver:TestRubricOwnSystemNeedsNoSignIn",
+      "smoke:links:copy link, unsaved small net: /?data=<permalink>#view="]},
+    {"id": "D5.class", "says": "the same lessons learned give one progress CID, whatever the order", "tests": [
+      "go:internal/tutorial:TestProgressIsAStateNotAnOrder"]},
+
+    {"id": "C1.supply", "says": "the hosted tools find a token net's supply law and write a Lean file for it", "tests": [
+      "go:cmd/webserver:TestRubricTokenNetConservesSupply"]},
+    {"id": "C1.kernel", "says": "the Lean kernel accepts that file", "tests": [
+      "go:internal/leancert:TestGoldenSupplyChecksInLean"]},
+    {"id": "C1.first", "says": "the contract goal opens on a supply net and its Lean file", "tests": ["smoke:shell:the contract goal opens at the model level", "smoke:shell:the contract goal offers the token supply, and its link keeps the placement", "smoke:shell:its Lean file is served, and the page says what accepted it"]},
+    {"id": "C2.hosted", "says": "the contract path has hosted lessons", "tests": [
+      "go:cmd/webserver:TestTutorialWalksEveryPathAnonymously",
+      "go:cmd/webserver:TestTutorialLessonsMatchTheOntology"]},
+    {"id": "C2.install", "says": "a generated contract passes its vectors from a registry install", "waits": ["3.1"]},
+    {"id": "C2.book", "says": "chapter 14's listing builds", "elsewhere": "book-pflow-xyz, chapter 14"},
+    {"id": "C3.path", "says": "a refused guard or data place names the path that handles it", "tests": [
+      "go:cmd/webserver:TestMCPEveryRefusalNamesTheNextStep",
+      "go:cmd/webserver:TestMCPBundleNetGuardRefusalNamesThePath",
+      "go:cmd/webserver:TestRubricDataPlaceRefusalNamesThePath"]},
+    {"id": "C4.promise", "says": "the connector promises consistent results, not right ones", "tests": [
+      "go:cmd/webserver:TestStatusFileIsWellFormed",
+      "go:cmd/webserver:TestStatusSurfacesAgree"]},
+    {"id": "C4.words", "says": "a word list refuses \"correct\" in contract copy", "tests": ["go:cmd/webserver:TestContractCopyNeverSaysCorrect"]},
+    {"id": "C4.terms", "says": "each token standard that states a supply law has a net and a certificate", "tests": ["go:cmd/webserver:TestCertificatesAreCurrent", "go:cmd/webserver:TestSupplyNetsKeepTheirLaw"]},
+
+    {"id": "P1.joins", "says": "picking a port shows the joins the server allows, and a part can be found and composed", "tests": [
+      "smoke:canvas:picking a port lights its targets",
+      "smoke:canvas:the legal targets come from pflow_bundle_candidates",
+      "go:cmd/webserver:TestFindReturnsAModelWithACID"]},
+    {"id": "P1.plain", "says": "the composition page opens on parts and joins, with no categorical term", "tests": [
+      "smoke:views:desktop: a first visit opens on the parts, at the outcome level",
+      "smoke:views:desktop, first open: no modelling term is on screen",
+      "smoke:views:desktop, first open: nor one of the page's own",
+      "smoke:views:desktop, a port picked: no modelling term is on screen",
+      "smoke:views:phone: a first visit opens on the parts, at the outcome level",
+      "smoke:views:phone, first open: no modelling term is on screen",
+      "smoke:views:phone, first open: nor one of the page's own"]},
+    {"id": "P2.words", "says": "a failed run is told in plain words with the replay one click away", "tests": [
+      "smoke:views:desktop: a failed run is told in words",
+      "smoke:views:desktop: the server's own words, unchanged",
+      "smoke:views:desktop, a failed run: no modelling term is on screen",
+      "smoke:views:desktop: the replay is one click away",
+      "smoke:views:phone: a failed run is told in words",
+      "smoke:views:phone: the replay is one click away",
+      "go:internal/notation:TestReadBackWords",
+      "go:internal/notation:TestReadBackAgreesWithTheEngine"]},
+    {"id": "P2.lessons", "says": "the systems path has lessons", "tests": [
+      "go:cmd/webserver:TestTutorialWalksEveryPathAnonymously",
+      "go:cmd/webserver:TestTutorialLessonsMatchTheOntology"]},
+    {"id": "P3.find", "says": "an everyday name returns a net with a CID in one call", "tests": [
+      "go:cmd/webserver:TestFindReturnsAModelWithACID",
+      "go:cmd/webserver:TestFindSaysWhatItMatched",
+      "go:internal/ontology:TestFindByEverydayName"]},
+    {"id": "P3.term", "says": "each part is an ontology term with that net", "tests": [
+      "go:cmd/webserver:TestEveryPartHasItsTerm",
+      "go:internal/ontology:TestCopyMatchesTheLock"]},
+    {"id": "P3.served", "says": "the served ontology has those terms", "elsewhere": "the live site ontology.pflow.xyz"},
+    {"id": "P4.first", "says": "the first page says where mining stands, in the status file's words", "tests": [
+      "smoke:shell:the workflow goal says where mining stands, in the status file's words",
+      "go:cmd/webserver:TestStatusSurfacesAgree"]},
+    {"id": "P4.book", "says": "chapters 5, 10 and 11 answer a process owner's questions", "judgment": "whether a chapter teaches its reader is a reading, not a test"},
+
+    {"id": "V1.connector", "says": "the call an answer names gives the same verdict again, on the engine go.mod pins", "tests": [
+      "go:cmd/webserver:TestRubricVerdictReplaysFromItsProvenance",
+      "go:cmd/webserver:TestProvenanceEngineIsGoMods"]},
+    {"id": "V1.page", "says": "a view on the page replays from its link, and says so when it differs", "tests": [
+      "deno:public/examples_test.ts:examples.json: every curated view replays to the digests it was recorded with",
+      "smoke:links:copy link: the copied link opens in a fresh page",
+      "smoke:links:tampered digest: the chip says so"]},
+    {"id": "V1.lessons", "says": "the prove path has lessons", "tests": [
+      "go:cmd/webserver:TestTutorialWalksEveryPathAnonymously",
+      "go:cmd/webserver:TestTutorialLessonsMatchTheOntology"]},
+    {"id": "V2.one", "says": "one file says what is live, the server bears it out, and no surface contradicts it", "tests": [
+      "go:cmd/webserver:TestStatusSurfacesAgree",
+      "go:cmd/webserver:TestStatusLiveStepsHaveEvidence",
+      "go:cmd/webserver:TestStatusOpenGatesHaveEvidence",
+      "go:cmd/webserver:TestStatusOnTheWayIsTheClosedGates",
+      "go:cmd/webserver:TestStatusFileIsServed"]},
+    {"id": "V3.kernel", "says": "the Lean kernel accepts a small net's file", "tests": [
+      "go:internal/leancert:TestGoldenChecksInLean/mutex"]},
+    {"id": "V3.unknown", "says": "a net too large to enumerate answers unknown, never a pass", "tests": [
+      "go:cmd/webserver:TestRubricTooLargeANetIsUnknown"]},
+    {"id": "V3.book", "says": "the book's Lean proofs build", "elsewhere": "book-pflow-xyz, its proofs workflow"},
+    {"id": "V4.connector", "says": "every answer states the sealing version of its CIDs", "tests": [
+      "go:cmd/webserver:TestMCPAnswersCarryProvenance"]},
+    {"id": "V4.page", "says": "the page states the sealing version beside a CID", "tests": [
+      "smoke:links:card two-philosophers: the footer states the sealing version beside the CID",
+      "smoke:links:card coffee-shop: the footer claims no sealing version for a net it cannot seal to its CID",
+      "deno:public/petri-seal-check_test.ts:sealedVersion: a net that seals to its CID gives the version; one that does not gives nothing",
+      "deno:public/petri-seal-check_test.ts:the footer states the version beside the CID when the record has it, and never guesses from a link"]},
+    {"id": "V4.term", "says": "each catalog net's term states the sealing contract it was sealed under", "tests": [
+      "go:cmd/webserver:TestEveryPartHasItsTerm"]},
+    {"id": "V4.served", "says": "the served release is the one its manifest states", "elsewhere": "the live site ontology.pflow.xyz"},
+
+    {"id": "L1.first", "says": "the music goal opens their path, not an honest \"not yet\"", "waits": ["3.3"]},
+    {"id": "L1.cid", "says": "a program of their language opens as a net by CID, with their labels", "waits": ["3.2"]},
+    {"id": "L1.lessons", "says": "the track path has lessons", "waits": ["3.3"]},
+    {"id": "L1.terms", "says": "the ontology has the lowering terms", "waits": ["3.3"]},
+    {"id": "L1.book", "says": "chapter 21 takes a BeatScript reader to a net", "judgment": "whether a chapter teaches its reader is a reading, not a test"},
+    {"id": "L2.words", "says": "a verdict is worded in the program's own terms", "waits": ["3.2"]},
+    {"id": "L3.words", "says": "a word list refuses an L1 term below the math level", "waits": ["3.2"]},
+
+    {"id": "A1.text", "says": "the initialize text opens with the loop and says where to start for both questions", "tests": [
+      "go:cmd/webserver:TestStatusInitializeLeadsWithTheLoop"]},
+    {"id": "A1.run", "says": "a cold agent picks the right first tool for both questions, with no trial call", "recorded": "cold-agent"},
+    {"id": "A1.lessons", "says": "\"teach me\" is a menu line, and the tutorial answers with no sign-in and no page", "tests": [
+      "go:cmd/webserver:TestPromptLearnPflow",
+      "go:cmd/webserver:TestTutorialWalksEveryPathAnonymously",
+      "go:cmd/webserver:TestTutorialRunsWithTabPushOff"]},
+    {"id": "A1.depth", "says": "the agent is told the depth its person was placed at", "tests": [
+      "go:cmd/webserver:TestTutorialPlace",
+      "go:internal/tutorial:TestPlacementAgreesWithThePage"]},
+    {"id": "A1.book", "says": "a part's answer names its chapters, and an engine's answer names the term whose page does", "tests": [
+      "go:cmd/webserver:TestPartsCatalogCarriesTheTerms",
+      "go:cmd/webserver:TestMCPAnswersNameTheirTerms"]},
+    {"id": "A1.chapters", "says": "a term's page names its chapter, and the book's llms.txt lists the links back", "elsewhere": "the live site ontology.pflow.xyz and book-pflow-xyz"},
+    {"id": "A2.answers", "says": "each step's evidence tool answers with provenance", "tests": [
+      "go:cmd/webserver:TestStatusLiveStepsHaveEvidence",
+      "go:cmd/webserver:TestMCPAnswersCarryProvenance"]},
+    {"id": "A2.terms", "says": "a term's meaning comes from the ontology's own tools, with no sign-in", "elsewhere": "the live site ontology.pflow.xyz (its MCP server)"},
+    {"id": "A3.next", "says": "every tool's refusal names a next step", "tests": [
+      "go:cmd/webserver:TestMCPEveryRefusalNamesTheNextStep",
+      "go:cmd/webserver:TestNextStepRule"]},
+    {"id": "A4.same", "says": "live and sign-in read the same in initialize, the tool descriptions, llms.txt and mcp.html", "tests": [
+      "go:cmd/webserver:TestStatusSurfacesAgree",
+      "go:cmd/webserver:TestStatusSignInMatchesTheServer",
+      "go:cmd/webserver:TestRubricToolDescriptionsAgreeOnSignIn",
+      "go:cmd/webserver:TestMCPDocsListEveryTool"]}
+  ],
+  "personas": [
+    {"id": "D", "name": "Describer"},
+    {"id": "C", "name": "Contract builder"},
+    {"id": "P", "name": "Process owner"},
+    {"id": "V", "name": "Verifier"},
+    {"id": "L", "name": "L2 composer"},
+    {"id": "A", "name": "Cold agent"}
+  ],
+  "surfaces": ["Landing", "Connector", "Editor", "Tutorial", "Ontology", "Book"],
+  "cells": {
+    "D/Landing": ["D1.words", "D1.cold", "D1.verdict", "D1.moves"],
+    "D/Connector": ["D2.chain", "D2.meant", "D4.answers", "D5.keep"],
+    "D/Editor": ["D3.nets", "D3.answers", "D3.page", "D4.page", "D5.keep"],
+    "D/Tutorial": ["D2.lessons", "D5.class"],
+    "D/Ontology": ["D3.nets", "D3.served", "D3.ask"],
+    "D/Book": ["D3.book"],
+    "C/Landing": ["C1.first", "C4.words"],
+    "C/Connector": ["C1.supply", "C1.kernel", "C3.path", "C4.promise"],
+    "C/Editor": ["C2.install", "C3.path"],
+    "C/Tutorial": ["C2.hosted", "C2.install"],
+    "C/Ontology": ["C4.terms", "C4.words"],
+    "C/Book": ["C2.book"],
+    "P/Landing": ["P4.first"],
+    "P/Connector": ["P1.joins", "P3.find"],
+    "P/Editor": ["P1.joins", "P1.plain", "P2.words"],
+    "P/Tutorial": ["P2.lessons"],
+    "P/Ontology": ["P3.term", "P3.served"],
+    "P/Book": ["P4.book"],
+    "V/Landing": ["V2.one"],
+    "V/Connector": ["V1.connector", "V3.kernel", "V3.unknown", "V4.connector"],
+    "V/Editor": ["V1.page", "V4.page"],
+    "V/Tutorial": ["V1.lessons"],
+    "V/Ontology": ["V4.term", "V4.served"],
+    "V/Book": ["V3.book"],
+    "L/Landing": ["L1.first"],
+    "L/Connector": ["L1.cid", "L2.words", "L3.words"],
+    "L/Editor": ["L1.cid", "L3.words"],
+    "L/Tutorial": ["L1.lessons"],
+    "L/Ontology": ["L1.terms"],
+    "L/Book": ["L1.book"],
+    "A/Landing": ["A4.same"],
+    "A/Connector": ["A1.text", "A1.run", "A2.answers", "A3.next", "A4.same"],
+    "A/Editor": ["A1.depth", "A3.next"],
+    "A/Tutorial": ["A1.lessons", "A3.next"],
+    "A/Ontology": ["A2.terms"],
+    "A/Book": ["A1.book", "A1.chapters"]
+  }
+}

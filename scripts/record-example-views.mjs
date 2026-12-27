@@ -27,6 +27,9 @@ const { fileURLToPath } = await import(`node:${'url'}`);
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const read = (p) => readFileSync(`${ROOT}${p}`);
 
+// The words the result itself uses for a move, so the card and what it opens to read the same.
+const { stepWords } = await import('../public/petri-results.js');
+
 const n = (x) => Number(x).toLocaleString('en-US');
 const sig = (x, d = 2) => String(+Number(x).toPrecision(d));
 
@@ -100,7 +103,7 @@ export const PLAN = [
     },
     {
         id: 'producer-consumer', title: 'Producer-Consumer', file: 'producer-consumer.jsonld', cid: 'z4EBG9jDW9ike1veSLWu9Et2dMTiPEWTMkai8TkjUtEaUVtyrda',
-        blurb: 'Bounded buffer concurrency — capacity constraints prevent overflow, token counts prove correctness.',
+        blurb: 'Bounded buffer concurrency — capacity constraints prevent overflow, and the count of free slots is what keeps it from overflowing.',
         goal: 'unbounded', inputs: {},
         opens(f) {
             const v = f.step('analysis.verify').result.verdicts[0];
@@ -120,7 +123,57 @@ export const PLAN = [
             return `no USDC is created or lost in transit: all ${inv.nodes.length} places always sum to ${n(inv.value)}`;
         },
     },
+    {
+        // A catalog net, not a landing file: the contract goal of the placement chip opens on it (docs/roadmap-rubric.md 2.6).
+        // The conserved goal's own plan lists totals with only plus signs, and this law has the supply on the other side, so
+        // the same question is asked of analysis.verify with the law written out.
+        id: 'token-supply', title: 'Token Supply', net: 'token-supply', cid: 'z4EBG9jDBswhYt71gjeNQaqdbDwYGmH43vXor5gPkgCYxF9HQiv',
+        blurb: 'The supply law of an ERC-20 as a plain net: three accounts that pay each other, and coins that are minted and burned.',
+        goal: 'conserved', inputs: {},
+        plan: [{ command: 'analysis.verify', args: { properties: [{ kind: 'invariant', expr: 'alice + bob + carol == total_supply' }] } }],
+        opens(f) {
+            const v = f.step('analysis.verify').result.verdicts[0];
+            need(v.status === 'proved' && v.method === 'structural', 'token-supply: the law is not proved from the arcs', v);
+            return 'the balances always add up to the supply: proved from how the arcs are drawn, whatever the amounts';
+        },
+    },
+    {
+        // The one card whose answer is "no", with the moves that lead there (docs/personas.md D1). The stuck goal's own plan adds
+        // two tables that point at where it could stick; the moves already say so, and the card opens to them alone.
+        id: 'two-philosophers', title: 'Two Philosophers', net: 'two-philosophers', cid: 'z4EBG9jCPCvLajA8Wsndp6kksaSNHsNDVfmbPnHoCn4Q5UmFoSf',
+        blurb: 'Two people share two forks, and each needs both to eat. Each picks up the fork on their left first.',
+        goal: 'stuck', inputs: {},
+        plan: [{ command: 'analysis.verify', args: { properties: [{ kind: 'deadlock-free' }] } }],
+        opens(f) {
+            const v = f.step('analysis.verify').result.verdicts[0];
+            need(v.status === 'refuted' && v.method === 'exhaustive', 'two-philosophers: stuck is not shown by a search of every state', v);
+            const { steps } = f.artifact('analysis.verify').data;
+            const moves = steps.filter((s) => s.transition).map((s) => stepWords(s.transition));
+            const end = Object.fromEntries(Object.entries(steps.at(-1).marking).map(([p, k]) => [p, [].concat(k)[0]]));
+            need(end.a_waiting === 1 && end.b_waiting === 1 && end.fork_1 === 0 && end.fork_2 === 0, 'two-philosophers: the last step does not leave both waiting with no fork free', end);
+            return `it can get stuck, in ${n(moves.length)} moves: ${moves.join(', then ')}, and each waits for the fork the other holds`;
+        },
+    },
 ];
+
+/** Where a card's net is: a landing file as served, or a net of the catalog, whose CID the catalog's index gives. */
+function netOf(ex) {
+    if (!ex.net) {
+        const file = `examples/landing/${ex.file}`;
+        const bytes = read(file);
+        return { file, bytes, cid: JSON.parse(bytes.toString('utf8'))['@id'] };
+    }
+    const { net } = JSON.parse(read('public/catalog/catalog.json').toString('utf8')).teaching.find((t) => t.id === ex.net);
+    return { file: `public/${net.file}`, bytes: read(`public/${net.file}`), cid: net.cid };
+}
+
+/** The Lean certificate for a card's net, when the catalog has one that the Lean kernel accepted. */
+function certificateOf(ex) {
+    const c = JSON.parse(read('public/catalog/certificates.json').toString('utf8')).certificates.find((x) => x.cid === ex.cid);
+    if (!c) return {};
+    need(c.lean.checked === 'pass', `${ex.id}: the Lean kernel has not accepted ${c.file}`, c.lean);
+    return { certificate: { file: c.file, note: `was accepted by the Lean kernel (${c.lean.library.replace(/ \(.*/, '')}). It proves this about the model; that a contract conforms to the model is checked separately.` } };
+}
 
 function need(ok, msg, detail) {
     if (!ok) throw new Error(`${msg}: ${JSON.stringify(detail).slice(0, 300)}`);
@@ -161,15 +214,15 @@ export async function record() {
     try { previous = JSON.parse(read('public/examples.json').toString('utf8')).examples || []; } catch { /* the first recording */ }
     const examples = [];
     for (const ex of PLAN) {
-        const bytes = read(`examples/landing/${ex.file}`);
+        const { file, bytes, cid } = netOf(ex);
         const model = JSON.parse(bytes.toString('utf8'));
-        need(model['@id'] === ex.cid, `${ex.id}: the file's @id is not the card's CID`, model['@id']);
+        need(cid === ex.cid, `${ex.id}: the net's CID is not the card's`, cid);
         const base = catalog.goals.find((g) => g.id === ex.goal);
         need(base, `${ex.id}: no goal ${ex.goal}`, ex.goal);
         // The goal's own ODE branch (average: recommend, then sim.ode over the recommended horizon), with the `when` taken off:
         // the guard still looks at it and carries its caution, which is how the footer will say "ODE on a net where the engine
         // recommends SSA". See the note on colour in PLAN.
-        const goal = ex.ode ? { ...base, plan: [base.plan[0], { command: 'sim.ode', args: { t_end: '$step0.t_end' } }] } : base;
+        const goal = ex.ode ? { ...base, plan: [base.plan[0], { command: 'sim.ode', args: { t_end: '$step0.t_end' } }] } : ex.plan ? { ...base, plan: ex.plan } : base;
 
         const live = new C.Registry(C.createHeadlessHost(model));
         const out = await G.runGoal(live, goal, ex.inputs);
@@ -201,8 +254,8 @@ export async function record() {
         const payload = kept && same((await V.decodeView(kept, { net: ex.cid })).spec, spec) ? kept : await V.encodeView(spec);
 
         examples.push({
-            id: ex.id, title: ex.title, cid: ex.cid, file: `examples/landing/${ex.file}`, sha256: sha256(bytes),
-            blurb: ex.blurb, opensTo, goal: ex.goal, spec, payload,
+            id: ex.id, title: ex.title, cid: ex.cid, file, sha256: sha256(bytes),
+            blurb: ex.blurb, opensTo, goal: ex.goal, spec, payload, ...certificateOf(ex),
         });
     }
     return {

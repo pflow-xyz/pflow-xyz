@@ -3151,6 +3151,22 @@ canvas.pv-canvas {
     opacity: 0.7;
     font-size: 0.85em;
 }
+/* An artifact's title in a result card: quiet by its colour, not by opacity, which would fade the link in it. */
+.pv-art-title {
+    color: var(--pv-ink-secondary);
+    font-size: 0.85em;
+}
+/* A modelling term that links to its page (petri-term-links.js). At the outcome level it has no href and is plain text. */
+.pv-term[href] {
+    color: var(--pv-accent);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+.pv-term[href]:focus-visible {
+    outline: 2px solid var(--pv-accent);
+    outline-offset: 0;
+    border-radius: 2px;
+}
 .pv-result-sets li,
 .pv-result-trace li,
 .pv-result-states li {

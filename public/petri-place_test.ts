@@ -54,6 +54,17 @@ Deno.test("placement: depth is the shell's level, and the toolchain follows the 
     assert(place(table, { goal: "music" }).note);
 });
 
+Deno.test("placement: the contract goal opens on the token supply at the model level, unless another depth is asked for", () => {
+    const pl = place(table, { goal: "contract" });
+    assertEquals([pl.persona, pl.example, pl.level], ["P2", "token-supply", "model"]);
+    assertEquals(["answer", "built", "math"].map((depth) => place(table, { goal: "contract", depth }).level), ["outcome", "model", "math"]);
+    const card = (examples.examples ?? examples).find((e: any) => e.id === pl.example);
+    assert(card.certificate, "the contract goal's example carries a proof");
+    const bad = structuredClone(table);
+    bad.personas.P2.level = "deep";
+    assertThrows(() => checkTable(bad), TypeError, "deep");
+});
+
 Deno.test("placement: the fragment round trips, keeps a #view= and drops what it does not know", () => {
     const a = { goal: "contract", depth: "built", code: "go", ai: "claude" };
     assertEquals(formatPlace(a, table), "goal:contract,depth:built,code:go,ai:claude");
@@ -68,6 +79,9 @@ Deno.test("placement: the fragment round trips, keeps a #view= and drops what it
     assertEquals(placedLevel("#place=depth:built", table), "model");
     assertEquals(placedLevel("#place=goal:teach", table), null);
     assertEquals(placedLevel("#view=abc", table), null);
+    assertEquals(placedLevel("", table), null);
+    assertEquals(placedLevel("#place=goal:contract", table), "model");
+    assertEquals(placedLevel("#place=goal:contract,depth:answer", table), "outcome");
 });
 
 Deno.test("placement: a broken table is refused, not guessed at", () => {
@@ -82,7 +96,7 @@ Deno.test("placement: nothing the first screen can show uses a modelling term", 
     assertEquals(modelTerms("A marketplace of replaceable parts, with a network."), []);
     const texts: string[] = [];
     for (const q of table.questions) { texts.push(q.text); for (const a of q.answers) texts.push(a.text, a.because); }
-    for (const p of Object.values<any>(table.personas)) if (p.note) texts.push(p.note);
+    for (const p of Object.values<any>(table.personas)) for (const t of [p.note, p.offer]) if (t) texts.push(t);
     texts.push(...Object.values<string>(table.paths), ...Object.values<string>(table.levels));
     for (const answers of [{}, { goal: "contract", ai: "claude" }, { goal: "music", depth: "answer" }]) {
         const chip = chipText(place(table, answers));

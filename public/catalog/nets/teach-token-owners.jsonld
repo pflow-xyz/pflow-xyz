@@ -1,0 +1,499 @@
+{
+  "@context": "https://pflow.xyz/schema",
+  "@type": "PetriNet",
+  "@version": "1.1",
+  "arcs": [
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "cat_unminted",
+      "target": "mint_cat_to_alice",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "mint_cat_to_alice",
+      "target": "cat_owned_by_alice",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "mint_cat_to_alice",
+      "target": "alice_count",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "cat_owned_by_alice",
+      "target": "alice_burns_cat",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "alice_count",
+      "target": "alice_burns_cat",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "alice_burns_cat",
+      "target": "cat_unminted",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "cat_unminted",
+      "target": "mint_cat_to_bob",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "mint_cat_to_bob",
+      "target": "cat_owned_by_bob",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "mint_cat_to_bob",
+      "target": "bob_count",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "cat_owned_by_bob",
+      "target": "bob_burns_cat",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "bob_count",
+      "target": "bob_burns_cat",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "bob_burns_cat",
+      "target": "cat_unminted",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "cat_owned_by_alice",
+      "target": "alice_sends_cat_to_bob",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "alice_count",
+      "target": "alice_sends_cat_to_bob",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "alice_sends_cat_to_bob",
+      "target": "cat_owned_by_bob",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "alice_sends_cat_to_bob",
+      "target": "bob_count",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "cat_owned_by_bob",
+      "target": "bob_sends_cat_to_alice",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "bob_count",
+      "target": "bob_sends_cat_to_alice",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "bob_sends_cat_to_alice",
+      "target": "cat_owned_by_alice",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "bob_sends_cat_to_alice",
+      "target": "alice_count",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "dog_unminted",
+      "target": "mint_dog_to_alice",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "mint_dog_to_alice",
+      "target": "dog_owned_by_alice",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "mint_dog_to_alice",
+      "target": "alice_count",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "dog_owned_by_alice",
+      "target": "alice_burns_dog",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "alice_count",
+      "target": "alice_burns_dog",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "alice_burns_dog",
+      "target": "dog_unminted",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "dog_unminted",
+      "target": "mint_dog_to_bob",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "mint_dog_to_bob",
+      "target": "dog_owned_by_bob",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "mint_dog_to_bob",
+      "target": "bob_count",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "dog_owned_by_bob",
+      "target": "bob_burns_dog",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "bob_count",
+      "target": "bob_burns_dog",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "bob_burns_dog",
+      "target": "dog_unminted",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "dog_owned_by_alice",
+      "target": "alice_sends_dog_to_bob",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "alice_count",
+      "target": "alice_sends_dog_to_bob",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "alice_sends_dog_to_bob",
+      "target": "dog_owned_by_bob",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "alice_sends_dog_to_bob",
+      "target": "bob_count",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "dog_owned_by_bob",
+      "target": "bob_sends_dog_to_alice",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "bob_count",
+      "target": "bob_sends_dog_to_alice",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "bob_sends_dog_to_alice",
+      "target": "dog_owned_by_alice",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "bob_sends_dog_to_alice",
+      "target": "alice_count",
+      "weight": [
+        1
+      ]
+    }
+  ],
+  "name": "Tokens with one owner each",
+  "places": {
+    "alice_count": {
+      "@type": "Place",
+      "initial": [
+        1
+      ],
+      "x": 160,
+      "y": 60
+    },
+    "bob_count": {
+      "@type": "Place",
+      "initial": [
+        0
+      ],
+      "x": 720,
+      "y": 60
+    },
+    "cat_owned_by_alice": {
+      "@type": "Place",
+      "initial": [
+        1
+      ],
+      "x": 160,
+      "y": 220
+    },
+    "cat_owned_by_bob": {
+      "@type": "Place",
+      "initial": [
+        0
+      ],
+      "x": 720,
+      "y": 220
+    },
+    "cat_unminted": {
+      "@type": "Place",
+      "initial": [
+        0
+      ],
+      "x": 440,
+      "y": 320
+    },
+    "dog_owned_by_alice": {
+      "@type": "Place",
+      "initial": [
+        0
+      ],
+      "x": 160,
+      "y": 480
+    },
+    "dog_owned_by_bob": {
+      "@type": "Place",
+      "initial": [
+        0
+      ],
+      "x": 720,
+      "y": 480
+    },
+    "dog_unminted": {
+      "@type": "Place",
+      "initial": [
+        1
+      ],
+      "x": 440,
+      "y": 580
+    }
+  },
+  "token": [
+    "https://pflow.xyz/tokens/black"
+  ],
+  "transitions": {
+    "alice_burns_cat": {
+      "@type": "Transition",
+      "x": 200,
+      "y": 340
+    },
+    "alice_burns_dog": {
+      "@type": "Transition",
+      "x": 200,
+      "y": 600
+    },
+    "alice_sends_cat_to_bob": {
+      "@type": "Transition",
+      "x": 440,
+      "y": 180
+    },
+    "alice_sends_dog_to_bob": {
+      "@type": "Transition",
+      "x": 440,
+      "y": 440
+    },
+    "bob_burns_cat": {
+      "@type": "Transition",
+      "x": 680,
+      "y": 340
+    },
+    "bob_burns_dog": {
+      "@type": "Transition",
+      "x": 680,
+      "y": 600
+    },
+    "bob_sends_cat_to_alice": {
+      "@type": "Transition",
+      "x": 440,
+      "y": 240
+    },
+    "bob_sends_dog_to_alice": {
+      "@type": "Transition",
+      "x": 440,
+      "y": 500
+    },
+    "mint_cat_to_alice": {
+      "@type": "Transition",
+      "x": 300,
+      "y": 280
+    },
+    "mint_cat_to_bob": {
+      "@type": "Transition",
+      "x": 580,
+      "y": 280
+    },
+    "mint_dog_to_alice": {
+      "@type": "Transition",
+      "x": 300,
+      "y": 540
+    },
+    "mint_dog_to_bob": {
+      "@type": "Transition",
+      "x": 580,
+      "y": 540
+    }
+  }
+}

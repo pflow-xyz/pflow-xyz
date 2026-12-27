@@ -3,7 +3,7 @@
 //
 //   deno run -A scripts/links-smoke.ts http://127.0.0.1:8080/ [--chrome /path/to/chrome]
 //
-// In headless Chrome: the six example cards open into their recorded views (a real click on each card, so the #view= the
+// In headless Chrome: the example cards open into their recorded views (a real click on each card, so the #view= the
 // card carries must survive the navigation) and reproduce with no model call, as a result CARD in the docked Find a check pane
 // (petri-results-pane.js: `.pv-ask-card` in `.pv-chat`, with the link's status strip on top; there is no result dialog and
 // no modal over the page); a tampered digest says it differs, with both engine versions; a link that asks for an edit is
@@ -40,6 +40,7 @@ let failures = 0, checks = 0;
 const ok = (cond: unknown, what: string, detail = "") => {
   checks++;
   if (!cond) { failures++; console.log(`  FAIL ${what}${detail ? `: ${detail}` : ""}`); }
+  else if (Deno.env.get("SMOKE_STEPS")) console.log(`  ok ${what}`); // cmd/rubric-matrix records the steps that held
 };
 const same = (a: unknown, b: unknown, what: string) => ok(JSON.stringify(a) === JSON.stringify(b), what, `${JSON.stringify(a)} !== ${JSON.stringify(b)}`);
 const q = (s: string) => JSON.stringify(s);
@@ -168,13 +169,14 @@ async function noModel(p: any, label: string, baseline: string[], { pane = true 
 
 {
   const html = await (await fetch(url)).text();
-  const cards = [...html.matchAll(/<div class="model-card" data-example="([^"]+)"[\s\S]*?<\/div>\s*<\/a>\s*<a class="model-card-canvas"[^>]*>Open the canvas<\/a>\s*<\/div>/g)];
-  same(cards.map((m) => m[1]), examples.map((e) => e.id), "the static HTML has the six cards, each with its view link and 'Open the canvas'");
+  const cards = [...html.matchAll(/<div class="model-card" data-example="([^"]+)"[\s\S]*?<\/div>\s*<\/a>\s*<a class="model-card-canvas"[^>]*>Open the canvas<\/a>\s*(?:<a class="model-card-canvas model-card-proof"[^>]*>[^<]*<\/a>\s*)?<\/div>/g)];
+  same(cards.map((m) => m[1]), examples.map((e) => e.id), "the static HTML has a card for every example, each with its view link and 'Open the canvas'");
   for (const e of examples) {
     const card = cards.find((m) => m[1] === e.id)?.[0] ?? "";
     ok(card.includes(`Opens to: ${e.opensTo.replaceAll("&", "&amp;")}`), `${e.id}: 'Opens to' is in the HTML, not drawn by a script`);
     ok(/<a class="model-card-main" href="\/\?cid=[^"]*#view=[A-Za-z0-9_-]+"/.test(card), `${e.id}: the card is a plain link carrying #view=`);
     ok(/<img alt="[^"]+" src="\/img\/z\w+\.svg"/.test(card), `${e.id}: the thumbnail is kept`);
+    same(card.match(/model-card-proof" href="([^"]+)"/)?.[1], e.certificate && `/${e.certificate.file}`, `${e.id}: a Lean file is linked only where the catalog has one the kernel accepted`);
   }
 }
 
@@ -249,6 +251,11 @@ for (const e of examples) {
     ok(eng ? r.rows["Engine"]?.startsWith(eng) : !r.rows["Engine"], `${label}: the footer's engine is ${eng ?? "absent (the calls run none)"}`, r.rows["Engine"]);
     ok(r.rows["Version"]?.includes(e.spec.engine.registry), `${label}: the footer's version is the spec's engine`, r.rows["Version"]);
     ok(r.rows["Version"]?.includes(`net ${e.cid.slice(0, 5)}`), `${label}: the footer names the net`, r.rows["Version"]);
+    // The page says the sealing version when it has sealed that net again and got its CID (petri-seal-check.js): not for the
+    // two nets stored under an older recipe, and tic-tac-toe takes longer than the page waits on most machines.
+    const sealed = `/sealed under contract version 2/.test([...document.querySelectorAll('.pv-chat [data-prov-version]')].at(-1)?.textContent ?? '')`;
+    if (e.id === "coffee-shop" || e.id === "usdc-bridge") { await sleep(1500); ok(!(await p.eval(sealed)), `${label}: the footer claims no sealing version for a net it cannot seal to its CID`); }
+    else if (e.id !== "tic-tac-toe") ok(await p.waitFor(sealed, 12000), `${label}: the footer states the sealing version beside the CID`);
     ok(r.evidence >= e.spec.expect.artifacts.length, `${label}: every recorded result is drawn`, `${r.evidence} of ${e.spec.expect.artifacts.length}`);
     ok(r.warnings.some((w: string) => w.startsWith("engine caution: ODE on a net where the engine recommends SSA")) === (eng === "ODE"), `${label}: the engine guard's caution appears exactly for the ODE views`, JSON.stringify(r.warnings));
     ok(!r.warnings.some((w: string) => /differs|refused|partial|not reproducible/.test(w)), `${label}: no drift, refusal or partial notice`, JSON.stringify(r.warnings));
@@ -258,6 +265,26 @@ for (const e of examples) {
     if (e.spec.calls.some((c: any) => c.command === "sim.ode")) ok(r.svgs >= 1, `${label}: the curve is drawn`);
   }
   same(placeIds(JSON.parse(await model(p))), placeIds(nets[e.cid]), `${label}: the net is open in the editor`);
+  if (e.id === "two-philosophers") {
+    // The answer is "it can get stuck": the moves are shown in order, in words, and Go puts each on the canvas.
+    const card = `[...document.querySelectorAll('.pv-chat .pv-ask-card')].at(-1)`;
+    same(await p.eval(`[...${card}.querySelectorAll('.pv-result-trace li')].map((li) => li.querySelector('em, strong').textContent)`), ["start", "a takes left", "b takes left"], `${label}: the moves behind the verdict are shown in order`);
+    const forks = async () => { const m = JSON.parse(await model(p)).places; return ["a_waiting", "b_waiting", "fork_1", "fork_2"].map((id) => m[id].initial[0]); };
+    same(await forks(), [0, 0, 1, 1], `${label}: the canvas starts with both forks free`);
+    const at = [];
+    for (const step of [1, 2, 0]) { await p.eval(`${card}.querySelector('[data-goto-step="${step}"]').click()`); await sleep(300); at.push(await forks()); }
+    same(at, [[1, 0, 0, 1], [1, 1, 0, 0], [0, 0, 1, 1]], `${label}: Go replays each move on the canvas, and goes back to the start`);
+    // The terms link to their pages, at the depths that use terms.
+    const terms = () => p.eval(`[...${card}.querySelectorAll('a.pv-term')].map((a) => [a.textContent, a.getAttribute('href'), a.target, a.rel, a.tabIndex])`);
+    same(await terms(), [["deadlock-free", "https://ontology.pflow.xyz/term/deadlock", "_blank", "noopener", 0]], `${label}: the first use of a term links to the page that explains it`);
+    ok(await p.eval(`(() => { const a = ${card}.querySelector('a.pv-term'); a.focus(); return document.activeElement === a; })()`), `${label}: the keyboard reaches the term's link`);
+    await p.eval(`pflowShell.shell.setLevel('outcome')`); await sleep(200);
+    ok(await p.eval(`[...document.querySelectorAll('a.pv-term')].every((a) => !a.hasAttribute('href'))`), `${label}: at the outcome level a term is plain text`);
+    await p.eval(`pflowShell.shell.setLevel('math')`); await sleep(200);
+    same((await terms()).map((t: any) => t[1]), ["https://ontology.pflow.xyz/term/deadlock"], `${label}: at the math level it links again`);
+    await p.eval(`pflowShell.shell.setLevel('model')`);
+    await shot(p, "result-two-philosophers-1280");
+  }
   same(await viewWorkers(p), 1, `${label}: one replay worker, off the page's thread`);
   await noModel(p, label, baseline);
   same(problemsOf(p), [], `${label}: no page errors`);

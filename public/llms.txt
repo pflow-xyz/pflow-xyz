@@ -48,7 +48,10 @@ weight component means "this color is not involved".
   https://pflow.xyz/mcp returns four short questions; `menu`, `lesson` and `predict`
   carry on from there. No sign-in, no page, nothing stored: progress is a record
   the caller carries. The person guesses, then the engine answers.
-- The order of the lessons is itself a net,
+- There are five paths, and `path` picks one: A First verdict (the start), B Contracts,
+  C Systems, D Prove it, E Teach it. On B, making a contract's code and checking that it
+  conforms are not here yet, and the path says so.
+- The order of a path's lessons is itself a net, the first path's being
   [syllabus.jsonld](https://pflow.xyz/catalog/syllabus.jsonld): what can be learned
   next is what that net enables. Its content ID is in every answer, and `pflow_get`
   reads it.
@@ -64,7 +67,7 @@ weight component means "this color is not involved".
   JSON Schema (draft 2020-12, CC0), for validating a net or constraining a writer
 - [Book](https://book.pflow.xyz): Petri nets as a universal abstraction
 - [Composition views](https://pflow.xyz/compose.html): one composition of three Petri nets
-  drawn in many conventions (cospans, spiders, operad, string diagrams, flat net, …); every
+  drawn as parts and joins, and in many conventions (cospans, spiders, operad, string diagrams, flat net, …); every
   link rule runs in the page as WebAssembly. Each view has a link (#view=<id>&ex=<example>);
   the index is https://pflow.xyz/compose.html#view=index
 

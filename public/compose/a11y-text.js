@@ -71,6 +71,7 @@ export function eventText(ev) {
     case 'piece-moved': return `Piece moved in the ${ev.slot} slot.`;
     case 'mode': return `Plan mode ${ev.mode}.`;
     case 'plan-reset': return 'Plan reset to plan connect4 exact.';
+    case 'level': return `Depth: ${ev.level}.`;
     case 'refused': return `Refused: ${ev.error && ev.error.message || 'the registry refused the edit'}`;
     default: return '';
   }
@@ -148,4 +149,10 @@ export function viewNews({ lastKey, drawn, key, broken = false }) {
 /** Say a status line once: `said` is the last one said (null at first); returns the text to say, or '' when it is the same again. */
 export function newStatus(said, text) {
   return text && text !== said ? text : '';
+}
+
+/** A step or a count of the flat net in words: "fused:orders/dequeue+workers/acquire" -> "orders dequeue and workers acquire". */
+export function plainName(id) {
+  const parts = String(id).replace(/^(fused|wire)[:~]/, '').split('+').map((p) => p.replace(/[/~_:]+/g, ' ').trim());
+  return parts.length < 2 ? parts[0] : `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`;
 }

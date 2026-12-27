@@ -4,6 +4,7 @@ go_library(
     name = "webserver_lib",
     srcs = [
         "catalog.go",
+        "catalog_certs.go",
         "composition.go",
         "content_negotiation.go",
         "deploy.go",
@@ -42,6 +43,7 @@ go_library(
         "mcp_skill.go",
         "mcp_tutorial.go",
         "mcp_tutorial_lessons.go",
+        "mcp_tutorial_paths.go",
         "mcp_workbench.go",
         "mcp_workbench_engine.go",
         "metrics.go",
@@ -117,6 +119,7 @@ go_test(
     name = "webserver_test",
     srcs = [
         "author_identity_test.go",
+        "catalog_certs_test.go",
         "catalog_test.go",
         "composition_test.go",
         "content_negotiation_test.go",
@@ -133,6 +136,7 @@ go_test(
         "mcp_directory_test.go",
         "mcp_game_parity_test.go",
         "mcp_game_test.go",
+        "mcp_glossary_page_test.go",
         "mcp_glossary_test.go",
         "mcp_hide_test.go",
         "mcp_lean_test.go",
@@ -143,6 +147,7 @@ go_test(
         "mcp_models_parity_test.go",
         "mcp_oauth_session_test.go",
         "mcp_oauth_test.go",
+        "mcp_offline_goldens_test.go",
         "mcp_pages_test.go",
         "mcp_parts_test.go",
         "mcp_provenance_test.go",
@@ -159,6 +164,7 @@ go_test(
         "net_schema_test.go",
         "no_llm_test.go",
         "notation_test.go",
+        "rubric_checks_test.go",
         "sample_card_test.go",
         "schema_bundle_test.go",
         "schema_version_test.go",
@@ -188,7 +194,8 @@ go_test(
     # examples/landing/coffee-shop.jsonld and artifact/engine.lock.json.
     # keep: mcp_lean_test.go reads internal/leancert/testdata/cases.json, notation_test.go
     # docs/notation, and the tab and tutorial tests testdata/tab-teach.
-    # keep: catalog_test.go holds public/catalog to public/files.bzl.
+    # keep: catalog_test.go and catalog_certs_test.go hold public/catalog to public/files.bzl.
+    # keep: mcp_glossary_page_test.go holds public/petri-terms.js to mcp_glossary.go.
     # keep: mcp_rewrite_test.go reads go-pflow's rewrite nets under testdata/rewrite.
     data = [
         "artifact/engine.lock.json",
@@ -209,7 +216,9 @@ go_test(
         "//parity:model",
         "//parity:native_game",
         "//parity:native_mcp",
+        "//parity:native_tutorial",
         "//public:files.bzl",
+        "//public:petri-terms.js",
         "//public:public_files",
     ] + glob(["testdata/rewrite/*.json"]),
     embed = [":webserver_lib"],
@@ -220,6 +229,7 @@ go_test(
         "//internal/netschema",
         "//internal/ontology",
         "//internal/record",
+        "//internal/rubric",
         "//internal/schemaversion",
         "//internal/seal",
         "//internal/static",

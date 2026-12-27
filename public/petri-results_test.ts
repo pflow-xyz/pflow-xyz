@@ -54,13 +54,26 @@ Deno.test("finding 17: verdicts in a report read as sentences, not raw JSON, and
         { status: "refuted", method: "exhaustive", detail: "10 deadlock state(s) reachable", property: { kind: "deadlock-free" }, trace: ["a", "b"], counterexample: { trace: ["a"] } },
     ], state_count: 2706 } };
     const html = renderArtifact({} as any, art).html;
-    assert(html.includes("deadlock-free: proved · exhaustive · no deadlock among all 2,706 reachable states"), html);
+    const read = html.replace(/<a class="pv-term"[^>]*>([^<]*)<\/a>/g, "$1"); // the kind may be a link (petri-term-links_test.ts); the sentence is what is read
+    assert(read.includes("deadlock-free: proved · exhaustive · no deadlock among all 2,706 reachable states"), html);
     assert(html.includes("trace: a → b"), html);
     assert(!html.includes('{&quot;status&quot;') && !html.includes('{"status"'), "a verdict came out as raw JSON");
     assert(html.includes('class="pv-analysis-table pv-field-table"'));
     const css = await Deno.readTextFile(new URL("./petri-view.css", import.meta.url));
     assert(/\.pv-field-table td:first-child\s*\{[^}]*white-space:\s*nowrap/.test(css), "field names must not wrap");
     assert(/\.pv-field-table td:last-child\s*\{[^}]*overflow-wrap:\s*anywhere/.test(css), "values wrap instead");
+});
+
+Deno.test("a trace reads as the moves in order, in the net's own words: a label when there is one, else the id read as words", async () => {
+    const { stepWords } = await import("./petri-results.js");
+    const net = { transitions: { a_takes_left: {}, pay: { label: "Pay the bill" }, t1: { label: "Go" }, t2: { label: "Go" }, x: { label: "<b>x</b>" } } };
+    assertEquals(["a_takes_left", "pay", "t1", "gone", "__"].map((t) => stepWords(t, net)), ["a takes left", "Pay the bill", "Go (t1)", "gone", "__"]);
+    assertEquals(stepWords("a_takes_left"), "a takes left", "a net is not needed");
+    assertEquals(stepWords("toString", net), "toString");
+    const art = { id: "a1", data: { kind: "trace", steps: [{ marking: { p: 1 } }, { transition: "pay", marking: { p: 0 } }, { transition: "x", marking: { p: 0 } }] } };
+    const html = renderArtifact({} as any, art, { net }).html;
+    assertEquals([...html.matchAll(/data-goto-step="(\d)"[\s\S]*?<(?:em|strong)[^>]*>([^<]*)</g)].map((m) => [m[1], m[2]]), [["0", "start"], ["1", "Pay the bill"], ["2", "&lt;b&gt;x&lt;/b&gt;"]]);
+    assert(html.includes('title="pay"'), "the id the canvas shows is kept");
 });
 
 Deno.test("finding 17: the Find a check pane docks beside the shell on a wide screen instead of covering it", async () => {

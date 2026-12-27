@@ -22,6 +22,7 @@ import { h, registerBuiltins } from './petri-shell-views.js';
 import { notationView } from './petri-shell-notation.js';
 import { placementTable, registerGuide, startBlock } from './petri-shell-guide.js';
 import { placedLevel } from './petri-place.js';
+import { setTermLinks } from './petri-term-links.js';
 
 const WIDE_SPLIT = '(min-width: 1100px)';
 const PHONE = `(max-width: ${PHONE_MAX}px)`;
@@ -282,6 +283,7 @@ export async function mountShell(wrapper, { storage = globalThis.localStorage, v
         }
         wrapper.dataset.canvas = canvasShown() ? 'shown' : 'hidden';
         wrapper.dataset.level = L.level;
+        setTermLinks(document, L.level !== 'outcome'); // the outcome level is free of modelling terms
         for (const b of levelBtns) b.setAttribute('aria-checked', String(b.dataset.level === L.level));
         drawNarration();
         // The split is the canvas beside a centre panel. At the outcome level there is no canvas, so the panel has the centre.

@@ -259,6 +259,11 @@ export function liveScenario(id) {
   return engines.live.call('bundle.run', { scenario: id });
 }
 
+/** bundle.export: the open composition as the PetriNetBundle document other tools read. */
+export function exportBundle() {
+  return engines.live.call('bundle.export', { form: 'bundle' }).document;
+}
+
 /**
  * A command on the live engine: what the store (state.js) edits the open
  * composition and plan with (bundle.add_link, plan.add_piece, ...) and re-reads

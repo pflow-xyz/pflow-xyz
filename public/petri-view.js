@@ -174,6 +174,8 @@ PetriView = class PetriView extends HTMLElement {
         
         // Original CID from URL (for revert functionality)
         this._originalCid = null;
+        // The document that CID names, as it arrived (the editor normalizes the model): {cid, text, version?}, for _sealedUnder.
+        this._sealDoc = null;
         
         // ODE Simulation
         this._simulationDialog = null;
@@ -1776,6 +1778,17 @@ PetriView = class PetriView extends HTMLElement {
     }
 
     /**
+     * The sealing contract version `cid` is known to be sealed under, or null: known means this page sealed the net it
+     * fetched for that CID and got the CID back (petri-seal-check.js, in a Worker). Asked once per net.
+     */
+    _sealedUnder(cid) {
+        const d = this._sealDoc;
+        if (!d || d.cid !== cid) return Promise.resolve(null);
+        d.version ||= import('./petri-seal-check.js').then((m) => m.sealedInWorker(d.text, cid)).catch(() => null);
+        return d.version;
+    }
+
+    /**
      * The CID the net the editor holds is saved under, when it is saved and unchanged since. The URL says: ?cid= with
      * no ?data= (the editor adds ?data= on the first edit, and the save paths write ?cid= alone). Null otherwise, which
      * is the unsaved net: a view link then carries the net, or asks for a save first.
@@ -2729,6 +2742,7 @@ PetriView = class PetriView extends HTMLElement {
                 const response = await fetch(`/o/${cid}`);
                 if (response.ok) {
                     const data = await response.json();
+                    this._sealDoc = { cid, text: JSON.stringify(data) };
                     this._model = data || {};
                     // Store the original CID for revert functionality
                     this._originalCid = cid;
@@ -6234,7 +6248,7 @@ PetriView = class PetriView extends HTMLElement {
                 b.classList.toggle('pv-active', on);
                 b.setAttribute('aria-pressed', on ? 'true' : 'false');
             });
-            const out = R.renderArtifact(this._solverModule, current);
+            const out = R.renderArtifact(this._solverModule, current, { net: this._model });
             view.innerHTML = (out.svg || '') + out.html;
             if (out.plotData) this._solverModule.SVGPlotter.setupInteractivity(out.plotData);
             R.wireArtifact(view, current, (id, a) => reg.execute(id, a), (m) => this._toast(m, 'error'));
@@ -7481,6 +7495,7 @@ PetriView = class PetriView extends HTMLElement {
         try { if (prev) localStorage.setItem('pflow_tab_prev', prev); } catch { /* too big or private mode: Edit > Undo still has it */ }
         this._tabBaseline = T.netKey(this._model);
         this._originalCid = cid || null;
+        this._sealDoc = cid ? { cid, text: JSON.stringify(net) } : null;
         this._netSource = cid ? 'cid' : 'data';
         try { window.history.replaceState({}, document.title, T.pushedAddress(window.location.href, cid)); } catch { /* the address is cosmetic */ }
         try { this._refit?.(); } catch { /* framing is cosmetic */ }

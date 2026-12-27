@@ -12,7 +12,7 @@
 // opens through the same link-open path as a shared link.
 
 import { h } from './petri-shell-views.js';
-import { checkTable, chipText, parsePlace, place, withPlace } from './petri-place.js';
+import { checkTable, chipText, formatPlace, parsePlace, place, withPlace } from './petri-place.js';
 
 /** The one sentence the first screen opens on. The words are public/status.json's `pitch` (cmd/webserver/status_test.go). */
 export const PITCH = "Describe a system in plain words and get back a model you can read, an engine's answer on whether it holds, and a Lean proof of what holds.";
@@ -32,7 +32,7 @@ export const LINKS = Object.freeze([
     { href: 'https://blog.stackdump.com', title: 'The blog', text: 'Technical notes on Petri nets and the systems built on them.' },
     { href: 'https://ontology.pflow.xyz', title: 'The ontology', text: 'The terms, patterns and definitions behind the models, as open data (CC0) you can browse and query.' },
     { href: 'https://github.com/pflow-xyz/pflow-xyz', title: 'GitHub', text: 'The editor, the engines and the checks you can re-run yourself. MIT.' },
-    { href: '/compose.html', title: 'Compose', text: 'Snap parts together into one system and see it in ten categorical views.' },
+    { href: '/compose.html', title: 'Compose', text: 'Join ready-made parts into one system and see what happens when it runs.' },
 ]);
 
 /** The loop pflow runs, in the order a person meets it. The words are public/status.json's, held there by cmd/webserver/status_test.go: change that file first. */
@@ -60,14 +60,19 @@ export function exampleCards(doc = document) {
 }
 
 /** One example as the first screen offers it: the picture, the name and the table's own plain sentence. */
-function firstCard(id, offer, doc = document) {
+function firstCard(id, offer, place, doc = document) {
     const card = doc.getElementById('pf-examples')?.content?.querySelector(`.model-card[data-example="${id}"]`);
     const link = card?.querySelector('a.model-card-main');
     if (!link) return null;
     const img = card.querySelector('img');
-    return h('a', { class: 'pf-first-card', href: link.getAttribute('href') },
+    const proof = card.querySelector('.model-card-proof');
+    // The answers go along in the link, so the example opens at the depth this starting point does.
+    const main = h('a', { class: 'pf-first-card', href: `${link.getAttribute('href')}${place ? `&place=${place}` : ''}` },
         img ? h('img', { alt: '', src: img.getAttribute('src'), loading: 'lazy' }) : null,
         h('span', { class: 'pf-first-body' }, h('b', { text: card.dataset.title || id }), h('span', { text: offer || '' })));
+    if (!proof) return [main];
+    // What was proved, and by what: the card's own words, written from the certificate.
+    return [main, h('p', { class: 'pf-note pf-first-proof' }, h('a', { href: proof.getAttribute('href'), text: proof.textContent }), ` ${proof.dataset.note}`)];
 }
 
 /**
@@ -98,8 +103,7 @@ export function startBlock({ shell, open, loc = globalThis.location, hist = glob
             chipLine.textContent = chip.line;
             chipWhy.textContent = chip.because;
             const items = [];
-            const card = pl.example ? firstCard(pl.example, table.personas[pl.persona].offer) : null;
-            if (card) items.push(card);
+            if (pl.example) items.push(...(firstCard(pl.example, table.personas[pl.persona].offer, formatPlace(given, table)) || []));
             if (pl.note) items.push(h('p', { class: 'pf-note', text: pl.note }));
             if (pl.status) {
                 const path = (await statusFile())?.paths?.find((x) => x.id === pl.status);
@@ -109,10 +113,12 @@ export function startBlock({ shell, open, loc = globalThis.location, hist = glob
         };
         const answer = (qid, aid) => {
             const given = parsePlace(loc.hash, table);
+            const before = place(table, given).level;
             if (aid) given[qid] = aid; else delete given[qid];
             const hash = withPlace(loc.hash, given, table);
             try { hist.replaceState(hist.state, '', `${loc.pathname}${loc.search}${hash}`); } catch { /* a sandboxed page: the answers last until reload */ }
-            if (qid === 'depth') shell.setLevel(place(table, given).level);
+            const { level } = place(table, given);
+            if (qid === 'depth' || level !== before) shell.setLevel(level);
             draw();
         };
         const given = parsePlace(loc.hash, table);

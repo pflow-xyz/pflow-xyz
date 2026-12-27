@@ -1,0 +1,77 @@
+{
+  "@context": "https://pflow.xyz/schema",
+  "@type": "PetriNet",
+  "@version": "1.1",
+  "arcs": [
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "alice",
+      "target": "alice_pays_bob_5",
+      "weight": [
+        5
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "alice_pays_bob_5",
+      "target": "bob",
+      "weight": [
+        5
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "bob",
+      "target": "bob_pays_alice_2",
+      "weight": [
+        2
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "bob_pays_alice_2",
+      "target": "alice",
+      "weight": [
+        2
+      ]
+    }
+  ],
+  "name": "Payments of a fixed amount",
+  "places": {
+    "alice": {
+      "@type": "Place",
+      "initial": [
+        3
+      ],
+      "x": 140,
+      "y": 200
+    },
+    "bob": {
+      "@type": "Place",
+      "initial": [
+        4
+      ],
+      "x": 620,
+      "y": 200
+    }
+  },
+  "token": [
+    "https://pflow.xyz/tokens/black"
+  ],
+  "transitions": {
+    "alice_pays_bob_5": {
+      "@type": "Transition",
+      "x": 380,
+      "y": 120
+    },
+    "bob_pays_alice_2": {
+      "@type": "Transition",
+      "x": 380,
+      "y": 280
+    }
+  }
+}

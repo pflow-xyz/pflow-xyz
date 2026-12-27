@@ -76,7 +76,8 @@ const text = (v) => (v === undefined || v === null ? '' : String(v));
  * @param {{name: string, reason?: string, overridden?: boolean, recommendedOnly?: boolean, warning?: string}|null} [o.engine]
  * @param {Array<{key: string, text: string, change?: string}>} [o.assumed]
  * @param {string} [o.caveat]
- * @param {{cid?: string, revision?: number|string}} [o.net]
+ * @param {{cid?: string, revision?: number|string, sealVersion?: number}} [o.net] sealVersion only when it is known: the page
+ *   sealed that net and got that CID (petri-seal-check.js)
  * @param {{registry?: string, app?: string}} [o.versions]
  * @param {{by?: string, text: string}|string|null} [o.note] the assistant's words, if any
  * @param {string[]} [o.warnings]
@@ -100,7 +101,7 @@ export function provenance({ goal = null, calls = [], engine = null, assumed = [
             ...(typeof a.change === 'string' && a.change ? { change: a.change } : {}),
         })),
         caveat: text(caveat),
-        net: { ...(net?.cid ? { cid: text(net.cid) } : {}), revision: net?.revision ?? 0 },
+        net: { ...(net?.cid ? { cid: text(net.cid), ...(Number.isInteger(net.sealVersion) ? { sealVersion: net.sealVersion } : {}) } : {}), revision: net?.revision ?? 0 },
         versions: { ...defaultVersions(), ...(versions || {}) },
         note: n && n.text ? n : null,
         warnings: (warnings || []).map(text).filter(Boolean),
@@ -374,8 +375,14 @@ function assumedHtml(list) {
         a.change ? ` <button type="button" class="pv-prov-link" data-act="edit" data-field="${esc(a.change)}">Change</button>` : ''}</li>`).join('')}</ul>`;
 }
 
-function versionHtml(r) {
-    const parts = [`net ${r.net?.cid ? esc(shortCid(r.net.cid)) : 'unsaved'}${r.net?.revision !== undefined ? ` (revision ${esc(r.net.revision)})` : ''}`];
+/**
+ * The Version row: the net, the engine and the app. The sealing contract version stands beside the CID when the record
+ * carries it, and is left out when it does not: a CID alone does not say how it was sealed.
+ */
+export function versionHtml(r) {
+    const sealed = r.net?.cid && Number.isInteger(r.net.sealVersion)
+        ? `, <span title="This page sealed the net again under version ${r.net.sealVersion} and got this CID">sealed under contract version ${r.net.sealVersion}</span>` : '';
+    const parts = [`net ${r.net?.cid ? esc(shortCid(r.net.cid)) : 'unsaved'}${sealed}${r.net?.revision !== undefined ? ` (revision ${esc(r.net.revision)})` : ''}`];
     if (r.versions?.registry) parts.push(`engine ${esc(r.versions.registry)}`);
     // An app revision the page could not read is left out: "app unknown" says nothing and reads as a fault.
     if (r.versions?.app && r.versions.app !== UNKNOWN_APP) parts.push(`app ${esc(r.versions.app)}`);
@@ -410,7 +417,7 @@ function footerId(record) {
 export function footerHtml(record, { open = false, stale = false, id } = {}) {
     const r = record || {};
     const rows = [];
-    const row = (label, html) => rows.push(`<dt>${label}</dt><dd>${html}</dd>`);
+    const row = (label, html, attr = '') => rows.push(`<dt>${label}</dt><dd${attr}>${html}</dd>`);
     if (r.goal) row('Goal', `<b>${esc(r.goal.id)}</b> — “${esc(r.goal.question)}”`);
     if (r.engine) row('Engine', engineHtml(r.engine));
     row('Calls', `<ol class="pv-prov-calls">${(r.calls || []).map(callHtml).join('')}</ol>`);
@@ -418,7 +425,7 @@ export function footerHtml(record, { open = false, stale = false, id } = {}) {
     if (r.caveat) row('Caveat', esc(r.caveat));
     if (r.warnings?.length) row('Warnings', r.warnings.map((w) => `<div>${esc(w)}</div>`).join(''));
     if (r.note?.text) row('Note', `<span class="pv-prov-chip pv-prov-ast">assistant</span> ${esc(r.note.text)}`);
-    row('Version', versionHtml(r));
+    row('Version', versionHtml(r), ' data-prov-version');
     return `<details class="pv-prov" data-prov data-prov-id="${esc(id ?? footerId(record))}"${open ? ' open' : ''}>
     <summary>How this was computed${stale ? ' <span class="pv-prov-chip pv-prov-warn">net changed since</span>' : ''}</summary>
     <dl class="pv-prov-rows">${rows.join('')}</dl>

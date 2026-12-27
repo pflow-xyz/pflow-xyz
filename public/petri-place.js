@@ -38,6 +38,7 @@ export function checkTable(table) {
     if (!isObj(table.personas?.[table.tie])) throw new TypeError('placement: the tie goes to a starting point that is not in the table');
     for (const [id, p] of Object.entries(table.personas)) {
         if (typeof table.paths?.[p.path] !== 'string' || typeof table.levels?.[p.entry] !== 'string') throw new TypeError(`placement: ${id} names a path or a level that is not in the table`);
+        if (p.level && !table.questions.some((q) => q.id === 'depth' && q.answers.some((a) => a.level === p.level))) throw new TypeError(`placement: ${id} opens at ${p.level}, which no answer about depth gives`);
     }
     return table;
 }
@@ -74,10 +75,11 @@ export function withPlace(hash, answers, table) {
     return parts.length ? `#${parts.join('&')}` : '';
 }
 
-/** Whether a fragment names a depth, and which shell level that is (null when it does not). */
+/** The shell level a fragment asks for: the depth it names, else the level its starting point opens at, else null. */
 export function placedLevel(hash, table) {
-    const a = parsePlace(hash, table).depth;
-    return table.questions.find((q) => q.id === 'depth')?.answers.find((x) => x.id === a)?.level ?? null;
+    const given = parsePlace(hash, table);
+    if (given.depth) return table.questions.find((q) => q.id === 'depth').answers.find((x) => x.id === given.depth).level ?? null;
+    return table.personas[place(table, given).persona].level ?? null;
 }
 
 /**
@@ -117,7 +119,8 @@ export function place(table, given = {}) {
     if (picked.ai?.assistant && table.levels.L1) start.push(table.levels.L1);
     return {
         answers, given: said, persona, name: p.name,
-        level: picked.depth?.level ?? 'outcome',
+        // the depth the person asked for, then the one the starting point opens at, then the question's default
+        level: (said.includes('depth') ? null : p.level) ?? picked.depth?.level ?? 'outcome',
         start, path: p.path, pathTitle: table.paths[p.path], words: p.words,
         toolchain: picked.code?.toolchain ?? null,
         example: p.example ?? null, status: p.status ?? null, note: p.note ?? null,

@@ -5,6 +5,8 @@ import { assert, assertEquals, assertNotEquals, assertStringIncludes } from "htt
 import { DEFAULT_ROUNDING, decodeView, replayAllowed, replayViewSpec, sandboxRegistry, validateViewSpec } from "./petri-viewspec.js";
 import { defaultVersions } from "./petri-provenance.js";
 import { loadEngine } from "./petri-wasm.js";
+import { renderArtifact, stepWords } from "./petri-results.js";
+import { modelTerms } from "./petri-place.js";
 import { BEGIN, END, canvasHref, patch, payloadsFor, renderBlock, viewHref } from "../scripts/gen-example-cards.mjs";
 import { PLAN, record } from "../scripts/record-example-views.mjs";
 
@@ -14,17 +16,17 @@ await loadEngine({ bytes: new Uint8Array(await new Response(new Blob([gz as Buff
 const file = JSON.parse(await Deno.readTextFile(new URL("./examples.json", import.meta.url)));
 const examples: any[] = file.examples;
 const html = await Deno.readTextFile(new URL("./index.html", import.meta.url));
-const IDS = ["coffee-shop", "tic-tac-toe", "enzyme-kinetics", "predator-prey", "producer-consumer", "usdc-bridge"];
+const IDS = ["coffee-shop", "tic-tac-toe", "enzyme-kinetics", "predator-prey", "producer-consumer", "usdc-bridge", "token-supply", "two-philosophers"];
 
 const sha256 = async (bytes: Uint8Array) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", bytes as BufferSource))].map((b) => b.toString(16).padStart(2, "0")).join("");
 const bytesOf = (e: any) => Deno.readFile(new URL(`../${e.file}`, import.meta.url));
 
-Deno.test("examples.json: the six cards, each with what a card needs", () => {
+Deno.test("examples.json: the cards, each with what a card needs", () => {
     assertEquals(examples.map((e) => e.id), IDS);
-    assertEquals(new Set(examples.map((e) => e.cid)).size, 6);
+    assertEquals(new Set(examples.map((e) => e.cid)).size, IDS.length);
     for (const e of examples) {
         for (const k of ["id", "title", "cid", "file", "sha256", "blurb", "opensTo", "goal", "payload"]) assert(typeof e[k] === "string" && e[k], `${e.id}.${k}`);
-        assert(e.file.startsWith("examples/landing/") && e.file.endsWith(".jsonld"), e.file);
+        assert(/^(examples\/landing|public\/catalog\/nets)\//.test(e.file) && e.file.endsWith(".jsonld"), e.file);
         assert(/^[0-9a-f]{64}$/.test(e.sha256), `${e.id}: sha256`);
         assert(e.cid.startsWith("z4EBG9j"), `${e.id}: the card's CID as served`);
         assert(!/^opens to/i.test(e.opensTo), "the card adds the label");
@@ -45,7 +47,9 @@ Deno.test("examples.json: each net file is the one that was recorded against (sh
         const net = JSON.parse(new TextDecoder().decode(bytes));
         // Not asserted here: that the CID recomputes. The file is the net as served, not as sealed (the server adds
         // `author`); internal/seal/landing_test.go seals each one as it was stored and gets this CID.
-        assertEquals(net["@id"], e.cid, `${e.id}: the file's @id`);
+        // A catalog net has no @id: its CID is the catalog's, and it recomputes (cmd/webserver/catalog_test.go).
+        const catalog = JSON.parse(await Deno.readTextFile(new URL("./catalog/catalog.json", import.meta.url)));
+        assertEquals(net["@id"] ?? catalog.teaching.find((t: any) => `public/${t.net.file}` === e.file)?.net.cid, e.cid, `${e.id}: the file's CID`);
     }
 });
 
@@ -70,6 +74,35 @@ Deno.test("examples.json: every curated view replays to the digests it was recor
         assertEquals(run.drift.matched.length, e.spec.expect.artifacts.length, e.id);
         assertEquals([run.ok, run.mutated, run.partial], [true, false, false], e.id);
     }
+});
+
+Deno.test("examples.json: an example shows the moves behind its verdict, in order and in plain words, and the net can make them", async () => {
+    const shown: string[] = [];
+    for (const e of examples) {
+        const net = JSON.parse(new TextDecoder().decode(await bytesOf(e)));
+        const run: any = await replayViewSpec(e.spec, sandboxRegistry(net));
+        const verdicts = run.steps.flatMap((s: any) => s.result?.verdicts ?? []);
+        const refuted = verdicts.filter((v: any) => v.status === "refuted");
+        const traces = run.artifactData.map((a: any) => a.data).filter((d: any) => d.kind === "trace" && d.steps.length > 1);
+        assertEquals(traces.length, refuted.length, `${e.id}: a refuted property comes with its moves`);
+        for (const d of traces) {
+            shown.push(e.id);
+            const moves: string[] = d.steps.slice(1).map((s: any) => s.transition);
+            const html = renderArtifact({} as any, { id: "a1", data: d }, { net }).html;
+            const words = [...html.matchAll(/data-goto-step="\d+"[\s\S]*?<(?:em|strong)[^>]*>([^<]*)</g)].map((m) => m[1]);
+            assertEquals(words, ["start", ...moves.map((m) => stepWords(m, net))], `${e.id}: the result lists the moves in order`);
+            for (const w of words.slice(1)) assertStringIncludes(e.opensTo, w, `${e.id}: the card uses the same words`);
+            assertEquals(modelTerms(`${e.title} ${e.blurb} ${e.opensTo} ${words.join(" ")}`), [], `${e.id}: plain words`);
+            // the net makes these moves from its own start, each to the state the result says, and then nothing can move
+            const reg = sandboxRegistry(net);
+            for (const [i, m] of moves.entries()) {
+                await reg.execute("sim.fire", { id: m });
+                assertEquals((await reg.execute("sim.marking", {})).marking, d.steps[i + 1].marking, `${e.id}: after ${m}`);
+            }
+            assertEquals((await reg.execute("sim.enabled", {})).enabled, [], `${e.id}: stuck`);
+        }
+    }
+    assertEquals(shown, ["two-philosophers"]);
 });
 
 Deno.test("examples.json: the check has teeth: one flipped digest is caught, naming the result", async () => {
@@ -122,6 +155,22 @@ Deno.test("index.html: a card opens its view; 'Open the canvas' opens the net al
 Deno.test("index.html: no script rebuilds a card's URL (it would drop the #view=); the cards sit in a template the Examples window clones", () => {
     assert(!html.includes("querySelectorAll('.model-card')"), "the old click handler built /?cid=... from data-cid and dropped the hash");
     assert(/<template id="pf-examples">[\s\S]*examples:cards:begin[\s\S]*examples:cards:end[\s\S]*<\/template>/.test(html), "the cards are in #pf-examples");
+});
+
+Deno.test("examples.json: a card shows a proof only when the Lean kernel accepted the file, and says what it covers", async () => {
+    const certs = JSON.parse(await Deno.readTextFile(new URL("./catalog/certificates.json", import.meta.url))).certificates;
+    const shown = examples.filter((e) => e.certificate);
+    assertEquals(shown.map((e) => e.id), ["token-supply"]);
+    for (const e of shown) {
+        const c = certs.find((x: any) => x.cid === e.cid);
+        assertEquals([c.file, c.lean.checked], [e.certificate.file, "pass"]);
+        assertEquals(await sha256(await Deno.readFile(new URL(`./${c.file}`, import.meta.url))), c.lean.sha256, "the file is the one the kernel accepted");
+        assertStringIncludes(e.certificate.note, "conforms to the model is checked separately");
+        assertStringIncludes(html, `href="/${e.certificate.file}"`);
+        // the view the card opens proves the certificate's own law
+        assertEquals(e.spec.calls[0].args.properties[0].expr, c.laws[0].law);
+    }
+    for (const e of examples) assert(!/\bcorrect/i.test(e.blurb + e.opensTo + (e.certificate?.note ?? "")), `${e.id} says correct`);
 });
 
 Deno.test("generate: patch is idempotent, refuses a page without the markers, and the cards escape what they print", async () => {

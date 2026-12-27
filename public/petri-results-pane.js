@@ -38,12 +38,13 @@
 //
 // The logic (what a card shows, what a Change patches) is petri-ask-pane.js; this file draws it and wires the events.
 
-import { footerHtml, mcpCallText, wireFooter } from './petri-provenance.js';
+import { footerHtml, mcpCallText, versionHtml, wireFooter } from './petri-provenance.js';
 import { renderMarkdown } from './petri-markdown.js';
 import { announcement, cardModel, editSettings, isStaleResult, patchForChange, patchFromEdit, sameEvidence, withChange } from './petri-ask-pane.js';
+import { termLinker, titleHtml } from './petri-term-links.js';
 import { readForm, renderFormHtml, showFormErrors } from './petri-schema-form.js';
 import { netRevision } from './petri-chat.js';
-import { createHeadlessHost } from './petri-commands.js';
+import { Registry, createHeadlessHost } from './petri-commands.js';
 
 function esc(s) {
     return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -52,6 +53,17 @@ function esc(s) {
 /** The revision of a net as the sessions' sandboxes hold it (normalized the way createHeadlessHost does), so a fresh result is not "stale" on sight. Layout is not part of it (petri-chat.js netRevision). */
 export function netKey(model) {
     return netRevision(createHeadlessHost(structuredClone(model)).getModel());
+}
+
+/**
+ * What a result's own buttons (a trace's Go, a set's Show) run on: the live net, with this one artifact. A result's
+ * artifacts are in the sandbox that made them, numbered from a1, so the live registry has no artifact by that id, or has
+ * another one.
+ * @param {any} live  the editor's Registry
+ * @param {any} art
+ */
+export function evidenceRegistry(live, art) {
+    return new Registry(live.host, undefined, { store: { items: [art], next: 1 } });
 }
 
 let cardSeq = 0;
@@ -130,6 +142,7 @@ export class ResultsList {
         this.renderFooter(item, { open: this.items.size === 1 });
         el.addEventListener('click', (e) => this.onClick(item, e));
         wireFooter(el, result.record, this.handlers(item));
+        this.stateSeal(item);
         this.refreshStale();
         this.env.announce?.(announcement(result));
         this.env.scrolled?.(el);
@@ -214,15 +227,17 @@ export class ResultsList {
         const arts = result.artifacts || [];
         if (!arts.length) { box.innerHTML = ''; return; }
         box.innerHTML = '<div class="pv-ask-line"><span class="pv-prov-chip pv-ask-eng" title="Produced by a command the engine ran, not by the model">engine</span></div>';
+        const net = result.registry?.host?.getModel();
+        const link = termLinker(); // one for the card: a term links where it is first used
         for (const art of arts) {
             const part = document.createElement('div');
             part.className = 'pv-ask-art';
-            const r = this.R.renderArtifact(this.solver, art, { width: 520, height: 300 });
-            part.innerHTML = `<div class="pv-result-dim">${esc(art.title)} · ${esc(art.id)}</div>${r.svg || ''}${r.html}`;
+            const title = titleHtml(art, link); // before the artifact: it is drawn above it
+            const r = this.R.renderArtifact(this.solver, art, { width: 520, height: 300, net, link });
+            part.innerHTML = `<div class="pv-art-title">${title} · ${esc(art.id)}</div>${r.svg || ''}${r.html}`;
             box.appendChild(part);
             if (r.plotData) this.solver.SVGPlotter.setupInteractivity(r.plotData);
-            // (view commands act on the canvas: the live registry, as the Assistant's own view tools do)
-            this.R.wireArtifact(part, art, (id, a) => this.env.live.execute(id, a), (m) => this.env.toast?.(m, 'error'));
+            this.R.wireArtifact(part, art, (id, a) => evidenceRegistry(this.env.live, art).execute(id, a), (m) => this.env.toast?.(m, 'error'));
         }
     }
 
@@ -231,6 +246,19 @@ export class ResultsList {
         const was = box.querySelector('details');
         const opened = open ?? (was ? was.open : false);
         box.innerHTML = footerHtml(item.result.record, { open: opened, stale: item.stale });
+    }
+
+    /** The sealing version beside the net's CID, once the page has proved it (view._sealedUnder); until then, and if it cannot, nothing is said. */
+    async stateSeal(item) {
+        const { record } = item.result;
+        const cid = record?.net?.cid;
+        if (!cid || record.net.sealVersion || typeof this.env.view._sealedUnder !== 'function') return;
+        const version = await this.env.view._sealedUnder(cid);
+        if (!version || record.net.cid !== cid) return;
+        record.net.sealVersion = version;
+        // Only this row: the footer may hold the keyboard's focus by now.
+        const row = this.$(item, '.pv-ask-footer [data-prov-version]');
+        if (row) row.innerHTML = versionHtml(record);
     }
 
     // ---- staleness ----
