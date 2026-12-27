@@ -140,7 +140,7 @@ func TestBundleTermTableFollowsContext(t *testing.T) {
 		t.Fatal(err)
 	}
 	vocab := s.schemaCache.vocab
-	if vocab != "https://schema.org/" {
+	if vocab != sealVocab {
 		t.Fatalf("published @vocab = %q; if it changed, review the note on /schema", vocab)
 	}
 	rows := map[string]bundleTerm{}
@@ -153,10 +153,9 @@ func TestBundleTermTableFollowsContext(t *testing.T) {
 			t.Errorf("no row for %s", n)
 			continue
 		}
-		// Today these are not defined in the published context. If a lockstep
-		// change defines one, the row flips by itself; this assertion is the
-		// reminder to revise the page's wording with it.
-		if r.Defined || r.Published != "https://schema.org/"+n || r.Sealing != "https://pflow.xyz/schema#"+n || r.Same {
+		// These have no entry of their own in the published context: its @vocab
+		// gives them the sealer's IRI.
+		if r.Defined || r.Published != sealVocab+n || !r.Same {
 			t.Errorf("%s: %+v", n, r)
 		}
 	}
@@ -181,11 +180,10 @@ func TestBundleTermTableFollowsContext(t *testing.T) {
 	}
 }
 
-// The page's two factual claims about expansion, proved with the real
-// processors: the sealer expands an unlisted key (every bundle term) through
-// its own @vocab, and the published context expands the same key through
-// schema.org. So the two do not yield the same RDF for a bundle.
-func TestSealerAndPublishedContextExpandBundleTermsDifferently(t *testing.T) {
+// The page's claim about expansion, proved with the real processors: the
+// sealer and the published context give a key neither lists (every bundle term)
+// the same IRI.
+func TestSealerAndPublishedContextExpandBundleTermsAlike(t *testing.T) {
 	const doc = `{"@context":"https://pflow.xyz/schema","@type":"PetriNetBundle","name":"x","namespace":true,"arc_merge":"sum",
 		"subnets":[{"@type":"PetriNet","id":"a","net_type":"ResourceNet","model":{"name":"a"}}],
 		"links":[{"kind":"event","from":{"subnet":"a","transition":"t"},"to":{"subnet":"a","transition":"u"}}]}`
@@ -233,12 +231,12 @@ func TestSealerAndPublishedContextExpandBundleTermsDifferently(t *testing.T) {
 	}
 	out := buf.String()
 	for _, term := range []string{"subnets", "arc_merge", "namespace", "net_type", "PetriNetBundle"} {
-		if !strings.Contains(out, "https://schema.org/"+term) {
-			t.Errorf("the published context does not expand %s through schema.org: %s", term, out)
+		if !strings.Contains(out, sealVocab+term) {
+			t.Errorf("the published context does not expand %s to the sealer's IRI: %s", term, out)
 		}
-		if strings.Contains(out, sealVocab+term) {
-			t.Errorf("the published context expands %s to the sealer's IRI", term)
-		}
+	}
+	if strings.Contains(out, "schema.org") {
+		t.Errorf("the published context expands a key to schema.org: %s", out)
 	}
 	// Terms it does define agree with the sealer's IRI: links is the example.
 	if !strings.Contains(out, "https://pflow.xyz/schema#links") {
@@ -247,7 +245,7 @@ func TestSealerAndPublishedContextExpandBundleTermsDifferently(t *testing.T) {
 }
 
 // The reference page, as a browser gets it, documents the bundle format and
-// the @vocab difference; JSON-LD clients still get the unchanged context
+// its two contexts; JSON-LD clients still get the unchanged context
 // (TestHandleSchema_JSONLDBytesUnchanged).
 func TestHandleSchema_HTMLDocumentsBundle(t *testing.T) {
 	s := newTestServer(t)
@@ -265,8 +263,8 @@ func TestHandleSchema_HTMLDocumentsBundle(t *testing.T) {
 		"WorkflowNet", "ResourceNet", "observe", "inout", "rename", "condition", "lowering",
 		">token<", ">data<", ">event<", ">guard<",
 		"examples/showcase/cafe.bundle.json", "metamodel/compose.go", "CompositeNet", "GuardLink",
-		"@vocab", "https://schema.org/", "https://pflow.xyz/schema#",
-		"https://schema.org/subnets", "https://pflow.xyz/schema#subnets",
+		"@vocab", "https://pflow.xyz/schema#",
+		"https://pflow.xyz/schema#subnets",
 		"internal/seal", "seal-cid.mjs",
 	} {
 		if !strings.Contains(body, want) {

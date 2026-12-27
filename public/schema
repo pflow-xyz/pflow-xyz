@@ -1,7 +1,7 @@
 {
   "@context": {
     "@version": 1.1,
-    "@vocab": "https://schema.org/",
+    "@vocab": "https://pflow.xyz/schema#",
 
     "PetriNet": {
       "@id": "https://pflow.xyz/schema#PetriNet",
@@ -21,16 +21,10 @@
     },
 
     "places": {
-      "@id": "https://pflow.xyz/schema#places",
-      "@context": {
-        "@vocab": "https://pflow.xyz/schema#"
-      }
+      "@id": "https://pflow.xyz/schema#places"
     },
     "transitions": {
-      "@id": "https://pflow.xyz/schema#transitions",
-      "@context": {
-        "@vocab": "https://pflow.xyz/schema#"
-      }
+      "@id": "https://pflow.xyz/schema#transitions"
     },
     "arcs": {
       "@id": "https://pflow.xyz/schema#arcs",
