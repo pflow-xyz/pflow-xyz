@@ -10,8 +10,10 @@ package main
 import (
 	"errors"
 	"fmt"
+	"maps"
 	"net/http"
 
+	"github.com/pflow-xyz/go-pflow/composite"
 	"github.com/pflow-xyz/go-pflow/rewrite"
 )
 
@@ -40,6 +42,41 @@ func rewriteTools() []mcpTool {
 // rewriteUnboundedNext is what to do about an inhibitor on an unbounded place.
 const rewriteUnboundedNext = "Give the place a capacity (pflow_edit set_place) if the system never holds more than that, or find what bounds it: pflow_invariants lists the net's conservation laws, and a place none covers can grow without limit (pflow_reachability says whether it does)."
 
+// zeroWeightsAsOne is doc with every lone arc weight of 0 written as the 1 it
+// means in a one-colour net (docs/net-schema.md), and whether there was one.
+// go-pflow v0.37.0's rewrite package still takes the 0 as written, so an
+// inhibitor of weight 0, which blocks at one token, came out dropped. A
+// coloured net, where a 0 means something else, is refused by rewrite anyway.
+func zeroWeightsAsOne(doc map[string]any) (map[string]any, bool) {
+	zero := func(v any) bool {
+		if l, ok := v.([]any); ok && len(l) == 1 {
+			v = l[0]
+		}
+		f, ok := v.(float64)
+		return ok && f == 0
+	}
+	arcs, _ := doc["arcs"].([]any)
+	var out []any
+	for i, a := range arcs {
+		m, ok := a.(map[string]any)
+		if !ok || !zero(m["weight"]) {
+			continue
+		}
+		if out == nil {
+			out = append([]any{}, arcs...)
+		}
+		arc := maps.Clone(m)
+		arc["weight"] = []any{float64(1)}
+		out[i] = arc
+	}
+	if out == nil {
+		return doc, false
+	}
+	cp := maps.Clone(doc)
+	cp["arcs"] = out
+	return cp, true
+}
+
 func mcpRewrite(_ *Server, _ *http.Request, args map[string]any) (any, error) {
 	const tool = "pflow_rewrite"
 	_, doc, err := netBytes(args)
@@ -50,7 +87,8 @@ func mcpRewrite(_ *Server, _ *http.Request, args map[string]any) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	res, err := rewrite.RewriteDocument(doc, int(max))
+	src, wrote := zeroWeightsAsOne(doc)
+	res, err := rewrite.RewriteDocument(src, int(max))
 	if err != nil {
 		var ub *rewrite.UnboundedError
 		if errors.As(err, &ub) {
@@ -62,7 +100,16 @@ func mcpRewrite(_ *Server, _ *http.Request, args map[string]any) (any, error) {
 				"next":            rewriteUnboundedNext,
 			}, nil
 		}
-		return nil, fmt.Errorf("%s: %v (pflow_check reads the net as the engines do)", tool, err)
+		return nil, fmt.Errorf("%s: %v%s (pflow_check reads the net as the engines do)", tool, err, guardNext(err))
+	}
+	if wrote {
+		// The caller's net, not the copy with its weights written out.
+		if res.Original, err = composite.Sealer(doc); err != nil {
+			return nil, fmt.Errorf("%s: the net does not seal: %v", tool, err)
+		}
+		if !res.Report.Changed {
+			res.Net, res.CID = doc, res.Original
+		}
 	}
 	out := map[string]any{
 		"ok":           true,

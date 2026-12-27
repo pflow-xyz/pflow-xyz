@@ -481,7 +481,7 @@ func goNet(args map[string]any) (*petri.PetriNet, map[string]any, error) {
 	}
 	net, err := parser.FromJSON(raw)
 	if err != nil {
-		return nil, nil, fmt.Errorf("go-pflow cannot read the net: %v", err)
+		return nil, nil, cannotRead(err)
 	}
 	return net, doc, nil
 }
@@ -683,7 +683,7 @@ func mcpValidate(_ *Server, _ *http.Request, args map[string]any) (any, error) {
 	raw, _ := json.Marshal(doc)
 	net, err := parser.FromJSON(raw)
 	if err != nil {
-		return nil, fmt.Errorf("go-pflow cannot read the net: %v", err)
+		return nil, cannotRead(err)
 	}
 	v := validation.NewValidator(net)
 	if b, _ := args["reachability"].(bool); b {
@@ -826,7 +826,7 @@ func mcpSSA(_ *Server, r *http.Request, args map[string]any) (any, error) {
 	}
 	model, _, err := parser.ModelFromJSON(raw)
 	if err != nil {
-		return nil, fmt.Errorf("go-pflow cannot read the net: %v", err)
+		return nil, cannotRead(err)
 	}
 	rates := ratesOf(doc)
 	if over, ok := args["rates"].(map[string]any); ok {
@@ -1009,7 +1009,7 @@ func mcpEdit(_ *Server, _ *http.Request, args map[string]any) (any, error) {
 		out["cid"] = cid
 	}
 	if _, err := parser.FromJSON(raw); err != nil {
-		out["warning"] = "go-pflow cannot read the result yet: " + err.Error()
+		out["warning"] = "go-pflow cannot read the result yet: " + err.Error() + guardNext(err)
 	} else if rb, err := readBack(doc, nil); err == nil {
 		addReadBack(out, rb)
 	}

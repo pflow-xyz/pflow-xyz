@@ -8,7 +8,7 @@ require (
 	github.com/ipfs/go-cid v0.6.0
 	github.com/multiformats/go-multibase v0.2.0
 	github.com/multiformats/go-multihash v0.2.3
-	github.com/pflow-xyz/go-pflow v0.36.1-0.20261216144722-4f514a243d43
+	github.com/pflow-xyz/go-pflow v0.37.0
 	github.com/piprate/json-gold v0.7.0
 	github.com/santhosh-tekuri/jsonschema/v6 v6.0.3
 	github.com/skip2/go-qrcode v0.0.0-20200617195104-da1b6568686e

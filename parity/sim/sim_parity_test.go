@@ -10,7 +10,9 @@
 // a semantic difference between the two engines, not test noise.
 //
 // The generator covers weights above 1, weighted input inhibitors, output-side
-// inhibitors (test arcs), place capacities, and two-color token vectors.
+// inhibitors (test arcs), place capacities, two-color token vectors, and, in
+// every other model, arcs of weight 0 (1 in a one-color net, no color in a
+// two-color one: docs/net-schema.md).
 // go-pflow analyses colored nets via petri.ExpandColors (the standard
 // colored-net unfolding), so its per-color semantics are compared here
 // against petri-sim.js's native component-wise rules.
@@ -32,7 +34,7 @@ import (
 )
 
 const (
-	numModels = 200
+	numModels = 400
 	maxSteps  = 40
 )
 
@@ -89,7 +91,7 @@ func scalarOrVec(v []float64) any {
 // could disagree on. Roughly a third of models use two token colors — the JS
 // engine is component-wise per color, and go-pflow reproduces that via
 // petri.ExpandColors (the colored-net unfolding).
-func generate(r *rand.Rand) jsonModel {
+func generate(r *rand.Rand, zeros bool) jsonModel {
 	np := 2 + r.Intn(4)
 	nt := 1 + r.Intn(4)
 
@@ -98,9 +100,15 @@ func generate(r *rand.Rand) jsonModel {
 		colors = 2
 	}
 
-	// weights: at least one color must be non-zero or the arc is a no-op on
-	// both sides; allow zero components on multi-color arcs.
+	// weights: a lone 0 or an all-zero vector only when zeros asks for it;
+	// zero components on multi-color arcs always.
 	weight := func() any {
+		if zeros && r.Intn(4) == 0 {
+			if colors == 2 && r.Intn(2) == 0 {
+				return []float64{0, 0}
+			}
+			return []float64{0}
+		}
 		if colors == 1 {
 			return float64(1 + r.Intn(3))
 		}
@@ -247,7 +255,7 @@ func TestSimParityJSvsGo(t *testing.T) {
 	rawModels := map[string][]byte{}
 	for seed := 0; seed < numModels; seed++ {
 		r := rand.New(rand.NewSource(int64(seed)))
-		m := generate(r)
+		m := generate(r, seed%2 == 1)
 		name := fmt.Sprintf("seed-%03d", seed)
 		raw, err := json.Marshal(m)
 		if err != nil {

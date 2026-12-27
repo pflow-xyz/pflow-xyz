@@ -60,6 +60,22 @@ func tokenModelNext() string {
 	return next + "a model with guards or data is a token model, which pflow-rs checks from a source checkout."
 }
 
+// guardNext is the next step after go-pflow's reader has refused a net for its
+// guards, "" after any other error. The reader's own advice (remove the guard,
+// or model it with places and arcs) loses what a guard over data says, so the
+// path that evaluates one is named beside it.
+func guardNext(err error) string {
+	if !strings.Contains(err.Error(), "guards are not evaluated") {
+		return ""
+	}
+	return ". " + tokenModelNext()
+}
+
+// cannotRead is every net tool's answer to a net go-pflow's reader refuses.
+func cannotRead(err error) error {
+	return fmt.Errorf("go-pflow cannot read the net: %v%s", err, guardNext(err))
+}
+
 // leanRefusalNext says what to do about a net pflow_lean cannot state.
 func leanRefusalNext(why []string) string {
 	text := strings.Join(why, " ")

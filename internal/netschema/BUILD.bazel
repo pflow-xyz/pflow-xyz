@@ -1,5 +1,8 @@
 load("@io_bazel_rules_go//go:def.bzl", "go_library", "go_test")
 
+# cmd/webserver/mcp_editor_agreement_test.go asks the tools the firing vectors.
+exports_files(["testdata/cases.json"])
+
 go_library(
     name = "netschema",
     srcs = ["netschema.go"],

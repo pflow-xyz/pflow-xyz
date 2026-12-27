@@ -153,13 +153,15 @@ func FromDoc(doc map[string]any) (*Net, error) {
 		if err != nil {
 			return nil, fmt.Errorf("arcs[%d] weight: %v", i, err)
 		}
+		// A one-colour net reads a weight of 0 as 1 on every kind of arc
+		// (docs/net-schema.md): leaving a weight-0 inhibitor out would certify
+		// a net that can do more than this one.
+		if w < 1 {
+			w = 1
+		}
 		if inh, _ := m["inhibitTransition"].(bool); inh {
-			// go-pflow: weight 0 imposes nothing; several inhibitors from one
-			// place disable at the smallest weight, several read arcs to one
-			// place need the largest.
-			if w == 0 {
-				continue
-			}
+			// go-pflow: several inhibitors from one place disable at the
+			// smallest weight, several read arcs to one place need the largest.
 			if p, ok := pIdx[src]; ok {
 				t, ok := tIdx[tgt]
 				if !ok {
@@ -180,9 +182,6 @@ func FromDoc(doc map[string]any) (*Net, error) {
 				return nil, fmt.Errorf("arcs[%d]: %s→%s names no place or transition", i, src, tgt)
 			}
 			continue
-		}
-		if w < 1 {
-			w = 1
 		}
 		if p, ok := pIdx[src]; ok {
 			t, ok := tIdx[tgt]

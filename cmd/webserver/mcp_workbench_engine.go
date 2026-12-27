@@ -506,7 +506,7 @@ func newWBNet(doc map[string]any) (*wbNet, error) {
 	}
 	model, cm, err := parser.ModelFromJSON(raw)
 	if err != nil {
-		return nil, fmt.Errorf("go-pflow cannot read the net: %v", err)
+		return nil, cannotRead(err)
 	}
 	n := &wbNet{doc: doc, raw: raw, model: model, colors: cm, rates: ratesOf(doc)}
 	type key struct {
@@ -1709,7 +1709,7 @@ type odeRunner struct {
 func newODERunner(n *wbNet, method *solver.Solver, opts *solver.Options, tEnd float64) (*odeRunner, error) {
 	net, err := parser.FromJSON(n.raw)
 	if err != nil {
-		return nil, fmt.Errorf("go-pflow cannot read the net: %v", err)
+		return nil, cannotRead(err)
 	}
 	r := &odeRunner{method: method, opts: opts, tEnd: tEnd}
 	expanded, cm := net.ExpandColors()

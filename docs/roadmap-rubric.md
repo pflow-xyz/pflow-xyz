@@ -343,7 +343,8 @@ and the L2 composer's row.
   for pflow-rs's three version numbers (git `v0.12.0`, Cargo `0.3.0`, crates.io `0.3.0`).
   Built: `internal/schemaversion`, `cmd/webserver/schema_version.go`, `docs/COMPATIBILITY.md`. v1 is frozen and
   served at `/schema/v1`: every key of a net or a composition means there what it means under sealing
-  (`cmd/webserver/schema_terms_test.go`). Still open: the go-pflow tag `v0.37.0` and the pflow-rs 0.12.1 release.
+  (`cmd/webserver/schema_terms_test.go`). go-pflow is tagged `v0.37.0`, and
+  pflow-rs main is 0.12.1 (nothing published to crates.io or npm: that is 3.1).
 - **Cells.** None flips. It is the groundwork 3.1 stands on, and it makes V4's version a property of the document.
 - **Personas.** Verifier (V4), Contract builder.
 - **Imperatives.** Consistent not right; one source many views.

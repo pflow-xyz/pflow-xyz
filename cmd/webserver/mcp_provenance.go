@@ -34,7 +34,7 @@ const (
 	goPflowModule = "github.com/pflow-xyz/go-pflow"
 	// goPflowPinned is go.mod's go-pflow version, for a build that carries no
 	// module list (Bazel). TestProvenanceEngineIsGoMods holds it to go.mod.
-	goPflowPinned = "v0.36.1-0.20261216144722-4f514a243d43"
+	goPflowPinned = "v0.37.0"
 
 	// provenanceArgBytes is the largest argument provenance copies.
 	provenanceArgBytes = 512
