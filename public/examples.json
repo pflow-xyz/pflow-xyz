@@ -182,16 +182,16 @@
     {
       "id": "producer-consumer",
       "title": "Producer-Consumer",
-      "cid": "z4EBG9jDW9ike1veSLWu9Et2dMTiPEWTMkai8TkjUtEaUVtyrda",
+      "cid": "z4EBG9j7fedDNKU3cxPkhNHq1JLPbsY5CEXdop4rnAaY7pe9Gh7",
       "file": "examples/landing/producer-consumer.jsonld",
-      "sha256": "cce4b057884463e7c92242cba2abc5b294fbcb4b55adc175f59837186fe9ab3c",
+      "sha256": "a222adb3b97ecacd1295894cadbc5989708ad56e49afa524ada9805b898b06cc",
       "blurb": "Bounded buffer concurrency — capacity constraints prevent overflow, and the count of free slots is what keeps it from overflowing.",
       "opensTo": "the buffer never holds more than 3: bounded is proved across all 10 reachable states",
       "goal": "unbounded",
       "spec": {
         "@type": "ViewSpec",
         "specVersion": 1,
-        "net": "z4EBG9jDW9ike1veSLWu9Et2dMTiPEWTMkai8TkjUtEaUVtyrda",
+        "net": "z4EBG9j7fedDNKU3cxPkhNHq1JLPbsY5CEXdop4rnAaY7pe9Gh7",
         "view": "unbounded",
         "calls": [
           {

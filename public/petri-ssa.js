@@ -190,8 +190,8 @@ export function combinations(m, w) {
 }
 
 function scalarWeight(arc) {
-    // petri-sim.js's normalisation: absent or scalar 0 → 1 (a bare weight of
-    // 0 is a degenerate "unspecified"). Vector (colored) weights are not part
+    // petri-sim.js's normalisation: absent, 0 or [0] → 1 (a weight of 0 is
+    // an unset one). Vector (colored) weights are not part
     // of the portable contract; the first component is taken.
     return getArcWeight(arc)[0];
 }

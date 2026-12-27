@@ -252,7 +252,7 @@ export function conserves(m, y) {
         let d = 0;
         for (const a of m.arcs) {
             if (a.inhibitTransition) continue; // inhibitor and read arcs move nothing
-            const w = getWeightSum(a);
+            const w = getWeightSum(a, m);
             if (a.target === t && own(y, a.source)) d -= y[a.source] * w;
             if (a.source === t && own(y, a.target)) d += y[a.target] * w;
         }
@@ -260,7 +260,7 @@ export function conserves(m, y) {
     }
     return true;
 }
-const getWeightSum = (a) => Sim.getArcWeight(a).reduce((x, y) => x + y, 0);
+const getWeightSum = (a, m) => Sim.getArcWeight(a, m).reduce((x, y) => x + y, 0);
 
 // ---------------------------------------------------------------------------
 // ODE helpers (petri-solver.js is loaded on first use)
@@ -1163,7 +1163,7 @@ export const COMMANDS = [
                 transitions: model.transitions.map((t) => ({ ...t, rate: rates.rates[t.id] })),
                 arcs: model.arcs.map((x) => {
                     const arc = (m.arcs || []).find((y) => (y.source === x.from && y.target === x.to) || (y.source === x.to && y.target === x.from));
-                    const w = arc ? Sim.getArcWeight(arc)[0] : 1;
+                    const w = arc ? Sim.getArcWeight(arc, m)[0] : 1;
                     return { ...x, ...(w !== 1 ? { weight: w } : {}) };
                 }),
                 ...(m.views ? { views: m.views } : {}),

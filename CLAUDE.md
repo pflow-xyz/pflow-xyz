@@ -313,9 +313,10 @@ in this editor. Locked by `make test-parity-behavior` (`parity/sim/` and
   netted and production aggregated per place; multiple input arcs from one
   place require the sum of their weights. Token colors ARE covered: ~1/3 of
   models use two-color vectors, which go-pflow analyzes via petri.ExpandColors
-  (colored-net unfolding) and this side natively; vector weight components
-  preserve explicit zeros ("color not involved"), while a scalar weight of 0
-  still defaults to 1. The engines are contracted to agree on LEGAL states —
+  (colored-net unfolding) and this side natively. In a colored net a 0 weight
+  component means "color not involved"; in a one-color net a weight of 0 or
+  `[0]` reads as 1 (docs/net-schema.md; the `fires` vectors in
+  `internal/netschema/testdata/cases.json` hold JS, Go and Rust to it). The engines are contracted to agree on LEGAL states —
   initial markings above a declared capacity are malformed (go-pflow
   validation rejects them) and excluded from generation.
 - **ODE** (`parity/ode`): fixed fixtures integrated by `public/petri-solver.js`

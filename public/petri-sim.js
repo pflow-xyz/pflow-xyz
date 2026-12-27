@@ -2,22 +2,39 @@
 // No DOM, no side effects. All functions take a model as argument.
 
 /**
+ * Whether the net counts more than one token color: more than one declared
+ * token, or an initial, capacity or weight vector longer than one component.
+ * The same test as go-pflow's petri.ExpandColors and petri-colors.js.
+ * @param {Object} model
+ * @returns {boolean}
+ */
+export function isColored(model) {
+    const long = (v) => Array.isArray(v) && v.length > 1;
+    return long(model?.token)
+        || Object.values(model?.places || {}).some(p => long(p?.initial) || long(p?.capacity))
+        || (Array.isArray(model?.arcs) && model.arcs.some(a => long(a?.weight)));
+}
+
+/**
  * Get the weight vector for an arc.
+ *
+ * In a one-color net a weight of 0 is an unset weight and reads as 1, whether
+ * written 0 or [0], as in go-pflow and pflow-rs (docs/net-schema.md, decided
+ * 2026-12-26). In a colored net a 0 component means "this color is not
+ * involved": [0,2] requires nothing of color 0, and [0] involves no color.
  * @param {Object} arc
+ * @param {Object} [model] the arc's net; without it the arc is read as one-color
  * @returns {number[]}
  */
-export function getArcWeight(arc) {
+export function getArcWeight(arc, model) {
     if (arc.weight == null) return [1];
     if (!Array.isArray(arc.weight)) return [Number(arc.weight) || 1];
-    // Vector weights preserve explicit zeros: a per-color vector is a
-    // deliberate specification, and [0,2] means "color 0 not involved" —
-    // the previous `|| 1` silently turned it into [1,2], making a
-    // zero-weight color impossible to express. (Scalar 0 still defaults to
-    // 1 above: a bare weight of 0 is a degenerate "unspecified".)
-    return arc.weight.map(w => {
-        const n = Number(w);
+    const w = arc.weight.map(v => {
+        const n = Number(v);
         return Number.isFinite(n) ? n : 1;
     });
+    if (w.length === 1 && w[0] === 0 && !isColored(model)) return [1];
+    return w;
 }
 
 /**
@@ -99,7 +116,7 @@ export function enabled(model, tid, marks) {
     for (const a of inA) {
         const fromPlace = model.places[a.source];
         if (!fromPlace) continue;
-        const w = getArcWeight(a);
+        const w = getArcWeight(a, model);
         const tokens = marks[a.source] ?? [0];
 
         if (a.inhibitTransition) {
@@ -116,7 +133,7 @@ export function enabled(model, tid, marks) {
     for (const a of inA) {
         if (a.inhibitTransition) continue;
         if (!model.places[a.source]) continue;
-        const w = getArcWeight(a);
+        const w = getArcWeight(a, model);
         if (!consumed[a.source]) consumed[a.source] = [];
         for (let i = 0; i < w.length; i++) {
             consumed[a.source][i] = (consumed[a.source][i] ?? 0) + (w[i] ?? 0);
@@ -149,7 +166,7 @@ export function enabled(model, tid, marks) {
     for (const a of outA) {
         const toPlace = model.places[a.target];
         if (!toPlace) continue;
-        const w = getArcWeight(a);
+        const w = getArcWeight(a, model);
         const tokens = marks[a.target] ?? [0];
 
         if (a.inhibitTransition) {
@@ -205,7 +222,7 @@ export function fire(model, tid, marks) {
     for (const a of inArcsOf(model, tid)) {
         const isPlace = !!model.places[a.source];
         if (!isPlace || a.inhibitTransition) continue;
-        const w = getArcWeight(a);
+        const w = getArcWeight(a, model);
         const tokens = m[a.source] ?? [0];
         m[a.source] = tokens.map((t, i) => Math.max(0, t - (w[i] ?? 0)));
     }
@@ -214,7 +231,7 @@ export function fire(model, tid, marks) {
     for (const a of outArcsOf(model, tid)) {
         const isPlace = !!model.places[a.target];
         if (!isPlace || a.inhibitTransition) continue;
-        const w = getArcWeight(a);
+        const w = getArcWeight(a, model);
         const tokens = m[a.target] ?? [0];
         const maxLen = Math.max(tokens.length, w.length);
         m[a.target] = Array.from({length: maxLen}, (_, i) =>
@@ -352,10 +369,9 @@ export function normalizeModel(m) {
         a['@type'] ||= 'Arrow';
         if (a.weight == null) a.weight = [1];
         if (!Array.isArray(a.weight)) a.weight = [Number(a.weight) || 1];
-        // Vector components preserve explicit 0 ("this color is not
-        // involved") — the engine contract petri-sim.js:getArcWeight and
-        // the parity suite rely on; only a scalar weight of 0 defaults to 1
-        // (handled above).
+        // A 0 component is kept as written: rewriting it would change the
+        // net's CID. getArcWeight says what it means (1 in a one-color net,
+        // "this color is not involved" in a colored one).
         a.weight = a.weight.map(w => {
             const n = Number(w);
             return Number.isFinite(n) && n >= 0 ? n : 1;
