@@ -1,0 +1,25 @@
+#! beatscript 2
+# lost-outro: the set loops for ever, so the outro is written and never heard. The two basses take turns.
+tempo 124
+key am
+
+section intro 2 bars {
+  deck A: kick x ~ x ~
+}
+section call 4 bars {
+  deck A: kick x ~ x ~ | bass a1 ~ a1 ~
+  master: filter lp 400 -> 8000 over 2 bars
+}
+section reply 4 bars {
+  deck A: kick x ~ x ~
+  deck B: bass e2 ~ e2 g2
+  at bar 1 for 2 bars: master: reverb 0.4
+}
+section outro 2 bars {
+  deck A: kick x ~ ~ ~
+}
+
+arrange open: intro then set
+arrange set: call reply loop
+arrange close: outro end
+start open

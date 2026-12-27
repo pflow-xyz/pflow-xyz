@@ -233,6 +233,28 @@ The steps:
 Every step can happen in some run.
 One possible run: "bob_pays_alice_2", then "alice_pays_bob_5". Then "bob" holds 7; "alice" is empty. More can happen from there.
 
+=== public/catalog/nets/teach-lost-outro.jsonld
+Here is what your model "BeatScript song" says.
+
+It keeps count of 15 things and has 9 steps.
+At the start, "before the first bar" holds 1; the other 14 are empty.
+Nothing has an upper limit.
+
+The steps:
+- "bar 0: intro starts (and 1 more)" takes 1 from "before the first bar", and puts 1 in "deck A kick plays" and 1 in "intro, from bar 0".
+- "bar 2: call starts (and 2 more)" takes 1 from "intro, from bar 0", and puts 1 in "deck A bass plays", 1 in "call, from bar 2" and 1 in "master: filter lp 400 -> 8000 over 2 bars is running".
+- "bar 4: master: filter lp 400 -> 8000 over 2 bars ends" takes 1 from "call, from bar 2" and 1 from "master: filter lp 400 -> 8000 over 2 bars is running", and puts 1 in "call, from bar 4".
+- "bar 6: reply starts (and 2 more)" takes 1 from "deck A bass plays" and 1 from "call, from bar 4", and puts 1 in "deck B bass plays" and 1 in "reply, from bar 6".
+- "bar 7: at bar 1 for 2 bars: master: reverb 0.4 starts" takes 1 from "reply, from bar 6", and puts 1 in "reply, from bar 7" and 1 in "at bar 1 for 2 bars: master: reverb 0.4 is running".
+- "bar 9: at bar 1 for 2 bars: master: reverb 0.4 ends" takes 1 from "reply, from bar 7" and 1 from "at bar 1 for 2 bars: master: reverb 0.4 is running", and puts 1 in "reply, from bar 9".
+- "bar 10: back to bar 2" takes 1 from "deck B bass plays" and 1 from "reply, from bar 9", and puts 1 in "deck A bass plays", 1 in "call, from bar 2" and 1 in "master: filter lp 400 -> 8000 over 2 bars is running".
+- "arrangement close starts" takes 1 from "arrangement close is next", and puts 1 in "section outro is next".
+- "section outro starts" takes 1 from "section outro is next", and puts 1 in "section outro".
+
+"bar 0: intro starts (and 1 more)", "bar 2: call starts (and 2 more)", "bar 4: master: filter lp 400 -> 8000 over 2 bars ends", "bar 6: reply starts (and 2 more)", "bar 7: at bar 1 for 2 bars: master: reverb 0.4 starts", "bar 9: at bar 1 for 2 bars: master: reverb 0.4 ends" and 1 more can happen in some run.
+"arrangement close starts" and "section outro starts" can never happen, in any run.
+One possible run: "bar 0: intro starts (and 1 more)", then "bar 2: call starts (and 2 more)", then "bar 4: master: filter lp 400 -> 8000 over 2 bars ends", then "bar 6: reply starts (and 2 more)", then "bar 7: at bar 1 for 2 bars: master: reverb 0.4 starts", then "bar 9: at bar 1 for 2 bars: master: reverb 0.4 ends", then "bar 10: back to bar 2", then "bar 4: master: filter lp 400 -> 8000 over 2 bars ends". Then "deck A kick plays" holds 1, "deck A bass plays" holds 1 and "call, from bar 4" holds 1; the other 12 are empty. More can happen from there.
+
 === public/catalog/nets/teach-multi-token-supply.jsonld
 Here is what your model "Two tokens, two supplies" says.
 
