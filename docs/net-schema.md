@@ -153,16 +153,15 @@ it fixes a mistake, which the change then names.
    `description`, `@context`, `@type` and the other top-level keys, so `ToJSON(FromJSON(net))`
    drops them; and an empty `token` list comes back absent, which means one black token
    instead of plain tokens. The output still validates. Proposed: keep `rate` at least.
-4. **A net's `name` in the published context.** `/schema` does not define it, so it is a
-   schema.org name there and a pflow one under sealing.
 
-Settled 2026-12-26: `/schema` gives `places`, `transitions`, `arcs`, `source` and `target`
-the definitions the sealing context has. It had declared `places` as an ordered list of
-strings, the reading `InvariantClaim` needs (that type now carries it in a context of its
-own), and left the other four to schema.org. `cmd/webserver/schema_terms_test.go` reads one
-net with both contexts and compares the graphs. Each place and transition id, a key inside
-`places` or `transitions`, is a pflow name in both too: those two terms carry a `@vocab` of
-their own. No CID moved.
+Settled 2026-12-26: `/schema` gives every key the meaning sealing gives it. It had declared
+`places` as an ordered list of strings, the reading `InvariantClaim` needs (that type now
+carries it in a context of its own), and left `transitions`, `arcs`, `source`, `target` and
+every key it did not list to schema.org. Its `@vocab` is now pflow's, so a net's `goals` and
+`views`, a node's id and a composition's terms are pflow names. The price is that a net's
+`name` and `author` are no longer schema.org terms. One difference is kept: `/schema` reads a
+token colour as an address, and sealing reads it as text. `cmd/webserver/schema_terms_test.go`
+reads a net and a composition with both contexts and compares the graphs. No CID moved.
 
 ## MCP tools
 

@@ -6,8 +6,8 @@ Two numbers matter. The **schema version** names a frozen copy of the JSON-LD co
 The **sealing version** names the rule that turns a net into its content ID (CID); it is 2 now
 ([model-identity.md](model-identity.md)). A schema version states its sealing version in the file (`sealVersion`).
 
-**Status: v1 is a draft.** It is built and tested but not frozen, and `/schema/v1` answers 404 until it is. Until then
-the promises hold for `https://pflow.xyz/schema`, the address nets name, under sealing version 2.
+**Status: v1 is frozen, since 2026-12-27.** It is served at `https://pflow.xyz/schema/v1`, its bytes never change, and
+its sealing version is 2. Today `https://pflow.xyz/schema`, the address nets name, is the same context.
 
 ## The promises
 
@@ -47,6 +47,9 @@ the promises hold for `https://pflow.xyz/schema`, the address nets name, under s
 
 - That an answer is *right*: the promise is that the same input gives the same answer.
 - The wording of messages, page layout, drawings, or the text an MCP tool returns beside its data.
+- That every old ID can be made again. 18 of the nets stored on pflow.xyz, the newest from August 2026, got theirs under
+  an older rule this code no longer carries. They open at their address, unchanged, but sealing one today gives another ID
+  ([model-identity.md](model-identity.md), "Caveat on legacy keys").
 
 ## The address in a net
 
