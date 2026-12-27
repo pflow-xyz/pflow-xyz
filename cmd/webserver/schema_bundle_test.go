@@ -419,8 +419,8 @@ func TestSealerTermsAreTheSealersContext(t *testing.T) {
 
 // The terms the page says differ are the ones that do, derived by comparing
 // the live published context with the sealer's: nothing on the page is a
-// hand-kept list. Eight are defined in both and differently (the published one
-// types or contains them in another way), four only in the sealer's.
+// hand-kept list. Seven are defined in both and differently (the published one
+// types them), none only in the sealer's.
 func TestSchemaPageDerivesWhatDiffers(t *testing.T) {
 	s := newTestServer(t)
 	_, terms, err := s.schemaCache.load(s.publicFS)
@@ -428,13 +428,12 @@ func TestSchemaPageDerivesWhatDiffers(t *testing.T) {
 		t.Fatal(err)
 	}
 	doc := buildBundleDoc(s.schemaCache.vocab, terms)
-	wantDiffer := []string{"places", "token", "inhibitTransition", "capacity", "initial", "offset", "x", "y"}
-	wantOnly := []string{"arcs", "transitions", "source", "target"}
+	wantDiffer := []string{"token", "inhibitTransition", "capacity", "initial", "offset", "x", "y"}
 	if !reflect.DeepEqual(doc.Differ, wantDiffer) {
 		t.Errorf("differ = %v, want %v", doc.Differ, wantDiffer)
 	}
-	if !reflect.DeepEqual(doc.OnlySealer, wantOnly) {
-		t.Errorf("only in the sealer's = %v, want %v", doc.OnlySealer, wantOnly)
+	if len(doc.OnlySealer) != 0 {
+		t.Errorf("only in the sealer's = %v, want none: /schema defines every term sealing does", doc.OnlySealer)
 	}
 
 	// The same sets again, worked out from the raw files with no schemaTerm:
@@ -463,6 +462,9 @@ func TestSchemaPageDerivesWhatDiffers(t *testing.T) {
 			norm["@id"] = v
 		case map[string]interface{}:
 			for k, x := range v {
+				if k == "@context" { // what a term's own keys mean, not what the term means
+					continue
+				}
 				norm[k], _ = x.(string)
 			}
 		}
@@ -490,12 +492,21 @@ func TestSchemaPageDerivesWhatDiffers(t *testing.T) {
 	for _, want := range []string{
 		"differ in IRI, type or container",
 		list(doc.Differ) + " differ in IRI",
-		"and for " + list(doc.OnlySealer) + ", which this context does not define",
 		"(" + list(doc.SealerTerms) + ")",
 	} {
 		if !strings.Contains(page, want) {
 			t.Errorf("the schema page lacks %q", want)
 		}
+	}
+
+	if strings.Contains(page, "which this context does not define") {
+		t.Error("the schema page says it lacks a term sealing has")
+	}
+
+	// A term the published context drops is named again.
+	fewer := buildBundleDoc(s.schemaCache.vocab, withoutTerm(terms, "arcs"))
+	if !reflect.DeepEqual(fewer.OnlySealer, []string{"arcs"}) {
+		t.Errorf("without arcs, only in the sealer's = %v", fewer.OnlySealer)
 	}
 
 	// If the published context is aligned with the sealer's, the sentences go.
@@ -508,4 +519,14 @@ func TestSchemaPageDerivesWhatDiffers(t *testing.T) {
 	if d := buildBundleDoc(sealVocab, moved).Differ; !reflect.DeepEqual(d, []string{"initial"}) {
 		t.Errorf("one changed term: differ = %v", d)
 	}
+}
+
+func withoutTerm(terms []schemaTerm, name string) []schemaTerm {
+	var out []schemaTerm
+	for _, st := range terms {
+		if st.Name != name {
+			out = append(out, st)
+		}
+	}
+	return out
 }

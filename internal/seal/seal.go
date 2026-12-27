@@ -3,7 +3,10 @@ package seal
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
+	"net/url"
+	"strings"
 	"sync"
 
 	"github.com/ipfs/go-cid"
@@ -26,7 +29,7 @@ func initCachingLoader() {
 		httpLoader := ld.NewDefaultDocumentLoader(http.DefaultClient)
 
 		// Wrap it with a caching loader
-		cachingLoader := ld.NewCachingDocumentLoader(httpLoader)
+		cachingLoader := ld.NewCachingDocumentLoader(refuseSchemaVersions{httpLoader})
 
 		// Preload the pflow.xyz schema context to ensure deterministic behavior
 		// This context is derived from the examples in the repository
@@ -76,6 +79,20 @@ func initCachingLoader() {
 
 		cachedLoader = cachingLoader
 	})
+}
+
+// refuseSchemaVersions refuses to load a context from under
+// https://pflow.xyz/schema/, such as the frozen copy at /schema/v1. Those are
+// the published context, not the sealing context preloaded above, so a net
+// sealed with one would get a CID no other sealer gives it. A net names
+// https://pflow.xyz/schema (docs/COMPATIBILITY.md).
+type refuseSchemaVersions struct{ ld.DocumentLoader }
+
+func (l refuseSchemaVersions) LoadDocument(u string) (*ld.RemoteDocument, error) {
+	if p, err := url.Parse(u); err == nil && strings.EqualFold(p.Hostname(), "pflow.xyz") && strings.HasPrefix(p.Path, "/schema/") {
+		return nil, fmt.Errorf("@context %s cannot be sealed: a net names https://pflow.xyz/schema", u)
+	}
+	return l.DocumentLoader.LoadDocument(u)
 }
 
 // SealJSONLD takes raw JSON-LD bytes, canonicalizes using URDNA2015

@@ -164,6 +164,7 @@ examples/                # Example Petri nets in JSON-LD
 - `DELETE /o/{cid}` - Delete object (author only)
 - `GET /img/{cid}.svg` - Generate SVG (optional `?layout=force-atlas-2|circular|hierarchical`)
 - `GET /schema` - JSON-LD context (HTML reference page when `Accept: text/html`); served byte for byte from `public/schema`, plus a `Link: rel="describedby"` to the JSON Schema below
+- `GET /schema/v1` - a numbered, frozen copy of the JSON-LD context (`internal/schemaversion`, `cmd/webserver/schema_version.go`): `public/schema` plus two lines naming the schema and sealing versions, served immutable. **v1 is a draft: it answers 404 until `make schema-version FREEZE=1`**, which cannot be undone once served. Edit `public/schema` and run `make schema-version`; never edit `v*.jsonld`. Nets keep naming `/schema`: the sealer refuses a numbered address as `@context`. The five promises and the test behind each: `docs/COMPATIBILITY.md`
 - `GET /schema/net.json` - the JSON Schema (draft 2020-12, CC0) of a net document, `application/schema+json` (`cmd/webserver/net_schema.go`, the file is `internal/netschema/net.schema.json`). Held to the corpus (every net in the repo validates, `internal/netschema/corpus_test.go`), to the shared vectors `internal/netschema/testdata/cases.json` (schema verdict in Go, the editor validator's in `public/petri-validate_schema_test.ts`, which also keeps the two vocabularies equal). go-pflow and pflow-rs vendor the file and the vectors. Design and the engine disagreements: `docs/net-schema.md`
 - `GET /tokens/{color}` - JSON-LD token type (HTML page when `Accept: text/html`); accepts CSS named colors and bare hex (e.g. `red`, `ff0000`, `red,blue`)
 - `GET /share-card/{cid}.svg` - 1200×630 social share card (vector) for the stored net
@@ -274,7 +275,8 @@ itself, so it's excluded from its own preimage — this makes CIDs idempotent).
   parent CID strings) carries provenance — mirrors beats-bitwrap-io. It is **not**
   the top-level `@id`, so it IS part of the CID, and because it's a list its order
   is significant. Adding a context term means updating BOTH CID contexts
-  (`seal.go` + `seal-cid.mjs`) and `public/schema` in lockstep.
+  (`seal.go` + `seal-cid.mjs`) and `public/schema` in lockstep;
+  `cmd/webserver/schema_terms_test.go` fails when a net reads differently under the two.
 - **Sealing contract version 2** (`SealVersion`/`SEAL_VERSION`): a `null` before a
   value in a `@list` term is sealed as `https://pflow.xyz/schema#null`, so
   `capacity: [null,3]` and `[3]` no longer share a CID; trailing nulls are still
@@ -313,9 +315,10 @@ in this editor. Locked by `make test-parity-behavior` (`parity/sim/` and
   netted and production aggregated per place; multiple input arcs from one
   place require the sum of their weights. Token colors ARE covered: ~1/3 of
   models use two-color vectors, which go-pflow analyzes via petri.ExpandColors
-  (colored-net unfolding) and this side natively; vector weight components
-  preserve explicit zeros ("color not involved"), while a scalar weight of 0
-  still defaults to 1. The engines are contracted to agree on LEGAL states —
+  (colored-net unfolding) and this side natively. In a colored net a 0 weight
+  component means "color not involved"; in a one-color net a weight of 0 or
+  `[0]` reads as 1 (docs/net-schema.md; the `fires` vectors in
+  `internal/netschema/testdata/cases.json` hold JS, Go and Rust to it). The engines are contracted to agree on LEGAL states —
   initial markings above a declared capacity are malformed (go-pflow
   validation rejects them) and excluded from generation.
 - **ODE** (`parity/ode`): fixed fixtures integrated by `public/petri-solver.js`

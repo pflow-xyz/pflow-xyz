@@ -1148,6 +1148,12 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// The numbered, immutable copies of the context (schema_version.go)
+	if strings.HasPrefix(r.URL.Path, schemaVersionPrefix) {
+		s.handleSchemaVersion(w, r)
+		return
+	}
+
 	// Schema reference (content-negotiated: JSON-LD or HTML)
 	if r.URL.Path == "/schema" {
 		s.handleSchema(w, r)

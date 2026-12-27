@@ -20,6 +20,29 @@
       "@type": "@id"
     },
 
+    "places": {
+      "@id": "https://pflow.xyz/schema#places",
+      "@context": {
+        "@vocab": "https://pflow.xyz/schema#"
+      }
+    },
+    "transitions": {
+      "@id": "https://pflow.xyz/schema#transitions",
+      "@context": {
+        "@vocab": "https://pflow.xyz/schema#"
+      }
+    },
+    "arcs": {
+      "@id": "https://pflow.xyz/schema#arcs",
+      "@container": "@list"
+    },
+    "source": {
+      "@id": "https://pflow.xyz/schema#source"
+    },
+    "target": {
+      "@id": "https://pflow.xyz/schema#target"
+    },
+
     "offset": {
       "@id": "https://pflow.xyz/schema#offset",
       "@type": "http://www.w3.org/2001/XMLSchema#integer"
@@ -45,6 +68,7 @@
 
     "token": {
       "@id": "https://pflow.xyz/schema#token",
+      "@container": "@list",
       "@type": "@id"
     },
     "ticker": {
@@ -175,7 +199,14 @@
     "invariants": {
       "@id": "https://pflow.xyz/schema#invariants",
       "@container": "@set",
-      "@type": "https://pflow.xyz/schema#InvariantClaim"
+      "@type": "https://pflow.xyz/schema#InvariantClaim",
+      "@context": {
+        "places": {
+          "@id": "https://pflow.xyz/schema#places",
+          "@container": "@list",
+          "@type": "http://www.w3.org/2001/XMLSchema#string"
+        }
+      }
     },
 
     "signature": {
@@ -205,17 +236,18 @@
 
     "InvariantClaim": {
       "@id": "https://pflow.xyz/schema#InvariantClaim",
-      "@type": "@id"
+      "@type": "@id",
+      "@context": {
+        "places": {
+          "@id": "https://pflow.xyz/schema#places",
+          "@container": "@list",
+          "@type": "http://www.w3.org/2001/XMLSchema#string"
+        }
+      }
     },
 
     "description": {
       "@id": "https://pflow.xyz/schema#description",
-      "@type": "http://www.w3.org/2001/XMLSchema#string"
-    },
-
-    "places": {
-      "@id": "https://pflow.xyz/schema#places",
-      "@container": "@list",
       "@type": "http://www.w3.org/2001/XMLSchema#string"
     },
 
