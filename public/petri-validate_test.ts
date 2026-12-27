@@ -121,11 +121,52 @@ Deno.test("validateNet: shape warnings — unconnected nodes, nothing enabled, a
     assertEquals(r.errors, []);
     const w = r.warnings.map(formatIssue);
     assert(w.some((s) => s.startsWith("places.lonely:")));
-    assert(w.some((s) => s.startsWith("arcs[0].weight:") && /go-pflow/.test(s)));
-    // the all-zero arc means serve needs nothing, so it IS enabled
-    assert(!w.some((s) => /nothing is enabled/.test(s)));
+    assert(w.some((s) => s.startsWith("arcs[0].weight:") && /read as 1/.test(s)));
+    // [0] reads as 1 in a one-color net, so serve needs a customer, as with [1]
+    assert(w.some((s) => /nothing is enabled/.test(s)));
     n.arcs[0].weight = [1];
     assert(validateNet(n).warnings.some((i) => /nothing is enabled/.test(i.message)));
+    // two colors, both 0: the arc involves neither, so serve is enabled
+    n.token = ["red", "blue"];
+    n.arcs[0].weight = [0, 0];
+    const c = validateNet(n).warnings.map(formatIssue);
+    assert(c.some((s) => s.startsWith("arcs[0].weight:") && /requires and moves nothing/.test(s)));
+    assert(!c.some((s) => /nothing is enabled/.test(s)));
+});
+
+Deno.test("validateNet: a fractional initial marking is a warning, not an error", () => {
+    for (const [initial, path] of [[[0.5], "places.queue.initial[0]"], [0.5, "places.queue.initial"]] as const) {
+        const n = net();
+        n.places.queue.initial = initial;
+        const r = validateNet(n, { strict: true });
+        assertEquals(r.errors, []);
+        const w = r.warnings.filter((i: any) => i.path === path);
+        assertEquals(w.length, 1);
+        assert(/discrete engines need whole numbers/.test(w[0].message));
+    }
+    // still errors: a negative, a non-number, and a fractional capacity or weight
+    for (const edit of [
+        (n: any) => { n.places.queue.initial = [-0.5]; },
+        (n: any) => { n.places.queue.initial = ["0.5"]; },
+        (n: any) => { n.places.queue.capacity = [2.5]; },
+        (n: any) => { n.arcs[0].weight = [0.5]; },
+    ]) {
+        const n = net();
+        edit(n);
+        assertEquals(validateNet(n).ok, false);
+    }
+});
+
+Deno.test("validateNet: guard is a known transition key", () => {
+    const n = net();
+    n.transitions.serve.guard = "queue >= 1";
+    const r = validateNet(n, { strict: true });
+    assertEquals(r.errors, []);
+    assert(r.warnings.some((i: any) => i.path === "transitions.serve.guard" && /does not evaluate guards/.test(i.message)));
+    n.transitions.serve.guard = "";
+    assertEquals(validateNet(n, { strict: true }).warnings.filter((i: any) => /guard/.test(i.path)), []);
+    n.transitions.serve.guard = 1;
+    assertEquals(validateNet(n).errors.map((i: any) => i.path), ["transitions.serve.guard"]);
 });
 
 Deno.test("validateNet: colored vectors longer than the declared token list warn", () => {

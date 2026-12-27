@@ -13,7 +13,8 @@ import (
 // /o/<cid> serves. The server adds `author` when it serves a net, and until
 // 2764bb0 (2026-06-12) the sealer hashed the top-level @id too. This seals each
 // net the way it was sealed when it was stored, and gets its recorded CID, so
-// neither the nets nor the CIDs have moved.
+// neither the nets nor the CIDs have moved. (producer-consumer moved once, on
+// purpose, on 2026-12-26: its weight-0 arc was deleted.)
 func TestLandingExamplesSealToTheirRecordedCIDs(t *testing.T) {
 	dir := filepath.Join("..", "..", "examples", "landing")
 	cases := map[string]struct {

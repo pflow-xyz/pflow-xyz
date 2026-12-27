@@ -55,7 +55,11 @@ export class Arc {
   }
 
   getWeightSum() {
-    return this.weight.length === 0 ? 1 : this.weight.reduce((a, b) => a + b, 0);
+    // No weight, or a lone 0, is an unset weight: 1. A colored net's 0
+    // components never get here alone: expandColors drops them.
+    if (this.weight.length === 0) return 1;
+    if (this.weight.length === 1 && this.weight[0] === 0) return 1;
+    return this.weight.reduce((a, b) => a + b, 0);
   }
 }
 
