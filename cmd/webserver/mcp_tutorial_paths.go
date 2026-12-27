@@ -918,7 +918,7 @@ var moreLessons = []tutorialLesson{
 			args:    map[string]any{},
 			read:    readHeard("to_section_outro"), expect: "never",
 			reveal: say{
-				"Never. The set loops, so the song does not get to its close, and the outro is written and not heard. The program is fine as text; it takes a look at every way the song can go to see this.",
+				"Never. The set loops, so the song does not get to its close, and the outro is written and not heard. BeatScript warns about this when it checks the program, and the engine here agrees: it went through all {states} spots the song can be in, and none is the outro.",
 				"Two steps can never fire, in any run: {dead}. The search covered all {states} states, so that is certain.",
 				"{dead} are dead transitions: enabled in none of the {states} reachable markings. The search was complete, so this is a proof and not a sample.",
 			},
