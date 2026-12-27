@@ -47,6 +47,9 @@ its sealing version is 2. Today `https://pflow.xyz/schema`, the address nets nam
 
 - That an answer is *right*: the promise is that the same input gives the same answer.
 - The wording of messages, page layout, drawings, or the text an MCP tool returns beside its data.
+- That every old ID can be made again. 18 of the nets stored on pflow.xyz, the newest from August 2026, got theirs under
+  an older rule this code no longer carries. They open at their address, unchanged, but sealing one today gives another ID
+  ([model-identity.md](model-identity.md), "Caveat on legacy keys").
 
 ## The address in a net
 
