@@ -111,16 +111,22 @@ it fixes a mistake, which the change then names.
      artefact that under this rule would have left `produce` never enabled (`produced` starts
      empty). The arc was deleted, so that example has a new CID; the net stored under the old
      CID keeps the arc.
-   - Not yet: the server's workbench tools (`executableDoc`) and the vendored pflow-native
-     wasm still drop an all-zero arc before the engines see it. They are one change, made in
-     pflow-native first, because `parity/native` holds the server to it. The server's
-     `pflow_reachability`, `pflow_verify`, `pflow_invariants` and `pflow_lean` follow when
-     go.mod takes the go-pflow change.
+   - The server's net tools follow since go.mod took go-pflow v0.37.0.
+     `cmd/webserver/mcp_editor_agreement_test.go` asks them the firing vectors the editor
+     replays, and `parity/sim` plays random nets with 0 weights on both sides.
+     `pflow_rewrite` writes the 1 out before it calls go-pflow, whose v0.37.0 `rewrite`
+     package still takes a 0 as written.
+   - Not yet: `pflow_sde`, `pflow_what_if`, `pflow_optimize` and the two game tools
+     (`executableDoc`) and the vendored pflow-native wasm, which runs the editor's Simulate
+     and Structure dialogs, still drop an all-zero arc before the engines see it. They are
+     one change, made in pflow-native first, because `parity/native` holds the server to it.
 2. **`guard`.** go-pflow's and pflow-rs's Shape A readers refuse a net whose transition has a
    non-empty `guard`, naming the transition, instead of dropping it and firing the net as if
-   unguarded. An empty or absent guard loads. `guard` is one of the editor's
-   `TRANSITION_KEYS`, so strict mode knows it; Check net warns that the editor does not
-   evaluate one.
+   unguarded. An empty or absent guard loads. The server's net tools answer with that
+   refusal and name the path that evaluates guards; `pflow_cid`, `pflow_export`,
+   `pflow_links` and `pflow_save` still take the net, so a stored one opens. `guard` is one
+   of the editor's `TRANSITION_KEYS`, so strict mode knows it; Check net warns that the
+   editor does not evaluate one.
 3. **Fractional markings.** Check net reports a non-integer `initial` as a warning
    ("discrete engines need whole numbers"), not an error: the ODE engines read them and
    `pflow_export` writes them.

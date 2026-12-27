@@ -231,7 +231,7 @@ func mcpArtifact(s *Server, r *http.Request, args map[string]any) (any, error) {
 	}
 	pn, err := parser.FromJSON(raw)
 	if err != nil {
-		return nil, fmt.Errorf("go-pflow cannot read the net: %v", err)
+		return nil, cannotRead(err)
 	}
 	norm := parser.Normalize(pn)
 	// A coloured net is played as its unfolding: one place per colour, the
@@ -281,8 +281,10 @@ func mcpArtifact(s *Server, r *http.Request, args map[string]any) (any, error) {
 	}
 	arcs := []artArc{}
 	for _, a := range norm.Arcs {
+		// The page fires by this number: a lone weight 0 is 1 (docs/net-schema.md).
+		// ExpandColors has dropped a coloured net's 0 components.
 		w := sumInts(a.Weight)
-		if len(a.Weight) == 0 {
+		if len(a.Weight) == 0 || (len(a.Weight) == 1 && w == 0) {
 			w = 1
 		}
 		aa := artArc{Source: a.Source, Target: a.Target, Weight: w, Inhibit: a.Inhibit}

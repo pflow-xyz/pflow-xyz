@@ -259,7 +259,7 @@ func mcpCheck(_ *Server, _ *http.Request, args map[string]any) (any, error) {
 	net, err := parser.FromJSON(raw)
 	if err != nil {
 		out["ok"] = false
-		out["parse"] = err.Error()
+		out["parse"] = err.Error() + guardNext(err)
 		return out, nil
 	}
 	out["places"] = len(net.Places)
@@ -348,7 +348,7 @@ func mcpSimulate(_ *Server, _ *http.Request, args map[string]any) (any, error) {
 	}
 	net, err := parser.FromJSON(raw)
 	if err != nil {
-		return nil, fmt.Errorf("go-pflow cannot read the net: %v", err)
+		return nil, cannotRead(err)
 	}
 	rates := ratesOf(doc)
 	if over, ok := args["rates"].(map[string]any); ok {
@@ -416,7 +416,7 @@ func mcpReachability(_ *Server, _ *http.Request, args map[string]any) (any, erro
 	}
 	net, err := parser.FromJSON(raw)
 	if err != nil {
-		return nil, fmt.Errorf("go-pflow cannot read the net: %v", err)
+		return nil, cannotRead(err)
 	}
 	res := reachability.NewAnalyzer(net).WithMaxStates(int(max)).Analyze()
 	l := res.Liveness
