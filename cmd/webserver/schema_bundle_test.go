@@ -417,7 +417,7 @@ func TestSealerTermsAreTheSealersContext(t *testing.T) {
 
 // The terms the page says differ are the ones that do, derived by comparing
 // the live published context with the sealer's: nothing on the page is a
-// hand-kept list. Seven are defined in both and differently (the published one
+// hand-kept list. Four are defined in both and differently (the published one
 // types them), none only in the sealer's.
 func TestSchemaPageDerivesWhatDiffers(t *testing.T) {
 	s := newTestServer(t)
@@ -426,7 +426,7 @@ func TestSchemaPageDerivesWhatDiffers(t *testing.T) {
 		t.Fatal(err)
 	}
 	doc := buildBundleDoc(s.schemaCache.vocab, terms)
-	wantDiffer := []string{"token", "inhibitTransition", "capacity", "initial", "offset", "x", "y"}
+	wantDiffer := []string{"token", "inhibitTransition", "capacity", "offset"}
 	if !reflect.DeepEqual(doc.Differ, wantDiffer) {
 		t.Errorf("differ = %v, want %v", doc.Differ, wantDiffer)
 	}

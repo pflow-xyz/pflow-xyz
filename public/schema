@@ -43,8 +43,7 @@
     },
     "initial": {
       "@id": "https://pflow.xyz/schema#initial",
-      "@container": "@list",
-      "@type": "http://www.w3.org/2001/XMLSchema#integer"
+      "@container": "@list"
     },
     "capacity": {
       "@id": "https://pflow.xyz/schema#capacity",
@@ -52,12 +51,10 @@
       "@type": "http://www.w3.org/2001/XMLSchema#integer"
     },
     "x": {
-      "@id": "https://pflow.xyz/schema#x",
-      "@type": "http://www.w3.org/2001/XMLSchema#integer"
+      "@id": "https://pflow.xyz/schema#x"
     },
     "y": {
-      "@id": "https://pflow.xyz/schema#y",
-      "@type": "http://www.w3.org/2001/XMLSchema#integer"
+      "@id": "https://pflow.xyz/schema#y"
     },
 
     "token": {

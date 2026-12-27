@@ -50,12 +50,13 @@ func publishedQuads(t *testing.T, doc string, change func(terms map[string]any))
 // A document read with the context served at /schema has the graph the sealer
 // hashes: a net with every kind of key a net can carry, and a composition. One
 // thing differs: a token colour is an IRI there and text here. So a key someone
-// chose (a place called name or alice) means the same under both.
+// chose (a place called name or alice) means the same under both, and so does a
+// fractional amount or position.
 func TestPublishedContextReadsANetAsTheSealerDoes(t *testing.T) {
 	const net = `{"@context":"https://pflow.xyz/schema","@type":"PetriNet","@version":"1.1","name":"n","author":{"@type":"Person","id":"github:1","name":"A"},"puzzle":"p",
 		"goals":[{"label":"done","to":{"b":1,"name":0}}],"views":[{"id":"v","role":"board","title":"T","prompt":"P","places":["name","b"],"transitions":["t"],"links":["l"]}],
 		"token":["https://pflow.xyz/tokens/red","https://pflow.xyz/tokens/blue"],
-		"places":{"a":{"@type":"Place","initial":[1,0],"capacity":[2,3],"offset":0,"x":10,"y":20},"name":{"@type":"Place","initial":[0,1]},"b":{"@type":"Place","initial":[0,0],"x":30,"y":20}},
+		"places":{"a":{"@type":"Place","initial":[1,0],"capacity":[2,3],"offset":0,"x":10,"y":20},"name":{"@type":"Place","initial":[0,1]},"b":{"@type":"Place","initial":[0,0.5],"x":30.5,"y":-20.25}},
 		"transitions":{"t":{"@type":"Transition","x":20,"y":20},"u":{"@type":"Transition","x":20,"y":40}},
 		"arcs":[{"@type":"Arrow","source":"a","target":"t","weight":[1,0],"inhibitTransition":false},{"@type":"Arrow","source":"t","target":"b","weight":[1,2],"inhibitTransition":false},
 			{"@type":"Arrow","source":"b","target":"u","weight":[1,0],"inhibitTransition":true}]}`
