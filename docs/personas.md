@@ -234,13 +234,13 @@ this repository; what needs the live site or another repository is named and not
 
 <!-- rubric-matrix:begin (written by `make matrix`; change internal/rubric/checks.json, not this) -->
 
-**20 pass, 3 judgment, 5 waiting on an item, 0 fail, 8 not run**, of 36 cells.
+**22 pass, 3 judgment, 3 waiting on an item, 0 fail, 8 not run**, of 36 cells.
 
 A cell is **pass** only when every claim behind it passes. Otherwise it is the first of these that any claim is in: **fail**, **waits** (its mechanism belongs to a roadmap item that is not built), **not run** (it did not run here, or nobody has recorded it) or **judgment** (no mechanism can decide it). The minutes in the checks are targets: nothing here measures them, so no cell claims them.
 
-- Go tests last recorded 2026-12-27 at `8c29cc1`.
-- deno tests last recorded 2026-12-27 at `8c29cc1`.
-- browser smokes last recorded 2026-12-27 at `8c29cc1`.
+- Go tests last recorded 2026-12-27 at `ec99c3f`.
+- deno tests last recorded 2026-12-27 at `ec99c3f`.
+- browser smokes last recorded 2026-12-27 at `ec99c3f`.
 
 | Persona | Landing | Connector setup | Editor / IDE | MCP tutorial | Ontology | Book |
 |---|---|---|---|---|---|---|
@@ -248,7 +248,7 @@ A cell is **pass** only when every claim behind it passes. Otherwise it is the f
 | **Contract builder** | **pass** (2 claims) | **pass** (4 claims) | **waits on 3.1**: C2.install (1 of 2 pass) | **waits on 3.1**: C2.install (1 of 2 pass) | **pass** (2 claims) | **not run**: C2.book (needs book-pflow-xyz, chapter 14) |
 | **Process owner** | **pass** (1 claim) | **pass** (2 claims) | **pass** (3 claims) | **pass** (1 claim) | **not run**: P3.served (needs the live site ontology.pflow.xyz) (1 of 2 pass) | **judgment**: P4.book |
 | **Verifier** | **pass** (1 claim) | **pass** (4 claims) | **pass** (2 claims) | **pass** (1 claim) | **not run**: V4.served (needs the live site ontology.pflow.xyz) (1 of 2 pass) | **not run**: V3.book (needs book-pflow-xyz, its proofs workflow) |
-| **L2 composer** | **pass** (1 claim) | **waits on 3.2**: L2.words, L3.words (1 of 3 pass) | **waits on 3.2**: L3.words (1 of 2 pass) | **pass** (1 claim) | **pass** (1 claim) | **judgment**: L1.book |
+| **L2 composer** | **pass** (1 claim) | **pass** (3 claims) | **pass** (2 claims) | **pass** (1 claim) | **pass** (1 claim) | **judgment**: L1.book |
 | **Cold agent** | **pass** (1 claim) | **not run**: A1.run (not recorded) (4 of 5 pass) | **pass** (2 claims) | **pass** (2 claims) | **not run**: A2.terms (needs the live site ontology.pflow.xyz (its MCP server)) | **not run**: A1.chapters (needs the live site ontology.pflow.xyz and book-pflow-xyz) (1 of 2 pass) |
 
 **What decides each claim**
@@ -307,8 +307,8 @@ A cell is **pass** only when every claim behind it passes. Otherwise it is the f
 | L1.lessons | the track path has lessons | `TestTutorialTrackPath`; `TestTutorialWalksEveryPathAnonymously`; `TestTutorialLessonsMatchTheOntology` | pass |
 | L1.terms | the ontology has the lowering terms | `TestCopyHasTheLoweringTerms` | pass |
 | L1.book | chapter 21 takes a BeatScript reader to a net | a person | **judgment**: whether a chapter teaches its reader is a reading, not a test |
-| L2.words | a verdict is worded in the program's own terms | item 3.2 | **waits** |
-| L3.words | a word list refuses an L1 term below the math level | item 3.2 | **waits** |
+| L2.words | a verdict is worded in the program's own terms | links smoke: card lost-outro: at the outcome level it answers in plain words first; links smoke: card lost-outro: the engine's own answer is one closed part; links smoke: card lost-outro: and holds the engine's answer unchanged; `public/petri-plain_test.ts`: all nine example cards open with a plain first line, and nothing they say uses a word of the model depth; `TestSharedCases`; `TestPlainWordsWithAVocabulary`; `TestPlainWordsAddAFieldAndChangeNone` | pass |
+| L3.words | a word list refuses an L1 term in every plain sentence, and anywhere on a card at the outcome level | links smoke: card lost-outro: nothing on it uses a word of the model depth; links smoke: card two-philosophers: nothing on it uses a word of the model depth; `public/petri-plain_test.ts`: no sentence of the table uses a word of the model depth; `public/petri-plain_test.ts`: every kind and status, asked of the catalog and the examples: no word of the model depth, and an unknown never reads as an answer; `TestPlainWordsEveryKindOverTheCatalog` | pass |
 | A1.text | the initialize text opens with the loop and says where to start for both questions | `TestStatusInitializeLeadsWithTheLoop` | pass |
 | A1.run | a cold agent picks the right first tool for both questions, with no trial call | a recorded run (`internal/rubric/cold-agent.json`; format in `internal/rubric/coldagent.go`) | **not run**: not recorded |
 | A1.lessons | "teach me" is a menu line, and the tutorial answers with no sign-in and no page | `TestPromptLearnPflow`; `TestTutorialWalksEveryPathAnonymously`; `TestTutorialRunsWithTabPushOff` | pass |
