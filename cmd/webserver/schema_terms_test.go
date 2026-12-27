@@ -49,8 +49,9 @@ func publishedQuads(t *testing.T, doc string, change func(terms map[string]any))
 
 // A net read with the context served at /schema has the graph the sealer
 // hashes. Two things differ, and only those: a key the published context does
-// not define (here the net's name, and the node ids) falls to schema.org, and a
-// token colour is an IRI there and text here.
+// not define (here the net's name) falls to schema.org, and a token colour is
+// an IRI there and text here. A place's or transition's own name does not fall:
+// both readings put it under pflow.xyz/schema#.
 func TestPublishedContextReadsANetAsTheSealerDoes(t *testing.T) {
 	const net = `{"@context":"https://pflow.xyz/schema","@type":"PetriNet","@version":"1.1","name":"n",
 		"token":["https://pflow.xyz/tokens/red","https://pflow.xyz/tokens/blue"],
@@ -68,8 +69,13 @@ func TestPublishedContextReadsANetAsTheSealerDoes(t *testing.T) {
 			t.Errorf("/schema does not give %s pflow's own meaning", term)
 		}
 	}
+	for _, node := range []string{"a", "b", "t", "u"} {
+		if !strings.Contains(published, "<https://pflow.xyz/schema#"+node+">") || strings.Contains(published, "<https://schema.org/"+node+">") {
+			t.Errorf("/schema does not put the node name %s under pflow's own address", node)
+		}
+	}
 	aligned := publishedQuads(t, net, func(terms map[string]any) {
-		terms["@vocab"] = "https://pflow.xyz/schema#"
+		terms["name"] = "https://pflow.xyz/schema#name"
 		delete(terms["token"].(map[string]any), "@type")
 	})
 	if aligned != string(sealed) {

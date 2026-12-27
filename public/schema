@@ -21,10 +21,16 @@
     },
 
     "places": {
-      "@id": "https://pflow.xyz/schema#places"
+      "@id": "https://pflow.xyz/schema#places",
+      "@context": {
+        "@vocab": "https://pflow.xyz/schema#"
+      }
     },
     "transitions": {
-      "@id": "https://pflow.xyz/schema#transitions"
+      "@id": "https://pflow.xyz/schema#transitions",
+      "@context": {
+        "@vocab": "https://pflow.xyz/schema#"
+      }
     },
     "arcs": {
       "@id": "https://pflow.xyz/schema#arcs",

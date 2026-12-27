@@ -462,6 +462,9 @@ func TestSchemaPageDerivesWhatDiffers(t *testing.T) {
 			norm["@id"] = v
 		case map[string]interface{}:
 			for k, x := range v {
+				if k == "@context" { // what a term's own keys mean, not what the term means
+					continue
+				}
 				norm[k], _ = x.(string)
 			}
 		}
