@@ -258,3 +258,19 @@ func TestSealV2ChangesNoOtherCheckedInDocument(t *testing.T) {
 		}
 	}
 }
+
+// A document that names a numbered copy of the context is refused, as the
+// browser's sealer refuses it. Fetching the copy would seal the document under
+// the published context and give it a CID of its own.
+func TestSealRefusesASchemaVersionAsContext(t *testing.T) {
+	for _, context := range []string{
+		`"https://pflow.xyz/schema/v1"`,
+		`"http://pflow.xyz/schema/v1"`,
+		`["https://pflow.xyz/schema", "https://pflow.xyz/schema/v1"]`,
+	} {
+		cid, _, err := SealJSONLD([]byte(`{"@context":` + context + `,"@type":"PetriNet","places":{},"transitions":{},"arcs":[]}`))
+		if err == nil || !strings.Contains(err.Error(), "a net names https://pflow.xyz/schema") {
+			t.Errorf("@context %s: cid %q, err %v; want a refusal that names the context to use", context, cid, err)
+		}
+	}
+}

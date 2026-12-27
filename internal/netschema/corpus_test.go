@@ -122,6 +122,9 @@ func notDocument(f found) bool {
 	// The shared vectors, valid and invalid on purpose (cases_test.go).
 	case f.file == "internal/netschema/testdata/cases.json":
 		return true
+	// A numbered copy of the JSON-LD context, which defines places, transitions and arcs.
+	case strings.HasPrefix(f.file, "internal/schemaversion/v") && f.ptr == "/@context":
+		return true
 	// go-pflow's parsed (and colour-unfolded) form of the "input" net beside it,
 	// with its own field names ("inhibit"); the input is checked.
 	case strings.HasPrefix(f.file, "parity/editor-shape/") && (f.ptr == "/parsed" || f.ptr == "/expanded"):
