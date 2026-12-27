@@ -349,7 +349,7 @@ level past L0; D has no `zk` lesson; and E is the whole of path A plus `classroo
 - **C Systems** (P3): `compose` (queue + pool + saga from `pflow_bundle_example`), `legal-links` (`pflow_bundle_candidates`), `failure` (`pflow_bundle_run` failed-payment), `whatif` (rates). Ends at L1; L2 hands to Go `eventlog` and `mining`.
 - **D Prove it** (P4): `verdicts` (proved / refuted / unknown and the method), `counterexample` (replay a refutation), `reproduce` (same seed, same doubles in Go, JS and Rust), `lean` (generate the Lean file and read `invariant_lift`), `zk` (one transition, 128 bytes).
 - **E Teach it** (P5): path A at L0 only, plus a `classroom` lesson whose artifact is a `progress_cid` the whole class can compare.
-- **F Your track is a net** (P6): `track-as-net`, `token-pass` (call-and-response), `never-clash` (a verdict about two parts), `share` (a composition by CID). Blocked on the BeatScript export check (section 4).
+- **F Your track is a net** (P6): `track-as-net`, `token-pass` (call-and-response), `never-clash` (a verdict about two parts), `share` (a composition by CID). Blocked on the BeatScript export check (section 4). Built since as "Your track, taken apart", five lessons on one program: `song-position`, `song-parts`, `song-loop`, `song-unheard`, `song-turns` (`docs/roadmap-rubric.md` item 3.3).
 
 ### 6.11 What this replaces and what it keeps
 

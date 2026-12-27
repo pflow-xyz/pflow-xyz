@@ -366,7 +366,6 @@ func readHeard(step string) func(map[string]any, map[string]any) (string, map[st
 			return "", nil, errors.New("the search stopped before an answer")
 		}
 		dead := names(result["dead_transitions"])
-		slices.Sort(dead) // the engine lists them in no fixed order
 		facts := map[string]string{"states": number(result["states"]), "dead": strings.Join(dead, " and ")}
 		if slices.Contains(dead, step) {
 			return "never", facts, nil

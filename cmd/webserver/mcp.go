@@ -419,6 +419,7 @@ func mcpReachability(_ *Server, _ *http.Request, args map[string]any) (any, erro
 	}
 	res := reachability.NewAnalyzer(net).WithMaxStates(int(max)).Analyze()
 	l := res.Liveness
+	sort.Strings(res.DeadTrans) // go-pflow collects them from a map; the same call gives the same answer
 	out := map[string]any{
 		"states": res.StateCount, "edges": res.EdgeCount, "complete": res.IsComplete, "bounded": res.Bounded,
 		"max_tokens": res.MaxTokens, "deadlocks": len(res.DeadMarkings),
