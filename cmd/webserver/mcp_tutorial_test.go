@@ -76,7 +76,7 @@ func TestTutorialLessonsMatchTheOntology(t *testing.T) {
 	if got, want := strings.Join(have, " "), strings.Join(want, " "); got != want {
 		t.Fatalf("lessons here: %s; in the ontology: %s", got, want)
 	}
-	if got := st.titles(); got != "A (First verdict), B (Contracts), C (Systems), D (Prove it), E (Teach it)" {
+	if got := st.titles(); got != "A (First verdict), B (Contracts), C (Systems), D (Prove it), E (Teach it), F (Your track, taken apart)" {
 		t.Errorf("the paths with lessons are %s", got)
 	}
 	// The placement table and the ontology name the same paths.
@@ -404,10 +404,10 @@ func TestTutorialPlace(t *testing.T) {
 		}
 	}
 	musician := tutor(t, `{"op":"place","answers":{"goal":"music"}}`)
-	if note := fmt.Sprint(musician["path_note"]); !strings.Contains(note, "has no lessons here yet") || !strings.Contains(note, "D (Prove it)") {
-		t.Errorf("a path with no lessons is not said: %v", note)
+	if tut := musician["tutorial"].(map[string]any); tut["path"] != "F" || musician["path_note"] != nil || tut["not_here_yet"] != nil {
+		t.Errorf("a musician's path: %v, %v", tut["path"], musician["path_note"])
 	}
-	if got := musician["paths"].([]any); len(got) != 5 {
+	if got := musician["paths"].([]any); len(got) != 6 {
 		t.Errorf("%d paths offered", len(got))
 	}
 	prover := tutor(t, `{"op":"place","answers":{"goal":"prove"}}`)
@@ -637,6 +637,7 @@ func TestTutorialProgressCarriesAcrossPaths(t *testing.T) {
 		"C": `"learned":["tokens","enabled"],"shaky":["enabled"]`,
 		"D": `"learned":[],"shaky":[]`,
 		"E": `"learned":["tokens","enabled","stuck"],"shaky":["enabled"]`,
+		"F": `"learned":[],"shaky":[]`,
 	} {
 		moved := tutor(t, `{"path":"`+path+`","progress":`+onA+`}`)
 		if got := progressOf(t, moved); !strings.Contains(got, want) {
@@ -752,6 +753,29 @@ func TestTutorialWordsThatStateANumber(t *testing.T) {
 			}
 		}
 	}
+	// song-position: bar 4 is where the lesson says, and the reply is the only way on
+	if f, _ := answer("song-position", false); f["held"] != "bar4" || f["enabled"] != "to_bar6" {
+		t.Errorf("song-position: %v", f)
+	}
+	// song-loop: with the word loop out, the way to the end goes through the outro, and only once
+	if f, _ := answer("song-loop", true); !strings.HasSuffix(f["trace"], "to_bar9, then again, then to_arrangement_close, then to_section_outro") {
+		t.Errorf("song-loop, review: %v", f)
+	}
+	// song-unheard: what is not heard is the close, and from the close it is everything else
+	if f, _ := answer("song-unheard", false); f["dead"] != "to_arrangement_close and to_section_outro" || f["states"] != "7" {
+		t.Errorf("song-unheard: %v", f)
+	}
+	if f, _ := answer("song-unheard", true); !strings.Contains(f["dead"], "to_bar0") || strings.Contains(f["dead"], "outro") {
+		t.Errorf("song-unheard, review: %v", f)
+	}
+	// song-turns: the two basses are proved apart from the arcs, and the other pair meets at the start of the reply
+	_, engine = answer("song-turns", false)
+	if v := engine["result"].(map[string]any)["verdicts"].([]any)[0].(map[string]any); v["method"] != "structural" {
+		t.Errorf("song-turns: the method is %v", v["method"])
+	}
+	if f, _ := answer("song-turns", true); f["steps"] != "4" || !strings.HasSuffix(f["trace"], "to_bar6") {
+		t.Errorf("song-turns, review: %v", f)
+	}
 	// lean: the file is the one Lean accepted, and it says so only as far as that goes
 	f, engine := answer("lean", false)
 	source, _ := engine["result"].(map[string]any)["lean_source"].(string)
@@ -773,6 +797,64 @@ func TestTutorialWordsThatStateANumber(t *testing.T) {
 	}
 	if _, err := leanSaid(map[string]any{"checked": "fail"}); err == nil {
 		t.Error("a file Lean rejected is narrated")
+	}
+}
+
+// Every path of the placement table has lessons now. A server whose ontology lags the table still says which path has
+// none, where it is asked for and where the answers lead to it.
+func TestTutorialPathWithNoLessonsIsSaid(t *testing.T) {
+	st := tutorState(t)
+	short := &tutorialState{table: st.table}
+	for _, s := range st.paths {
+		if s.Path.ID != "F" {
+			short.paths = append(short.paths, s)
+		}
+	}
+	c := &tutorialCall{state: short, syllabus: short.path("A"), in: map[string]any{"path": "F"}}
+	if err := c.checkPath(); err == nil || !strings.Contains(err.Error(), "Your track, taken apart") || !strings.Contains(err.Error(), "A (First verdict), B (Contracts)") {
+		t.Errorf("path F with no lessons: %v", err)
+	}
+	c = &tutorialCall{state: short, syllabus: short.path("A"), s: &Server{}, r: anyone(), in: map[string]any{"answers": map[string]any{"goal": "music"}}}
+	if err := c.checkPath(); err != nil {
+		t.Fatal(err)
+	}
+	var err error
+	if c.at, err = c.progress(); err != nil {
+		t.Fatal(err)
+	}
+	out, err := c.place()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if note := fmt.Sprint(out.(map[string]any)["path_note"]); !strings.Contains(note, "has no lessons here yet") || !strings.Contains(note, "D (Prove it)") {
+		t.Errorf("a path with no lessons is not said: %v", note)
+	}
+}
+
+// Path F is about one track, by the net its own language's tool made: every lesson runs on it, and what a lesson leaves
+// out is said (docs/personas.md L1.lessons).
+func TestTutorialTrackPath(t *testing.T) {
+	s := tutorState(t).path("your track, taken apart")
+	if s == nil || s.Path.ID != "F" {
+		t.Fatal("no path F")
+	}
+	if len(s.Lessons) != 5 {
+		t.Errorf("%d lessons", len(s.Lessons))
+	}
+	for _, l := range s.Lessons {
+		if l.CID != lostOutroCID {
+			t.Errorf("%s runs on %s", l.ID, l.CID)
+		}
+		if !slices.Equal(l.Paths, []string{"F"}) || len(l.Levels) != 0 {
+			t.Errorf("%s: paths %v, levels %v", l.ID, l.Paths, l.Levels)
+		}
+	}
+	// the net says nothing about notes, sound, tempo or how long a stretch lasts, and the first lesson says so
+	first, _ := tutorialLessonByID(s.Lessons[0].ID)
+	for _, w := range []string{"Notes", "sounds", "tempo", "how long each stretch lasts", "nothing about how it sounds"} {
+		if !strings.Contains(first.simplify, w) {
+			t.Errorf("the first lesson does not say that %q is left out: %s", w, first.simplify)
+		}
 	}
 }
 

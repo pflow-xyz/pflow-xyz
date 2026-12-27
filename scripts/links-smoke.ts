@@ -169,7 +169,7 @@ async function noModel(p: any, label: string, baseline: string[], { pane = true 
 
 {
   const html = await (await fetch(url)).text();
-  const cards = [...html.matchAll(/<div class="model-card" data-example="([^"]+)"[\s\S]*?<\/div>\s*<\/a>\s*<a class="model-card-canvas"[^>]*>Open the canvas<\/a>\s*(?:<a class="model-card-canvas model-card-proof"[^>]*>[^<]*<\/a>\s*)?<\/div>/g)];
+  const cards = [...html.matchAll(/<div class="model-card" data-example="([^"]+)"[\s\S]*?<\/div>\s*<\/a>\s*<a class="model-card-canvas"[^>]*>Open the canvas<\/a>\s*(?:<a class="model-card-canvas model-card-proof"[^>]*>[^<]*<\/a>\s*)?(?:<a class="model-card-canvas model-card-program"[^>]*>[^<]*<\/a>\s*)?<\/div>/g)];
   same(cards.map((m) => m[1]), examples.map((e) => e.id), "the static HTML has a card for every example, each with its view link and 'Open the canvas'");
   for (const e of examples) {
     const card = cards.find((m) => m[1] === e.id)?.[0] ?? "";
@@ -177,6 +177,7 @@ async function noModel(p: any, label: string, baseline: string[], { pane = true 
     ok(/<a class="model-card-main" href="\/\?cid=[^"]*#view=[A-Za-z0-9_-]+"/.test(card), `${e.id}: the card is a plain link carrying #view=`);
     ok(/<img alt="[^"]+" src="\/img\/z\w+\.svg"/.test(card), `${e.id}: the thumbnail is kept`);
     same(card.match(/model-card-proof" href="([^"]+)"/)?.[1], e.certificate && `/${e.certificate.file}`, `${e.id}: a Lean file is linked only where the catalog has one the kernel accepted`);
+    same(card.match(/model-card-program" href="([^"]+)"/)?.[1], e.program?.source, `${e.id}: a program is linked only where the net was made from one`);
   }
 }
 
@@ -284,6 +285,18 @@ for (const e of examples) {
     same((await terms()).map((t: any) => t[1]), ["https://ontology.pflow.xyz/term/deadlock"], `${label}: at the math level it links again`);
     await p.eval(`pflowShell.shell.setLevel('model')`);
     await shot(p, "result-two-philosophers-1280");
+  }
+  if (e.id === "lost-outro") {
+    // A track: the outro is never reached, and the way to the loop, all in the words of the program (docs/personas.md L1.cid).
+    const card = `[...document.querySelectorAll('.pv-chat .pv-ask-card')].at(-1)`;
+    ok(await p.eval(`${card}.textContent.includes('"section outro" = 1: proved')`), `${label}: the verdict names the outro as the program does`);
+    const labels = Object.fromEntries(Object.entries(nets[e.cid].transitions).map(([id, t]: any) => [id, t.label]));
+    same(await p.eval(`[...${card}.querySelectorAll('.pv-result-trace li')].map((li) => li.querySelector('em, strong').textContent)`), ["start", ...["to_bar0", "to_bar2", "to_bar4", "to_bar6", "to_bar7", "to_bar9"].map((t) => labels[t])], `${label}: the way to the loop, step by step, in the program's words`);
+    ok(await p.eval(`[...${card}.querySelectorAll('.pv-result-trace .pv-result-dim')].every((s) => !s.textContent.includes('='))`), `${label}: each step says what plays, not a list of counts`);
+    const at = [];
+    for (const step of [2, 4, 0]) { await p.eval(`${card}.querySelector('[data-goto-step="${step}"]').click()`); await sleep(300); const m = JSON.parse(await model(p)).places; at.push(["bar2", "bar6", "A_bass", "B_bass"].map((id) => m[id].initial[0])); }
+    same(at, [[1, 0, 1, 0], [0, 1, 0, 1], [0, 0, 0, 0]], `${label}: Go puts the song at that bar on the canvas, with the bass that plays there`);
+    await shot(p, "result-lost-outro-1280");
   }
   same(await viewWorkers(p), 1, `${label}: one replay worker, off the page's thread`);
   await noModel(p, label, baseline);

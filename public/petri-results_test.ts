@@ -41,6 +41,23 @@ Deno.test("bars: plain bars (no hi) run from 0 to their value", () => {
     assertEquals(rows.map((r: any) => [r.from, r.to, r.label]), [[0, 3, "3"], [-2, 0, "-2"]]);
 });
 
+Deno.test("a net that labels its places reads in those labels: what a step leaves, and the situation a verdict is about", async () => {
+    const { verdictText } = await import("./petri-results.js");
+    const net = { places: { bar2: { label: "call, from bar 2" }, bass: { label: "deck A <bass> plays" }, cups: { label: "Cups" } }, transitions: { go: { label: "bar 2: call starts" } } };
+    const art = { id: "a1", data: { kind: "trace", steps: [{ marking: { bar2: [0], bass: [0], cups: [3] } }, { transition: "go", marking: { bar2: [1], bass: [1], cups: [2] } }] } };
+    const said = (n: unknown) => [...renderArtifact({} as any, art, { net: n } as any).html.matchAll(/<span class="pv-result-dim" title="([^"]*)">([^<]*)</g)].map((m) => [m[1], m[2]]);
+    assertEquals(said(net), [["bar2=0 bass=0 cups=3", "Cups: 3"], ["bar2=1 bass=1 cups=2", "call, from bar 2 · deck A &lt;bass&gt; plays · Cups: 2"]]);
+    const half = { ...net, places: { ...net.places, bass: {} } };
+    assertEquals(said(half).map((x) => x[1]), ["bar2=0 bass=0 cups=3", "bar2=1 bass=1 cups=2"], "one place with no label: the ids, as before");
+    const v = (target: unknown) => ({ status: "proved", method: "exhaustive", property: { kind: "unreachable", target } });
+    assertEquals(verdictText(v({ bar2: 1 }), net), 'unreachable "call, from bar 2" = 1: proved · exhaustive');
+    assertEquals(verdictText(v({ bass: 1 }), half), 'unreachable target {"bass":1}: proved · exhaustive');
+    assertEquals(verdictText(v({ bar2: 1 })), 'unreachable target {"bar2":1}: proved · exhaustive');
+    assertEquals(verdictText(v({ toString: 1 }), net), 'unreachable target {"toString":1}: proved · exhaustive');
+    const report = { id: "a2", source: { command: "analysis.verify" }, data: { kind: "report", verdicts: [v({ bar2: 1 })] } };
+    assert(renderArtifact({} as any, report, { net } as any).html.includes("&quot;call, from bar 2&quot; = 1: proved"), "a report is drawn with the net it is about");
+});
+
 Deno.test("finding 17: verdicts in a report read as sentences, not raw JSON, and the field column does not break mid-word", async () => {
     const { verdictText } = await import("./petri-results.js");
     assertEquals(

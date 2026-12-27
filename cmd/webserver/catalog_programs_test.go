@@ -129,6 +129,17 @@ func TestLostOutroSpeaksTheProgramsWords(t *testing.T) {
 	}
 }
 
+// The dead steps come out of a map in go-pflow; the answer lists them in one order, whoever asks and however often.
+func TestReachabilityListsDeadStepsInOneOrder(t *testing.T) {
+	raw, _ := catalogNetByCID(lostOutroCID)
+	for range 40 {
+		out := call(t, "pflow_reachability", `{"net":`+string(raw)+`}`)
+		if got := strings.Join(names(out["dead_transitions"]), " "); got != "to_arrangement_close to_section_outro" {
+			t.Fatalf("dead_transitions: %s", got)
+		}
+	}
+}
+
 // What the track teaches, by the engine: where it is, what comes in, that it
 // loops for ever, that the outro is never heard, and that the basses take turns.
 func TestLostOutroTeachesItsFacts(t *testing.T) {

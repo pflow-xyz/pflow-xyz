@@ -16,7 +16,7 @@ await loadEngine({ bytes: new Uint8Array(await new Response(new Blob([gz as Buff
 const file = JSON.parse(await Deno.readTextFile(new URL("./examples.json", import.meta.url)));
 const examples: any[] = file.examples;
 const html = await Deno.readTextFile(new URL("./index.html", import.meta.url));
-const IDS = ["coffee-shop", "tic-tac-toe", "enzyme-kinetics", "predator-prey", "producer-consumer", "usdc-bridge", "token-supply", "two-philosophers"];
+const IDS = ["coffee-shop", "tic-tac-toe", "enzyme-kinetics", "predator-prey", "producer-consumer", "usdc-bridge", "token-supply", "two-philosophers", "lost-outro"];
 
 const sha256 = async (bytes: Uint8Array) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", bytes as BufferSource))].map((b) => b.toString(16).padStart(2, "0")).join("");
 const bytesOf = (e: any) => Deno.readFile(new URL(`../${e.file}`, import.meta.url));
@@ -84,8 +84,10 @@ Deno.test("examples.json: an example shows the moves behind its verdict, in orde
         const verdicts = run.steps.flatMap((s: any) => s.result?.verdicts ?? []);
         const refuted = verdicts.filter((v: any) => v.status === "refuted");
         const traces = run.artifactData.map((a: any) => a.data).filter((d: any) => d.kind === "trace" && d.steps.length > 1);
-        assertEquals(traces.length, refuted.length, `${e.id}: a refuted property comes with its moves`);
-        for (const d of traces) {
+        // a plan may also ask how to get somewhere, and the answer is a walk to it
+        const walks = run.steps.filter((s: any) => s.result?.method === "trace").length;
+        assertEquals(traces.length, refuted.length + walks, `${e.id}: a refuted property comes with its moves`);
+        for (const d of refuted.length ? traces : []) {
             shown.push(e.id);
             const moves: string[] = d.steps.slice(1).map((s: any) => s.transition);
             const html = renderArtifact({} as any, { id: "a1", data: d }, { net }).html;
@@ -103,6 +105,30 @@ Deno.test("examples.json: an example shows the moves behind its verdict, in orde
         }
     }
     assertEquals(shown, ["two-philosophers"]);
+});
+
+// Every word the opened track shows for a step or a situation is a label the program's own tool wrote (docs/personas.md L1.cid).
+Deno.test("examples.json: the track opens in its program's words, says the outro is never reached, and links the program", async () => {
+    const e = examples.find((x) => x.id === "lost-outro");
+    const net = JSON.parse(new TextDecoder().decode(await bytesOf(e)));
+    const run: any = await replayViewSpec(e.spec, sandboxRegistry(net));
+    const drawn = run.artifactData.map((a: any) => renderArtifact({} as any, { id: "a1", source: { command: "analysis.verify" }, data: a.data }, { net }).html);
+    const verdict = drawn.find((h: string) => h.includes("pv-verdicts"));
+    assertStringIncludes(verdict, "&quot;section outro&quot; = 1: proved · exhaustive");
+    const walk = drawn.find((h: string) => h.includes("pv-result-trace"));
+    const lines = [...walk.matchAll(/<(?:em|strong)[^>]*>([^<]*)<\/[\s\S]*?<span class="pv-result-dim"[^>]*>([^<]*)</g)].map((m: string[]) => [m[1], m[2]]);
+    assertEquals(lines[0], ["start", "before the first bar"]);
+    assertEquals(lines[1], ["bar 0: intro starts (and 1 more)", "deck A kick plays · intro, from bar 0"]);
+    assertEquals(lines.length, 7);
+    const labels = new Set([...Object.values(net.places), ...Object.values(net.transitions)].map((n: any) => n.label.replaceAll(">", "&gt;")));
+    for (const [step, at] of lines.slice(1)) for (const w of [step, ...at.split(" · ")]) assert(labels.has(w), `${w} is not a label of the net`);
+    assertEquals(modelTerms(`${e.title} ${e.blurb} ${e.opensTo} ${lines.flat().join(" ")}`), [], "plain words");
+    const { programs } = JSON.parse(await Deno.readTextFile(new URL("./catalog/programs.json", import.meta.url)));
+    const p = programs.find((x: any) => x.cid === e.cid);
+    assertEquals(e.program, { language: "BeatScript", source: p.source });
+    assert(p.source.startsWith(`https://github.com/stackdump/beatscript/blob/${p.commit}/`), "its source file, at the commit that made the net");
+    assertStringIncludes(html, `href="${p.source}" target="_blank" rel="noopener">The program in BeatScript</a>`);
+    assertEquals(examples.filter((x) => x.program).map((x) => x.id), ["lost-outro"]);
 });
 
 Deno.test("examples.json: the check has teeth: one flipped digest is caught, naming the result", async () => {

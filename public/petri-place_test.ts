@@ -50,8 +50,10 @@ Deno.test("placement: depth is the shell's level, and the toolchain follows the 
     assertEquals(place(table, { code: "rust" }).toolchain, "rust");
     assertEquals(place(table, { code: "read" }).toolchain, null);
     assertEquals(place(table, { goal: "workflow" }).status, "mining");
-    assertEquals(place(table, { goal: "music" }).example, null);
-    assert(place(table, { goal: "music" }).note);
+    const music = place(table, { goal: "music" });
+    assertEquals([music.example, music.path, music.pathTitle, music.note], ["lost-outro", "F", "Your track, taken apart", null]);
+    const card = (examples.examples ?? examples).find((e: any) => e.id === music.example);
+    assertEquals(card.program.language, "BeatScript", "the music goal opens on a track, with its program");
 });
 
 Deno.test("placement: the contract goal opens on the token supply at the model level, unless another depth is asked for", () => {

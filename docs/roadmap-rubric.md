@@ -122,7 +122,7 @@ Seven items. After this phase the Describer's row passes on four of six surfaces
   `learn-pflow`, gives clients a "teach me" menu line.
   Built: `internal/tutorial` (the syllabus net from the ontology's lessons, and the server's copy of the placement
   rule), `cmd/webserver/mcp_tutorial.go` and `mcp_tutorial_lessons.go`, `public/catalog/syllabus.jsonld`. Paths B to
-  F answered "no lessons here yet" and named path A until 2.5; F still does.
+  F answered "no lessons here yet" and named path A until 2.5, and F until 3.3.
 - **Cells.** `D/Tutorial` fail to pass. `A/Tutorial` fail to pass. `C/Tutorial`, `P/Tutorial` and `V/Tutorial` fail to
   partial (the path A lessons are offered as a skippable challenge; their own paths are 2.5 and 3.1). `A/Editor`
   partial to pass (with 1.5 and 1.7: the agent no longer needs the page, is told the depth, and a page refusal names
@@ -140,7 +140,7 @@ Seven items. After this phase the Describer's row passes on four of six surfaces
 - **What it is.** `/` paints at the **outcome** level, not `model` (`emptyLayout()` in `public/petri-shell.js`). The
   pitch sentence and the four-question placement chip from ONBOARDING-DESIGN section 5 sit where a landing would.
   Answers live in the URL fragment: no account, no cookie, no model. The chip sets the depth and offers the first
-  card for the person's goal (workflow shows the mining line from 1.1; music shows one honest line until 3.3). Every
+  card for the person's goal (workflow shows the mining line from 1.1; music showed one honest line until 3.3). Every
   term shown above the current level links to its ontology term and example net. A smoke check fails the build when
   a Petri-net term appears on the first screen at outcome level.
   Built, except the term links (they need the ontology half of 1.2): a first visit to a bare `/` opens on the outcome
@@ -396,6 +396,15 @@ Five items. After this phase all 36 cells pass.
 - **What it is.** The pflow ontology gains the lowering vocabulary (an L2 language, `lowersTo`, port types from
   datum 6621), linked to the BeatScript ontology's terms. Path F ("Your track is a net") becomes a lesson list. The
   placement chip's music goal changes from an honest "not yet" to that path.
+  Built: two terms in the ontology (`ns:L2Language`, `ns:lowersTo`, release 0.10.0) with `closeMatch` links from
+  `term/beatscript`, `term/program-cid` and `term/net-cid` to BeatScript's own; no port types, since no lesson and no
+  served data uses one. Path F, "Your track, taken apart", is five lessons on one program, `lost-outro`, by the net
+  `beatscript net` makes of it (`scripts/lower-program.mjs`, `public/catalog/programs.json`): where the song is, what
+  comes in, whether it ends, what is written and never heard, and which parts take turns. The music goal opens on that
+  track, and what opens reads in the program's words, because the net's labels are: a trace shows what plays at each
+  step, and a verdict names a situation by its labels (`petri-results.js`, for any net that labels its places). Not a
+  lesson: "one song, two spellings, one CID". Both spellings give the same net file, so pflow would be asked one
+  question twice; that answer is BeatScript's.
 - **Cells.** `L/Ontology` partial to pass. `L/Tutorial` fail to pass. `L/Landing` partial to pass.
 - **Personas.** L2 composer.
 - **Imperatives.** North star; one source many views; pflow as the L1.

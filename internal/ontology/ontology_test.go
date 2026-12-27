@@ -32,7 +32,7 @@ func TestCopyMatchesTheLock(t *testing.T) {
 
 func TestCatalogIsWhole(t *testing.T) {
 	c := load(t)
-	if len(c.Parts) != 13 || len(c.Lessons) != 19 || len(c.Levels) != 5 || len(c.Paths) != 5 {
+	if len(c.Parts) != 13 || len(c.Lessons) != 24 || len(c.Levels) != 5 || len(c.Paths) != 6 {
 		t.Fatalf("%d parts, %d lessons, %d levels, %d paths", len(c.Parts), len(c.Lessons), len(c.Levels), len(c.Paths))
 	}
 	for _, p := range c.Parts {
@@ -63,6 +63,44 @@ func TestCatalogIsWhole(t *testing.T) {
 		if (l.CID == "") != (l.ID == "yours") {
 			t.Errorf("lesson %s: net %q", l.ID, l.CID)
 		}
+	}
+}
+
+// A program of another language, the net it lowers to and the two terms that say so, linked to that language's own
+// ontology (docs/personas.md L1.terms).
+func TestCopyHasTheLoweringTerms(t *testing.T) {
+	copied := string(Copy())
+	const net = "https://pflow.xyz/o/z4EBG9j2BobWkUk5MAehMsYHeqj1cu6xNaie1jkMPFusw4HBWjT"
+	const program = "https://pflow.xyz/catalog/programs/lost-outro.beatscript"
+	for _, triple := range [][3]string{
+		{ns + "L2Language", rdfTyp, "http://www.w3.org/2002/07/owl#Class"},
+		{ns + "lowersTo", rdfTyp, "http://www.w3.org/2002/07/owl#ObjectProperty"},
+		{base + "term/beatscript", rdfTyp, ns + "L2Language"},
+		{base + "term/beatscript", skos + "closeMatch", "https://beatscript.app/ontology/concept/product-beatscript-language"},
+		{program, rdfTyp, "https://beatscript.app/ontology/ns#Program"},
+		{program, schema + "programmingLanguage", base + "term/beatscript"},
+		{program, ns + "lowersTo", net},
+	} {
+		if !strings.Contains(copied, "<"+triple[0]+"> <"+triple[1]+"> <"+triple[2]+"> .\n") {
+			t.Errorf("the copy does not say %v", triple)
+		}
+	}
+	for _, term := range []string{"L2Language", "lowersTo"} {
+		if !strings.Contains(copied, "<"+ns+term+"> <"+rdfs+"comment> ") {
+			t.Errorf("%s has no definition in the copy", term)
+		}
+	}
+	n := 0
+	for _, l := range load(t).Lessons {
+		if strings.HasPrefix(l.ID, "song-") {
+			n++
+			if "https://pflow.xyz/o/"+l.CID != net {
+				t.Errorf("lesson %s is about %s, and the program lowers to %s", l.ID, l.CID, net)
+			}
+		}
+	}
+	if n != 5 {
+		t.Errorf("%d lessons about the track", n)
 	}
 }
 

@@ -234,13 +234,13 @@ this repository; what needs the live site or another repository is named and not
 
 <!-- rubric-matrix:begin (written by `make matrix`; change internal/rubric/checks.json, not this) -->
 
-**17 pass, 3 judgment, 8 waiting on an item, 0 fail, 8 not run**, of 36 cells.
+**20 pass, 3 judgment, 5 waiting on an item, 0 fail, 8 not run**, of 36 cells.
 
 A cell is **pass** only when every claim behind it passes. Otherwise it is the first of these that any claim is in: **fail**, **waits** (its mechanism belongs to a roadmap item that is not built), **not run** (it did not run here, or nobody has recorded it) or **judgment** (no mechanism can decide it). The minutes in the checks are targets: nothing here measures them, so no cell claims them.
 
-- Go tests last recorded 2026-12-27 at `8ea0c98`.
-- deno tests last recorded 2026-12-27 at `8ea0c98`.
-- browser smokes last recorded 2026-12-27 at `8ea0c98`.
+- Go tests last recorded 2026-12-27 at `8c29cc1`.
+- deno tests last recorded 2026-12-27 at `8c29cc1`.
+- browser smokes last recorded 2026-12-27 at `8c29cc1`.
 
 | Persona | Landing | Connector setup | Editor / IDE | MCP tutorial | Ontology | Book |
 |---|---|---|---|---|---|---|
@@ -248,7 +248,7 @@ A cell is **pass** only when every claim behind it passes. Otherwise it is the f
 | **Contract builder** | **pass** (2 claims) | **pass** (4 claims) | **waits on 3.1**: C2.install (1 of 2 pass) | **waits on 3.1**: C2.install (1 of 2 pass) | **pass** (2 claims) | **not run**: C2.book (needs book-pflow-xyz, chapter 14) |
 | **Process owner** | **pass** (1 claim) | **pass** (2 claims) | **pass** (3 claims) | **pass** (1 claim) | **not run**: P3.served (needs the live site ontology.pflow.xyz) (1 of 2 pass) | **judgment**: P4.book |
 | **Verifier** | **pass** (1 claim) | **pass** (4 claims) | **pass** (2 claims) | **pass** (1 claim) | **not run**: V4.served (needs the live site ontology.pflow.xyz) (1 of 2 pass) | **not run**: V3.book (needs book-pflow-xyz, its proofs workflow) |
-| **L2 composer** | **waits on 3.3**: L1.first | **waits on 3.2**: L1.cid, L2.words, L3.words | **waits on 3.2**: L1.cid, L3.words | **waits on 3.3**: L1.lessons | **waits on 3.3**: L1.terms | **judgment**: L1.book |
+| **L2 composer** | **pass** (1 claim) | **waits on 3.2**: L2.words, L3.words (1 of 3 pass) | **waits on 3.2**: L3.words (1 of 2 pass) | **pass** (1 claim) | **pass** (1 claim) | **judgment**: L1.book |
 | **Cold agent** | **pass** (1 claim) | **not run**: A1.run (not recorded) (4 of 5 pass) | **pass** (2 claims) | **pass** (2 claims) | **not run**: A2.terms (needs the live site ontology.pflow.xyz (its MCP server)) | **not run**: A1.chapters (needs the live site ontology.pflow.xyz and book-pflow-xyz) (1 of 2 pass) |
 
 **What decides each claim**
@@ -302,10 +302,10 @@ A cell is **pass** only when every claim behind it passes. Otherwise it is the f
 | V4.page | the page states the sealing version beside a CID | links smoke: card two-philosophers: the footer states the sealing version beside the CID; links smoke: card coffee-shop: the footer claims no sealing version for a net it cannot seal to its CID; `public/petri-seal-check_test.ts`: sealedVersion: a net that seals to its CID gives the version; one that does not gives nothing; `public/petri-seal-check_test.ts`: the footer states the version beside the CID when the record has it, and never guesses from a link | pass |
 | V4.term | each catalog net's term states the sealing contract it was sealed under | `TestEveryPartHasItsTerm` | pass |
 | V4.served | the served release is the one its manifest states | the live site ontology.pflow.xyz | **not run** |
-| L1.first | the music goal opens their path, not an honest "not yet" | item 3.3 | **waits** |
-| L1.cid | a program of their language opens as a net by CID, with their labels | item 3.2 | **waits** |
-| L1.lessons | the track path has lessons | item 3.3 | **waits** |
-| L1.terms | the ontology has the lowering terms | item 3.3 | **waits** |
+| L1.first | the music goal opens their path, not an honest "not yet" | shell smoke: the music goal opens on a track; shell smoke: and its path is the one about a track; shell smoke: with the music goal no modelling term is on the first screen; `TestTutorialPlace` | pass |
+| L1.cid | a program of their language opens as a net by CID, with their labels | links smoke: card lost-outro: the verdict names the outro as the program does; links smoke: card lost-outro: the way to the loop, step by step, in the program's words; `public/examples_test.ts`: examples.json: the track opens in its program's words, says the outro is never reached, and links the program; `TestProgramNetsAreHeldToTheirCID`; `TestLostOutroSpeaksTheProgramsWords` | pass |
+| L1.lessons | the track path has lessons | `TestTutorialTrackPath`; `TestTutorialWalksEveryPathAnonymously`; `TestTutorialLessonsMatchTheOntology` | pass |
+| L1.terms | the ontology has the lowering terms | `TestCopyHasTheLoweringTerms` | pass |
 | L1.book | chapter 21 takes a BeatScript reader to a net | a person | **judgment**: whether a chapter teaches its reader is a reading, not a test |
 | L2.words | a verdict is worded in the program's own terms | item 3.2 | **waits** |
 | L3.words | a word list refuses an L1 term below the math level | item 3.2 | **waits** |

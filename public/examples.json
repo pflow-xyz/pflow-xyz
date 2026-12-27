@@ -353,6 +353,63 @@
         "parents": []
       },
       "payload": "NY1LboMwEECvEs2aRHb8AXyQbqoshvEMtUIMsknSKOLuFa26f5831IXpg0tNc4agG3gkfkKAut7pCg0QTlOF8PkGmm83zBECYMbpVVM9PbgkeUEDWMYK4Q1LmRcua-I_5Zp--cgYp5muRynMsF227dIA5zFl3qXCY6preUGARab5ecy4pgcf1Kk7qcMT6-3gndGmdftpWSDAPV_z_MywNcDfC9O6d7CsSZDW_Q31C8_OB2Nw6PuIJIP2qPvWRnselPY6iiVj2rNSrdYKjVhLcXDR685ZEY-sdTtA81-yHfVibey9I0WDUT2T7Z3uogiKIupIOWTxQ2s6NmI73yoR1ykT47m1cGmgzPccUx4h9Nv2Aw"
+    },
+    {
+      "id": "lost-outro",
+      "title": "Lost Outro",
+      "cid": "z4EBG9j2BobWkUk5MAehMsYHeqj1cu6xNaie1jkMPFusw4HBWjT",
+      "file": "public/catalog/nets/teach-lost-outro.jsonld",
+      "sha256": "dade354cb4ddc08d985f56ea257075a6619b9d7dab0c732f0e24a0f222b9272e",
+      "blurb": "A track written in BeatScript: an intro, a call and a reply that loop, and an outro. Two basses take turns.",
+      "opensTo": "the outro is written and never plays: the song goes round before it gets there, and the engine checked all 7 spots it can be in",
+      "goal": "can_happen",
+      "spec": {
+        "@type": "ViewSpec",
+        "specVersion": 1,
+        "net": "z4EBG9j2BobWkUk5MAehMsYHeqj1cu6xNaie1jkMPFusw4HBWjT",
+        "view": "can_happen",
+        "calls": [
+          {
+            "command": "analysis.verify",
+            "args": {
+              "properties": [
+                {
+                  "kind": "unreachable",
+                  "target": {
+                    "in_section_outro": 1
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "command": "analysis.reach",
+            "args": {
+              "to": {
+                "bar9": 1
+              }
+            }
+          }
+        ],
+        "engine": {
+          "registry": "pflow-native 0.8.0 wasm 6531375",
+          "app": "unknown"
+        },
+        "expect": {
+          "artifacts": [
+            "sha256:1132b9d05981496b4df324fc27dc29b0aecbece99a66a4ded0a9a236447cacc7",
+            "sha256:3e6b0bff60c9dc7e74396764ef5af3dbc30ac3fe602ae0c328c27ec46d37de86"
+          ],
+          "rounding": 9
+        },
+        "note": null,
+        "parents": []
+      },
+      "payload": "bY_BjuMgEER_JeozE2Fj4-APmcsoipqmcdA4YAFJNor87yt7tdIc5tKHVtWrqjeUhemTcwkpwtgIeAR-wgiE8XLFZeEIAgjnucD49QZKtxtGByNgxPlVQjk-OAf_AgGYpwLjG5acFs418D_Ld9j195gZ6Yp2ZhBQMU9cN3WIl8JUQ4qXdK85wdis63ldxa9hO-NHVk3btZjN7lvPAjhOIfL2zjyFUvMLRlj8nJ4fEWt48EEeT0d5eGK5HXSvGjX0G3FZ9pbfMT0jrAL4z8K0V8Rcg0eq2x4oV2x7PTaNaq1xsjenpjPads6rtvPUDo5aYyUyWSY2BrXGzrGTaLBVuusGQqIBxH-SYm2l9V5LMo4GHjpl9KA79j165SwpiaQ8a9kiS1LtidqBqdNODY5PGs4CcrpHF-IEo1nXvw",
+      "program": {
+        "language": "BeatScript",
+        "source": "https://github.com/stackdump/beatscript/blob/d9651cf08961b76275593db4a663b9d3c0639ab0/crates/beatscript-api/tests/fixtures/pflow/lost-outro.beatscript"
+      }
     }
   ]
 }

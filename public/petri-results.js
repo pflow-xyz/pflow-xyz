@@ -142,7 +142,7 @@ export function odeCapacityCaveat(net, art) {
 }
 
 /** A report artifact (analysis.validate's shape, or any object) as HTML. */
-export function reportHtml(art, link = termLinker()) {
+export function reportHtml(art, link = termLinker(), net = null) {
     const d = art.data;
     if (Array.isArray(d.errors) && Array.isArray(d.warnings)) {
         const rows = (issues) => issues.map((i) => [i.path || '(net)', i.message]);
@@ -153,12 +153,12 @@ export function reportHtml(art, link = termLinker()) {
             + (d.errors.length ? `<h3>Errors (${d.errors.length})</h3>${tableHtml(['Where', 'What'], rows(d.errors), { numeric: false })}` : '')
             + (d.warnings.length ? `<h3>Warnings (${d.warnings.length})</h3>${tableHtml(['Where', 'What'], rows(d.warnings), { numeric: false })}` : '');
     }
-    return genericReportHtml(d, art.source?.command, link);
+    return genericReportHtml(d, art.source?.command, link, net);
 }
 
 // A report from any producer: its headline fields first (summary, verdict,
 // answer), then every scalar as a row, and lists and objects as compact JSON.
-function genericReportHtml(d, command, link) {
+function genericReportHtml(d, command, link, net) {
     const head = ['summary', 'verdict', 'answer', 'reads'].filter((k) => typeof d[k] === 'string');
     const rows = [];
     for (const [k, v] of Object.entries(d)) {
@@ -167,23 +167,37 @@ function genericReportHtml(d, command, link) {
     }
     return head.map((k) => `<p><strong>${escHtml(k)}:</strong> ${escHtml(d[k])}</p>`).join('')
         + `<table class="pv-analysis-table pv-field-table"><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody>${
-            rows.map(([k, v]) => `<tr><td>${link(v === null || v === undefined ? null : fieldTerm(command, k), k)}</td><td>${fieldValueHtml(v, link)}</td></tr>`).join('')}</tbody></table>`;
+            rows.map(([k, v]) => `<tr><td>${link(v === null || v === undefined ? null : fieldTerm(command, k), k)}</td><td>${fieldValueHtml(v, link, net)}</td></tr>`).join('')}</tbody></table>`;
 }
 
 /** A whole number in a sentence with its thousands grouped: "among all 2706 states" reads "among all 2,706 states". */
 const groupNumbers = (text) => String(text).replace(/(?<![\w.])\d{4,}(?![\w.])/g, (n) => Number(n).toLocaleString('en-US'));
 
+/** A place's own label in a net, or null when it has none. */
+const placeLabel = (net, id) => {
+    const places = net && typeof net.places === 'object' && net.places ? net.places : {};
+    const label = Object.hasOwn(places, id) ? places[id]?.label : null;
+    return typeof label === 'string' && label.trim() ? label.trim() : null;
+};
+
+/** The situation a verdict is about, by the labels of its places ('"section outro" = 1'); null unless each has one. */
+function targetText(target, net) {
+    const parts = Object.entries(target && typeof target === 'object' ? target : {}).map(([id, n]) => [placeLabel(net, id), [].concat(n).join('/')]);
+    return parts.length && parts.every(([label]) => label) ? parts.map(([label, n]) => `"${label}" = ${n}`).join(' and ') : null;
+}
+
 /** A verify verdict ({status, method, detail, property}) as one line: "deadlock-free: proved · exhaustive · no deadlock among all 2,706 reachable states". */
-export function verdictText(v) {
+export function verdictText(v, net) {
     const p = v?.property;
-    const prop = p && typeof p === 'object' ? [p.kind, ...Object.entries(p).filter(([k]) => k !== 'kind').map(([k, x]) => `${k} ${typeof x === 'object' ? JSON.stringify(x) : x}`)].filter(Boolean).join(' ') : '';
+    const target = targetText(p?.target, net); // in the net's own words, when it has them for every place named
+    const prop = p && typeof p === 'object' ? [p.kind, ...Object.entries(p).filter(([k]) => k !== 'kind').map(([k, x]) => k === 'target' && target ? target : `${k} ${typeof x === 'object' ? JSON.stringify(x) : x}`)].filter(Boolean).join(' ') : '';
     const body = [v?.status, v?.method, v?.detail && groupNumbers(v.detail)].filter(Boolean).join(' · ');
     return prop ? `${prop}: ${body}` : body;
 }
 
 // The same line with its property kind, which it starts with, linked to the term it is about.
-function verdictHtml(v, link) {
-    const line = verdictText(v);
+function verdictHtml(v, link, net) {
+    const line = verdictText(v, net);
     const kind = v.property?.kind;
     return typeof kind === 'string' && kind && line.startsWith(kind) ? link(kindTerm(kind), kind) + escHtml(line.slice(kind.length)) : escHtml(line);
 }
@@ -194,13 +208,13 @@ export const isVerdict = (v) => !!v && typeof v === 'object' && typeof v.status 
 // One report value as HTML. A missing value says so (a blank cell reads as a rendering bug), booleans print as
 // true/false, a list of strings is a list rather than raw JSON, verdicts read as sentences, anything else nested is
 // compact JSON.
-function fieldValueHtml(v, link) {
+function fieldValueHtml(v, link, net) {
     if (v === null || v === undefined || v === '') return '<span class="pv-result-dim">unknown</span>';
     if (typeof v === 'boolean') return v ? 'true' : 'false';
     if (Array.isArray(v)) {
         if (!v.length) return '<span class="pv-result-dim">none</span>';
         if (v.every(isVerdict)) {
-            return `<ul class="pv-result-list pv-verdicts">${v.map((x) => `<li data-status="${escHtml(x.status)}">${verdictHtml(x, link)}${
+            return `<ul class="pv-result-list pv-verdicts">${v.map((x) => `<li data-status="${escHtml(x.status)}">${verdictHtml(x, link, net)}${
                 x.evidence ? ` <span class="pv-result-dim">(${escHtml(groupNumbers(x.evidence))})</span>` : ''}${
                 Array.isArray(x.trace) && x.trace.length ? ` <span class="pv-result-dim">trace: ${escHtml(x.trace.join(' → '))}</span>` : ''}</li>`).join('')}</ul>`;
         }
@@ -227,6 +241,19 @@ function setsHtml(d) {
 
 const markingText = (m) => Object.entries(m || {}).map(([p, v]) => `${p}=${[].concat(v).join('/')}`).join(' ');
 
+// The same in words, for a net that labels every place: what holds something, by its label, and how many when it is not
+// one. Null for any other net, or when nothing holds anything.
+function markingWords(m, net) {
+    const held = [];
+    for (const [id, v] of Object.entries(m || {})) {
+        const label = placeLabel(net, id);
+        if (!label) return null;
+        const counts = [].concat(v);
+        if (counts.some((n) => n !== 0)) held.push(counts.length === 1 && counts[0] === 1 ? label : `${label}: ${counts.join('/')}`);
+    }
+    return held.length ? held.join(' · ') : null;
+}
+
 /**
  * A step of a trace in words: the transition's label when the net gives one, else its id read as words ("a_takes_left" is
  * "a takes left"). Two transitions with one label are told apart by their ids.
@@ -246,7 +273,7 @@ function traceHtml(d, net) {
     return `<ol class="pv-result-trace" start="0">${d.steps.map((st, i) => `
         <li><button type="button" class="pv-btn" data-goto-step="${i}" title="Load this marking onto the net">Go</button>
             ${i === 0 && !st.transition ? '<em>start</em>' : `<strong title="${escHtml(st.transition)}">${escHtml(stepWords(st.transition, net))}</strong>`}
-            <span class="pv-result-dim">${escHtml(markingText(st.marking))}</span></li>`).join('')}</ol>`;
+            <span class="pv-result-dim" title="${escHtml(markingText(st.marking))}">${escHtml(markingWords(st.marking, net) ?? markingText(st.marking))}</span></li>`).join('')}</ol>`;
 }
 
 // A layered drawing of a reachability graph (nodes carry data.depth). Past
@@ -405,7 +432,7 @@ export function renderArtifact(solver, art, o = {}) {
         const plot = plotTimeSeries(solver, art, o);
         return { ...plot, html: '' };
     }
-    if (d.kind === 'report') return { html: reportHtml(art, o.link) };
+    if (d.kind === 'report') return { html: reportHtml(art, o.link, o.net) };
     if (d.kind === 'table') return { html: tableHtml(d.columns, d.rows) };
     if (d.kind === 'matrix') return { html: matrixHtml(d) };
     if (d.kind === 'sets') return { html: setsHtml(d) };

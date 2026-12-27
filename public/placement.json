@@ -226,9 +226,8 @@
       "entry": "L1",
       "path": "F",
       "words": "plain",
-      "example": null,
-      "note": "Opening a BeatScript track here is not built yet. Until it is, the examples show the same kind of checking on other systems.",
-      "offer": null
+      "example": "lost-outro",
+      "offer": "A BeatScript track whose outro is written and never plays. Open it and see why."
     }
   },
   "paths": {

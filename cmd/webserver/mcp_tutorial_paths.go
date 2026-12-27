@@ -9,15 +9,17 @@ import (
 	"io/fs"
 	"reflect"
 	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/pflow-xyz/pflow-xyz/internal/leancert"
 	"github.com/pflow-xyz/pflow-xyz/internal/static"
 )
 
-// The lessons paths B to E add to path A's (docs/roadmap-rubric.md item 2.5):
-// Contracts, Systems, Prove it, Teach it. They have the shape of path A's and
-// nothing of their own but data and the functions that read an engine's answer.
+// The lessons paths B to F add to path A's (docs/roadmap-rubric.md items 2.5
+// and 3.3): Contracts, Systems, Prove it, Teach it, and Your track, taken apart.
+// They have the shape of path A's and nothing of their own but data and the
+// functions that read an engine's answer.
 //
 // On path B a line speaks about the model of a contract and never about its
 // code: a contract conforms to its net, and the net's properties are proved.
@@ -322,6 +324,79 @@ func readClaim(result, _ map[string]any) (string, map[string]string, error) {
 		status, _ = p["if_lean_passes"].(string)
 	}
 	return status, facts, nil
+}
+
+// The lessons of path F are about one BeatScript program, public/catalog/programs/
+// lost-outro.beatscript, by the net BeatScript's own tool lowers it to
+// (scripts/lower-program.mjs). A line may say what the program says and what the
+// net answers; the net has no notes, sounds or tempo, so no line speaks of how
+// the track sounds.
+var (
+	songPlaces = []string{"ready", "bar0", "bar2", "bar4", "bar6", "bar7", "bar9", "before_arrangement_close", "before_section_outro", "in_section_outro"}
+	songDecks  = []string{"A_kick", "A_bass", "B_bass"}
+)
+
+// readHeld is which of some places hold the mark after a sequence: where a song
+// is, or which of its parts play.
+func readHeld(places []string) func(map[string]any, map[string]any) (string, map[string]string, error) {
+	return func(result, _ map[string]any) (string, map[string]string, error) {
+		if result["fired"] != true {
+			return "", nil, errors.New("the sequence did not run")
+		}
+		facts, held := counts(result["marking"]), []string{}
+		for _, p := range places {
+			switch facts[p] {
+			case "0":
+			case "1":
+				held = append(held, p)
+			default:
+				return "", nil, fmt.Errorf("%s holds %q", p, facts[p])
+			}
+		}
+		facts["enabled"] = strings.Join(names(result["enabled"]), ", ")
+		facts["held"] = strings.Join(held, " and ")
+		return strings.Join(held, "+"), facts, nil
+	}
+}
+
+// readHeard says whether a step is in no run at all, by a search that finished.
+func readHeard(step string) func(map[string]any, map[string]any) (string, map[string]string, error) {
+	return func(result, _ map[string]any) (string, map[string]string, error) {
+		if result["complete"] != true {
+			return "", nil, errors.New("the search stopped before an answer")
+		}
+		dead := names(result["dead_transitions"])
+		facts := map[string]string{"states": number(result["states"]), "dead": strings.Join(dead, " and ")}
+		if slices.Contains(dead, step) {
+			return "never", facts, nil
+		}
+		return "heard", facts, nil
+	}
+}
+
+// withoutLoop is the program with the word loop taken out: the last step of the
+// reply leads on to the close and no longer back to the call.
+func withoutLoop(net map[string]any) {
+	arcs := []any{}
+	eachArc(net, func(source, target string, arc map[string]any) {
+		if source != "again" {
+			arcs = append(arcs, arc)
+		} else if target == "bar2" {
+			arc["target"] = "before_arrangement_close"
+			arcs = append(arcs, arc)
+		}
+	})
+	net["arcs"] = arcs
+}
+
+// startAtClose is the program with "start close" in place of "start open".
+func startAtClose(net map[string]any) {
+	placeOf(net, "ready")["initial"] = []any{float64(0)}
+	placeOf(net, "before_arrangement_close")["initial"] = []any{float64(1)}
+}
+
+func neverBoth(a, b string) map[string]any {
+	return map[string]any{"properties": []any{map[string]any{"kind": "mutual-exclusion", "places": []any{a, b}, "bound": float64(1)}}}
 }
 
 var moreLessons = []tutorialLesson{
@@ -724,5 +799,178 @@ var moreLessons = []tutorialLesson{
 			targets: []string{"node:alice"},
 		},
 		simplify: "The file is about the model. That a real contract or program conforms to the model is another check, and Lean does not make it.",
+	},
+	// ---- F, Your track, taken apart ----
+	{
+		id:   "song-position",
+		tool: "pflow_fire",
+		setup: say{
+			"One track, written in BeatScript: an intro of 2 bars, a call of 4 and a reply of 4, and then the call and the reply again. An outro of 2 bars is written after them. We follow the song from one change to the next: each step is a bar where something starts or stops. Bars count from 0, as BeatScript counts them.",
+			"BeatScript's own tool made this net from the program. One token says where the song is: in ready, then bar0, bar2 and so on, and each to_bar step moves it.",
+			"The program is lowered to a net with one position token. ready, the bar places, and the places of the parts that are written and not in the song's order never hold more than one token between them.",
+		},
+		ask: tutorialQuestion{
+			text:    "Press play. The intro starts, then the call starts, and then the filter that opens over the call's first 2 bars is done. Where is the song now?",
+			choices: []tutorialChoice{{"a", "In the intro, at bar 2", "bar2"}, {"b", "In the call, at bar 4", "bar4"}, {"c", "In the reply, at bar 6", "bar6"}},
+			args:    sequence("to_bar0", "to_bar2", "to_bar4"),
+			read:    readHeld(songPlaces), expect: "bar4",
+			reveal: say{
+				"In the call, at bar 4: 2 bars of intro and 2 bars of call. A song is in one spot at a time, and each step moves it to the next.",
+				"The token is in {held}, whose label is \"call, from bar 4\". What can happen next: {enabled}.",
+				"Three firings carry the one position token from ready to {held}. The only enabled transition is {enabled}, so the run up to here is the only one there is.",
+			},
+			targets: []string{"node:bar4", "node:to_bar4"},
+		},
+		review: tutorialQuestion{
+			text:    "The song plays on, and the reply comes to its end. Where is the song after that?",
+			choices: []tutorialChoice{{"a", "At the start of the outro", "in_section_outro"}, {"b", "Back at the start of the call", "bar2"}, {"c", "Back at the start of the intro", "bar0"}},
+			args:    sequence("to_bar0", "to_bar2", "to_bar4", "to_bar6", "to_bar7", "to_bar9", "again"),
+			read:    readHeld(songPlaces), expect: "bar2",
+			reveal: say{
+				"Back at the start of the call. The program says that the call and the reply loop. The intro was only the way in, and it does not come round again.",
+				"The step again takes the token from bar9 back to {held}. Nothing leads back to bar0.",
+				"again closes a cycle through bar2, bar4, bar6, bar7 and bar9. ready and bar0 lie before the cycle, and no firing returns the token to them.",
+			},
+			targets: []string{"node:again", "node:bar2"},
+		},
+		simplify: "This is the order of the song as it is written, and nothing about how it sounds. Notes, sounds and tempo are left out, and so is how long each stretch lasts.",
+	},
+	{
+		id:   "song-parts",
+		tool: "pflow_fire",
+		setup: say{
+			"The same track. Deck A has a kick and a bass, and deck B has a bass of its own. Each section says which of them play. The intro is the kick alone.",
+			"A_kick, A_bass and B_bass each hold a token while that part plays. The step into a section takes and puts those tokens as it moves the song on.",
+			"Each part of a deck is one place with 0 or 1 tokens. A step into a section moves the position token and updates the parts in the same firing.",
+		},
+		ask: tutorialQuestion{
+			text:    "The intro is over, and the call starts at bar 2. What is playing now?",
+			choices: []tutorialChoice{{"a", "Deck A's kick", "A_kick"}, {"b", "Deck A's kick and deck A's bass", "A_kick+A_bass"}, {"c", "Deck A's kick and deck B's bass", "A_kick+B_bass"}},
+			args:    sequence("to_bar0", "to_bar2"),
+			read:    readHeld(songDecks), expect: "A_kick+A_bass",
+			reveal: say{
+				"The kick and deck A's bass. The kick was there from the intro and plays on; the start of the call brings in the bass.",
+				"A token in each of {held}. to_bar0 put the first one there, and to_bar2 the second, as it moved the song into the call.",
+				"The marking restricted to the parts is {held}. to_bar2 has an arc into A_bass and none to or from A_kick, so the kick is untouched by it.",
+			},
+			targets: []string{"node:A_kick", "node:A_bass", "node:to_bar2"},
+		},
+		review: tutorialQuestion{
+			text:    "Later the reply starts, at bar 6. What is playing now?",
+			choices: []tutorialChoice{{"a", "Deck A's kick and both basses", "A_kick+A_bass+B_bass"}, {"b", "Deck B's bass", "B_bass"}, {"c", "Deck A's kick and deck B's bass", "A_kick+B_bass"}},
+			args:    sequence("to_bar0", "to_bar2", "to_bar4", "to_bar6"),
+			read:    readHeld(songDecks), expect: "A_kick+B_bass",
+			reveal: say{
+				"The kick and deck B's bass. One step does both: it takes deck A's bass out and brings deck B's bass in, on the same bar.",
+				"A token in each of {held}. to_bar6 takes the token from A_bass and puts one in B_bass.",
+				"to_bar6 consumes A_bass and produces B_bass in one firing, so no marking has the reply under way with deck A's bass still in.",
+			},
+			targets: []string{"node:to_bar6", "node:A_bass", "node:B_bass"},
+		},
+		simplify: "It says which parts play, and not what they play. The notes are not in it: write another bass line and these answers stay the same.",
+	},
+	{
+		id:   "song-loop",
+		tool: "pflow_reachability",
+		setup: say{
+			"The same track. The program names three stretches: it opens with the intro, then comes a set, which is the call and the reply, and a close, which is the outro and then the end.",
+			"The same net. A song that ends would be a run that comes to a marking where nothing can fire. pflow_reachability looks for one from the start.",
+			"The song ends by itself exactly when some reachable marking is dead. The graph is small enough to list in full.",
+		},
+		ask: tutorialQuestion{
+			text:    "Nobody touches it. Does this track ever come to its end?",
+			choices: []tutorialChoice{{"a", "Yes, after the outro", "yes"}, {"b", "No, it goes round for ever", "no"}},
+			args:    map[string]any{},
+			read:    readStuck, expect: "no",
+			reveal: say{
+				"No, it goes round for ever. The engine listed every spot this song can be in, all {states} of them, and from each one it goes on. That is an answer about the whole song, however long it is left running.",
+				"All {states} states were listed, and each has a step that can fire. After bar9 that step is again, back to bar2.",
+				"The graph has {states} markings and no dead one. It is one path into one cycle, so the run is infinite and the only one.",
+			},
+			targets: []string{"node:again", "node:bar9"},
+		},
+		review: tutorialQuestion{
+			text:    "The set says loop. Take that one word out, and the song goes on from the reply to the close. Does it come to its end now?",
+			choices: []tutorialChoice{{"a", "Yes", "yes"}, {"b", "No, it still goes round for ever", "no"}},
+			change:  withoutLoop,
+			args:    map[string]any{},
+			read:    readStuck, expect: "yes",
+			reveal: say{
+				"Yes. One word made the difference: now the reply leads to the outro, and after the outro there is nothing left to come.",
+				"Now there is a marking where nothing can fire. The steps to it: {trace}.",
+				"The cycle is gone, and the graph is a path with a dead marking at its end, reached by {trace}.",
+			},
+			targets: []string{"node:again", "node:in_section_outro"},
+		},
+		simplify: "This is the program left alone. Somebody at the decks can stop it at any moment, and that is not in the program.",
+	},
+	{
+		id:   "song-unheard",
+		tool: "pflow_reachability",
+		setup: say{
+			"The same track, as it was, with its loop. The last section in the program is the outro: 2 bars, the kick on its own.",
+			"The same net. to_section_outro is the step that starts the outro. A step that is in no run at all is called dead.",
+			"to_section_outro is in the net because the program writes the section. Whether it is live at all is a question about the reachable markings.",
+		},
+		ask: tutorialQuestion{
+			text:    "Somebody lets this track run all night. When do they hear the outro?",
+			choices: []tutorialChoice{{"a", "After every reply", "round"}, {"b", "Once, at the very end", "once"}, {"c", "Never", "never"}},
+			args:    map[string]any{},
+			read:    readHeard("to_section_outro"), expect: "never",
+			reveal: say{
+				"Never. The set loops, so the song does not get to its close, and the outro is written and not heard. BeatScript warns about this when it checks the program, and the engine here agrees: it went through all {states} spots the song can be in, and none is the outro.",
+				"Two steps can never fire, in any run: {dead}. The search covered all {states} states, so that is certain.",
+				"{dead} are dead transitions: enabled in none of the {states} reachable markings. The search was complete, so this is a proof and not a sample.",
+			},
+			targets: []string{"node:to_section_outro", "node:to_arrangement_close"},
+		},
+		review: tutorialQuestion{
+			text:    "Change one line of the program, so that the song starts at its close. Is the outro heard now?",
+			choices: []tutorialChoice{{"a", "Yes", "heard"}, {"b", "No, still never", "never"}},
+			change:  startAtClose,
+			args:    map[string]any{},
+			read:    readHeard("to_section_outro"), expect: "heard",
+			reveal: say{
+				"Yes, and now it is the rest that nobody hears: the intro, the call and the reply. What is heard follows from where a song starts and where it can go, and not from what is written in it.",
+				"With the token in before_arrangement_close at the start, to_section_outro can fire. Now these never can: {dead}.",
+				"Liveness is relative to the initial marking. From this one {states} markings are reachable, and the dead transitions are {dead}.",
+			},
+			targets: []string{"node:before_arrangement_close", "node:to_section_outro"},
+		},
+		simplify: "Never heard means never reached by the song as it is written. It does not say that the outro is a mistake: somebody may keep it there on purpose.",
+	},
+	{
+		id:   "song-turns",
+		tool: "pflow_verify",
+		setup: say{
+			"The same track. Two basses at once can turn to mud, so this one has them take turns: deck A plays its bass in the call, and deck B plays its own in the reply.",
+			"A_bass and B_bass hold a token while they play. pflow_verify takes the claim that the two together never hold more than one.",
+			"The property is A_bass + B_bass <= 1 at every reachable marking. A P-invariant that covers both places settles it from the arcs alone.",
+		},
+		ask: tutorialQuestion{
+			text:    "However long the song runs, is there ever a moment when both basses play?",
+			choices: []tutorialChoice{{"a", "Yes, for a moment as the sections change", "yes"}, {"b", "No, never", "no"}},
+			args:    neverBoth("A_bass", "B_bass"),
+			read:    readHolds, expect: "no",
+			reveal: say{
+				"No, never, and that is proved. Every step that brings one bass in takes the other out, so the engine has it from how the song is put together. It did not have to play it through.",
+				"Proved from the arcs: {evidence}. One token is shared between the two basses and the bars before them.",
+				"The invariant is {evidence}. It covers A_bass and B_bass with weight 1 each, so their sum is at most 1 in every reachable marking.",
+			},
+			targets: []string{"node:A_bass", "node:B_bass"},
+		},
+		review: tutorialQuestion{
+			text:    "Now deck A's kick and deck B's bass. Do those two ever play at the same time?",
+			choices: []tutorialChoice{{"a", "Yes", "yes"}, {"b", "No, never", "no"}},
+			args:    neverBoth("A_kick", "B_bass"),
+			read:    readHolds, expect: "yes",
+			reveal: say{
+				"Yes, and the engine says where: {steps} steps in, when the reply starts at bar 6. Asked about two parts of a song, it gives either a proof that they never meet or the way to a bar where they do.",
+				"Refuted in {steps} steps: {trace}. After them A_kick and B_bass each hold a token.",
+				"A counterexample of length {steps}: {trace}. It reaches A_kick = {A_kick} and B_bass = {B_bass}, a sum of 2.",
+			},
+			targets: []string{"node:A_kick", "node:B_bass", "node:to_bar6"},
+		},
+		simplify: "The engine goes by which parts are written to play. Whether two of them get in each other's way is for the ear.",
 	},
 }

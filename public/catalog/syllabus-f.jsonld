@@ -1,0 +1,542 @@
+{
+  "@context": "https://pflow.xyz/schema",
+  "@type": "PetriNet",
+  "@version": "1.1",
+  "arcs": [
+    {
+      "@type": "Arrow",
+      "inhibitTransition": true,
+      "source": "knows.song-position",
+      "target": "learn.song-position.hit",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "learn.song-position.hit",
+      "target": "knows.song-position",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": true,
+      "source": "knows.song-position",
+      "target": "learn.song-position.miss",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "learn.song-position.miss",
+      "target": "knows.song-position",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "learn.song-position.miss",
+      "target": "shaky.song-position",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "shaky.song-position",
+      "target": "review.song-position",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": true,
+      "source": "knows.song-parts",
+      "target": "learn.song-parts.hit",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "learn.song-parts.hit",
+      "target": "knows.song-parts",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": true,
+      "source": "learn.song-parts.hit",
+      "target": "knows.song-position",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": true,
+      "source": "knows.song-parts",
+      "target": "learn.song-parts.miss",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "learn.song-parts.miss",
+      "target": "knows.song-parts",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": true,
+      "source": "learn.song-parts.miss",
+      "target": "knows.song-position",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "learn.song-parts.miss",
+      "target": "shaky.song-parts",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "shaky.song-parts",
+      "target": "review.song-parts",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": true,
+      "source": "knows.song-loop",
+      "target": "learn.song-loop.hit",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "learn.song-loop.hit",
+      "target": "knows.song-loop",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": true,
+      "source": "learn.song-loop.hit",
+      "target": "knows.song-position",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": true,
+      "source": "knows.song-loop",
+      "target": "learn.song-loop.miss",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "learn.song-loop.miss",
+      "target": "knows.song-loop",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": true,
+      "source": "learn.song-loop.miss",
+      "target": "knows.song-position",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "learn.song-loop.miss",
+      "target": "shaky.song-loop",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "shaky.song-loop",
+      "target": "review.song-loop",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": true,
+      "source": "knows.song-unheard",
+      "target": "learn.song-unheard.hit",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "learn.song-unheard.hit",
+      "target": "knows.song-unheard",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": true,
+      "source": "learn.song-unheard.hit",
+      "target": "knows.song-loop",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": true,
+      "source": "knows.song-unheard",
+      "target": "learn.song-unheard.miss",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "learn.song-unheard.miss",
+      "target": "knows.song-unheard",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": true,
+      "source": "learn.song-unheard.miss",
+      "target": "knows.song-loop",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "learn.song-unheard.miss",
+      "target": "shaky.song-unheard",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "shaky.song-unheard",
+      "target": "review.song-unheard",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": true,
+      "source": "knows.song-turns",
+      "target": "learn.song-turns.hit",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "learn.song-turns.hit",
+      "target": "knows.song-turns",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": true,
+      "source": "learn.song-turns.hit",
+      "target": "knows.song-parts",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": true,
+      "source": "knows.song-turns",
+      "target": "learn.song-turns.miss",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "learn.song-turns.miss",
+      "target": "knows.song-turns",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": true,
+      "source": "learn.song-turns.miss",
+      "target": "knows.song-parts",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "learn.song-turns.miss",
+      "target": "shaky.song-turns",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "shaky.song-turns",
+      "target": "review.song-turns",
+      "weight": [
+        1
+      ]
+    }
+  ],
+  "name": "Syllabus: Your track, taken apart",
+  "places": {
+    "knows.song-loop": {
+      "@type": "Place",
+      "capacity": [
+        1
+      ],
+      "initial": [
+        0
+      ],
+      "x": 420,
+      "y": 380
+    },
+    "knows.song-parts": {
+      "@type": "Place",
+      "capacity": [
+        1
+      ],
+      "initial": [
+        0
+      ],
+      "x": 420,
+      "y": 230
+    },
+    "knows.song-position": {
+      "@type": "Place",
+      "capacity": [
+        1
+      ],
+      "initial": [
+        0
+      ],
+      "x": 420,
+      "y": 80
+    },
+    "knows.song-turns": {
+      "@type": "Place",
+      "capacity": [
+        1
+      ],
+      "initial": [
+        0
+      ],
+      "x": 420,
+      "y": 680
+    },
+    "knows.song-unheard": {
+      "@type": "Place",
+      "capacity": [
+        1
+      ],
+      "initial": [
+        0
+      ],
+      "x": 420,
+      "y": 530
+    },
+    "shaky.song-loop": {
+      "@type": "Place",
+      "capacity": [
+        1
+      ],
+      "initial": [
+        0
+      ],
+      "x": 420,
+      "y": 440
+    },
+    "shaky.song-parts": {
+      "@type": "Place",
+      "capacity": [
+        1
+      ],
+      "initial": [
+        0
+      ],
+      "x": 420,
+      "y": 290
+    },
+    "shaky.song-position": {
+      "@type": "Place",
+      "capacity": [
+        1
+      ],
+      "initial": [
+        0
+      ],
+      "x": 420,
+      "y": 140
+    },
+    "shaky.song-turns": {
+      "@type": "Place",
+      "capacity": [
+        1
+      ],
+      "initial": [
+        0
+      ],
+      "x": 420,
+      "y": 740
+    },
+    "shaky.song-unheard": {
+      "@type": "Place",
+      "capacity": [
+        1
+      ],
+      "initial": [
+        0
+      ],
+      "x": 420,
+      "y": 590
+    }
+  },
+  "token": [
+    "https://pflow.xyz/tokens/black"
+  ],
+  "transitions": {
+    "learn.song-loop.hit": {
+      "@type": "Transition",
+      "x": 220,
+      "y": 380
+    },
+    "learn.song-loop.miss": {
+      "@type": "Transition",
+      "x": 220,
+      "y": 440
+    },
+    "learn.song-parts.hit": {
+      "@type": "Transition",
+      "x": 220,
+      "y": 230
+    },
+    "learn.song-parts.miss": {
+      "@type": "Transition",
+      "x": 220,
+      "y": 290
+    },
+    "learn.song-position.hit": {
+      "@type": "Transition",
+      "x": 220,
+      "y": 80
+    },
+    "learn.song-position.miss": {
+      "@type": "Transition",
+      "x": 220,
+      "y": 140
+    },
+    "learn.song-turns.hit": {
+      "@type": "Transition",
+      "x": 220,
+      "y": 680
+    },
+    "learn.song-turns.miss": {
+      "@type": "Transition",
+      "x": 220,
+      "y": 740
+    },
+    "learn.song-unheard.hit": {
+      "@type": "Transition",
+      "x": 220,
+      "y": 530
+    },
+    "learn.song-unheard.miss": {
+      "@type": "Transition",
+      "x": 220,
+      "y": 590
+    },
+    "review.song-loop": {
+      "@type": "Transition",
+      "x": 580,
+      "y": 440
+    },
+    "review.song-parts": {
+      "@type": "Transition",
+      "x": 580,
+      "y": 290
+    },
+    "review.song-position": {
+      "@type": "Transition",
+      "x": 580,
+      "y": 140
+    },
+    "review.song-turns": {
+      "@type": "Transition",
+      "x": 580,
+      "y": 740
+    },
+    "review.song-unheard": {
+      "@type": "Transition",
+      "x": 580,
+      "y": 590
+    }
+  }
+}

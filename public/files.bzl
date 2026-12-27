@@ -51,6 +51,7 @@ PUBLIC_FILES = [
     "catalog/syllabus-c.jsonld",
     "catalog/syllabus-d.jsonld",
     "catalog/syllabus-e.jsonld",
+    "catalog/syllabus-f.jsonld",
     "catalog/syllabus.jsonld",
     "compose-card.png",
     "compose.html",

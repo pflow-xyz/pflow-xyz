@@ -258,16 +258,20 @@ syllabus net enables at that progress, and `progress_cid` is the content ID of t
 marking: the same lessons give the same ID in any order, so a class can compare
 one string.
 
-`path` picks one of five paths: A First verdict (the default), B Contracts, C Systems,
-D Prove it, E Teach it. Each is a net of its own, `https://pflow.xyz/catalog/syllabus.jsonld`
-for A and `syllabus-b.jsonld` to `syllabus-e.jsonld` beside it for the others. After the
+`path` picks one of six paths: A First verdict (the default), B Contracts, C Systems,
+D Prove it, E Teach it, F Your track, taken apart. Each is a net of its own,
+`https://pflow.xyz/catalog/syllabus.jsonld` for A and `syllabus-b.jsonld` to `syllabus-f.jsonld` beside it for the others. After the
 first call the `progress` says which path it is; give another `path` with it to move over,
 and the lessons the two share stay learned. Path B teaches what a contract's model
 promises. Its two lessons on a contract's code (make it, check that it conforms) run on
 your own machine and are not here yet; the answer says so under `not_here_yet`. Some
 lessons rest on two engine calls: `engine` then also has `compared_with` or
 `replayed_with`, each a call that re-runs. Lessons on path C are about a composition, and
-carry it as `bundle` beside the net it flattens to.
+carry it as `bundle` beside the net it flattens to. Lessons on path F are about one BeatScript
+program, `https://pflow.xyz/catalog/programs/lost-outro.beatscript`, by the net that BeatScript's own
+tool (`beatscript net`) lowers it to; `https://pflow.xyz/catalog/programs.json` says which commit
+made it and what it leaves out: notes, sounds and tempo. An answer there is about the song's
+structure as written, not about how it sounds.
 
 **Teaching, on a page the person is watching:** the IDE shell
 (`https://pflow.xyz/`, linked with its Link to Claude button) shows one
