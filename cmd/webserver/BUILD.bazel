@@ -167,6 +167,7 @@ go_test(
         "rubric_checks_test.go",
         "sample_card_test.go",
         "schema_bundle_test.go",
+        "schema_terms_test.go",
         "schema_version_test.go",
         "shape_test.go",
         "share_card_test.go",

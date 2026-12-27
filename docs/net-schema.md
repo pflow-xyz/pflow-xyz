@@ -153,12 +153,15 @@ it fixes a mistake, which the change then names.
    `description`, `@context`, `@type` and the other top-level keys, so `ToJSON(FromJSON(net))`
    drops them; and an empty `token` list comes back absent, which means one black token
    instead of plain tokens. The output still validates. Proposed: keep `rate` at least.
-4. **`places` in the published context** (left as it is, 2026-12-26). `/schema` declares
-   `places` as `@container: @list` of strings (the term `InvariantClaim` uses), while in a net
-   `places` is an object keyed by id. The sealing context declares it without a container.
-   Expanding a net with the published context reads the place ids as `@vocab` terms inside a
-   one-item list. A scoped context on `InvariantClaim` would let the net's `places` drop the
-   container; that is a larger change to the context.
+4. **Names a net uses in the published context** (the net's `name`, and each place or
+   transition id). `/schema` does not define them, so they are schema.org names there and
+   pflow ones under sealing.
+
+Settled 2026-12-26: `/schema` gives `places`, `transitions`, `arcs`, `source` and `target`
+the definitions the sealing context has. It had declared `places` as an ordered list of
+strings, the reading `InvariantClaim` needs (that type now carries it in a context of its
+own), and left the other four to schema.org. `cmd/webserver/schema_terms_test.go` reads one
+net with both contexts and compares the graphs. No CID moved.
 
 ## MCP tools
 
