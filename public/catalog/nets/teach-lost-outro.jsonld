@@ -1,0 +1,525 @@
+{
+  "@context": "https://pflow.xyz/schema",
+  "@type": "PetriNet",
+  "@version": "1.1",
+  "arcs": [
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "ready",
+      "target": "to_bar0",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "to_bar0",
+      "target": "bar0",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "to_bar0",
+      "target": "A_kick",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "bar0",
+      "target": "to_bar2",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "to_bar2",
+      "target": "bar2",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "to_bar2",
+      "target": "A_bass",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "to_bar2",
+      "target": "line0",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "bar2",
+      "target": "to_bar4",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "to_bar4",
+      "target": "bar4",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "line0",
+      "target": "to_bar4",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "bar4",
+      "target": "to_bar6",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "to_bar6",
+      "target": "bar6",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "A_bass",
+      "target": "to_bar6",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "to_bar6",
+      "target": "B_bass",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "bar6",
+      "target": "to_bar7",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "to_bar7",
+      "target": "bar7",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "to_bar7",
+      "target": "line1",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "bar7",
+      "target": "to_bar9",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "to_bar9",
+      "target": "bar9",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "line1",
+      "target": "to_bar9",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "bar9",
+      "target": "again",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "again",
+      "target": "bar2",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "again",
+      "target": "A_bass",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "B_bass",
+      "target": "again",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "again",
+      "target": "line0",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "before_arrangement_close",
+      "target": "to_arrangement_close",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "before_section_outro",
+      "target": "to_section_outro",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "to_section_outro",
+      "target": "in_section_outro",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "to_arrangement_close",
+      "target": "before_section_outro",
+      "weight": [
+        1
+      ]
+    }
+  ],
+  "name": "BeatScript song",
+  "places": {
+    "A_bass": {
+      "@type": "Place",
+      "capacity": [
+        null
+      ],
+      "initial": [
+        0
+      ],
+      "label": "deck A bass plays",
+      "offset": 0,
+      "x": 80,
+      "y": 230
+    },
+    "A_kick": {
+      "@type": "Place",
+      "capacity": [
+        null
+      ],
+      "initial": [
+        0
+      ],
+      "label": "deck A kick plays",
+      "offset": 0,
+      "x": 250,
+      "y": 230
+    },
+    "B_bass": {
+      "@type": "Place",
+      "capacity": [
+        null
+      ],
+      "initial": [
+        0
+      ],
+      "label": "deck B bass plays",
+      "offset": 0,
+      "x": 420,
+      "y": 230
+    },
+    "bar0": {
+      "@type": "Place",
+      "capacity": [
+        null
+      ],
+      "initial": [
+        0
+      ],
+      "label": "intro, from bar 0",
+      "offset": 0,
+      "x": 250,
+      "y": 80
+    },
+    "bar2": {
+      "@type": "Place",
+      "capacity": [
+        null
+      ],
+      "initial": [
+        0
+      ],
+      "label": "call, from bar 2",
+      "offset": 0,
+      "x": 420,
+      "y": 80
+    },
+    "bar4": {
+      "@type": "Place",
+      "capacity": [
+        null
+      ],
+      "initial": [
+        0
+      ],
+      "label": "call, from bar 4",
+      "offset": 0,
+      "x": 590,
+      "y": 80
+    },
+    "bar6": {
+      "@type": "Place",
+      "capacity": [
+        null
+      ],
+      "initial": [
+        0
+      ],
+      "label": "reply, from bar 6",
+      "offset": 0,
+      "x": 760,
+      "y": 80
+    },
+    "bar7": {
+      "@type": "Place",
+      "capacity": [
+        null
+      ],
+      "initial": [
+        0
+      ],
+      "label": "reply, from bar 7",
+      "offset": 0,
+      "x": 930,
+      "y": 80
+    },
+    "bar9": {
+      "@type": "Place",
+      "capacity": [
+        null
+      ],
+      "initial": [
+        0
+      ],
+      "label": "reply, from bar 9",
+      "offset": 0,
+      "x": 1100,
+      "y": 80
+    },
+    "before_arrangement_close": {
+      "@type": "Place",
+      "capacity": [
+        null
+      ],
+      "initial": [
+        0
+      ],
+      "label": "arrangement close is next",
+      "offset": 0,
+      "x": 930,
+      "y": 230
+    },
+    "before_section_outro": {
+      "@type": "Place",
+      "capacity": [
+        null
+      ],
+      "initial": [
+        0
+      ],
+      "label": "section outro is next",
+      "offset": 0,
+      "x": 1100,
+      "y": 230
+    },
+    "in_section_outro": {
+      "@type": "Place",
+      "capacity": [
+        null
+      ],
+      "initial": [
+        0
+      ],
+      "label": "section outro",
+      "offset": 0,
+      "x": 1270,
+      "y": 230
+    },
+    "line0": {
+      "@type": "Place",
+      "capacity": [
+        null
+      ],
+      "initial": [
+        0
+      ],
+      "label": "master: filter lp 400 -> 8000 over 2 bars is running",
+      "offset": 0,
+      "x": 590,
+      "y": 230
+    },
+    "line1": {
+      "@type": "Place",
+      "capacity": [
+        null
+      ],
+      "initial": [
+        0
+      ],
+      "label": "at bar 1 for 2 bars: master: reverb 0.4 is running",
+      "offset": 0,
+      "x": 760,
+      "y": 230
+    },
+    "ready": {
+      "@type": "Place",
+      "capacity": [
+        null
+      ],
+      "initial": [
+        1
+      ],
+      "label": "before the first bar",
+      "offset": 0,
+      "x": 80,
+      "y": 80
+    }
+  },
+  "token": [
+    "https://pflow.xyz/tokens/black"
+  ],
+  "transitions": {
+    "again": {
+      "@type": "Transition",
+      "label": "bar 10: back to bar 2",
+      "x": 1185,
+      "y": 80
+    },
+    "to_arrangement_close": {
+      "@type": "Transition",
+      "label": "arrangement close starts",
+      "x": 1355,
+      "y": 80
+    },
+    "to_bar0": {
+      "@type": "Transition",
+      "label": "bar 0: intro starts (and 1 more)",
+      "x": 165,
+      "y": 80
+    },
+    "to_bar2": {
+      "@type": "Transition",
+      "label": "bar 2: call starts (and 2 more)",
+      "x": 335,
+      "y": 80
+    },
+    "to_bar4": {
+      "@type": "Transition",
+      "label": "bar 4: master: filter lp 400 -> 8000 over 2 bars ends",
+      "x": 505,
+      "y": 80
+    },
+    "to_bar6": {
+      "@type": "Transition",
+      "label": "bar 6: reply starts (and 2 more)",
+      "x": 675,
+      "y": 80
+    },
+    "to_bar7": {
+      "@type": "Transition",
+      "label": "bar 7: at bar 1 for 2 bars: master: reverb 0.4 starts",
+      "x": 845,
+      "y": 80
+    },
+    "to_bar9": {
+      "@type": "Transition",
+      "label": "bar 9: at bar 1 for 2 bars: master: reverb 0.4 ends",
+      "x": 1015,
+      "y": 80
+    },
+    "to_section_outro": {
+      "@type": "Transition",
+      "label": "section outro starts",
+      "x": 165,
+      "y": 230
+    }
+  }
+}

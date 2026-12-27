@@ -120,6 +120,7 @@ go_test(
     srcs = [
         "author_identity_test.go",
         "catalog_certs_test.go",
+        "catalog_programs_test.go",
         "catalog_test.go",
         "composition_test.go",
         "content_negotiation_test.go",

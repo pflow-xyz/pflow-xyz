@@ -1,0 +1,32 @@
+{
+  "about": "Programs whose nets are in the catalog. A net here is what the language's own tool makes of the program (made_by, at commit): nobody drew it, and its labels are the program's own words. program_cid names the program by its canonical text, as its language does; cid names the net. left_out is the tool's own list of what the net does not say, so an answer about the net is about the structure of the program as written, not about how it sounds. Written by scripts/lower-program.mjs: do not edit by hand.",
+  "programs": [
+    {
+      "cid": "z4EBG9j2BobWkUk5MAehMsYHeqj1cu6xNaie1jkMPFusw4HBWjT",
+      "commit": "d9651cf08961b76275593db4a663b9d3c0639ab0",
+      "file": "catalog/programs/lost-outro.beatscript",
+      "id": "lost-outro",
+      "language": "BeatScript",
+      "left_out": [
+        {
+          "what": "the notes, patterns and sounds of every part",
+          "why": "the player makes them: here a part only plays or is silent"
+        },
+        {
+          "what": "how far a moving line has got, and a later line taking over its knob",
+          "why": "here a line runs from its start to the end it says"
+        },
+        {
+          "what": "the tempo, the key and the swing",
+          "why": "the song is counted in bars and beats, so how fast a bar goes by is not here"
+        }
+      ],
+      "made_by": "beatscript net --bare",
+      "net": "catalog/nets/teach-lost-outro.jsonld",
+      "program_cid": "z4EBG9jFs1BSFwnsQAzidYLEyVczsEU88qsL1JBgFgJiDRaQKwA",
+      "seal_version": 2,
+      "sha256": "27b8ce2bfb4c6970d6c85399e8113627036612f8224ecb895607e9006b8b2846",
+      "source": "https://github.com/stackdump/beatscript/blob/d9651cf08961b76275593db4a663b9d3c0639ab0/crates/beatscript-api/tests/fixtures/pflow/lost-outro.beatscript"
+    }
+  ]
+}

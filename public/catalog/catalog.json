@@ -917,6 +917,17 @@
       "title": "Payments of a fixed amount"
     },
     {
+      "id": "lost-outro",
+      "net": {
+        "arcs": 29,
+        "cid": "z4EBG9j2BobWkUk5MAehMsYHeqj1cu6xNaie1jkMPFusw4HBWjT",
+        "file": "catalog/nets/teach-lost-outro.jsonld",
+        "places": 15,
+        "transitions": 9
+      },
+      "title": "BeatScript song"
+    },
+    {
       "id": "multi-token-supply",
       "net": {
         "arcs": 28,
