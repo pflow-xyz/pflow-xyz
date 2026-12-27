@@ -45,6 +45,20 @@ Deno.test("getArcWeight: array weight preserves explicit zeros", () => {
     assertEquals(getArcWeight({ weight: [2, 0, 5] }), [2, 0, 5]);
 });
 
+Deno.test("getArcWeight: a lone 0 is 1 in a one-color net and stays 0 in a colored one", () => {
+    const one = model({ p: { initial: [1] } }, { t: {} }, [{ source: "p", target: "t", weight: [0] }]);
+    assertEquals(getArcWeight(one.arcs[0], one), [1]);
+    assertEquals(getArcWeight({ weight: [0] }), [1]);
+    for (const colored of [
+        { ...one, token: ["red", "blue"] },
+        model({ p: { initial: [1, 0] } }, { t: {} }, one.arcs),
+        model({ p: { initial: [1], capacity: [0, 0] } }, { t: {} }, one.arcs),
+        model({ p: { initial: [1] } }, { t: {} }, [...one.arcs, { source: "t", target: "p", weight: [0, 1] }]),
+    ]) assertEquals(getArcWeight(one.arcs[0], colored), [0]);
+    // An all-zero vector is a colored one: it involves no color.
+    assertEquals(getArcWeight({ weight: [0, 0] }), [0, 0]);
+});
+
 // --- capacityOf ---
 
 Deno.test("capacityOf: missing place returns [Infinity]", () => {
@@ -220,8 +234,11 @@ Deno.test("inhibitor arc: allows when source place has fewer tokens than weight"
 });
 
 // --- weight defaults ---
-// Scalar weight 0 (and null/undefined) still defaults to 1; a VECTOR zero
-// component now means "color not involved" — see the token-color tests below.
+// In a one-color net 0, [0] and a missing weight all read as 1, as in go-pflow
+// and pflow-rs (docs/net-schema.md, decided 2026-12-26). In a colored net a zero
+// component means "color not involved" — see the token-color tests below. The
+// vectors every engine replays are the 'fires' cases of
+// internal/netschema/testdata/cases.json (petri-validate_schema_test.ts).
 
 Deno.test("scalar weight-0 arc: treated as weight 1, consumes token", () => {
     const m = model(
@@ -239,21 +256,20 @@ Deno.test("scalar weight-0 arc: treated as weight 1, consumes token", () => {
     assertEquals(result!["p2"], [1]);
 });
 
-Deno.test("vector weight-0 arc: imposes nothing, moves nothing", () => {
+Deno.test("weight [0] in a one-color net: treated as weight 1", () => {
     const m = model(
-        { p1: { initial: [0] }, p2: { initial: [0] } },
+        { p1: { initial: [1] }, p2: { initial: [0] } },
         { t1: {} },
         [
-            { source: "p1", target: "t1", weight: [0] }, // vector zero: color not involved
+            { source: "p1", target: "t1", weight: [0] },
             { source: "t1", target: "p2", weight: [1] },
         ],
     );
-    // p1 empty is irrelevant: the [0] arc requires nothing.
-    assertEquals(enabled(m, "t1", marking(m)), true);
     const result = fire(m, "t1", marking(m));
     assertNotEquals(result, null);
-    assertEquals(result!["p1"], [0]); // untouched
+    assertEquals(result!["p1"], [0]); // consumed 1
     assertEquals(result!["p2"], [1]);
+    assertEquals(enabled(m, "t1", result!), false); // and needs 1 to fire again
 });
 
 // --- bounded buffer (producer-consumer) ---

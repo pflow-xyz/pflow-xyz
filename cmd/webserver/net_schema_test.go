@@ -86,6 +86,25 @@ func TestSchemaContextUnchangedAndLinksTheNetSchema(t *testing.T) {
 	}
 }
 
+// A net's token list is ordered (component i of every vector counts colour i),
+// so the served context declares it a list, as the sealing contexts do.
+func TestSchemaContextTokenIsAnOrderedList(t *testing.T) {
+	raw, err := fs.ReadFile(newTestServer(t).publicFS, "schema")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var doc struct {
+		Context map[string]any `json:"@context"`
+	}
+	if err := json.Unmarshal(raw, &doc); err != nil {
+		t.Fatal(err)
+	}
+	token, _ := doc.Context["token"].(map[string]any)
+	if len(token) != 3 || token["@id"] != "https://pflow.xyz/schema#token" || token["@container"] != "@list" || token["@type"] != "@id" {
+		t.Errorf("the token term is %v", token)
+	}
+}
+
 // Every tool's `net` argument names the net JSON Schema and types the three
 // keys the schema requires as it does, so a client can catch a net in the
 // wrong shape before the call.

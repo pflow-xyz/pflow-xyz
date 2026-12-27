@@ -102,7 +102,7 @@ export const PLAN = [
         },
     },
     {
-        id: 'producer-consumer', title: 'Producer-Consumer', file: 'producer-consumer.jsonld', cid: 'z4EBG9jDW9ike1veSLWu9Et2dMTiPEWTMkai8TkjUtEaUVtyrda',
+        id: 'producer-consumer', title: 'Producer-Consumer', file: 'producer-consumer.jsonld', cid: 'z4EBG9j7fedDNKU3cxPkhNHq1JLPbsY5CEXdop4rnAaY7pe9Gh7',
         blurb: 'Bounded buffer concurrency — capacity constraints prevent overflow, and the count of free slots is what keeps it from overflowing.',
         goal: 'unbounded', inputs: {},
         opens(f) {
