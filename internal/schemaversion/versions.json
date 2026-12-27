@@ -2,7 +2,7 @@
   {
     "version": 1,
     "seal_version": 2,
-    "sha256": "347097396ef91660823269a20d4b61b5966553e53a43cd90bd046f00d48d9691",
-    "frozen": false
+    "sha256": "dc709cd63da51ba8d6e8f9f619e775fecd906fd4be198760ca5e359d22d8724d",
+    "frozen": true
   }
 ]
