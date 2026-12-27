@@ -28,6 +28,11 @@
 // a Change, the provenance footer with its five actions, and 2 to 3 follow-ups. A result made stale by a later edit to
 // the net says so and offers Rerun.
 //
+// Above the evidence is the answer in plain words (petri-plain.js), and which of the rest shows depends on the shell's level.
+// At the outcome level the evidence, the answer shape, the caveat and the warnings as the engine worded them are one closed
+// "What the engine said"; a plot stays, as the picture of the answer. At the model and math levels everything is as it was
+// before there were plain words, under them. A result the plain table does not know is shown whole at every level.
+//
 // The footer's actions (design 6):
 //   Rerun            the same calls again (ChatSession.rerunResult, seeds and all): if the net is the same and the
 //                    artifacts have the same digests the card says "reproduced"; otherwise the rerun is a new card
@@ -41,7 +46,8 @@
 import { footerHtml, mcpCallText, versionHtml, wireFooter } from './petri-provenance.js';
 import { renderMarkdown } from './petri-markdown.js';
 import { announcement, cardModel, editSettings, isStaleResult, patchForChange, patchFromEdit, sameEvidence, withChange } from './petri-ask-pane.js';
-import { termLinker, titleHtml } from './petri-term-links.js';
+import { atModelDepth, termLinker, titleHtml } from './petri-term-links.js';
+import { engineHtml, levelStrip, loadPlain, plainHtml, plainResult, plainWarning } from './petri-plain.js';
 import { readForm, renderFormHtml, showFormErrors } from './petri-schema-form.js';
 import { netRevision } from './petri-chat.js';
 import { Registry, createHeadlessHost } from './petri-commands.js';
@@ -83,6 +89,33 @@ export class ResultsList {
         this.R = null;
         /** Bumped by reset(): a run still going for a card of an earlier conversation must not land in this one. */
         this.epoch = 0;
+        /** plain-answers.json; null (it could not be read) shows every result as the engine words it. */
+        this.T = null;
+        document.addEventListener('pv-level', () => { if (this.env.host?.isConnected) this.relevel(); });
+    }
+
+    /** The shell's level changed: say each card the way that level does. */
+    relevel() {
+        for (const item of this.items.values()) {
+            this.renderWarns(item);
+            this.renderEvidence(item);
+            const strip = item.el.querySelector('[data-link-status]');
+            if (strip && this.T) levelStrip(this.T, strip, !atModelDepth());
+            const how = item.el.querySelector('.pv-ask-footer details');
+            if (how) how.open = this.items.size === 1 && !this.saysPlainly(item); // as a new card at that level has it
+        }
+    }
+
+    /** The question a card answers and the net it is about, for the plain words. */
+    plainOf(item) {
+        return { net: item.result.registry?.host?.getModel(), goal: (item.result.goal || item.result.record?.goal)?.id ?? null };
+    }
+
+    /** Whether a card is at the outcome level and can be said there in plain words. */
+    saysPlainly(item) {
+        if (!this.T || atModelDepth()) return false;
+        const arts = item.result.artifacts || [];
+        return !arts.length || plainResult(this.T, arts, this.plainOf(item)).known;
     }
 
     /** A new conversation: the cards are gone, and what was still running for them is dropped when it finishes. */
@@ -93,6 +126,7 @@ export class ResultsList {
 
     async load() {
         this.R ||= await import('./petri-results.js');
+        this.T ||= await loadPlain().catch(() => null);
         this.solver ||= this.env.view._solverModule || (this.env.view._solverModule = await import('./petri-solver.js'));
         return this;
     }
@@ -125,6 +159,7 @@ export class ResultsList {
             <div class="pv-ask-head"></div>
             <div class="pv-ask-warns"></div>
             <div class="pv-ask-answer"></div>
+            <div class="pv-ask-plain"></div>
             <div class="pv-ask-evidence"></div>
             <div class="pv-ask-shape"></div>
             <div class="pv-ask-assumed"></div>
@@ -139,12 +174,16 @@ export class ResultsList {
         this.items.set(result.id, item);
         this.renderParts(item);
         this.renderEvidence(item);
-        this.renderFooter(item, { open: this.items.size === 1 });
+        this.renderFooter(item, { open: this.items.size === 1 && !this.saysPlainly(item) });
         el.addEventListener('click', (e) => this.onClick(item, e));
         wireFooter(el, result.record, this.handlers(item));
         this.stateSeal(item);
         this.refreshStale();
-        this.env.announce?.(announcement(result));
+        // at the outcome level the answer itself is the news, and a warning is said as the card says it
+        const plain = this.saysPlainly(item);
+        const said = this.T && plainResult(this.T, result.artifacts, this.plainOf(item)).answers[0];
+        this.env.announce?.(announcement(plain ? { ...result, record: null, title: result.goal?.question || result.title, warnings: this.warnChips(item).map((c) => c.text.replace(/\.$/, '')) } : result)
+            + (said ? ` ${[said.lead, said.say].filter(Boolean).join(' ')}` : ''));
         this.env.scrolled?.(el);
         return item;
     }
@@ -174,9 +213,16 @@ export class ResultsList {
             + `${m.notThat ? '<button type="button" class="pv-btn pv-btn-sm" data-ask="notthat" title="Pick a different question">Not that</button>' : ''}`;
     }
 
+    /** The warning chips: in the table's words where the card speaks plainly and the table has them, else as they came. */
+    warnChips(item) {
+        const { chips } = this.model(item);
+        if (!this.saysPlainly(item)) return chips;
+        const said = chips.map((c) => { const say = c.kind === 'warn' ? plainWarning(this.T, c.text) : null; return say ? { kind: c.kind, text: say } : c; });
+        return said.filter((c, i) => said.findIndex((x) => x.text === c.text) === i);
+    }
+
     renderWarns(item) {
-        const m = this.model(item);
-        this.$(item, '.pv-ask-warns').innerHTML = m.chips.map((c) => `<span class="pv-engine-warn" data-kind="${esc(c.kind)}"${c.title ? ` title="${esc(c.title)}"` : ''}>${esc(c.text)}</span>`).join(' ');
+        this.$(item, '.pv-ask-warns').innerHTML = this.warnChips(item).map((c) => `<span class="pv-engine-warn" data-kind="${esc(c.kind)}"${c.title ? ` title="${esc(c.title)}"` : ''}>${esc(c.text)}</span>`).join(' ');
     }
 
     renderAnswer(item) {
@@ -223,9 +269,27 @@ export class ResultsList {
     /** The evidence: the artifacts, drawn by petri-results.js, under the `engine` label. In the document before the plots wire their hover. */
     renderEvidence(item) {
         const { result } = item;
-        const box = this.$(item, '.pv-ask-evidence');
+        const evidence = this.$(item, '.pv-ask-evidence');
+        const said = this.$(item, '.pv-ask-plain');
+        const shape = this.$(item, '.pv-ask-shape');
         const arts = result.artifacts || [];
-        if (!arts.length) { box.innerHTML = ''; return; }
+        const plain = this.saysPlainly(item);
+        said.innerHTML = this.T ? plainHtml(this.T, arts, this.plainOf(item)) : '';
+        evidence.after(shape); // out of the part about to be redrawn
+        evidence.innerHTML = '';
+        let box = evidence;
+        if (plain) {
+            const { chips } = this.model(item);
+            if (!arts.length && !chips.length) said.innerHTML = `<div class="pv-plain"><p class="pv-plain-say">${esc(this.T.results.empty)}</p></div>`;
+            for (const art of arts) if (art.data?.kind === 'timeseries') this.drawPicture(item, art, evidence);
+            const asWorded = chips.filter((c) => c.kind === 'warn' && plainWarning(this.T, c.text));
+            if (!arts.length && !asWorded.length && !shape.textContent.trim()) return;
+            evidence.insertAdjacentHTML('beforeend', engineHtml(`${asWorded.map((c) => `<p><span class="pv-engine-warn">${esc(c.text)}</span></p>`).join('')}<div></div>`));
+            const body = evidence.querySelector('.pv-engine-body');
+            box = body.lastElementChild;
+            body.append(shape);
+        }
+        if (!arts.length) return;
         box.innerHTML = '<div class="pv-ask-line"><span class="pv-prov-chip pv-ask-eng" title="Produced by a command the engine ran, not by the model">engine</span></div>';
         const net = result.registry?.host?.getModel();
         const link = termLinker(); // one for the card: a term links where it is first used
@@ -239,6 +303,17 @@ export class ResultsList {
             if (r.plotData) this.solver.SVGPlotter.setupInteractivity(r.plotData);
             this.R.wireArtifact(part, art, (id, a) => evidenceRegistry(this.env.live, art).execute(id, a), (m) => this.env.toast?.(m, 'error'));
         }
+    }
+
+    /** A run over time as the outcome level shows it: the same curves, named by the places' labels and without the modelling words. */
+    drawPicture(item, art, box) {
+        const { R, solver, T } = this;
+        const part = document.createElement('div');
+        part.className = 'pv-ask-picture';
+        const r = R.renderArtifact(solver, R.labelSeries(art, this.plainOf(item).net), { width: 520, height: 300, title: T.run.title, yLabel: T.run.axis });
+        part.innerHTML = r.svg;
+        box.appendChild(part);
+        solver.SVGPlotter.setupInteractivity(r.plotData);
     }
 
     renderFooter(item, { open } = {}) {

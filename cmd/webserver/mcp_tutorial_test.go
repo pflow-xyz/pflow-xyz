@@ -321,8 +321,9 @@ func walkPath(t *testing.T, s *tutorial.Syllabus) {
 			engine := out["engine"].(map[string]any)
 			args, _ := json.Marshal(engine["args"])
 			again := call(t, engine["tool"].(string), string(args))
-			delete(again, "provenance") // both are put around an answer by tools/call; the engine did not say them
+			delete(again, "provenance") // these are put around an answer by tools/call; the engine did not say them
 			delete(again, "glossary")
+			delete(again, plainField)
 			if !sameAnswer(engine["result"], any(again), engine["tool"] == "pflow_simulate") {
 				t.Errorf("%s: %s answers differently when the caller runs it", id, engine["tool"])
 			}
@@ -336,6 +337,7 @@ func walkPath(t *testing.T, s *tutorial.Syllabus) {
 				again := call(t, second["tool"].(string), string(args))
 				delete(again, "provenance")
 				delete(again, "glossary")
+				delete(again, plainField)
 				if !sameAnswer(second["result"], any(again), second["tool"] == "pflow_simulate") {
 					t.Errorf("%s: %s of %s answers differently when the caller runs it", id, as, second["tool"])
 				}

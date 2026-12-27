@@ -13,12 +13,17 @@
 
 /** Words that belong to the model depth and below. None may show on the first screen at the outcome depth. */
 export const MODEL_TERMS = Object.freeze(['petri', 'place', 'places', 'transition', 'transitions', 'token', 'tokens', 'arc', 'arcs',
-    'marking', 'markings', 'firing', 'fire', 'fires', 'invariant', 'invariants', 'reachability', 'reachable', 'net', 'nets', 'siphon', 'inhibitor']);
+    'marking', 'markings', 'firing', 'fire', 'fires', 'invariant', 'invariants', 'reachability', 'reachable', 'net', 'nets', 'siphon', 'inhibitor',
+    'siphons', 'inhibitors', 'traps', 'firings', 'fired', 'deadlock', 'deadlocks', 'exhaustive', 'structural', 'state', 'live', 'liveness',
+    'bounded', 'unbounded', 'unreachable']);
 
-/** The model-depth words in a text, lower case, in the order found (empty when the text is plain). */
-export function modelTerms(text) {
+/** The words an engine's verdict is given in. A lesson may teach them ("Proved, refuted, unknown"), so they are not model terms; an answer in plain words (petri-plain.js) uses none of them either. */
+export const VERDICT_TERMS = Object.freeze(['proved', 'refuted', 'counterexample', 'counterexamples', 'states', 'verdict', 'verdicts']);
+
+/** The model-depth words (or the words of `terms`) in a text, lower case, in the order found (empty when the text is plain). */
+export function modelTerms(text, terms = MODEL_TERMS) {
     const found = [];
-    for (const w of String(text).toLowerCase().match(/[a-z]+/g) || []) if (MODEL_TERMS.includes(w) && !found.includes(w)) found.push(w);
+    for (const w of String(text).toLowerCase().match(/[a-z]+/g) || []) if (terms.includes(w) && !found.includes(w)) found.push(w);
     return found;
 }
 

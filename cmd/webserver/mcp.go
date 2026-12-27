@@ -149,12 +149,13 @@ func mcpTools() []mcpTool {
 		},
 		{
 			Name:        "pflow_reachability",
-			Description: "Explore the reachable markings (go-pflow reachability, untimed: rates play no part): state count, bounded or not, dead markings with the first, transitions that never fire, and three verdicts, each true, false or \"unknown\": deadlock_free (no reachable marking has nothing enabled, an empty one included), live (L4: from every reachable marking, every transition can still fire) and quasi_live (L1: every transition fires in some reachable marking, which a net with a deadlock can pass). witness is a firing sequence that replays to the dead marking, or into a closed region shutting transitions out, with never_fires naming them. When complete is false the search stopped at bound: no verdict is true, and only a witness makes one false.",
+			Description: "Explore the reachable markings (go-pflow reachability, untimed: rates play no part): state count, bounded or not, dead markings with the first, transitions that never fire, and three verdicts, each true, false or \"unknown\": deadlock_free (no reachable marking has nothing enabled, an empty one included), live (L4: from every reachable marking, every transition can still fire) and quasi_live (L1: every transition fires in some reachable marking, which a net with a deadlock can pass). witness is a firing sequence that replays to the dead marking, or into a closed region shutting transitions out, with never_fires naming them. When complete is false the search stopped at bound: no verdict is true, and only a witness makes one false. " + plainDescription,
 			InputSchema: obj(map[string]any{
 				"net":        netArg,
 				"max_states": map[string]any{"type": "integer", "description": "budget (default 2000, ≤ 20000)"},
+				"vocabulary": vocabularyArg,
 			}, "net"),
-			run: mcpReachability,
+			run: takesVocabulary(mcpReachability),
 		},
 		{
 			Name:        "pflow_links",
@@ -704,6 +705,7 @@ func (s *Server) mcpDispatch(r *http.Request, req rpcRequest) (rpcResponse, bool
 			break
 		}
 		prov := mcpProvenance(tool.Name, p.Arguments)
+		out = withPlainWords(tool.Name, p.Arguments, out)
 		out = withGlossary(tool.Name, p.Arguments, out)
 		if page, ok := out.(artifactResult); ok {
 			resp.Result = map[string]any(artifactWithProvenance(page, prov)) // already an MCP result; its own size bound

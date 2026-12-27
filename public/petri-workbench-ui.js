@@ -99,6 +99,7 @@ const TABS = [
 export async function openWorkbench(view, { tab } = {}) {
     const [reg, R] = await Promise.all([view.commands(), import('./petri-results.js')]);
     if (!view._solverModule) view._solverModule = await import('./petri-solver.js');
+    const say = await (await import('./petri-plain.js')).plainDrawer();
     const m = view.getModel();
     const places = Object.keys(m.places || {});
     const transitions = Object.keys(m.transitions || {});
@@ -220,7 +221,8 @@ export async function openWorkbench(view, { tab } = {}) {
             for (const a of made) {
                 const sec = res.querySelector(`[data-art="${CSS.escape(a.id)}"]`);
                 const box = sec.querySelector('.pv-structure-art');
-                const r = R.renderArtifact(view._solverModule, a, { net: reg.host.getModel() });
+                const net = reg.host.getModel();
+                const r = say(a, R.renderArtifact(view._solverModule, a, { net }), { net });
                 box.innerHTML = (r.svg || '') + r.html;
                 if (r.plotData) view._solverModule.SVGPlotter.setupInteractivity(r.plotData);
                 R.wireArtifact(box, a, (cid, cargs) => reg.execute(cid, cargs), (msg) => status(msg));

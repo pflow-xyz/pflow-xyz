@@ -70,11 +70,13 @@ export async function runInto(ctx, out, id, args = {}, o = {}) {
         const result = await ctx.execute(id, args);
         const art = result?.artifact ? ctx.artifact(result.artifact) : null;
         const R = await import('./petri-results.js');
+        const { plainDrawer } = await import('./petri-plain.js');
         const raw = art ?? { id: id, title: id, source: { command: id, args }, data: { kind: 'report', ...(typeof result === 'object' && result ? result : { result }) } };
         const shown = o.prepare ? o.prepare(raw, R) : raw;
         const solver = shown.data.kind === 'timeseries' ? await ctx.solver() : null;
-        const drawn = R.renderArtifact(solver, shown, { net: ctx.net?.get?.() });
-        out.replaceChildren(h('div', { class: 'pf-artifact', html: drawn.svg || drawn.html || '' }));
+        const net = ctx.net?.get?.();
+        const drawn = (await plainDrawer())(raw, R.renderArtifact(solver, shown, { net }), { net });
+        out.replaceChildren(h('div', { class: 'pf-artifact', html: (drawn.svg || '') + (drawn.html || '') }));
         const caveat = o.caveat ? o.caveat(raw, R) : '';
         if (caveat) out.append(h('p', { class: 'pf-caveat', role: 'note', text: caveat }));
         R.wireArtifact(out, shown, (cid, a) => ctx.execute(cid, a), (m) => status(out, m, 'pf-err'));

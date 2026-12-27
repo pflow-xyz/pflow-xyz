@@ -26,6 +26,8 @@ import {
     availableGoals, cardForm, emptyCanvas, gateOf, goalCard, routeCards, toolsInfo,
 } from './petri-ask-pane.js';
 import { ResultsList } from './petri-results-pane.js';
+import { withPlain } from './petri-plain.js';
+import { atModelDepth } from './petri-term-links.js';
 import { readForm, renderFormHtml, showFormErrors } from './petri-schema-form.js';
 
 /**
@@ -647,7 +649,8 @@ class AskPane {
         li.querySelectorAll('[data-show]').forEach((b) => b.addEventListener('click', () => {
             const art = this.live.artifact(b.dataset.show);
             const box = li.querySelector('.pv-chat-art');
-            const r = R.renderArtifact(this.view._solverModule, art, { width: 520, height: 300, net: this.live.host.getModel() });
+            const net = this.live.host.getModel();
+            const r = withPlain(this.results.T, art, R.renderArtifact(this.view._solverModule, art, { width: 520, height: 300, net }), { net, outcome: !atModelDepth() });
             box.innerHTML = `<div class="pv-result-dim">${esc(art.title)}</div>${r.svg || ''}${r.html}`;
             if (r.plotData) this.view._solverModule.SVGPlotter.setupInteractivity(r.plotData);
             R.wireArtifact(box, art, (cid, cargs) => this.live.execute(cid, cargs), (m) => this.say('note', m));

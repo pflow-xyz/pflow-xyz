@@ -16,6 +16,7 @@ export async function openGoals(view) {
         import('./petri-goals.js'), import('./petri-results.js'), view.commands(),
     ]);
     if (!view._solverModule) view._solverModule = await import('./petri-solver.js');
+    const say = await (await import('./petri-plain.js')).plainDrawer();
     const catalog = await goalsMod.loadGoals();
     const m = view.getModel();
     const places = Object.keys(m.places || {});
@@ -97,6 +98,7 @@ export async function openGoals(view) {
         for (const i of g.inputs || []) if (i.kind === 'marking') inputs[i.name] = Object.keys(mark).length ? mark : '';
         const res = $('.pv-structure-results');
         res.innerHTML = '';
+        let noted = false; // the line about the model is said once in a result
         const btn = $('[data-act="run"]');
         btn.disabled = true;
         $('.pv-structure-status').textContent = 'Running…';
@@ -120,7 +122,9 @@ export async function openGoals(view) {
                 for (const id of step.artifacts || []) {
                     const art = reg.artifact(id);
                     const box = document.createElement('div');
-                    const r = R.renderArtifact(view._solverModule, art, { net: reg.host.getModel() });
+                    const net = reg.host.getModel();
+                    const r = say(art, R.renderArtifact(view._solverModule, art, { net }), { net, goal: g.id, note: !noted });
+                    noted ||= r.html.includes('pv-plain-note');
                     box.innerHTML = `<div class="pv-result-dim">${esc(art.title)} · ${esc(art.id)}</div>${r.svg || ''}${r.html}`;
                     sec.appendChild(box);
                     if (r.plotData) view._solverModule.SVGPlotter.setupInteractivity(r.plotData);

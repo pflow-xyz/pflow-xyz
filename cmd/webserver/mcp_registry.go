@@ -387,13 +387,14 @@ func registryTools() []mcpTool {
 			Name: "pflow_info",
 			Description: "Summarise a net: name, colours, every place (initial, capacity), transition (rate) and arc, plus the current marking and which transitions are enabled in it. " +
 				"With read_back=true also `read_back`: what the net says in plain words, in its own labels, written by code with no language model (the same net always gives the same text); `can_happen`, which transitions some run fires and which none ever does, or unknown when the search stopped first; and one replayed run (`scenario`, or one the engine picks). " +
-				"The words are the engine's output and carry no verdict: comparing them with what was meant is the person's judgment, or their own AI's.",
+				"The words are the engine's output and carry no verdict: comparing them with what was meant is the person's judgment, or their own AI's. With `vocabulary` they use its names for the parts.",
 			InputSchema: obj(map[string]any{
-				"net":       netArg,
-				"read_back": map[string]any{"type": "boolean", "description": "also say the net back in plain words (default false)"},
-				"scenario":  map[string]any{"type": "array", "items": idArg, "maxItems": notation.ReadBackMaxScenario, "description": "a run to replay in the read-back: transition ids in order. A run that stops says where and why. Implies read_back"},
+				"net":        netArg,
+				"read_back":  map[string]any{"type": "boolean", "description": "also say the net back in plain words (default false)"},
+				"scenario":   map[string]any{"type": "array", "items": idArg, "maxItems": notation.ReadBackMaxScenario, "description": "a run to replay in the read-back: transition ids in order. A run that stops says where and why. Implies read_back"},
+				"vocabulary": vocabularyArg,
 			}, "net"),
-			run: mcpInfo,
+			run: takesVocabulary(mcpInfo),
 		},
 		{
 			Name:        "pflow_fire",
@@ -410,19 +411,20 @@ func registryTools() []mcpTool {
 		{
 			Name: "pflow_verify",
 			Description: "Check properties of a net and get proved / refuted / unknown with evidence: a structural proof from an invariant, or a replayable firing sequence for a counterexample (go-pflow verify). `properties` is a list of {kind, ...}: " +
-				"deadlock-free (a marking that drained to empty counts as finished), bounded, live (L1: every transition fires in some reachable marking, which a net with a deadlock can pass), l4-live (from every reachable marking, every transition can still fire), terminating, conserves, reachable{target:{place:n}}, unreachable{target}, invariant{expr:\"a + b == 3\"}, mutual-exclusion{places:[…],bound}. A reachable verdict carries the firing sequence. Unknown means the search hit max_states, not a pass.",
+				"deadlock-free (a marking that drained to empty counts as finished), bounded, live (L1: every transition fires in some reachable marking, which a net with a deadlock can pass), l4-live (from every reachable marking, every transition can still fire), terminating, conserves, reachable{target:{place:n}}, unreachable{target}, invariant{expr:\"a + b == 3\"}, mutual-exclusion{places:[…],bound}. A reachable verdict carries the firing sequence. Unknown means the search hit max_states, not a pass. " + plainDescription,
 			InputSchema: obj(map[string]any{
 				"net":        netArg,
 				"properties": map[string]any{"type": "array", "maxItems": 50, "items": map[string]any{"type": "object", "properties": map[string]any{"kind": map[string]any{"type": "string"}}, "required": []any{"kind"}}},
 				"max_states": maxStArg,
+				"vocabulary": vocabularyArg,
 			}, "net", "properties"),
-			run: mcpVerify,
+			run: takesVocabulary(mcpVerify),
 		},
 		{
 			Name:        "pflow_invariants",
-			Description: "Minimal semi-positive P-invariants (conservation laws, valued at the net's marking) and T-invariants (firing multisets that return the net to its marking), by Farkas elimination on the incidence matrix. `kind` is p, t or both (default both). `truncated` is true if the elimination hit its row limit: what is listed is valid, but may be incomplete.",
-			InputSchema: obj(map[string]any{"net": netArg, "kind": map[string]any{"type": "string", "enum": []any{"p", "t", "both"}}}, "net"),
-			run:         mcpInvariants,
+			Description: "Minimal semi-positive P-invariants (conservation laws, valued at the net's marking) and T-invariants (firing multisets that return the net to its marking), by Farkas elimination on the incidence matrix. `kind` is p, t or both (default both). `truncated` is true if the elimination hit its row limit: what is listed is valid, but may be incomplete. Unless `kind` is t, " + plainDescription,
+			InputSchema: obj(map[string]any{"net": netArg, "kind": map[string]any{"type": "string", "enum": []any{"p", "t", "both"}}, "vocabulary": vocabularyArg}, "net"),
+			run:         takesVocabulary(mcpInvariants),
 		},
 		{
 			Name:        "pflow_incidence",
@@ -566,7 +568,11 @@ func mcpInfo(_ *Server, _ *http.Request, args map[string]any) (any, error) {
 		}
 	}
 	if wantReadBack {
-		rb, err := readBack(doc, scenario)
+		opt := notation.ReadBackOptions{Scenario: scenario}
+		if err := namesFor(args, &opt); err != nil {
+			return nil, err
+		}
+		rb, err := readBackWith(doc, opt)
 		if err != nil {
 			return nil, err
 		}

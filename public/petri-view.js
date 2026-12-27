@@ -1775,6 +1775,7 @@ PetriView = class PetriView extends HTMLElement {
         if (head) head.after(strip); else el.prepend(strip);
         const alone = strip.querySelector('[data-act="net-alone"]');
         if (alone) alone.addEventListener('click', () => handle.close());
+        Promise.all([import('./petri-plain.js'), import('./petri-term-links.js')]).then(async ([W, K]) => W.levelStrip(await W.loadPlain(), strip, !K.atModelDepth())).catch(() => { /* the strip keeps its own words */ });
     }
 
     /**
@@ -6188,9 +6189,10 @@ PetriView = class PetriView extends HTMLElement {
     // Every artifact the registry holds this session, newest first, each
     // viewable, exportable and re-runnable as an MCP call.
     async _showResultsDialog() {
-        let reg, R;
+        let reg, R, say;
         try {
             [reg, R] = await Promise.all([this.commands(), import('./petri-results.js')]);
+            say = await (await import('./petri-plain.js')).plainDrawer();
             if (!this._solverModule) this._solverModule = await import('./petri-solver.js');
         } catch {
             this._toast('Results are not available here', 'error');
@@ -6248,7 +6250,7 @@ PetriView = class PetriView extends HTMLElement {
                 b.classList.toggle('pv-active', on);
                 b.setAttribute('aria-pressed', on ? 'true' : 'false');
             });
-            const out = R.renderArtifact(this._solverModule, current, { net: this._model });
+            const out = say(current, R.renderArtifact(this._solverModule, current, { net: this._model }), { net: this._model });
             view.innerHTML = (out.svg || '') + out.html;
             if (out.plotData) this._solverModule.SVGPlotter.setupInteractivity(out.plotData);
             R.wireArtifact(view, current, (id, a) => reg.execute(id, a), (m) => this._toast(m, 'error'));
