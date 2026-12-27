@@ -234,20 +234,20 @@ this repository; what needs the live site or another repository is named and not
 
 <!-- rubric-matrix:begin (written by `make matrix`; change internal/rubric/checks.json, not this) -->
 
-**14 pass, 3 judgment, 8 waiting on an item, 3 fail, 8 not run**, of 36 cells.
+**17 pass, 3 judgment, 8 waiting on an item, 0 fail, 8 not run**, of 36 cells.
 
 A cell is **pass** only when every claim behind it passes. Otherwise it is the first of these that any claim is in: **fail**, **waits** (its mechanism belongs to a roadmap item that is not built), **not run** (it did not run here, or nobody has recorded it) or **judgment** (no mechanism can decide it). The minutes in the checks are targets: nothing here measures them, so no cell claims them.
 
-- Go tests last recorded 2026-12-26 at `8f97e1d`.
-- deno tests last recorded 2026-12-26 at `8f97e1d`.
-- browser smokes last recorded 2026-12-26 at `70e36a2`.
+- Go tests last recorded 2026-12-27 at `8ea0c98`.
+- deno tests last recorded 2026-12-27 at `8ea0c98`.
+- browser smokes last recorded 2026-12-27 at `8ea0c98`.
 
 | Persona | Landing | Connector setup | Editor / IDE | MCP tutorial | Ontology | Book |
 |---|---|---|---|---|---|---|
-| **Describer** | **fail**: D1.moves (no example ends in a sequence of moves: each verdict is a proof, a search value or a curve) (3 of 4 pass) | **judgment**: D2.meant (3 of 4 pass) | **fail**: D3.page (the editor's results use terms such as deadlock, and none is a link) (4 of 5 pass) | **pass** (2 claims) | **waits on 2.3**: D3.ask; not run: D3.served (needs the live site ontology.pflow.xyz) (1 of 3 pass) | **not run**: D3.book (needs book-pflow-xyz, its generated links (trylinks.py)) |
+| **Describer** | **pass** (4 claims) | **judgment**: D2.meant (3 of 4 pass) | **pass** (5 claims) | **pass** (2 claims) | **waits on 2.3**: D3.ask; not run: D3.served (needs the live site ontology.pflow.xyz) (1 of 3 pass) | **not run**: D3.book (needs book-pflow-xyz, its generated links (trylinks.py)) |
 | **Contract builder** | **pass** (2 claims) | **pass** (4 claims) | **waits on 3.1**: C2.install (1 of 2 pass) | **waits on 3.1**: C2.install (1 of 2 pass) | **pass** (2 claims) | **not run**: C2.book (needs book-pflow-xyz, chapter 14) |
 | **Process owner** | **pass** (1 claim) | **pass** (2 claims) | **pass** (3 claims) | **pass** (1 claim) | **not run**: P3.served (needs the live site ontology.pflow.xyz) (1 of 2 pass) | **judgment**: P4.book |
-| **Verifier** | **pass** (1 claim) | **pass** (4 claims) | **fail**: V4.page (a result's footer names the net's CID and the engine, not the sealing version) (1 of 2 pass) | **pass** (1 claim) | **not run**: V4.served (needs the live site ontology.pflow.xyz) (1 of 2 pass) | **not run**: V3.book (needs book-pflow-xyz, its proofs workflow) |
+| **Verifier** | **pass** (1 claim) | **pass** (4 claims) | **pass** (2 claims) | **pass** (1 claim) | **not run**: V4.served (needs the live site ontology.pflow.xyz) (1 of 2 pass) | **not run**: V3.book (needs book-pflow-xyz, its proofs workflow) |
 | **L2 composer** | **waits on 3.3**: L1.first | **waits on 3.2**: L1.cid, L2.words, L3.words | **waits on 3.2**: L1.cid, L3.words | **waits on 3.3**: L1.lessons | **waits on 3.3**: L1.terms | **judgment**: L1.book |
 | **Cold agent** | **pass** (1 claim) | **not run**: A1.run (not recorded) (4 of 5 pass) | **pass** (2 claims) | **pass** (2 claims) | **not run**: A2.terms (needs the live site ontology.pflow.xyz (its MCP server)) | **not run**: A1.chapters (needs the live site ontology.pflow.xyz and book-pflow-xyz) (1 of 2 pass) |
 
@@ -258,13 +258,13 @@ A cell is **pass** only when every claim behind it passes. Otherwise it is the f
 | D1.words | nothing on the first screen is a modelling term | shell smoke: no modelling term is on the first screen; `public/petri-place_test.ts`: placement: nothing the first screen can show uses a modelling term | pass |
 | D1.cold | a first visit opens on the outcome level, and the first example opens with no account and no model call | shell smoke: a first visit opens on the outcome level, with no canvas; shell smoke: the first thing to open is an example, as a plain link; links smoke: card coffee-shop: a result opens; links smoke: card coffee-shop: saved version, reproduced with no model call; `TestNoModelRoutes` | pass |
 | D1.verdict | each example shows what the engine answers today, not a stored picture of it | `public/examples_test.ts`: examples.json: every curated view replays to the digests it was recorded with | pass |
-| D1.moves | an example shows the move sequence that produced its verdict | a test that holds the gap: `internal/rubric/gaps_test.ts`: gap D1.moves: no example shows the moves behind its verdict | **fail**: no example ends in a sequence of moves: each verdict is a proof, a search value or a curve |
+| D1.moves | an example shows the move sequence that produced its verdict | `public/examples_test.ts`: examples.json: an example shows the moves behind its verdict, in order and in plain words, and the net can make them; links smoke: card two-philosophers: the moves behind the verdict are shown in order; links smoke: card two-philosophers: Go replays each move on the canvas, and goes back to the start | pass |
 | D2.chain | build, check, link and CID answer a caller with no sign-in, and the refuted property comes with its moves | `TestRubricOwnSystemNeedsNoSignIn` | pass |
 | D2.meant | the model says what the person meant, and no tool name reached them | a person | **judgment**: the person's own AI turns words into the model, in a conversation pflow does not see |
 | D2.lessons | the first path runs start to end with no sign-in and no page, in plain words | `TestTutorialWalksEveryPathAnonymously`; `TestTutorialPlainLinesArePlain`; `TestTutorialOnlyPredictReveals`; `TestSyllabusNeverWallsAnyoneOff` | pass |
 | D3.nets | every catalog part and lesson has a net that seals to the CID its term states | `TestEveryPartHasItsTerm`; `TestCatalogNetsSealToTheirCIDs`; `TestTutorialTeachesOntologyTerms` | pass |
 | D3.answers | a tool answer that uses a modelling term names it, with the term's page in the ontology | `TestMCPAnswersNameTheirTerms`; `TestMCPArtifactSummaryNamesItsTerms`; `TestGlossaryTablesAreWhole` | pass |
-| D3.page | a modelling term on the page links to its definition and its net | a test that holds the gap: `internal/rubric/gaps_test.ts`: gap D3.page: no term on the page links to its definition | **fail**: the editor's results use terms such as deadlock, and none is a link |
+| D3.page | a modelling term on the page links to its definition and its net | links smoke: card two-philosophers: the first use of a term links to the page that explains it; `public/petri-term-links_test.ts`: a report links the fields the server's glossary names, for the command that answers with them, and only those; `TestPageTermsAreCurrent` | pass |
 | D3.served | a term's page gives its definition and a net that shows it | the live site ontology.pflow.xyz | **not run** |
 | D3.ask | the ontology has a plain-words way in | item 2.3 | **waits** |
 | D3.book | a chapter's terms open a net | book-pflow-xyz, its generated links (trylinks.py) | **not run** |
@@ -299,7 +299,7 @@ A cell is **pass** only when every claim behind it passes. Otherwise it is the f
 | V3.unknown | a net too large to enumerate answers unknown, never a pass | `TestRubricTooLargeANetIsUnknown` | pass |
 | V3.book | the book's Lean proofs build | book-pflow-xyz, its proofs workflow | **not run** |
 | V4.connector | every answer states the sealing version of its CIDs | `TestMCPAnswersCarryProvenance` | pass |
-| V4.page | the page states the sealing version beside a CID | a test that holds the gap: `internal/rubric/gaps_test.ts`: gap V4.page: a result's footer does not say the sealing version | **fail**: a result's footer names the net's CID and the engine, not the sealing version |
+| V4.page | the page states the sealing version beside a CID | links smoke: card two-philosophers: the footer states the sealing version beside the CID; links smoke: card coffee-shop: the footer claims no sealing version for a net it cannot seal to its CID; `public/petri-seal-check_test.ts`: sealedVersion: a net that seals to its CID gives the version; one that does not gives nothing; `public/petri-seal-check_test.ts`: the footer states the version beside the CID when the record has it, and never guesses from a link | pass |
 | V4.term | each catalog net's term states the sealing contract it was sealed under | `TestEveryPartHasItsTerm` | pass |
 | V4.served | the served release is the one its manifest states | the live site ontology.pflow.xyz | **not run** |
 | L1.first | the music goal opens their path, not an honest "not yet" | item 3.3 | **waits** |
