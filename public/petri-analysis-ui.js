@@ -91,7 +91,7 @@ export async function openStructureDialog(view) {
             for (const a of made) {
                 const sec = view_.querySelector(`[data-art="${CSS.escape(a.id)}"]`);
                 const box = sec.querySelector('.pv-structure-art');
-                const r = R.renderArtifact(view._solverModule, a);
+                const r = R.renderArtifact(view._solverModule, a, { net: reg.host.getModel() });
                 box.innerHTML = (r.svg || '') + r.html;
                 if (r.plotData) view._solverModule.SVGPlotter.setupInteractivity(r.plotData);
                 R.wireArtifact(box, a, (cid, cargs) => reg.execute(cid, cargs), (m) => status(m));

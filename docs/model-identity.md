@@ -78,7 +78,8 @@ compares `file.cid` exactly, with no exception for them.
 Where it lives: `internal/seal` (`SealVersion`, `SealJSONLD`; `SealJSONLDV1`
 reproduces a version 1 CID; `ChangedByV2(raw)` says whether a document's CID
 moved), `public/seal-cid.mjs` (`SEAL_VERSION`, `computeCid(doc, {version: 1})`,
-`changedByV2`) and go-pflow's `composite.SealNet` (`composite.SealVersion`).
+`changedByV2`); a result's footer on the page states the version beside a CID only
+when `public/petri-seal-check.js` seals that net again and gets the same CID; and go-pflow's `composite.SealNet` (`composite.SealVersion`).
 `parity/fixtures/null-before-value.jsonld` and its twin hold Go and JS to the
 same two CIDs. Not yet followed: pflow-rs's
 sealers, and the vendored `seal-cid.mjs` in bitwrap-io and modeldao-org (their

@@ -73,7 +73,7 @@ export async function runInto(ctx, out, id, args = {}, o = {}) {
         const raw = art ?? { id: id, title: id, source: { command: id, args }, data: { kind: 'report', ...(typeof result === 'object' && result ? result : { result }) } };
         const shown = o.prepare ? o.prepare(raw, R) : raw;
         const solver = shown.data.kind === 'timeseries' ? await ctx.solver() : null;
-        const drawn = R.renderArtifact(solver, shown);
+        const drawn = R.renderArtifact(solver, shown, { net: ctx.net?.get?.() });
         out.replaceChildren(h('div', { class: 'pf-artifact', html: drawn.svg || drawn.html || '' }));
         const caveat = o.caveat ? o.caveat(raw, R) : '';
         if (caveat) out.append(h('p', { class: 'pf-caveat', role: 'note', text: caveat }));

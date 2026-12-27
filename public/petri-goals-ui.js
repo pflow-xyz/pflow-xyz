@@ -120,7 +120,7 @@ export async function openGoals(view) {
                 for (const id of step.artifacts || []) {
                     const art = reg.artifact(id);
                     const box = document.createElement('div');
-                    const r = R.renderArtifact(view._solverModule, art);
+                    const r = R.renderArtifact(view._solverModule, art, { net: reg.host.getModel() });
                     box.innerHTML = `<div class="pv-result-dim">${esc(art.title)} · ${esc(art.id)}</div>${r.svg || ''}${r.html}`;
                     sec.appendChild(box);
                     if (r.plotData) view._solverModule.SVGPlotter.setupInteractivity(r.plotData);

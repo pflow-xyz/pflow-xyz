@@ -1,4 +1,4 @@
-.PHONY: all build run clean test test-js test-parity ode-expected catalog catalog-certs learn-goldens native-goldens game-goldens sync-native-wasm sync-chyp-wasm sync-composition-goldens test-publish test-npm-pack test-theme test-version test-smoke-gate smoke-gate publish
+.PHONY: all build run clean test test-js test-parity ode-expected catalog terms catalog-certs learn-goldens native-goldens game-goldens sync-native-wasm sync-chyp-wasm sync-composition-goldens test-publish test-npm-pack test-theme test-version test-smoke-gate smoke-gate publish
 
 # Build the webserver
 build:
@@ -30,7 +30,7 @@ test: test-js test-parity test-parity-behavior test-publish test-npm-pack test-t
 
 # Run JavaScript tests
 test-js:
-	@deno test --allow-read=internal/record/testdata,internal/netschema,docs,parity/layout,parity/ode,parity/editor-shape,parity/fixtures,parity/clipboard,parity/ssa,parity/roles,parity/native,parity/composition-views,parity/model,parity/ask,examples,testdata,public,pflow-native-wasm.lock,chyp-rs-wasm.lock public/petri-sim_test.ts public/petri-colors_test.ts public/petri-shape_test.ts public/petri-solver_test.ts public/petri-learn_test.ts public/petri-ssa_test.ts public/petri-sde_test.ts public/petri-validate_test.ts public/petri-validate_schema_test.ts public/petri-record_test.ts public/petri-commands_test.ts public/petri-files_test.ts public/petri-layout_test.ts public/petri-wasm_test.ts public/petri-chat_test.ts public/petri-landing_test.ts public/petri-goals_test.ts public/petri-markdown_test.ts public/petri-results_test.ts public/petri-refine_test.ts public/petri-roles_test.ts public/petri-clipboard_test.ts parity/ode/ode_expected_test.ts parity/native/native_parity_test.ts parity/native/js_vs_wasm_test.ts parity/composition-views/parity_test.ts public/compose/layout/hypergraph_test.ts public/compose/chyp/files_test.ts public/compose/laws-live_test.ts public/compose/engine_access_test.ts parity/composition-views/sources_test.ts parity/composition-views/load_budget_test.ts parity/composition-views/loader_test.ts parity/composition-views/views_registry_test.ts parity/composition-views/content_test.ts public/compose/a11y-link_test.ts public/compose/a11y-text_test.ts public/compose/a11y-nav_test.ts public/compose/a11y-inspect_test.ts public/compose/motion_test.ts public/compose/links_test.ts public/compose/levels_test.ts public/compose/readback_test.ts public/compose/parts_test.ts public/compose/a11y-bus_test.ts public/model-cid_test.ts parity/model/flatten_parity_test.ts public/compose/identity_test.ts public/petri-engine-guard_test.ts public/petri-provenance_test.ts public/petri-viewspec_test.ts public/petri-schema-form_test.ts public/petri-palette_test.ts public/petri-problems_test.ts public/petri-tools_test.ts public/petri-ask_test.ts public/petri-ask-eval_test.ts public/petri-menu_test.ts public/petri-link-open_test.ts public/examples_test.ts public/petri-ask-pane_test.ts public/petri-tab_test.ts public/petri-shell_test.ts public/petri-shell-views_test.ts public/petri-place_test.ts public/syllabus_test.ts public/petri-shell-notation_test.ts
+	@deno test --allow-read=internal/record/testdata,internal/netschema,docs,parity/layout,parity/ode,parity/editor-shape,parity/fixtures,parity/clipboard,parity/ssa,parity/roles,parity/native,parity/composition-views,parity/model,parity/ask,examples,testdata,public,pflow-native-wasm.lock,chyp-rs-wasm.lock public/petri-sim_test.ts public/petri-colors_test.ts public/petri-shape_test.ts public/petri-solver_test.ts public/petri-learn_test.ts public/petri-ssa_test.ts public/petri-sde_test.ts public/petri-validate_test.ts public/petri-validate_schema_test.ts public/petri-record_test.ts public/petri-commands_test.ts public/petri-files_test.ts public/petri-layout_test.ts public/petri-wasm_test.ts public/petri-chat_test.ts public/petri-landing_test.ts public/petri-goals_test.ts public/petri-markdown_test.ts public/petri-results_test.ts public/petri-term-links_test.ts public/petri-refine_test.ts public/petri-roles_test.ts public/petri-clipboard_test.ts parity/ode/ode_expected_test.ts parity/native/native_parity_test.ts parity/native/js_vs_wasm_test.ts parity/composition-views/parity_test.ts public/compose/layout/hypergraph_test.ts public/compose/chyp/files_test.ts public/compose/laws-live_test.ts public/compose/engine_access_test.ts parity/composition-views/sources_test.ts parity/composition-views/load_budget_test.ts parity/composition-views/loader_test.ts parity/composition-views/views_registry_test.ts parity/composition-views/content_test.ts public/compose/a11y-link_test.ts public/compose/a11y-text_test.ts public/compose/a11y-nav_test.ts public/compose/a11y-inspect_test.ts public/compose/motion_test.ts public/compose/links_test.ts public/compose/levels_test.ts public/compose/readback_test.ts public/compose/parts_test.ts public/compose/a11y-bus_test.ts public/model-cid_test.ts parity/model/flatten_parity_test.ts public/compose/identity_test.ts public/petri-engine-guard_test.ts public/petri-provenance_test.ts public/petri-seal-check_test.ts public/petri-viewspec_test.ts public/petri-schema-form_test.ts public/petri-palette_test.ts public/petri-problems_test.ts public/petri-tools_test.ts public/petri-ask_test.ts public/petri-ask-eval_test.ts public/petri-menu_test.ts public/petri-link-open_test.ts public/examples_test.ts public/petri-ask-pane_test.ts public/petri-tab_test.ts public/petri-shell_test.ts public/petri-shell-views_test.ts public/petri-place_test.ts public/syllabus_test.ts public/petri-shell-notation_test.ts
 
 # Regenerate the differentiable-fitting parity goldens (parity/learn/goldens.json)
 # from go-pflow's learn package. Deliberate, never a side effect of another
@@ -42,6 +42,11 @@ test-js:
 catalog:
 	@PFLOW_UPDATE_CATALOG=1 go test ./cmd/webserver/ -run 'TestCatalogIsCurrent|TestSyllabusFileIsCurrent|TestTutorialReproduceGolden' -count=1
 	@echo "rewrote public/catalog/ (add new files to public/files.bzl), run 'make test' to verify"
+
+# Rewrite public/petri-terms.js, the page's copy of the glossary (cmd/webserver/mcp_glossary.go).
+terms:
+	@PFLOW_UPDATE_TERMS=1 go test ./cmd/webserver/ -run 'TestPageTermsAreCurrent' -count=1
+	@echo "rewrote public/petri-terms.js"
 
 # Rewrite the catalog's Lean certificates (public/catalog/certs/ and
 # certificates.json). Needs PFLOW_LEAN_DIR, a built pflow-lean checkout: a file
@@ -229,15 +234,10 @@ bazel-gazelle:
 # item 3.5). `make matrix` runs those tests, records them in internal/rubric/results.json and writes the page; it needs
 # a clean checkout, deno, and Chrome for the browser smokes. RECORD=go,deno leaves the smokes' last record as it is.
 # `make matrix-write` only writes the page from the record: enough after a change to checks.json or to a smoke script.
-.PHONY: matrix matrix-write test-rubric
+.PHONY: matrix matrix-write
 RECORD ?= go,deno,smoke
 matrix:
 	@go run ./cmd/rubric-matrix -record "$(RECORD)"
 
 matrix-write:
 	@go run ./cmd/rubric-matrix
-
-# The rubric checks that are not met today, each held by a test that fails when it is.
-test: test-rubric
-test-rubric:
-	@deno test --allow-read=public,examples internal/rubric/gaps_test.ts

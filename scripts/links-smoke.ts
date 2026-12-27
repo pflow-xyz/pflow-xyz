@@ -251,6 +251,11 @@ for (const e of examples) {
     ok(eng ? r.rows["Engine"]?.startsWith(eng) : !r.rows["Engine"], `${label}: the footer's engine is ${eng ?? "absent (the calls run none)"}`, r.rows["Engine"]);
     ok(r.rows["Version"]?.includes(e.spec.engine.registry), `${label}: the footer's version is the spec's engine`, r.rows["Version"]);
     ok(r.rows["Version"]?.includes(`net ${e.cid.slice(0, 5)}`), `${label}: the footer names the net`, r.rows["Version"]);
+    // The page says the sealing version when it has sealed that net again and got its CID (petri-seal-check.js): not for the
+    // two nets stored under an older recipe, and tic-tac-toe takes longer than the page waits on most machines.
+    const sealed = `/sealed under contract version 2/.test([...document.querySelectorAll('.pv-chat [data-prov-version]')].at(-1)?.textContent ?? '')`;
+    if (e.id === "coffee-shop" || e.id === "usdc-bridge") { await sleep(1500); ok(!(await p.eval(sealed)), `${label}: the footer claims no sealing version for a net it cannot seal to its CID`); }
+    else if (e.id !== "tic-tac-toe") ok(await p.waitFor(sealed, 12000), `${label}: the footer states the sealing version beside the CID`);
     ok(r.evidence >= e.spec.expect.artifacts.length, `${label}: every recorded result is drawn`, `${r.evidence} of ${e.spec.expect.artifacts.length}`);
     ok(r.warnings.some((w: string) => w.startsWith("engine caution: ODE on a net where the engine recommends SSA")) === (eng === "ODE"), `${label}: the engine guard's caution appears exactly for the ODE views`, JSON.stringify(r.warnings));
     ok(!r.warnings.some((w: string) => /differs|refused|partial|not reproducible/.test(w)), `${label}: no drift, refusal or partial notice`, JSON.stringify(r.warnings));
@@ -260,6 +265,26 @@ for (const e of examples) {
     if (e.spec.calls.some((c: any) => c.command === "sim.ode")) ok(r.svgs >= 1, `${label}: the curve is drawn`);
   }
   same(placeIds(JSON.parse(await model(p))), placeIds(nets[e.cid]), `${label}: the net is open in the editor`);
+  if (e.id === "two-philosophers") {
+    // The answer is "it can get stuck": the moves are shown in order, in words, and Go puts each on the canvas.
+    const card = `[...document.querySelectorAll('.pv-chat .pv-ask-card')].at(-1)`;
+    same(await p.eval(`[...${card}.querySelectorAll('.pv-result-trace li')].map((li) => li.querySelector('em, strong').textContent)`), ["start", "a takes left", "b takes left"], `${label}: the moves behind the verdict are shown in order`);
+    const forks = async () => { const m = JSON.parse(await model(p)).places; return ["a_waiting", "b_waiting", "fork_1", "fork_2"].map((id) => m[id].initial[0]); };
+    same(await forks(), [0, 0, 1, 1], `${label}: the canvas starts with both forks free`);
+    const at = [];
+    for (const step of [1, 2, 0]) { await p.eval(`${card}.querySelector('[data-goto-step="${step}"]').click()`); await sleep(300); at.push(await forks()); }
+    same(at, [[1, 0, 0, 1], [1, 1, 0, 0], [0, 0, 1, 1]], `${label}: Go replays each move on the canvas, and goes back to the start`);
+    // The terms link to their pages, at the depths that use terms.
+    const terms = () => p.eval(`[...${card}.querySelectorAll('a.pv-term')].map((a) => [a.textContent, a.getAttribute('href'), a.target, a.rel, a.tabIndex])`);
+    same(await terms(), [["deadlock-free", "https://ontology.pflow.xyz/term/deadlock", "_blank", "noopener", 0]], `${label}: the first use of a term links to the page that explains it`);
+    ok(await p.eval(`(() => { const a = ${card}.querySelector('a.pv-term'); a.focus(); return document.activeElement === a; })()`), `${label}: the keyboard reaches the term's link`);
+    await p.eval(`pflowShell.shell.setLevel('outcome')`); await sleep(200);
+    ok(await p.eval(`[...document.querySelectorAll('a.pv-term')].every((a) => !a.hasAttribute('href'))`), `${label}: at the outcome level a term is plain text`);
+    await p.eval(`pflowShell.shell.setLevel('math')`); await sleep(200);
+    same((await terms()).map((t: any) => t[1]), ["https://ontology.pflow.xyz/term/deadlock"], `${label}: at the math level it links again`);
+    await p.eval(`pflowShell.shell.setLevel('model')`);
+    await shot(p, "result-two-philosophers-1280");
+  }
   same(await viewWorkers(p), 1, `${label}: one replay worker, off the page's thread`);
   await noModel(p, label, baseline);
   same(problemsOf(p), [], `${label}: no page errors`);

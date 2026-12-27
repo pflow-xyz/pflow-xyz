@@ -38,8 +38,10 @@
       "go:cmd/webserver:TestNoModelRoutes"]},
     {"id": "D1.verdict", "says": "each example shows what the engine answers today, not a stored picture of it", "tests": [
       "deno:public/examples_test.ts:examples.json: every curated view replays to the digests it was recorded with"]},
-    {"id": "D1.moves", "says": "an example shows the move sequence that produced its verdict", "gap": "no example ends in a sequence of moves: each verdict is a proof, a search value or a curve", "tests": [
-      "deno:internal/rubric/gaps_test.ts:gap D1.moves: no example shows the moves behind its verdict"]},
+    {"id": "D1.moves", "says": "an example shows the move sequence that produced its verdict", "tests": [
+      "deno:public/examples_test.ts:examples.json: an example shows the moves behind its verdict, in order and in plain words, and the net can make them",
+      "smoke:links:card two-philosophers: the moves behind the verdict are shown in order",
+      "smoke:links:card two-philosophers: Go replays each move on the canvas, and goes back to the start"]},
     {"id": "D2.chain", "says": "build, check, link and CID answer a caller with no sign-in, and the refuted property comes with its moves", "tests": [
       "go:cmd/webserver:TestRubricOwnSystemNeedsNoSignIn"]},
     {"id": "D2.meant", "says": "the model says what the person meant, and no tool name reached them", "judgment": "the person's own AI turns words into the model, in a conversation pflow does not see"},
@@ -56,8 +58,10 @@
       "go:cmd/webserver:TestMCPAnswersNameTheirTerms",
       "go:cmd/webserver:TestMCPArtifactSummaryNamesItsTerms",
       "go:cmd/webserver:TestGlossaryTablesAreWhole"]},
-    {"id": "D3.page", "says": "a modelling term on the page links to its definition and its net", "gap": "the editor's results use terms such as deadlock, and none is a link", "tests": [
-      "deno:internal/rubric/gaps_test.ts:gap D3.page: no term on the page links to its definition"]},
+    {"id": "D3.page", "says": "a modelling term on the page links to its definition and its net", "tests": [
+      "smoke:links:card two-philosophers: the first use of a term links to the page that explains it",
+      "deno:public/petri-term-links_test.ts:a report links the fields the server's glossary names, for the command that answers with them, and only those",
+      "go:cmd/webserver:TestPageTermsAreCurrent"]},
     {"id": "D3.served", "says": "a term's page gives its definition and a net that shows it", "elsewhere": "the live site ontology.pflow.xyz"},
     {"id": "D3.ask", "says": "the ontology has a plain-words way in", "waits": ["2.3"]},
     {"id": "D3.book", "says": "a chapter's terms open a net", "elsewhere": "book-pflow-xyz, its generated links (trylinks.py)"},
@@ -153,8 +157,11 @@
     {"id": "V3.book", "says": "the book's Lean proofs build", "elsewhere": "book-pflow-xyz, its proofs workflow"},
     {"id": "V4.connector", "says": "every answer states the sealing version of its CIDs", "tests": [
       "go:cmd/webserver:TestMCPAnswersCarryProvenance"]},
-    {"id": "V4.page", "says": "the page states the sealing version beside a CID", "gap": "a result's footer names the net's CID and the engine, not the sealing version", "tests": [
-      "deno:internal/rubric/gaps_test.ts:gap V4.page: a result's footer does not say the sealing version"]},
+    {"id": "V4.page", "says": "the page states the sealing version beside a CID", "tests": [
+      "smoke:links:card two-philosophers: the footer states the sealing version beside the CID",
+      "smoke:links:card coffee-shop: the footer claims no sealing version for a net it cannot seal to its CID",
+      "deno:public/petri-seal-check_test.ts:sealedVersion: a net that seals to its CID gives the version; one that does not gives nothing",
+      "deno:public/petri-seal-check_test.ts:the footer states the version beside the CID when the record has it, and never guesses from a link"]},
     {"id": "V4.term", "says": "each catalog net's term states the sealing contract it was sealed under", "tests": [
       "go:cmd/webserver:TestEveryPartHasItsTerm"]},
     {"id": "V4.served", "says": "the served release is the one its manifest states", "elsewhere": "the live site ontology.pflow.xyz"},
