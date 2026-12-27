@@ -283,9 +283,13 @@ async function build(view, { onResult, initialQuery, open }) {
             }
         }
         if (arts.length && !view._solverModule) view._solverModule = await import('./petri-solver.js');
+        const say = await (await import('./petri-plain.js')).plainDrawer();
+        let noted = false; // the line about the model is said once in a result
         for (const [sec, art] of arts) {
             const box = document.createElement('div');
-            const r = R.renderArtifact(view._solverModule, art, { net: reg.host.getModel() });
+            const net = reg.host.getModel();
+            const r = say(art, R.renderArtifact(view._solverModule, art, { net }), { net, note: !noted });
+            noted ||= r.html.includes('pv-plain-note');
             box.innerHTML = `<div class="pv-result-dim">${esc(art.title)} · ${esc(art.id)}</div>${r.svg || ''}${r.html}`;
             sec.appendChild(box);
             if (r.plotData) view._solverModule.SVGPlotter.setupInteractivity(r.plotData);

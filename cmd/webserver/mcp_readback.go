@@ -17,11 +17,16 @@ import (
 // readBack is a net's read-back. scenario is the run to replay, nil for one the
 // engine picks.
 func readBack(net any, scenario []string) (*notation.ReadBack, error) {
+	return readBackWith(net, notation.ReadBackOptions{Scenario: scenario})
+}
+
+// readBackWith is the same with every choice a caller has.
+func readBackWith(net any, opt notation.ReadBackOptions) (*notation.ReadBack, error) {
 	raw, err := json.Marshal(net)
 	if err != nil {
 		return nil, err
 	}
-	rb, err := notation.Read(raw, notation.ReadBackOptions{Scenario: scenario})
+	rb, err := notation.Read(raw, opt)
 	var unknown *notation.UnknownStepError
 	if errors.As(err, &unknown) {
 		var doc struct {

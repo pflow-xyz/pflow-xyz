@@ -1,0 +1,174 @@
+{
+  "version": 1,
+  "about": "The one table of sentences that say an engine's answer in plain words (docs/roadmap-rubric.md item 3.2). public/petri-plain.js fills it for the site and internal/plain for the hosted tools; testdata/plain-cases.json holds the two to each other. {slots} are filled from the verdict and from the model's own words. A kind or a shape that is not here is shown as the engine wrote it.",
+  "lead": {"yes": "Yes.", "no": "No.", "unknown": "Can't tell."},
+  "questions": {
+    "stuck": {
+      "deadlock-free": {"proved": "no", "refuted": "yes"}
+    },
+    "can_happen": {
+      "reachable": {"proved": "yes", "refuted": "no"},
+      "unreachable": {"proved": "no", "refuted": "yes"}
+    },
+    "unbounded": {
+      "bounded": {"proved": "no", "refuted": "yes"}
+    },
+    "conserved": {
+      "invariant": {"proved": "yes"},
+      "conserves": {"proved": "yes"},
+      "totals": {"proved": "yes"}
+    }
+  },
+  "kinds": {
+    "deadlock-free": {
+      "proved": "It never gets stuck: some step can always happen, unless everything has run out, which counts as finished.",
+      "refuted": "It can get stuck: it can come to a point where no step can happen and something is still left over.",
+      "unknown": "It is not known whether it can get stuck."
+    },
+    "bounded": {
+      "proved": "Nothing grows without limit: there is a most that each part can hold.",
+      "refuted": "This can grow without limit: {things}.",
+      "refuted.unnamed": "Something in it can grow without limit.",
+      "unknown": "It is not known whether anything can grow without limit."
+    },
+    "bounded.limit": {
+      "proved": "Nothing in it ever goes above {bound}.",
+      "refuted": "This can go above {bound}: {things}.",
+      "refuted.unnamed": "Something in it can go above {bound}.",
+      "unknown": "It is not known whether anything in it can go above {bound}."
+    },
+    "live": {
+      "proved": "Every step can happen at least once.",
+      "refuted": "Not every step can happen. Never: {steps}.",
+      "refuted.unnamed": "Not every step can happen.",
+      "unknown": "It is not known whether every step can happen."
+    },
+    "l4-live": {
+      "proved": "Every step can always happen again, whatever has happened before.",
+      "refuted": "It can come to a point after which some steps never happen again: {steps}.",
+      "refuted.unnamed": "It can come to a point after which some steps never happen again.",
+      "unknown": "It is not known whether every step can always happen again."
+    },
+    "terminating": {
+      "proved": "It always comes to an end: it cannot go on forever.",
+      "refuted": "It does not have to end: it can go round and round forever.",
+      "unknown": "It is not known whether it always comes to an end."
+    },
+    "conserves": {
+      "proved": "Added all together, the amounts in it never change.",
+      "proved.empty": "The model is empty, so there is nothing in it that could change.",
+      "refuted": "Added all together, the amounts in it can change.",
+      "unknown": "It is not known whether the amounts in it, added all together, can change."
+    },
+    "reachable": {
+      "proved": "This can happen: {situation}.",
+      "refuted": "This never happens: {situation}.",
+      "unknown": "It is not known whether this can happen: {situation}."
+    },
+    "unreachable": {
+      "proved": "This never happens: {situation}.",
+      "refuted": "This can happen: {situation}.",
+      "unknown": "It is not known whether this can happen: {situation}."
+    },
+    "invariant": {
+      "proved": "This always holds: {rule}.",
+      "refuted": "This does not always hold: {rule}.",
+      "refuted.never": "This never holds: {rule}.",
+      "unknown": "It is not known whether this always holds: {rule}."
+    },
+    "mutual-exclusion": {
+      "proved": "Counted together, these never go above {bound}: {things}.",
+      "refuted": "Counted together, these can go above {bound}: {things}.",
+      "unknown": "It is not known whether these, counted together, can go above {bound}: {things}."
+    },
+    "totals": {
+      "proved": "This total never changes: {totals}.",
+      "proved.many": "These totals never change: {totals}.",
+      "none": "The engine found no total that always stays the same. It looks only for amounts that add up, so a rule that takes one amount from another could still hold.",
+      "unknown": "It is not known whether any total always stays the same."
+    }
+  },
+  "why": {
+    "all": "The engine checked all {states} situations the model can get into.",
+    "all.one": "The engine checked the only situation the model can get into.",
+    "all.uncounted": "The engine checked every situation the model can get into.",
+    "structure": "This follows from how the parts are connected, so no run had to be played.",
+    "stopped": "The search stopped after {states} situations, before it had an answer. That is neither a yes nor a no.",
+    "stopped.uncounted": "The search stopped before it had an answer. That is neither a yes nor a no.",
+    "unusable": "The engine could not use the question as it was asked, so nothing was checked. That is neither a yes nor a no.",
+    "partlist": "There may be more: the engine stopped before it had looked everywhere."
+  },
+  "how": {
+    "steps": "How it happens:",
+    "loop": "These steps come back to an earlier point, so they can repeat forever:",
+    "grow": "After these steps there is more than before, and the last of them can be repeated without end:",
+    "start": "It is like that from the very start.",
+    "unsaid": "The engine found such a point but did not give the steps that lead to it.",
+    "more": "and {n} more",
+    "left": "What is left then: {left}."
+  },
+  "situations": {
+    "all": "The model can get into {states} different situations, and the engine looked at all of them.",
+    "all.one": "The model can get into only one situation: the one it starts in.",
+    "stopped": "The engine looked at {states} situations and stopped there, so there may be more.",
+    "endless": "Something in it can grow without limit, so its situations cannot all be listed.",
+    "goes_on": "In each of them some step can happen.",
+    "stops": "In {n} of them no step can happen any more.",
+    "never": "These steps never happen: {steps}.",
+    "goes_on.one": "Its steps all lead back to it.",
+    "stops.one": "No step can happen in it."
+  },
+  "run": {
+    "changes": "By time {t}: {changes}.",
+    "change": "{name} goes from {from} to {to}",
+    "peak": "{name} goes from {from} to {to}, after a peak of {peak} near time {when}",
+    "same": "{name} stays at {from}",
+    "nearly": "almost 0",
+    "title": "Over time",
+    "axis": "Amount",
+    "smooth": "The engine worked this out as a smooth curve, so amounts need not be whole, and a limit on an amount can be passed.",
+    "random": "These are averages over {runs} random runs.",
+    "random.one": "This is one random run; another could go differently."
+  },
+  "move": {
+    "even": "With best play it comes out even: neither side gets ahead.",
+    "ahead": "With best play this side comes out ahead: {side}.",
+    "best": "The best step now: {step}.",
+    "searched": "The engine played it out to the end, over {nodes} positions.",
+    "estimate": "The engine did not play it out to the end, so who comes out ahead is not known. The best step it found: {step}."
+  },
+  "results": {"empty": "There is no answer to show: nothing was worked out."},
+  "warnings": [
+    {"starts": "refused: this link asks to run", "say": "Nothing was run: this link asks for something a link is not allowed to do. Your model was not changed."},
+    {"starts": "refused:", "say": "This link tried to change your model. That was stopped, and nothing was changed."},
+    {"starts": "partial:", "say": "Not everything ran, so part of the answer is missing."},
+    {"starts": "not reproducible here", "say": "This page cannot run everything the link asks for, so there is no full answer."},
+    {"starts": "This differs from when the link was made", "say": "The answer now is not the one this link was saved with. What you see is the answer now."},
+    {"starts": "engine caution:", "say": "The engine would have picked another way to run this model, so read the result with care."}
+  ],
+  "strip": {
+    "saved": "Saved model",
+    "carried": "Model carried in the link",
+    "reproduced": "Same answer as when it was saved",
+    "ran": "Worked out here, with no saved answer to compare",
+    "differs": "Not the answer it was saved with",
+    "unreproducible": "Cannot all be run here",
+    "partial": "Not everything ran",
+    "refused": "Not run",
+    "about.saved": "This is a saved model. Changes you make here become a new one; this link keeps opening this one.",
+    "about.carried": "The model travels inside this link. Changes you make here do not change the link.",
+    "alone": "Open the model without the answer"
+  },
+  "words": {
+    "amount": "{name} at {n}",
+    "times": "{n} × {name}",
+    "total": "{sum} = {n}",
+    "and": " and ",
+    "list": ", ",
+    "totals": "; ",
+    "steps": "; ",
+    "step": "{i}. {step}",
+    "ops": {"==": "=", "=": "=", "!=": "is not", "<=": "is at most", ">=": "is at least", "<": "is less than", ">": "is more than", "*": "×"}
+  },
+  "model_note": "This is about the model as drawn, not about the real thing it stands for."
+}

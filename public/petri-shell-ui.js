@@ -282,7 +282,9 @@ export async function mountShell(wrapper, { storage = globalThis.localStorage, v
             for (const p of list) { const m = mounted.get(p.id); if (m) { m.el.toggleAttribute('data-shown', shown.has(p.id)); m.el.setAttribute('aria-labelledby', `pf-tab-${p.id}`); } }
         }
         wrapper.dataset.canvas = canvasShown() ? 'shown' : 'hidden';
+        const moved = wrapper.dataset.level !== L.level;
         wrapper.dataset.level = L.level;
+        if (moved) document.dispatchEvent(new CustomEvent('pv-level', { detail: { level: L.level } })); // results are worded by level (petri-plain.js)
         setTermLinks(document, L.level !== 'outcome'); // the outcome level is free of modelling terms
         for (const b of levelBtns) b.setAttribute('aria-checked', String(b.dataset.level === L.level));
         drawNarration();

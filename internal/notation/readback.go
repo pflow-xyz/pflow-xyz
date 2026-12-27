@@ -61,6 +61,8 @@ const (
 type ReadBackOptions struct {
 	// Scenario is a run to replay instead of the one the engine picks.
 	Scenario []string
+	// Places and Steps are names to use instead of the net's own, by id.
+	Places, Steps map[string]string
 }
 
 // ReadBack is a net in plain words, with the facts the words were made from.
@@ -133,6 +135,16 @@ func Read(raw []byte, opt ReadBackOptions) (*ReadBack, error) {
 	r, err := newReader(raw)
 	if err != nil {
 		return nil, err
+	}
+	for id := range r.count {
+		if name := opt.Places[id]; name != "" {
+			r.label[id] = name
+		}
+	}
+	for id := range r.byID {
+		if name := opt.Steps[id]; name != "" {
+			r.label["\x00"+id] = name
+		}
 	}
 	for _, t := range opt.Scenario {
 		if r.byID[t] == nil {

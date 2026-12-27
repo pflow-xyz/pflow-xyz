@@ -28,6 +28,7 @@
 // (SMOKES="links"). LINKS_SHOTS=<dir> saves a screenshot of each state it checks at 1280x800 and 390x844.
 import { editorHref, sleep, startChrome } from "./cdp.ts";
 import { buildViewSpec, decodeView, encodeView, permalinkData } from "../public/petri-viewspec.js";
+import { MODEL_TERMS, VERDICT_TERMS, modelTerms } from "../public/petri-place.js";
 
 const url = Deno.args.find((a) => a.startsWith("http"));
 if (!url) { console.error("usage: deno run -A scripts/links-smoke.ts <url of /> [--chrome path]"); Deno.exit(2); }
@@ -225,6 +226,59 @@ async function openExamples(p: any) {
   await p.eval(`(async () => { await pflowShell.ready; pflowShell.dispatch({ view: 'examples' }); })()`);
 }
 
+// What each example's answer starts with at the outcome level, in the words of its own model (petri-plain.js).
+const PLAIN: Record<string, RegExp> = {
+  "coffee-shop": /^No\. It never gets stuck:/,
+  "tic-tac-toe": /^With best play it comes out even/,
+  "enzyme-kinetics": /^By time 1: Substrate \(S\) goes from 50 to /,
+  "predator-prey": /^By time 5: Predator goes from 8 to /,
+  "producer-consumer": /^No\. Nothing grows without limit/,
+  "usdc-bridge": /^Yes\. This total never changes: /,
+  "token-supply": /^Yes\. This always holds: /,
+  "two-philosophers": /^Yes\. It can get stuck/,
+  "lost-outro": /^No\. This never happens: section outro\. The engine checked all 7 situations the model can get into\./,
+};
+const CARD = `[...document.querySelectorAll('.pv-chat .pv-ask-card')].at(-1)`;
+// What a card shows without opening anything: its text less the inside of every closed part and every hidden element.
+const shown = (p: any) => p.eval(`(() => {
+  const texts = [];
+  const walk = (n) => {
+    if (n.nodeType === 3) { if (n.data.trim()) texts.push(n.data.trim().replace(/\\s+/g, ' ')); return; }
+    if (n.nodeType !== 1 || n.hidden || n.tagName === 'STYLE' || getComputedStyle(n).display === 'none') return;
+    if (n.tagName === 'DETAILS' && !n.open) { const s = n.querySelector('summary'); if (s) walk(s); return; }
+    n.childNodes.forEach(walk);
+  };
+  walk(${CARD}); return texts.join(' ');
+})()`);
+const engineView = (p: any) => p.eval(`${CARD}.querySelector('.pv-ask-evidence').innerHTML`);
+
+// The same result at the two depths: in plain words with the engine's own answer closed under them, and as the engine says it.
+async function plainWords(p: any, label: string, id: string, net: any) {
+  const before = await engineView(p);
+  const verdicts = await p.eval(`[...${CARD}.querySelectorAll('.pv-ask-art')].map((a) => a.textContent)`);
+  ok(await p.eval(`${CARD}.querySelector('.pv-ask-plain').compareDocumentPosition(${CARD}.querySelector('.pv-ask-evidence')) & 4 && !${CARD}.querySelector('.pv-engine-said')`), `${label}: at the model level the plain answer is on top and nothing is closed away`);
+  await p.eval(`pflowShell.shell.setLevel('outcome')`); await sleep(250);
+  const say = await p.eval(`(${CARD}.querySelector('.pv-plain')?.innerText ?? '').trim().replace(/\\s+/g, ' ')`);
+  ok(PLAIN[id]?.test(say), `${label}: at the outcome level it answers in plain words first`, say.slice(0, 200));
+  same(await p.eval(`${CARD}.querySelectorAll('.pv-plain-note').length`), 1, `${label}: it says once that the answer is about the model`);
+  same(await p.eval(`[...${CARD}.querySelectorAll('.pv-engine-said')].map((d) => [d.open, d.querySelector('summary').textContent])`), [[false, "What the engine said"]], `${label}: the engine's own answer is one closed part`);
+  same((await p.eval(`[...${CARD}.querySelectorAll('.pv-engine-body .pv-ask-art')].map((a) => a.textContent)`)), verdicts, `${label}: and holds the engine's answer unchanged`);
+  let text = await shown(p);
+  const names = [...Object.entries({ ...net.places, ...net.transitions }).flatMap(([k, v]: any) => [k, v.label]), e_title(id)].filter(Boolean).sort((a, b) => b.length - a.length);
+  for (const n of names) text = text.split(n).join("…");
+  same(modelTerms(text, [...MODEL_TERMS, ...VERDICT_TERMS]), [], `${label}: nothing on it uses a word of the model depth`);
+  ok(await p.eval(`document.documentElement.scrollWidth <= innerWidth + 1 && ${CARD}.scrollWidth <= ${CARD}.clientWidth + 1`), `${label}: the plain card has no sideways scroll`);
+  if (id === "lost-outro" || id === "two-philosophers" || id === "token-supply") await shot(p, `plain-${id}-1280`);
+  // the closed part opens from the keyboard
+  await p.eval(`${CARD}.querySelector('.pv-engine-said > summary').focus()`); await p.press("Enter");
+  ok(await p.eval(`${CARD}.querySelector('.pv-engine-said').open`), `${label}: the keyboard opens the engine's part`);
+  await p.eval(`pflowShell.shell.setLevel('model')`); await sleep(250);
+  // element ids are minted per drawing, so the words and the shape are what must be the same
+  const bare = (h: string) => h.replace(/\b(id|for|href|clip-path|data-plot-id|aria-\w+)="[^"]*"/g, "");
+  same(bare(await engineView(p)).length, bare(before).length, `${label}: back at the model level the engine's view is as it was`);
+}
+const e_title = (id: string) => examples.find((e: any) => e.id === id)?.title ?? "";
+
 // ---- 2. each card opens its view, from a click ----------------------------------------------------------------------------
 
 for (const e of examples) {
@@ -298,6 +352,7 @@ for (const e of examples) {
     same(at, [[1, 0, 1, 0], [0, 1, 0, 1], [0, 0, 0, 0]], `${label}: Go puts the song at that bar on the canvas, with the bass that plays there`);
     await shot(p, "result-lost-outro-1280");
   }
+  await plainWords(p, label, e.id, nets[e.cid]);
   same(await viewWorkers(p), 1, `${label}: one replay worker, off the page's thread`);
   await noModel(p, label, baseline);
   same(problemsOf(p), [], `${label}: no page errors`);

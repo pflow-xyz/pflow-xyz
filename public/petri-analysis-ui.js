@@ -21,6 +21,7 @@ function esc(s) {
 export async function openStructureDialog(view) {
     const [reg, R, wasm] = await Promise.all([view.commands(), import('./petri-results.js'), import('./petri-wasm.js')]);
     if (!view._solverModule) view._solverModule = await import('./petri-solver.js');
+    const say = await (await import('./petri-plain.js')).plainDrawer();
     const specs = reg.list().filter((s) => ORDER.includes(s.id)).sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
     const places = Object.keys(view.getModel().places || {});
 
@@ -91,7 +92,8 @@ export async function openStructureDialog(view) {
             for (const a of made) {
                 const sec = view_.querySelector(`[data-art="${CSS.escape(a.id)}"]`);
                 const box = sec.querySelector('.pv-structure-art');
-                const r = R.renderArtifact(view._solverModule, a, { net: reg.host.getModel() });
+                const net = reg.host.getModel();
+                const r = say(a, R.renderArtifact(view._solverModule, a, { net }), { net });
                 box.innerHTML = (r.svg || '') + r.html;
                 if (r.plotData) view._solverModule.SVGPlotter.setupInteractivity(r.plotData);
                 R.wireArtifact(box, a, (cid, cargs) => reg.execute(cid, cargs), (m) => status(m));

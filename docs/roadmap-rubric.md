@@ -379,6 +379,15 @@ Five items. After this phase all 36 cells pass.
   the shape `pflow_bundle_net`'s `members` already has. Any pflow verdict or read-back given that map is worded in
   those terms; below the math level no L1 word appears, held by a word-list test. `/?cid=` on a lowered net opens
   with the L2's labels and a link back to the program.
+  Built: the lowering is BeatScript's own (`beatscript net`), and the opened net came with 3.3. The words are one table,
+  `public/plain-answers.json`: a sentence for every kind of question and every status, filled from the net's labels, or
+  from its ids read as words, by `public/petri-plain.js` on the site and `internal/plain` in the hosted tools, and held
+  together by `testdata/plain-cases.json`. The outcome level opens on the plain answer with the engine's own closed
+  under it ("What the engine said"); the model and math levels have the plain answer above what they showed before, so
+  the engine's terms are still there, one level down, where a person asks for them. `pflow_verify`,
+  `pflow_reachability` and `pflow_invariants` answer with an added `in_plain_words`, and take a `vocabulary` in the shape
+  of `members`, which wins over the labels; `pflow_info`'s read-back takes it too. A kind the table does not know keeps
+  the engine's line. Not built: the offline twin and the native app (3.4), and any language but English.
 - **Cells.** `L/Connector` partial to pass. `L/Editor` partial to pass.
 - **Personas.** L2 composer (L1, L2, L3). Process owner (a part named in their own words uses the same map).
 - **Imperatives.** pflow as the L1 for L2 languages; nothing from L1 leaks up; generic or nothing (the map works

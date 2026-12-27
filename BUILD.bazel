@@ -23,6 +23,7 @@ exports_files([
     "ontology.lock",
     "pflow-native-wasm.lock",
     "scripts/check-nets.mjs",
+    "testdata/plain-cases.json",
 ])
 
 filegroup(

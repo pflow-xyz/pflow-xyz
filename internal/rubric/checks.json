@@ -184,8 +184,20 @@
     {"id": "L1.terms", "says": "the ontology has the lowering terms", "tests": [
       "go:internal/ontology:TestCopyHasTheLoweringTerms"]},
     {"id": "L1.book", "says": "chapter 21 takes a BeatScript reader to a net", "judgment": "whether a chapter teaches its reader is a reading, not a test"},
-    {"id": "L2.words", "says": "a verdict is worded in the program's own terms", "waits": ["3.2"]},
-    {"id": "L3.words", "says": "a word list refuses an L1 term below the math level", "waits": ["3.2"]},
+    {"id": "L2.words", "says": "a verdict is worded in the program's own terms", "tests": [
+      "smoke:links:card lost-outro: at the outcome level it answers in plain words first",
+      "smoke:links:card lost-outro: the engine's own answer is one closed part",
+      "smoke:links:card lost-outro: and holds the engine's answer unchanged",
+      "deno:public/petri-plain_test.ts:all nine example cards open with a plain first line, and nothing they say uses a word of the model depth",
+      "go:internal/plain:TestSharedCases",
+      "go:cmd/webserver:TestPlainWordsWithAVocabulary",
+      "go:cmd/webserver:TestPlainWordsAddAFieldAndChangeNone"]},
+    {"id": "L3.words", "says": "a word list refuses an L1 term in every plain sentence, and anywhere on a card at the outcome level", "tests": [
+      "smoke:links:card lost-outro: nothing on it uses a word of the model depth",
+      "smoke:links:card two-philosophers: nothing on it uses a word of the model depth",
+      "deno:public/petri-plain_test.ts:no sentence of the table uses a word of the model depth",
+      "deno:public/petri-plain_test.ts:every kind and status, asked of the catalog and the examples: no word of the model depth, and an unknown never reads as an answer",
+      "go:cmd/webserver:TestPlainWordsEveryKindOverTheCatalog"]},
 
     {"id": "A1.text", "says": "the initialize text opens with the loop and says where to start for both questions", "tests": [
       "go:cmd/webserver:TestStatusInitializeLeadsWithTheLoop"]},
