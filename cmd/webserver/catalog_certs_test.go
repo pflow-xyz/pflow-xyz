@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -23,6 +24,35 @@ func readCertificates(t *testing.T) certsFile {
 	return c
 }
 
+// leanToolchain is the Lean that a pflow-lean checkout runs: lake reads the
+// same file. A checkout without one leaves the answer unnamed, so it is refused.
+func leanToolchain(dir string) (string, error) {
+	raw, err := os.ReadFile(filepath.Join(dir, "lean-toolchain"))
+	if err != nil {
+		return "", fmt.Errorf("PFLOW_LEAN_DIR does not say which Lean it runs: %v", err)
+	}
+	name := strings.TrimSpace(string(raw))
+	if name == "" {
+		return "", fmt.Errorf("%s/lean-toolchain is empty", dir)
+	}
+	return name, nil
+}
+
+func TestLeanToolchainIsRequired(t *testing.T) {
+	dir := t.TempDir()
+	if got, err := leanToolchain(dir); err == nil {
+		t.Errorf("no lean-toolchain file reads as %q", got)
+	}
+	for text, want := range map[string]string{"\n": "", "leanprover/lean4:v4.33.0\n": "leanprover/lean4:v4.33.0"} {
+		if err := os.WriteFile(filepath.Join(dir, "lean-toolchain"), []byte(text), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		if got, err := leanToolchain(dir); got != want || (err == nil) != (want != "") {
+			t.Errorf("%q reads as %q, %v", text, got, err)
+		}
+	}
+}
+
 // PFLOW_UPDATE_CERTS=1 with PFLOW_LEAN_DIR set (make catalog-certs) writes the
 // files, asking the Lean kernel about each one. Every other run holds what is
 // committed to what the codegen writes, with the recorded answer in place of
@@ -35,20 +65,26 @@ func TestCertificatesAreCurrent(t *testing.T) {
 		t.Fatal("PFLOW_LEAN_DIR unset: a certificate is written only when the Lean kernel has accepted it")
 	}
 	var recorded certsFile
-	if !update {
+	toolchain := ""
+	if update {
+		var err error
+		if toolchain, err = leanToolchain(checker.Dir); err != nil {
+			t.Fatal(err)
+		}
+	} else {
 		recorded = readCertificates(t)
 	}
-	files, err := buildCertificates(teachingNets(t), func(net, source string) (string, string, error) {
+	files, err := buildCertificates(teachingNets(t), func(net, source string) (kernelAnswer, error) {
 		if update {
 			out := checker.Check(context.Background(), source)
 			t.Logf("%s: %s", net, out.Checked)
-			return out.Checked, time.Now().Format(time.DateOnly), nil
+			return kernelAnswer{out.Checked, time.Now().Format(time.DateOnly), toolchain}, nil
 		}
 		e, ok := recorded.entry(net)
 		if !ok || e.Lean.SHA256 != leancert.SourceKey(source) {
 			t.Errorf("%s: the recorded Lean answer is for other bytes (run `make catalog-certs`)", net)
 		}
-		return e.Lean.Checked, e.Lean.On, nil
+		return kernelAnswer{e.Lean.Checked, e.Lean.On, e.Lean.Toolchain}, nil
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -87,12 +123,20 @@ func TestCertificatesAreCurrent(t *testing.T) {
 	}
 }
 
-// A file the kernel did not accept is never a certificate, whatever it says.
+// A file the kernel did not accept is never a certificate, whatever it says;
+// nor is one whose answer does not name its Lean.
 func TestCertificatesNeedTheKernelsYes(t *testing.T) {
 	for _, answer := range []string{leancert.CheckFail, leancert.CheckSkipped, ""} {
-		if files, err := buildCertificates(teachingNets(t), func(string, string) (string, string, error) { return answer, "2026-01-01", nil }); err == nil || files != nil {
+		if files, err := buildCertificates(teachingNets(t), func(string, string) (kernelAnswer, error) {
+			return kernelAnswer{answer, "2026-01-01", "leanprover/lean4:v4.33.0"}, nil
+		}); err == nil || files != nil {
 			t.Errorf("an answer of %q wrote %d files", answer, len(files))
 		}
+	}
+	if files, err := buildCertificates(teachingNets(t), func(string, string) (kernelAnswer, error) {
+		return kernelAnswer{checked: leancert.CheckPass, on: "2026-01-01"}, nil
+	}); err == nil || files != nil {
+		t.Errorf("a pass that names no Lean wrote %d files", len(files))
 	}
 }
 
