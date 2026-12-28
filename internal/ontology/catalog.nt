@@ -59,7 +59,7 @@
 <https://ontology.pflow.xyz/lesson/counterexample> <https://ontology.pflow.xyz/ns#tool> "pflow_verify" .
 <https://ontology.pflow.xyz/lesson/counterexample> <https://schema.org/description> "You can take the steps behind a no, and run them yourself."@en .
 <https://ontology.pflow.xyz/lesson/counterexample> <https://schema.org/position> "17"^^<http://www.w3.org/2001/XMLSchema#integer> .
-<https://ontology.pflow.xyz/lesson/counterexample> <https://schema.org/teaches> <https://ontology.pflow.xyz/term/firing-rule> .
+<https://ontology.pflow.xyz/lesson/counterexample> <https://schema.org/teaches> <https://ontology.pflow.xyz/term/counterexample> .
 <https://ontology.pflow.xyz/lesson/counterexample> <https://schema.org/timeRequired> "PT3M"^^<http://www.w3.org/2001/XMLSchema#duration> .
 <https://ontology.pflow.xyz/lesson/enabled> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#Lesson> .
 <https://ontology.pflow.xyz/lesson/enabled> <http://www.w3.org/2000/01/rdf-schema#label> "What can happen next"@en .
@@ -97,9 +97,9 @@
 <https://ontology.pflow.xyz/lesson/guard> <https://ontology.pflow.xyz/ns#inPath> <https://ontology.pflow.xyz/path/B> .
 <https://ontology.pflow.xyz/lesson/guard> <https://ontology.pflow.xyz/ns#tool> "pflow_fire" .
 <https://ontology.pflow.xyz/lesson/guard> <https://schema.org/competencyRequired> <https://ontology.pflow.xyz/lesson/enabled> .
-<https://ontology.pflow.xyz/lesson/guard> <https://schema.org/description> "You can write \"only if there is enough\" into a model, and see it hold a step back."@en .
+<https://ontology.pflow.xyz/lesson/guard> <https://schema.org/description> "You can write \"only if there is enough\" into a model, as the amount a step takes, and see it hold the step back."@en .
 <https://ontology.pflow.xyz/lesson/guard> <https://schema.org/position> "11"^^<http://www.w3.org/2001/XMLSchema#integer> .
-<https://ontology.pflow.xyz/lesson/guard> <https://schema.org/teaches> <https://ontology.pflow.xyz/term/guard> .
+<https://ontology.pflow.xyz/lesson/guard> <https://schema.org/teaches> <https://ontology.pflow.xyz/term/weight> .
 <https://ontology.pflow.xyz/lesson/guard> <https://schema.org/timeRequired> "PT2M"^^<http://www.w3.org/2001/XMLSchema#duration> .
 <https://ontology.pflow.xyz/lesson/lean> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#Lesson> .
 <https://ontology.pflow.xyz/lesson/lean> <http://www.w3.org/2000/01/rdf-schema#label> "A proof another program checks"@en .
@@ -149,7 +149,7 @@
 <https://ontology.pflow.xyz/lesson/reproduce> <https://ontology.pflow.xyz/ns#tool> "pflow_ssa" .
 <https://ontology.pflow.xyz/lesson/reproduce> <https://schema.org/description> "You can hand somebody one number, and they get the same run you did."@en .
 <https://ontology.pflow.xyz/lesson/reproduce> <https://schema.org/position> "18"^^<http://www.w3.org/2001/XMLSchema#integer> .
-<https://ontology.pflow.xyz/lesson/reproduce> <https://schema.org/teaches> <https://ontology.pflow.xyz/term/golden-trace> .
+<https://ontology.pflow.xyz/lesson/reproduce> <https://schema.org/teaches> <https://ontology.pflow.xyz/term/seeded-run> .
 <https://ontology.pflow.xyz/lesson/reproduce> <https://schema.org/timeRequired> "PT3M"^^<http://www.w3.org/2001/XMLSchema#duration> .
 <https://ontology.pflow.xyz/lesson/song-loop> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#Lesson> .
 <https://ontology.pflow.xyz/lesson/song-loop> <http://www.w3.org/2000/01/rdf-schema#label> "Does it ever end?"@en .
@@ -208,7 +208,7 @@
 <https://ontology.pflow.xyz/lesson/song-unheard> <https://schema.org/competencyRequired> <https://ontology.pflow.xyz/lesson/song-loop> .
 <https://ontology.pflow.xyz/lesson/song-unheard> <https://schema.org/description> "You can find the parts of a song that are written down and never play."@en .
 <https://ontology.pflow.xyz/lesson/song-unheard> <https://schema.org/position> "23"^^<http://www.w3.org/2001/XMLSchema#integer> .
-<https://ontology.pflow.xyz/lesson/song-unheard> <https://schema.org/teaches> <https://ontology.pflow.xyz/term/liveness> .
+<https://ontology.pflow.xyz/lesson/song-unheard> <https://schema.org/teaches> <https://ontology.pflow.xyz/term/dead-transition> .
 <https://ontology.pflow.xyz/lesson/song-unheard> <https://schema.org/timeRequired> "PT2M"^^<http://www.w3.org/2001/XMLSchema#duration> .
 <https://ontology.pflow.xyz/lesson/stuck> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#Lesson> .
 <https://ontology.pflow.xyz/lesson/stuck> <http://www.w3.org/2000/01/rdf-schema#label> "Can it get stuck?"@en .
@@ -260,7 +260,7 @@
 <https://ontology.pflow.xyz/lesson/verdicts> <https://ontology.pflow.xyz/ns#tool> "pflow_verify" .
 <https://ontology.pflow.xyz/lesson/verdicts> <https://schema.org/description> "You can tell an answer that settles a question from a search that ran out of room."@en .
 <https://ontology.pflow.xyz/lesson/verdicts> <https://schema.org/position> "16"^^<http://www.w3.org/2001/XMLSchema#integer> .
-<https://ontology.pflow.xyz/lesson/verdicts> <https://schema.org/teaches> <https://ontology.pflow.xyz/term/reachability-graph> .
+<https://ontology.pflow.xyz/lesson/verdicts> <https://schema.org/teaches> <https://ontology.pflow.xyz/term/verification-verdict> .
 <https://ontology.pflow.xyz/lesson/verdicts> <https://schema.org/timeRequired> "PT3M"^^<http://www.w3.org/2001/XMLSchema#duration> .
 <https://ontology.pflow.xyz/lesson/weights> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#Lesson> .
 <https://ontology.pflow.xyz/lesson/weights> <http://www.w3.org/2000/01/rdf-schema#label> "Recipes"@en .
@@ -298,7 +298,7 @@
 <https://ontology.pflow.xyz/lesson/yours> <https://ontology.pflow.xyz/ns#tool> "pflow_verify" .
 <https://ontology.pflow.xyz/lesson/yours> <https://schema.org/competencyRequired> <https://ontology.pflow.xyz/lesson/conserved> .
 <https://ontology.pflow.xyz/lesson/yours> <https://schema.org/competencyRequired> <https://ontology.pflow.xyz/lesson/stuck> .
-<https://ontology.pflow.xyz/lesson/yours> <https://schema.org/description> "You have a model of something you know, and an engine's verdict on it."@en .
+<https://ontology.pflow.xyz/lesson/yours> <https://schema.org/description> "You can say what a system of your own holds, what happens in it and what could go wrong, which is where a model and a verdict on it start."@en .
 <https://ontology.pflow.xyz/lesson/yours> <https://schema.org/position> "8"^^<http://www.w3.org/2001/XMLSchema#integer> .
 <https://ontology.pflow.xyz/lesson/yours> <https://schema.org/teaches> <https://ontology.pflow.xyz/term/petri-net> .
 <https://ontology.pflow.xyz/lesson/yours> <https://schema.org/timeRequired> "PT10M"^^<http://www.w3.org/2001/XMLSchema#duration> .
@@ -308,7 +308,7 @@
 <https://ontology.pflow.xyz/level/L0> <http://www.w3.org/2004/02/skos/core#notation> "L0" .
 <https://ontology.pflow.xyz/level/L0> <http://www.w3.org/2004/02/skos/core#prefLabel> "Explore"@en .
 <https://ontology.pflow.xyz/level/L1> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://ontology.pflow.xyz/ns#AdoptionLevel> .
-<https://ontology.pflow.xyz/level/L1> <http://www.w3.org/2004/02/skos/core#definition> "Describe a system of your own to an assistant that has the pflow tools, and get it back as a model with an engine's verdict."@en .
+<https://ontology.pflow.xyz/level/L1> <http://www.w3.org/2004/02/skos/core#definition> "Describe a system of your own to an assistant that has the pflow tools, so that it can be built as a model and asked for an engine's verdict."@en .
 <https://ontology.pflow.xyz/level/L1> <http://www.w3.org/2004/02/skos/core#inScheme> <https://ontology.pflow.xyz/scheme/adoption-levels> .
 <https://ontology.pflow.xyz/level/L1> <http://www.w3.org/2004/02/skos/core#notation> "L1" .
 <https://ontology.pflow.xyz/level/L1> <http://www.w3.org/2004/02/skos/core#prefLabel> "Converse"@en .
@@ -1314,7 +1314,11 @@
 <https://ontology.pflow.xyz/term/continuous-relaxation> <http://www.w3.org/2004/02/skos/core#prefLabel> "Continuous relaxation"@en .
 <https://ontology.pflow.xyz/term/core-observer-boundary> <http://www.w3.org/2004/02/skos/core#prefLabel> "Core–observer boundary"@en .
 <https://ontology.pflow.xyz/term/cospan> <http://www.w3.org/2004/02/skos/core#prefLabel> "Cospan"@en .
+<https://ontology.pflow.xyz/term/counterexample> <http://www.w3.org/2004/02/skos/core#definition> "A firing sequence that shows a claim about a model to be false, with the marking it ends in. It starts from the initial marking, so anyone can fire it and see the claim fail without trusting the tool that found it. One is enough to refute a claim about every reachable marking, and an empty one means the initial marking already breaks that claim. A search that finds none has proved nothing unless it was complete (Chapter 18)."@en .
+<https://ontology.pflow.xyz/term/counterexample> <http://www.w3.org/2004/02/skos/core#prefLabel> "Counterexample"@en .
 <https://ontology.pflow.xyz/term/cut> <http://www.w3.org/2004/02/skos/core#prefLabel> "Cut"@en .
+<https://ontology.pflow.xyz/term/dead-transition> <http://www.w3.org/2004/02/skos/core#definition> "A transition that no marking reachable from the initial marking enables, so it fires in no run. It depends on where the net starts: from another marking the same transition may fire. It is not a deadlock: a net can run forever and still hold a transition that never fires. go-pflow's reachability analyzer lists them as `DeadTrans`, and only a complete search, or a proof for that transition, establishes one (Chapter 19)."@en .
+<https://ontology.pflow.xyz/term/dead-transition> <http://www.w3.org/2004/02/skos/core#prefLabel> "Dead transition"@en .
 <https://ontology.pflow.xyz/term/deadlock> <http://www.w3.org/2004/02/skos/core#definition> "A marking where no transition is enabled. The system is stuck — no further computation is possible. go-pflow's `reachability` analyzer reports every such marking it explores as `DeadMarkings`; its narrower `Deadlocks` list is a heuristic for \"stuck, not finished\" that skips a marking which drained to empty ([`reachability/analyzer.go`](https://github.com/pflow-xyz/go-pflow/blob/main/reachability/analyzer.go))."@en .
 <https://ontology.pflow.xyz/term/deadlock> <http://www.w3.org/2004/02/skos/core#prefLabel> "Deadlock"@en .
 <https://ontology.pflow.xyz/term/declare-then-derive> <http://www.w3.org/2004/02/skos/core#prefLabel> "Declare, then derive"@en .
@@ -1327,13 +1331,10 @@
 <https://ontology.pflow.xyz/term/enabled> <http://www.w3.org/2004/02/skos/core#prefLabel> "Enabled"@en .
 <https://ontology.pflow.xyz/term/equilibrium> <http://www.w3.org/2004/02/skos/core#prefLabel> "Equilibrium"@en .
 <https://ontology.pflow.xyz/term/event-sourcing> <http://www.w3.org/2004/02/skos/core#prefLabel> "Event sourcing"@en .
-<https://ontology.pflow.xyz/term/firing-rule> <http://www.w3.org/2004/02/skos/core#definition> "The execution semantics of Petri nets. When a transition fires, it atomically removes tokens from input places and adds tokens to output places according to arc weights: $M'(p) = M(p) - W(p, t) + W(t, p)$ for every place $p$. In matrix form $M' = M + C \\cdot \\vec{\\sigma}$, where $\\vec{\\sigma}$ counts the firings, the unit vector of $t$ for one firing (Chapter 2)."@en .
 <https://ontology.pflow.xyz/term/firing-rule> <http://www.w3.org/2004/02/skos/core#prefLabel> "Firing rule"@en .
 <https://ontology.pflow.xyz/term/golden-file> <http://www.w3.org/2004/02/skos/core#prefLabel> "Golden file"@en .
-<https://ontology.pflow.xyz/term/golden-trace> <http://www.w3.org/2004/02/skos/core#definition> "A canonical firing sequence and its resulting markings, compared byte-for-byte with each implementation's output. `pflow-polyglot/parity/trace.golden` is one six-line trace for thirty-nine programs in ten languages. `make parity` runs the twenty Go, Rust, Python and JavaScript programs under Bazel and fails the build on any divergence; `make parity-native` checks the Ruby, Julia, Haskell, Bash and Lean programs against the same file, skipping any toolchain that is not installed. The two Solidity programs are in neither gate (`pflow-polyglot/README.md`; Chapter 20)."@en .
 <https://ontology.pflow.xyz/term/golden-trace> <http://www.w3.org/2004/02/skos/core#prefLabel> "Golden trace"@en .
 <https://ontology.pflow.xyz/term/groth16> <http://www.w3.org/2004/02/skos/core#prefLabel> "Groth16"@en .
-<https://ontology.pflow.xyz/term/guard> <http://www.w3.org/2004/02/skos/core#definition> "A boolean expression attached to a transition that must evaluate to true for the transition to be enabled, in addition to the standard token requirements. Guards extend the firing rule with data-dependent conditions. A guard reads the marking without changing it, so, like a contextual arc, it has no entry in $C$ and takes the transition outside the free structure of Appendix E; it is recomputed from the marking on every step and stored nowhere."@en .
 <https://ontology.pflow.xyz/term/guard> <http://www.w3.org/2004/02/skos/core#prefLabel> "Guard"@en .
 <https://ontology.pflow.xyz/term/holdout> <http://www.w3.org/2004/02/skos/core#prefLabel> "Holdout"@en .
 <https://ontology.pflow.xyz/term/incidence-matrix> <http://www.w3.org/2004/02/skos/core#prefLabel> "Incidence matrix"@en .
@@ -1379,6 +1380,8 @@
 <https://ontology.pflow.xyz/term/scheme/ecosystem> <http://www.w3.org/2004/02/skos/core#prefLabel> "pflow ecosystem glossary"@en .
 <https://ontology.pflow.xyz/term/sde> <http://www.w3.org/2004/02/skos/core#prefLabel> "SDE"@en .
 <https://ontology.pflow.xyz/term/sealing-contract-version> <http://www.w3.org/2004/02/skos/core#prefLabel> "Sealing contract version"@en .
+<https://ontology.pflow.xyz/term/seeded-run> <http://www.w3.org/2004/02/skos/core#definition> "One run of a model with chance in it, whose random numbers all come from a starting number, the seed. The net, the settings of the call, the seed and the engine's version fix the run, so anyone who has them gets the same run back and can check a reported result without trusting who reported it. Repeating a run shows that it was reported faithfully, not that it is usual; many seeds show what is usual (Chapters 18 and 20)."@en .
+<https://ontology.pflow.xyz/term/seeded-run> <http://www.w3.org/2004/02/skos/core#prefLabel> "Seeded run"@en .
 <https://ontology.pflow.xyz/term/ssa> <http://www.w3.org/2004/02/skos/core#definition> "The discrete engine's execution method (Gillespie's direct method): pick the next transition to fire and the time until it fires, both drawn from the model's own propensities, then repeat. Produces one exact discrete sample path, or an ensemble of them, rather than a mean-field trajectory — the right tool when small counts or gating (read arcs, inhibitors, reachable capacities, guards) make the continuous relaxation inapplicable (Chapter 3)."@en .
 <https://ontology.pflow.xyz/term/ssa> <http://www.w3.org/2004/02/skos/core#prefLabel> "SSA"@en .
 <https://ontology.pflow.xyz/term/state-equation> <http://www.w3.org/2004/02/skos/core#prefLabel> "State equation"@en .
@@ -1395,6 +1398,8 @@
 <https://ontology.pflow.xyz/term/unit-edge> <http://www.w3.org/2004/02/skos/core#prefLabel> "Unit edge"@en .
 <https://ontology.pflow.xyz/term/urdna2015> <http://www.w3.org/2004/02/skos/core#prefLabel> "URDNA2015"@en .
 <https://ontology.pflow.xyz/term/val> <http://www.w3.org/2004/02/skos/core#prefLabel> "val"@en .
+<https://ontology.pflow.xyz/term/verification-verdict> <http://www.w3.org/2004/02/skos/core#definition> "The answer a checker gives to one property of a model: proved, refuted or unknown. Proved and refuted are final for the model and the initial marking they were asked of. Unknown means the check could not be completed, most often because the search stopped at its budget before it could tell, and is never a pass. A verdict comes with the method behind it, which says how far it reaches: an argument from the arcs covers every reachable marking however many there are, a complete search covers them by visiting each, and a truncated search can refute a claim about every reachable marking but never prove one (Chapter 18)."@en .
+<https://ontology.pflow.xyz/term/verification-verdict> <http://www.w3.org/2004/02/skos/core#prefLabel> "Verification verdict"@en .
 <https://ontology.pflow.xyz/term/weight> <http://www.w3.org/2004/02/skos/core#definition> "The number of tokens consumed or produced by an arc when its transition fires. A weight of $k$ on an input arc means the transition requires at least $k$ tokens in the source place and removes $k$ tokens when firing. Default weight is 1."@en .
 <https://ontology.pflow.xyz/term/weight> <http://www.w3.org/2004/02/skos/core#prefLabel> "Weight"@en .
 <https://ontology.pflow.xyz/term/write-once-place> <http://www.w3.org/2004/02/skos/core#prefLabel> "Write-once place"@en .
