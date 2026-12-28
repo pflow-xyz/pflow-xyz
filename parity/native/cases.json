@@ -455,6 +455,26 @@
   {"command": "bundle.candidates", "args": {"from": "orders:out", "prefer": "wire"}},
   {"command": "bundle.run", "args": {"scenario": "weekend"}},
   {"command": "bundle.run"}
+]},
+{"name": "weight-0/weight-zero", "fixture": "native/fixtures/weight-zero.jsonld", "steps": [
+  {"command": "analysis.reachability"},
+  {"command": "analysis.incidence"},
+  {"command": "analysis.invariants"},
+  {"command": "analysis.siphons"},
+  {"command": "sim.run", "args": {"steps": 6, "seed": 3}},
+  {"command": "sim.scenario", "args": {"scenario": {"hours": 4, "samples": 5, "realizations": 3, "seed": 5, "engine": "ssa"}}},
+  {"command": "sim.scenario", "args": {"scenario": {"hours": 4, "samples": 5, "engine": "ode"}}},
+  {"command": "opt.heatmap", "args": {"param_x": "go", "param_y": "leave", "x_from": 0.5, "x_to": 1, "y_from": 0.5, "y_to": 1, "observable": "done", "steps": 3}}
+]},
+{"name": "weight-0/weight-zero-gates", "fixture": "native/fixtures/weight-zero-gates.jsonld", "steps": [
+  {"command": "analysis.reachability"},
+  {"command": "analysis.incidence"},
+  {"command": "analysis.invariants"},
+  {"command": "analysis.siphons"},
+  {"command": "sim.run", "args": {"steps": 6, "seed": 3}},
+  {"command": "sim.scenario", "args": {"scenario": {"hours": 4, "samples": 5, "realizations": 3, "seed": 5, "engine": "ssa"}}},
+  {"command": "sim.scenario", "args": {"scenario": {"hours": 4, "samples": 5, "engine": "ode"}}},
+  {"command": "opt.heatmap", "args": {"param_x": "go", "param_y": "leave", "x_from": 0.5, "x_to": 1, "y_from": 0.5, "y_to": 1, "observable": "done", "steps": 3}}
 ]}
 ]
 }

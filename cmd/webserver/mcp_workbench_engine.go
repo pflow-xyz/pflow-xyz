@@ -442,7 +442,7 @@ func checkHorizon(what string, h, max float64) error {
 // places in display order and display names (`place`, or `place.color`).
 type wbNet struct {
 	doc     map[string]any
-	raw     []byte // the executable document, as JSON
+	raw     []byte // doc, as JSON
 	model   *metamodel.Model
 	colors  *petri.ColorMap
 	places  []string // token places (model ids), display order
@@ -452,55 +452,8 @@ type wbNet struct {
 	rates map[string]float64
 }
 
-// executableDoc is native's sim::executable: an arc whose weights are all
-// zero is dropped before the engines, which would read a lone 0 as "unset" (1),
-// see it. Inhibitor arcs are kept as written. This is no longer the decided
-// reading (docs/net-schema.md, 2026-12-26: a lone 0 is 1 everywhere, as
-// petri-sim.js now reads it); it stays because parity/native holds this file to
-// pflow-native, and goes when pflow-native's sim::executable stops dropping it.
-func executableDoc(doc map[string]any) map[string]any {
-	arcs, _ := doc["arcs"].([]any)
-	inert := func(a any) bool {
-		m, ok := a.(map[string]any)
-		if !ok || m["inhibitTransition"] == true {
-			return false
-		}
-		switch w := m["weight"].(type) {
-		case float64:
-			return w == 0
-		case []any:
-			if len(w) == 0 {
-				return false
-			}
-			for _, x := range w {
-				if f, _ := x.(float64); f != 0 {
-					return false
-				}
-			}
-			return true
-		}
-		return false
-	}
-	kept := make([]any, 0, len(arcs))
-	for _, a := range arcs {
-		if !inert(a) {
-			kept = append(kept, a)
-		}
-	}
-	if len(kept) == len(arcs) {
-		return doc
-	}
-	out := make(map[string]any, len(doc))
-	for k, v := range doc {
-		out[k] = v
-	}
-	out["arcs"] = kept
-	return out
-}
-
 func newWBNet(doc map[string]any) (*wbNet, error) {
-	exec := executableDoc(doc)
-	raw, err := json.Marshal(exec)
+	raw, err := json.Marshal(doc)
 	if err != nil {
 		return nil, err
 	}
@@ -785,10 +738,10 @@ func (n *wbNet) sdeGating(m *metamodel.Model) []string {
 	}
 	var out []string
 	if reads > 0 {
-		out = append(out, fmt.Sprintf("%d read arc(s) gate a firing without consuming; a continuous solver cannot test them", reads))
+		out = append(out, readArcReason(reads))
 	}
 	if inhibits > 0 {
-		out = append(out, fmt.Sprintf("%d inhibitor arc(s) block a firing above a threshold; a continuous solver cannot test them", inhibits))
+		out = append(out, inhibitorArcReason(inhibits))
 	}
 	if static > 0 {
 		out = append(out, fmt.Sprintf("%d non-kinetic input arc(s) gate and consume without scaling the rate; a mass-action solver has no way to omit them from the rate law", static))
@@ -1786,6 +1739,45 @@ func newODERunner(n *wbNet, method *solver.Solver, opts *solver.Options, tEnd fl
 	return r, nil
 }
 
+// contextualRefusal is native's refusal of a net a rate law cannot express
+// (sim::ode_problem, pflow-solver's ContextualArcError): a read or an inhibitor
+// arc tests a place and moves nothing, but go-pflow's ODE integrates it as an arc
+// that does. A capacity is not refused, as native does not: the ODE ignores it.
+// net is the unfolded one, its arcs in the document's order.
+func contextualRefusal(net *petri.PetriNet) error {
+	var reads, inhibits []string
+	for _, a := range net.Arcs {
+		if !a.InhibitTransition {
+			continue
+		}
+		at := a.Source + " -o " + a.Target
+		if _, ok := net.Transitions[a.Source]; ok {
+			reads = append(reads, at)
+		} else {
+			inhibits = append(inhibits, at)
+		}
+	}
+	var why []string
+	if len(reads) > 0 {
+		why = append(why, readArcReason(len(reads))+" ("+strings.Join(reads, ", ")+")")
+	}
+	if len(inhibits) > 0 {
+		why = append(why, inhibitorArcReason(len(inhibits))+" ("+strings.Join(inhibits, ", ")+")")
+	}
+	if why == nil {
+		return nil
+	}
+	return errors.New(strings.Join(why, "; ") + "; run it as random steps instead (pflow_ssa), which keeps to these arcs")
+}
+
+func readArcReason(n int) string {
+	return fmt.Sprintf("%d read arc(s) gate a firing without consuming; a continuous solver cannot test them", n)
+}
+
+func inhibitorArcReason(n int) string {
+	return fmt.Sprintf("%d inhibitor arc(s) block a firing above a threshold; a continuous solver cannot test them", n)
+}
+
 // deriv is go-pflow's mass-action derivative (solver.buildVecODEFunction's
 // closure) with the transitions in id order: flux = rate × Π input tokens,
 // off when an input is empty, taken from the inputs and given to the outputs
@@ -2096,6 +2088,9 @@ func runOptimize(ctx context.Context, n *wbNet, a wbArgs, o optOpts) (map[string
 	}
 	r, err := newODERunner(n, method, opts, tEnd)
 	if err != nil {
+		return nil, err
+	}
+	if err := contextualRefusal(r.net); err != nil {
 		return nil, err
 	}
 	for _, p := range params {

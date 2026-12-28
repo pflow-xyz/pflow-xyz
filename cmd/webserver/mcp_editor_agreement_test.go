@@ -129,6 +129,45 @@ func TestMCPToolsReadWeightZeroAsOne(t *testing.T) {
 		t.Errorf("ssa: %v", r["final"])
 	}
 
+	// The workbench and game tools answer as for the net with the 1s written out.
+	ones := func(net map[string]any) map[string]any {
+		var out map[string]any
+		if err := json.Unmarshal([]byte(mustJSON(t, net)), &out); err != nil {
+			t.Fatal(err)
+		}
+		for _, a := range out["arcs"].([]any) {
+			a.(map[string]any)["weight"] = []any{1.0}
+		}
+		return out
+	}
+	flow := weightZeroNet(0)
+	flow["arcs"] = flow["arcs"].([]any)[:2]
+	same := func(tool string, net map[string]any, more map[string]any) {
+		z, o := ask(tool, net, more), ask(tool, ones(net), more)
+		delete(z, "provenance") // names the net asked about by its CID
+		delete(o, "provenance")
+		if mustJSON(t, z) != mustJSON(t, o) {
+			t.Errorf("%s: %v\nwith the 1s written out: %v", tool, mustJSON(t, z), mustJSON(t, o))
+		}
+	}
+	same("pflow_sde", flow, map[string]any{"t_end": 2, "runs": 2})
+	for _, net := range []map[string]any{flow, open, shut} {
+		same("pflow_what_if", net, map[string]any{"place": "p", "t_end": 2, "runs": 3})
+	}
+	search := map[string]any{"parameters": []any{map[string]any{"transition": "go", "min": 1, "max": 2}}, "objectives": []any{map[string]any{"place": "q"}}, "samples": 3}
+	same("pflow_optimize", flow, search)
+	if r := ask("pflow_what_if", flow, map[string]any{"place": "p", "t_end": 1000}); r["finals"].([]any)[0].(map[string]any)["rows"].([]any)[2].([]any)[1] != float64(2) {
+		t.Errorf("what_if: %v", mustJSON(t, r["finals"]))
+	}
+	// ... and the optimizer names a gate it cannot test, whatever its weight.
+	args := map[string]any{"net": open}
+	for k, v := range search {
+		args[k] = v
+	}
+	if text := refusalOf(mcpPost(t, &Server{}, "", toolCall("pflow_optimize", mustArgs(t, args)))); !strings.Contains(text, "(go -o r)") || !strings.Contains(text, "(b -o go)") || !strings.Contains(text, "pflow_ssa") {
+		t.Errorf("optimize with gates: %s", text)
+	}
+
 	// The rewrite holds, and names the caller's net as the original.
 	for _, net := range []map[string]any{open, shut} {
 		r := ask("pflow_rewrite", net, nil)
@@ -154,6 +193,37 @@ func TestMCPToolsReadWeightZeroAsOne(t *testing.T) {
 	}
 	if p := lean["properties"].([]any)[0].(map[string]any); p["if_lean_passes"] != "proved" {
 		t.Errorf("lean: %v", p)
+	}
+}
+
+// A game whose weight-1 arcs are written as 0 has the same value and best move.
+func TestMCPGameReadsWeightZeroAsOne(t *testing.T) {
+	one := gameFixture(t, "game-tic-tac-toe.jsonld")
+	var doc map[string]any
+	if err := json.Unmarshal([]byte(one), &doc); err != nil {
+		t.Fatal(err)
+	}
+	zeros := 0
+	for _, a := range doc["arcs"].([]any) {
+		if arc := a.(map[string]any); mustJSON(t, arc["weight"]) == "[1]" {
+			arc["weight"] = []any{0.0}
+			zeros++
+		}
+	}
+	if zeros == 0 {
+		t.Fatal("no weight-1 arc in the fixture")
+	}
+	ask := func(tool, net string) map[string]any {
+		_, out := mcpCall(t, &Server{}, toolCall(tool, `{"net":`+net+`,`+gameRulesJSON+`}`))
+		answer := structured(t, out)
+		delete(answer, "provenance") // names the net asked about by its CID
+		return answer
+	}
+	for _, tool := range []string{"pflow_game_value", "pflow_game_move"} {
+		want, got := ask(tool, one), ask(tool, mustJSON(t, doc))
+		if mustJSON(t, got) != mustJSON(t, want) {
+			t.Errorf("%s: %v, with the 1s written out %v", tool, mustJSON(t, got), mustJSON(t, want))
+		}
 	}
 }
 

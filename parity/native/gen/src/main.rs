@@ -40,7 +40,7 @@ use std::sync::Arc;
 
 /// The pflow-native commit Cargo.toml pins; both test suites compare it with
 /// pflow-native-wasm.lock.
-const PFLOW_NATIVE: &str = "207043a1e65f11ee356c95868f8d47b37d583f0a";
+const PFLOW_NATIVE: &str = "f0d9eab3f5175b9d51400f218700624ab278c123";
 
 fn arg(name: &str, dflt: &str) -> String {
     let flag = format!("--{name}");

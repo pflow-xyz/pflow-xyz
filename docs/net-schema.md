@@ -116,10 +116,10 @@ it fixes a mistake, which the change then names.
      replays, and `parity/sim` plays random nets with 0 weights on both sides.
      `pflow_rewrite` writes the 1 out before it calls go-pflow, whose v0.37.0 `rewrite`
      package still takes a 0 as written.
-   - Not yet: `pflow_sde`, `pflow_what_if`, `pflow_optimize` and the two game tools
-     (`executableDoc`) and the vendored pflow-native wasm, which runs the editor's Simulate
-     and Structure dialogs, still drop an all-zero arc before the engines see it. They are
-     one change, made in pflow-native first, because `parity/native` holds the server to it.
+   - `pflow_sde`, `pflow_what_if`, `pflow_optimize`, the two game tools and the vendored
+     pflow-native wasm, which runs the editor's Simulate and Structure dialogs, follow since
+     pflow-native f0d9eab, which stopped dropping an all-zero arc before the engines see it.
+     `parity/native` replays nets with 0 weights through all of them.
 2. **`guard`.** go-pflow's and pflow-rs's Shape A readers refuse a net whose transition has a
    non-empty `guard`, naming the transition, instead of dropping it and firing the net as if
    unguarded. An empty or absent guard loads. The server's net tools answer with that

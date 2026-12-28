@@ -529,12 +529,14 @@ Deno.test("macro.play: a macro the guard cannot read to the end is refused, not 
 });
 
 Deno.test("macro.play: a step that may change the net's gating before a guarded step is refused, because the recommendation is for the net as it is now", async () => {
-    // the hole: on a net where the ODE is right, a macro adds an inhibitor arc and then runs sim.ode on a net it has just gated
+    // the hole: on a net where the ODE is right, a macro gates the net (here with an inhibitor arc) and then runs sim.ode on it
     const addGate = { command: "net.add_arc", args: { source: "S", target: "recover", inhibit: true } };
     const probe = reg(large());
     await withMacros(probe, { sneaky: [addGate, ode] }, async () => {
-        await probe.execute("macro.play", { name: "sneaky" });
-        assert((await probe.execute("sim.recommend")).gating.length > 0, "the unguarded play left the net gated and ran the ODE on it");
+        // since pflow-native 8cbc576 the engine refuses this one itself and rolls the macro back; capacities and small counts are still the guard's
+        const e = await probe.execute("macro.play", { name: "sneaky" }).then(() => null, (e: Error) => e);
+        assert(/cannot test them/.test(e?.message ?? ""), `the engine should refuse the ODE on the gated net: ${e?.message}`);
+        assertEquals((await probe.execute("sim.recommend")).gating, [], "the refused play left the arc behind");
     });
 
     const r = reg(large());

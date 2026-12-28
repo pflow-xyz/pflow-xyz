@@ -2,7 +2,7 @@
   "format": "composition-views-scene/1",
   "spec": "docs/composition-views-scene.md",
   "generated_by": "pflow-native crates/app/src/compviews (egui renderers, headless)",
-  "pflow_rs": "aacb7eb0aa70c93d3d091c0f7809f0000a9d34b4",
+  "pflow_rs": "553ab863d0ab7c9294f923fdb454027ed5f8fe84",
   "manifests": [
     {
       "view": "cospan",

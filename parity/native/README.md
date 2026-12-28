@@ -95,6 +95,11 @@ pflow-native defaults it to `min(0.1, t_end/50)`. For `t_end < 5` the final stat
 then differ at the 1e-7 to 1e-3 level (relative; on a place near zero). With the
 same `dtmax` they agree to the last bits.
 
+Known gap: on a net with read or inhibitor arcs the engine's ODE commands (and
+`pflow_optimize`) refuse, because a rate law cannot test a place, while the page's
+`sim.ode` (`petri-solver.js`) still integrates such an arc as one that moves tokens.
+The suite checks only that the engine refuses.
+
 ## /mcp workbench tools vs native (`cmd/webserver/mcp_workbench_parity_test.go`)
 
 The hosted `/mcp` server serves `pflow_sde`, `pflow_what_if` and
@@ -143,11 +148,12 @@ depends on this. The engines draw randomness per transition, and both parsers
 sort transition ids.
 
 Fixtures: `sir`, `gated` (where the SDE must refuse but what-if still runs, on the
-SSA), `knapsack`, `with-rates` (coloured, gated, a rate of 0), and five made for
+SSA), `knapsack`, `with-rates` (coloured, gated, a rate of 0), and seven made for
 this suite. `colored.jsonld` is an ungated two-colour net, so the SDE and a place
-with several colour copies are covered. `inert.jsonld` is SIR plus an arc whose
-weights are all zero, which native drops (`sim::executable`) and the engines would
-otherwise read as weight 1. `tie.jsonld` has an objective no sampled rate can
+with several colour copies are covered. `inert.jsonld` is SIR plus a `[0]` arc from R
+to infect, which reads as weight 1 like any lone 0 (docs/net-schema.md), so despite the
+name it consumes a token of R; `weight-zero.jsonld` has a 0 on every flow arc and
+`weight-zero-gates.jsonld` on read and inhibitor arcs too. `tie.jsonld` has an objective no sampled rate can
 move, so every sample ties on it exactly and the Pareto front is decided by the
 other objective. `explode.jsonld` grows without bound, so the continuous engines
 overflow.
