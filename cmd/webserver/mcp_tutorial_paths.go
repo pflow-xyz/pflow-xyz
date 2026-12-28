@@ -497,8 +497,8 @@ var moreLessons = []tutorialLesson{
 			read:    readFired, expect: "false",
 			reveal: say{
 				"Nothing moves. The payment takes 5 and there are {alice}, so it waits. Nobody wrote a separate rule that says so: the amount is part of the step.",
-				"alice_pays_bob_5 does not fire: its arc from alice weighs 5 and alice holds {alice}. The arc weight is the guard. Enabled: {enabled}.",
-				"The transition is enabled when M(alice) >= 5, and M(alice) is {alice}. A bound from below on one place is a guard that an arc weight can say.",
+				"alice_pays_bob_5 does not fire: its arc from alice weighs 5 and alice holds {alice}. The arc weight is what holds it back. Enabled: {enabled}.",
+				"The transition is enabled when M(alice) >= 5, and M(alice) is {alice}. A bound from below on one place needs no guard: an arc weight says it.",
 			},
 			targets: []string{"node:alice", "node:alice_pays_bob_5"},
 		},
@@ -509,7 +509,7 @@ var moreLessons = []tutorialLesson{
 			read:    readFired, expect: "true",
 			reveal: say{
 				"Yes. Her 3 and his 2 make 5, which is exactly enough. Alice is left with {alice} and Bob with {bob}.",
-				"The sequence fires: alice goes 3, 5, {alice}, and bob ends at {bob}. The guard opened because the marking changed.",
+				"The sequence fires: alice goes 3, 5, {alice}, and bob ends at {bob}. The step became possible because the marking changed.",
 				"The sequence fires, since M(alice) reaches 5 before the second step. It ends at alice {alice}, bob {bob}.",
 			},
 			targets: []string{"node:bob_pays_alice_2", "node:alice_pays_bob_5", "node:alice"},
