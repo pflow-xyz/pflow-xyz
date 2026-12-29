@@ -1,6 +1,6 @@
 # Composition page: what it loads, what it should cost
 
-**Current numbers: [Re-vendored at 207043a](#re-vendored-at-207043a-2026-12-01), [Re-vendored at d0f4a47](#re-vendored-at-d0f4a47-2026-10-31), [the Laws view on chyp-rs](#the-laws-view-on-chyp-rs-2026-11-01) and the Budget below.**
+**Current numbers: [Re-vendored at f0d9eab](#re-vendored-at-f0d9eab-2026-12-28), [Re-vendored at 207043a](#re-vendored-at-207043a-2026-12-01), [Re-vendored at d0f4a47](#re-vendored-at-d0f4a47-2026-10-31), [the Laws view on chyp-rs](#the-laws-view-on-chyp-rs-2026-11-01) and the Budget below.**
 The rest of this note is the record of the 2026-10-28 work, measured at the 1a13459 engine.
 
 `public/compose.html` is the page the models-first design would put in front of
@@ -28,7 +28,8 @@ more. The number has moved a lot because the build recipe has not been fixed:
 | bf82013 (main, game.\*) | 179 | 6,753,686 | 1,255,855 |
 | f3da0ad (1a13459) | 211 | 8,544,501 | 1,891,277 |
 | d0f4a47 (content.\*, bundle.load) | 232 | 9,990,653 | 2,160,884 |
-| now (207043a: sealing contract version 2 in `cid.rs`; same 232 commands) | 232 | 9,988,697 | 2,159,236 |
+| 207043a (sealing contract version 2 in `cid.rs`; same 232 commands) | 232 | 9,988,697 | 2,159,236 |
+| now (f0d9eab: a weight of 0 as the editor reads it; pflow-rs 553ab86; `guide.place`, `view.start` and `file.examples`' three teaching nets) | 234 | 10,176,608 | 2,195,716 |
 
 (`git log -p -- pflow-native-wasm.lock`.) Which recipe built which vendoring is
 not recorded; the size follows the build, not the page. The old comment in
@@ -355,6 +356,19 @@ fetch starts at 0.8 s instead of 4.3 s, **first view drawn 14.4 s -> 9.8 s on
 Fast 3G, 4.0 s -> 2.5 s on 4G, warm 6.1 s -> 4.9 s on Fast 3G**. They are in
 `compose.html` now (one wasm request, no duplicate fetch, zero console problems on the
 merged build).
+
+### Re-vendored at f0d9eab (2026-12-28)
+
+pflow-native 207043a -> f0d9eab: a weight of 0 read as the editor reads it
+(docs/net-schema.md), pflow-rs 553ab86, whose ODE refuses read and inhibitor arcs, and
+the native app's start screen commands and examples. Sizes only, not re-timed; built with
+the recipe below on Linux, rustc 1.99.1.
+
+| | 207043a | f0d9eab | |
+|---|---:|---:|---:|
+| raw | 9,988,697 | 10,176,608 | +1.9% |
+| gzip -9 | 2,159,236 | 2,195,716 | +1.7% |
+| brotli q11 (what a browser gets) | 1,424,472 | 1,448,316 | +1.7% |
 
 ### Re-vendored at 207043a (2026-12-01)
 

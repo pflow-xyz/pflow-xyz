@@ -41,7 +41,7 @@
 // want @types/node to type-check the test).
 
 // The native commands the editor's registry exposes: the browser-safe subset
-// of pflow-native's registry (232 commands at 0.8.0, commit d0f4a47: 211 at 1a13459 plus the composition documents' bundle.load, .export, .receipt and content.*). A
+// of pflow-native's registry (234 commands at 0.8.0, commit f0d9eab: 211 at 1a13459 plus the composition documents' bundle.load, .export, .receipt and content.*, and guide.place and view.start). A
 // command is exposed when it runs from inline arguments (each call reloads the
 // editor's document into the engine), needs no OS access, and its result is
 // something the page can show: a JSON result or an artifact in the Results
@@ -176,6 +176,8 @@ export const NOT_EXPOSED = [
     prefixes: ['command.'] },
   { why: 'the browser has no data directory, so the receipt key is ephemeral and receipts would not verify later (provenance.verify_receipt is exposed, for receipts made elsewhere)',
     ids: ['sim.receipt', 'provenance.key', 'bundle.receipt', 'content.receipt'] },
+  { why: 'where to start: the page asks the four questions itself (petri-place.js), from the same table (public/placement.json)',
+    ids: ['guide.place'] },
   { why: 'the composition views\' commands (bundle.load and bundle.export among them) and the model content they read (content.library, .get, .load, .export, .clear, .validate, .check): they act on an open composition or search plan, not on the editor\'s document, and the composition views page (public/compose.html) drives them on an engine of its own (petri-wasm.js newEngine)',
     prefixes: ['bundle.', 'plan.', 'content.'] },
 ];

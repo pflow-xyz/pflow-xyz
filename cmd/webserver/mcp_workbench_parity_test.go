@@ -261,8 +261,10 @@ func jsonDiff(exp, act any, path string, tol func(string) float64, out []string)
 
 var capacityClause = regexp.MustCompile(`capacity is declared on \[([^\]]*)\]`)
 
-// normalizeRefusal sorts the place list of an SDE refusal's capacity clause.
+// normalizeRefusal sorts the place list of an SDE refusal's capacity clause, and
+// names the discrete engine as this server does: native's sim.ssa is pflow_ssa.
 func normalizeRefusal(s string) string {
+	s = strings.ReplaceAll(s, "(sim.ssa)", "(pflow_ssa)")
 	return capacityClause.ReplaceAllStringFunc(s, func(m string) string {
 		names := strings.Fields(capacityClause.FindStringSubmatch(m)[1])
 		sort.Strings(names)

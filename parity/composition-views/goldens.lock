@@ -1,6 +1,6 @@
 {
   "_comment": "parity/composition-views/goldens.json, copied unmodified from pflow-native at this commit (git show <commit>:parity/composition-views/goldens.json); checked by parity_test.ts. The vendored wasm (pflow-native-wasm.lock) must come from the same commit.",
   "source": "github.com/pflow-xyz/pflow-native parity/composition-views/goldens.json",
-  "commit": "207043a1e65f11ee356c95868f8d47b37d583f0a",
-  "sha256": "df9c7f9fc312b8d0fa502a2d18c9d23cd81ec494042442157fc0030993d23ec4"
+  "commit": "f0d9eab3f5175b9d51400f218700624ab278c123",
+  "sha256": "9eeb07bdfb306b9e4842081c55084c03f41001d6247f16cdc2896e2d90b92479"
 }

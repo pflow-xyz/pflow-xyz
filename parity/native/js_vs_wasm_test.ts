@@ -21,6 +21,8 @@
 //                                 steps differently (a sampling choice, not a
 //                                 numerical difference). With DEFAULT options the
 //                                 two differ at the ~1e-6 level: a known gap, below.
+//                                 On a net with read or inhibitor arcs only the
+//                                 engine's refusal is checked (also a known gap).
 //   net.info                      place/transition/arc ids, initial markings,
 //                                 rates, colour count
 import { assert, assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
@@ -36,6 +38,8 @@ const FIXTURES = [
     "native/fixtures/sir.jsonld", "native/fixtures/gated.jsonld",
     "fixtures/coffee-shop.jsonld", "fixtures/with-rates.jsonld", "fixtures/knapsack.jsonld",
     "fixtures/net-a.jsonld", "fixtures/net-b.jsonld", "fixtures/with-parents.jsonld",
+    // a lone weight 0 is 1 (docs/net-schema.md): on flow arcs, and on read and inhibitor arcs too
+    "native/fixtures/inert.jsonld", "native/fixtures/weight-zero.jsonld", "native/fixtures/weight-zero-gates.jsonld",
 ];
 
 async function both(fixture: string) {
@@ -61,6 +65,12 @@ async function odeFinal(f: string, options: Record<string, number>, tol: number)
         let js: any, n: any, jsErr: string | undefined, nErr: string | undefined;
         try { js = await reg.execute("sim.ode", { t_end, points: 11, ...options }); } catch (e) { jsErr = (e as Error).message; }
         try { n = nat("sim.ode", { t_end, points: 11, ...options }); } catch (e) { nErr = (e as Error).message; }
+        // Known gap: the engine refuses a net with read or inhibitor arcs, which a
+        // rate law cannot test, and petri-solver.js still integrates one.
+        if (reg.host.getModel().arcs.some((a: any) => a.inhibitTransition)) {
+            assert(/cannot test them/.test(nErr ?? ""), `${f} t_end ${t_end}: the engine should refuse read and inhibitor arcs, got ${nErr ?? "an answer"}`);
+            continue;
+        }
         assertEquals(jsErr === undefined, nErr === undefined, `${f} t_end ${t_end}: one engine refused (js: ${jsErr}; wasm: ${nErr})`);
         if (jsErr !== undefined) continue;
         // native names colours "Place.colour"; the page reports per-place totals
