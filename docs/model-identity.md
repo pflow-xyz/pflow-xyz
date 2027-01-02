@@ -292,6 +292,15 @@ offline MCP get it from `@pflow-xyz/pflow-wasm` (`shapeCid`).
 
 A composition or a plan has no shape in version 1: the field is left out.
 
+## Design identity (`design_cid`)
+
+`shape_cid` drops names, so a net whose `sell` and `release` have swapped names keeps it.
+`design_cid` sits between the two: it keeps ids, labels, roles, rates and colour names, and
+drops the layout and the order arcs and colours are listed in. It is the one to compare a
+rebuilt net against. The definition is pflow-rs `docs/design-cid.md`; `internal/shape`
+(`DesignOf`, `DesignCID`) is the Go port, held to pflow-rs's `design-goldens.json`. No
+endpoint or tool gives it yet.
+
 ## Not done
 
 * The composition page does not open a stored Bundle in its views (`bundle.load`/`bundle.export`

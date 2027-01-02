@@ -94,6 +94,14 @@ func (n *Net) addPlace(initial, capacity []float64) int {
 
 // FromJSON reads a Shape A document given as JSON text.
 func FromJSON(raw []byte) (*Net, error) {
+	doc, err := decode(raw)
+	if err != nil {
+		return nil, err
+	}
+	return FromDoc(doc)
+}
+
+func decode(raw []byte) (any, error) {
 	dec := json.NewDecoder(strings.NewReader(string(raw)))
 	dec.UseNumber()
 	var doc any
@@ -103,7 +111,7 @@ func FromJSON(raw []byte) (*Net, error) {
 	if dec.More() {
 		return nil, fmt.Errorf("not JSON: trailing data")
 	}
-	return FromDoc(doc)
+	return doc, nil
 }
 
 // FromDoc reads a parsed Shape A document (decoded with UseNumber, or with
