@@ -287,7 +287,7 @@ offline MCP get it from `@pflow-xyz/pflow-wasm` (`shapeCid`).
 |---|---|
 | `POST /api/save` | a net's answer is `{cid, shape_cid}` |
 | `GET /o/<cid>` | the stored bytes, unchanged, with `X-Shape-CID` |
-| `GET /api/shape?cid=`, `POST /api/shape` | `{shape_cid, shape, shape_version}` (and `cid`), or 422 with why there is none |
+| `GET /api/shape?cid=`, `POST /api/shape` | `{shape_cid, shape, shape_version, design_cid, design, design_version}` (and `cid`), or 422 with why there is no shape |
 | `/?cid=` share page | the JSON-LD projection has `shape_cid`, mapped to `ns:shapeCID` (ontology.pflow.xyz) |
 
 A composition or a plan has no shape in version 1: the field is left out.
@@ -298,8 +298,9 @@ A composition or a plan has no shape in version 1: the field is left out.
 `design_cid` sits between the two: it keeps ids, labels, roles, rates and colour names, and
 drops the layout and the order arcs and colours are listed in. It is the one to compare a
 rebuilt net against. The definition is pflow-rs `docs/design-cid.md`; `internal/shape`
-(`DesignOf`, `DesignCID`) is the Go port, held to pflow-rs's `design-goldens.json`. No
-endpoint or tool gives it yet.
+(`DesignOf`, `DesignCID`) is the Go port, held to pflow-rs's `design-goldens.json`.
+`/api/shape` gives it; a net with a shape and no design (a label that is not text, say) gets
+`design_error` there instead. No other endpoint, page or tool gives it yet.
 
 ## Not done
 
