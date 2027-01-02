@@ -3,6 +3,7 @@ load("@io_bazel_rules_go//go:def.bzl", "go_library", "go_test")
 go_library(
     name = "shape",
     srcs = [
+        "design.go",
         "encode.go",
         "graph.go",
         "net.go",
@@ -14,7 +15,10 @@ go_library(
 
 go_test(
     name = "shape_test",
-    srcs = ["shape_test.go"],
+    srcs = [
+        "design_test.go",
+        "shape_test.go",
+    ],
     # keep: the pflow-rs goldens and the corpus they were computed over.
     data = glob(["testdata/**"]),
     embed = [":shape"],
