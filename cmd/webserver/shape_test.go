@@ -69,3 +69,36 @@ func TestShapeCIDServedBesideCID(t *testing.T) {
 		t.Errorf("share page has no shape_cid projection")
 	}
 }
+
+// rolesDesign is rolesNet's design_cid in pflow-rs's design-goldens.json.
+const rolesDesign = "z4EBG9j5FkgeUEGgaeBofzS2UWYceroQPfuXodMhEDxqiS6MEsY"
+
+func TestDesignCIDInAPIShape(t *testing.T) {
+	s := compositionServer(t)
+	ask := func(method, target, body string) map[string]any {
+		t.Helper()
+		rec := compGet(s, method, target, []byte(body))
+		var out map[string]any
+		if err := json.Unmarshal(rec.Body.Bytes(), &out); err != nil || rec.Code != http.StatusOK {
+			t.Fatalf("%s %s: %d %s", method, target, rec.Code, rec.Body.String())
+		}
+		return out
+	}
+	cid := compSaveResponse(t, compGet(s, "POST", "/api/save", []byte(rolesNet)))["cid"].(string)
+	stored, posted := ask("GET", "/api/shape?cid="+cid, ""), ask("POST", "/api/shape", rolesNet)
+	for _, out := range []map[string]any{stored, posted} {
+		if out["design_cid"] != rolesDesign || out["design_version"] != 1.0 || !strings.HasPrefix(out["design"].(string), `{"arcs":`) {
+			t.Errorf("want design_cid %s: %v", rolesDesign, out)
+		}
+	}
+	// Renamed: the same shape, another design.
+	renamed := ask("POST", "/api/shape", rolesRenamed)
+	if renamed["shape_cid"] != rolesShape || renamed["design_cid"] == nil || renamed["design_cid"] == rolesDesign {
+		t.Errorf("renamed: %v", renamed)
+	}
+	// A shape and no design: still 200, and it says why.
+	odd := ask("POST", "/api/shape", `{"places":{"p":{"label":7}}}`)
+	if _, has := odd["design_cid"]; has || odd["shape_cid"] == nil || !strings.Contains(odd["design_error"].(string), "label is not a string") {
+		t.Errorf("label 7: %v", odd)
+	}
+}

@@ -5,11 +5,16 @@ package main
 // share it. Additive: nothing here changes a document, its cid or what is
 // stored. Served as
 //
-//	GET  /api/shape?cid=<cid>   the stored net's {cid, shape_cid, shape}
-//	POST /api/shape             a net in the body: {shape_cid, shape}
+//	GET  /api/shape?cid=<cid>   the stored net's {cid, shape_cid, shape,
+//	                            design_cid, design}
+//	POST /api/shape             a net in the body: the same without cid
 //	X-Shape-CID                 on GET /o/<cid> for a stored net
 //	shape_cid                   in POST /api/save's answer for a net, and in
 //	                            the share page's JSON-LD projection
+//
+// design_cid keeps the names shape_cid drops (pflow-rs docs/design-cid.md).
+// A net can have a shape and no design (a label that is not text, say): the
+// answer then has design_error, why, in place of the design fields.
 //
 // A composition or plan has no shape: /api/shape answers 422 with why, and
 // the other surfaces leave the field out.
@@ -64,6 +69,7 @@ func (s *Server) handleShape(w http.ResponseWriter, r *http.Request) {
 	}
 	var (
 		cid string
+		raw []byte
 		c   shape.Canonical
 		err error
 	)
@@ -74,19 +80,19 @@ func (s *Server) handleShape(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, "cid: a stored net's CID", http.StatusBadRequest)
 			return
 		}
-		raw, gerr := s.storage.GetObject(cid)
-		if gerr != nil {
+		raw, err = s.storage.GetObject(cid)
+		if err != nil {
 			http.Error(w, "Object not found", http.StatusNotFound)
 			return
 		}
 		c, err = shapeOfStored(cid, raw)
 	case http.MethodPost:
-		body, rerr := io.ReadAll(io.LimitReader(r.Body, 8<<20))
-		if rerr != nil {
+		raw, err = io.ReadAll(io.LimitReader(r.Body, 8<<20))
+		if err != nil {
 			http.Error(w, "could not read the body", http.StatusBadRequest)
 			return
 		}
-		c, err = shape.Of(body)
+		c, err = shape.Of(raw)
 	default:
 		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
 		return
@@ -98,6 +104,11 @@ func (s *Server) handleShape(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	out := map[string]any{"shape_cid": c.ShapeCID, "shape": c.Shape, "shape_version": shape.Version}
+	if d, derr := shape.DesignOf(raw); derr != nil {
+		out["design_error"] = derr.Error()
+	} else {
+		out["design_cid"], out["design"], out["design_version"] = d.DesignCID, d.Design, shape.DesignVersion
+	}
 	if cid != "" {
 		out["cid"] = cid
 	}
